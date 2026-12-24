@@ -1,8 +1,8 @@
 import PulseDesignSystem
 
-/// Les retours haptiques de la séance (spec M4 §14.4). Le modèle les appelle par ce biais, pour que les tests les comptent.
-/// `exerciseDone` et `sessionDone` suivent la double vibration de la validation quand elle termine un exercice ou la séance ;
-/// `tick` marque un ajout et les trois dernières secondes du repos ; `soft` un pas en arrière (dévalider, supprimer).
+/// The session haptics (spec M4 §14.4). The model calls them through this, so tests can count them. `exerciseDone` and `sessionDone`
+/// follow the double vibration of the completion when it finishes an exercise or the session; `tick` marks an addition and the last
+/// three seconds of rest; `soft` a step back (uncomplete, delete).
 struct LiveSessionHaptics {
     var light: @MainActor () -> Void
     var validation: @MainActor () -> Void

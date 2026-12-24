@@ -2,26 +2,26 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Ce que l'accueil lit en plus du score pour parler de la séance en direct : la séance en cours, le bilan de celle du jour, et
-/// l'historique et les réglages des exercices du jour, qui permettent de dire les hausses de charge sans rien écrire.
+/// What Today reads besides the score to talk about the live session: the session in progress, the recap of today's one, and
+/// the history and settings of today's exercises, which let it state load increases without writing anything.
 struct LiveReading {
     var inProgressTitle: String?
     var done: DoneCard?
-    /// Une course est terminée aujourd'hui, quelle que soit sa source.
+    /// A run is finished today, whatever its source.
     var runDone = false
     var history: [ExerciseReference: [WorkoutSet]] = [:]
     var settings: [ExerciseReference: ExerciseSettings] = [:]
-    /// Les dernières séances de chaque exercice du jour : une reprise ou des échecs répétés remplacent la hausse.
+    /// The latest sessions of each of today's exercises: a return or repeated failures replace the increase.
     var recent: [ExerciseReference: [RecentExerciseSession]] = [:]
-    /// Les exercices du jour en plateau (`PlateauDetector`) : leurs charges baissent de 10 %.
+    /// Today's exercises on a plateau (`PlateauDetector`): their loads drop by 10%.
     var plateaus: Set<ExerciseReference> = []
-    /// Un jour de course : le meilleur effort récent, d'où vient l'allure cible (`RunPaceReferences`) ; `nil` sinon.
+    /// On a run day: the best recent effort, where the target pace comes from (`RunPaceReferences`); `nil` otherwise.
     var paceSource: RunPaceEffort?
 }
 
 extension TodayEnvironment {
-    /// Relit la séance en cours, le bilan du jour et l'historique des exercices de `plannedDay`, avec leurs plateaux lus dans
-    /// `directory`. Une lecture qui échoue garde la valeur de `previous`.
+    /// Reads the session in progress, today's recap and the exercise history of `plannedDay`, with their plateaus read from
+    /// `directory`. A read that fails keeps the value of `previous`.
     func readLive(plannedDay: PlannedDay, previous: LiveReading, directory: ExerciseDirectory) async -> LiveReading {
         var reading = previous
         reading.inProgressTitle = await activeSession.current()?.title

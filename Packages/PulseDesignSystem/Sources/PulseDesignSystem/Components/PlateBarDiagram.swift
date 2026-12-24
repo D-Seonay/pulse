@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Une barre chargée, vue de face : la poignée au centre et, sur chaque manchon, les disques du plus lourd (contre la butée)
-/// au plus léger. La hauteur d'un disque suit son poids, comme en salle. Muette pour VoiceOver : le texte à côté dit les disques.
+/// A loaded bar, seen from the front: the grip in the center and, on each sleeve, the plates from heaviest (against the stop)
+/// to lightest. A plate's height follows its weight, as in a gym. Silent for VoiceOver: the text beside it says the plates.
 public struct PlateBarDiagram: View {
     private let perSide: [Double]
 
-    /// `perSide` : les disques d'un côté, du plus lourd au plus léger.
+    /// `perSide`: the plates on one side, from the heaviest to the lightest.
     public init(perSide: [Double]) {
         self.perSide = perSide
     }
@@ -15,7 +15,7 @@ public struct PlateBarDiagram: View {
             let ink = context.resolve(GraphicsContext.Shading.color(PulsePalette.ink))
             let midY = size.height / 2
             let center = size.width / 2
-            // La poignée fine au centre, les manchons plus épais de chaque côté, là où vont les disques.
+            // The thin grip at the center, the thicker sleeves on each side, where the plates go.
             let grip = size.width * 0.12
             context.fill(Path(CGRect(x: center - grip, y: midY - 2, width: 2 * grip, height: 4)),
                          with: .color(PulsePalette.ink.opacity(0.35)))
@@ -34,7 +34,7 @@ public struct PlateBarDiagram: View {
                     let x = side > 0 ? edge : edge - width
                     let rect = CGRect(x: x, y: midY - height / 2, width: width, height: height)
                     context.fill(Path(roundedRect: rect, cornerRadius: min(3, width / 3)), with: ink)
-                    // Un liseré clair entre deux disques, pour qu'on les compte.
+                    // A light edge between two plates, so that they can be counted.
                     context.stroke(Path(roundedRect: rect, cornerRadius: min(3, width / 3)),
                                    with: .color(PulsePalette.page.opacity(0.7)), lineWidth: 1)
                     edge += side * (width + 1)
@@ -44,7 +44,7 @@ public struct PlateBarDiagram: View {
         .accessibilityHidden(true)
     }
 
-    /// La hauteur d'un disque, en part de la hauteur de la vue : un 25 kg la prend presque toute, un 1,25 kg un tiers.
+    /// The height of a plate, as a share of the view height: a 25 kg takes almost all of it, a 1.25 kg a third.
     static func heightShare(_ plateKg: Double) -> Double {
         switch plateKg {
         case 20...: 0.95
@@ -56,7 +56,7 @@ public struct PlateBarDiagram: View {
         }
     }
 
-    /// L'épaisseur d'un disque, en points.
+    /// The thickness of a plate, in points.
     static func width(_ plateKg: Double) -> Double {
         switch plateKg {
         case 20...: 11

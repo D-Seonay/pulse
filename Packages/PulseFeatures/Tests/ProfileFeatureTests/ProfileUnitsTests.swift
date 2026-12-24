@@ -3,8 +3,8 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// Les saisies de poids du profil en livres : conversions, bornes, disques et textes. Les unités sont toujours passées
-/// explicitement (ou par une portée) : jamais l'unité globale de l'app, que d'autres tests lisent en parallèle.
+/// The profile weight inputs in pounds: conversions, bounds, plates and texts. Units are always passed explicitly (or by a
+/// scope): never the app's global unit, which other tests read in parallel.
 struct ProfileUnitsTests {
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
     private let kilos = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
@@ -31,12 +31,12 @@ struct ProfileUnitsTests {
         #expect(ProfileUnits.weightFieldLabel(units: pounds) == "Poids, en livres")
         #expect(ProfileUnits.invalidPlatesMessage(units: pounds) == "Garde au moins un disque et une barre de plus de 0 livre.")
         #expect(ProfileUnits.platesTitle(units: pounds) == "Disques disponibles (lb)")
-        // Les annonces de course restent au kilomètre, même en miles.
+        // Run announcements stay per kilometer, even in miles.
         #expect(ProfileUnits.runAnnouncementsFooter == "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure.")
     }
 
     @Test func storedPlatesMissingFromTheListStayVisible() {
-        // Des disques en kilos réglés à la main restent après le passage en livres : 25 kg se lit 55,1 lb et doit rester visible.
+        // Plates in kilograms set by hand remain after switching to pounds: 25 kg reads 55.1 lb and must stay visible.
         let options = ProfileUnits.plateOptions(units: pounds, available: [25, 20])
         #expect(options.contains { $0.kilograms == 25 && $0.label == "55,1" })
         #expect(options.contains { $0.kilograms == 20 && $0.label == "44,1" })
@@ -48,7 +48,7 @@ struct ProfileUnitsTests {
         WeightUnitDefaults.switchUnit(of: &profile, to: .lb)
         let options = ProfileUnits.plateOptions(units: pounds, available: profile.availablePlatesKg)
         #expect(options.map(\.label) == ["55", "45", "35", "25", "15", "10", "5", "2,5", "1,25"])
-        // Les disques par défaut en livres sont reconnus tels qu'ils sont stockés.
+        // The default plates in pounds are recognized as they are stored.
         let stored = Set(profile.availablePlatesKg)
         #expect(options.filter { stored.contains($0.kilograms) }.count == 6)
         #expect(ProfileUnits.plateOptions(units: kilos, available: []).map(\.kilograms) == SessionSettingsSection.plateChoices)

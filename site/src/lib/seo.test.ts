@@ -61,7 +61,7 @@ describe("homeJsonLd, English page", () => {
     expect(app.url).toBe("https://pulse.example/en");
     expect(app.inLanguage).toEqual(["fr", "en"]);
     expect(app.description).toBe(PAGE_META.en.description);
-    expect(app.installUrl).toMatch(/id6829265826\?l=en-GB$/);
+    expect(app.installUrl).toMatch(/\/app\/id6829265826$/);
     expect(app.featureList).toContain("In English and French");
   });
 

@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 
-/** Les textes d'interface des pages guides, dans chaque langue. */
+/** The interface texts of the guide pages, in each language. */
 export const GUIDE_COPY: Record<
   Locale,
   {

@@ -2,20 +2,20 @@ import Foundation
 import PulseDomain
 
 public enum BadgeKind: Sendable, Equatable, Hashable {
-    /// Des semaines réussies d'affilée.
+    /// Successful weeks in a row.
     case streak(weeks: Int)
-    /// Un nombre de séances comptées.
+    /// A number of counted sessions.
     case sessions(count: Int)
-    /// Un mois civil avec `Badges.fullMonthWeeks` semaines réussies.
+    /// A calendar month with `Badges.fullMonthWeeks` successful weeks.
     case firstFullMonth
 }
 
-/// Un badge de régularité : obtenu (avec sa date) ou à obtenir (avec sa progression).
+/// A consistency badge: earned (with its date) or to earn (with its progress).
 public struct Badge: Sendable, Equatable, Identifiable {
     public var kind: BadgeKind
-    /// `nil` tant que le badge n'est pas obtenu.
+    /// `nil` until the badge is earned.
     public var earnedAt: Date?
-    /// La progression : semaines d'affilée, séances, ou semaines réussies du meilleur mois.
+    /// The progress: weeks in a row, sessions, or successful weeks of the best month.
     public var current: Int
     public var goal: Int
 
@@ -31,10 +31,10 @@ public struct Badge: Sendable, Equatable, Identifiable {
     public var id: BadgeKind { kind }
 }
 
-/// La vitrine : les badges obtenus, du plus ancien au plus récent, et au plus un badge suivant par famille.
+/// The showcase: earned badges, oldest to most recent, and at most one next badge per family.
 public struct BadgeShelf: Sendable, Equatable {
     public var earned: [Badge]
-    /// Dans l'ordre série, séances, premier mois ; une famille entièrement obtenue n'y figure plus.
+    /// In the order streak, sessions, first month; a fully earned family no longer appears in it.
     public var next: [Badge]
 
     public init(earned: [Badge], next: [Badge]) {
@@ -43,8 +43,8 @@ public struct BadgeShelf: Sendable, Equatable {
     }
 }
 
-/// Les badges de régularité, calculés depuis les séances et jamais stockés (spec M7 §13). Les semaines sont jugées avec
-/// l'objectif d'aujourd'hui, comme la série (spec M7 §9).
+/// The consistency badges, computed from the sessions and never stored (spec M7 §13). Weeks are judged with today's goal,
+/// like the streak (spec M7 §9).
 public enum Badges {
     public static let streakGoals = [4, 8, 12, 26, 52]
     public static let sessionGoals = [10, 50, 100, 250, 500]
@@ -90,22 +90,22 @@ public enum Badges {
             next.append(Badge(kind: .firstFullMonth, earnedAt: nil, current: month.best, goal: fullMonthWeeks))
         }
 
-        // Chronologique ; à date égale, l'ordre de construction (série, séances, mois).
+        // Chronological; on the same date, the build order (streak, sessions, month).
         let chronological = earned.enumerated()
             .sorted { ($0.element.earnedAt ?? .distantPast, $0.offset) < ($1.element.earnedAt ?? .distantPast, $1.offset) }
             .map(\.element)
         return BadgeShelf(earned: chronological, next: next)
     }
 
-    /// Une semaine réussie : son lundi et le début de la séance qui l'a fait atteindre l'objectif.
+    /// A successful week: its Monday and the start of the session that made it reach the goal.
     private struct SuccessfulWeek {
         var monday: Date
         var reachedAt: Date
     }
 
     // swiftlint:disable function_parameter_count
-    /// Les semaines de la semaine de `historyStart` à la semaine en cours, `nil` à la place d'une semaine manquée (la semaine en
-    /// cours n'est réussie qu'une fois son objectif atteint). Vide sans début d'historique. A week touched by a training break
+    /// The weeks from the week of `historyStart` to the current week, `nil` in place of a missed week (the current week is
+    /// successful only once its goal is reached). Empty with no history start. A week touched by a training break
     /// that missed its target is left out: it neither counts nor breaks a run.
     private static func successfulWeeks(counted: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
                                         calendar: Calendar, breaks: [TrainingBreak]) -> [SuccessfulWeek?] {
@@ -131,7 +131,7 @@ public enum Badges {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Pour chaque palier de série atteint, la date de la séance qui a fait réussir la semaine où la suite l'a atteint.
+    /// For each streak tier reached, the date of the session that made the week succeed in which the run reached it.
     private static func streakEarnings(_ weeks: [SuccessfulWeek?]) -> [Int: Date] {
         var dates: [Int: Date] = [:]
         var run = 0
@@ -146,8 +146,8 @@ public enum Badges {
         return dates
     }
 
-    /// Le premier mois civil (celui du lundi de la semaine) à `fullMonthWeeks` semaines réussies, daté par la 4e ; sinon le
-    /// meilleur nombre de semaines réussies dans un mois.
+    /// The first calendar month (the one of the week's Monday) with `fullMonthWeeks` successful weeks, dated by the 4th; otherwise
+    /// the best number of successful weeks in a month.
     private static func monthProgress(_ weeks: [SuccessfulWeek?], calendar: Calendar) -> (earnedAt: Date?, best: Int) {
         var perMonth: [DateComponents: [SuccessfulWeek]] = [:]
         var order: [DateComponents] = []

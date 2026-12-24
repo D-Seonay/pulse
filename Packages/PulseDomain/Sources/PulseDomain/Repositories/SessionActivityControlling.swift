@@ -1,7 +1,7 @@
 import Foundation
 
-/// Ce que la Live Activity de séance affiche. Ne contient que le titre, des durées, la prochaine série prévue et le compte des
-/// séries de travail.
+/// What the session Live Activity shows. Contains only the title, durations, the next planned set and the count of
+/// working sets.
 public struct SessionActivityState: Sendable, Equatable, Codable {
     public var sessionID: UUID
     public var title: String
@@ -9,12 +9,12 @@ public struct SessionActivityState: Sendable, Equatable, Codable {
     public var restStartedAt: Date?
     public var restEndsAt: Date?
     public var nextSet: String?
-    /// La série que le bouton « Valider » de l'activité coche : la série suivante, quand elle a ses valeurs. `nil` sans série à
-    /// valider ou pour une valeur manquante, que seule l'app sait saisir.
+    /// The set that the « Valider » button of the activity checks: the next set, when it has its values. `nil` with no set to
+    /// validate or for a missing value, which only the app can enter.
     public var nextSetID: UUID?
-    /// Les séries de travail validées, échauffement exclu, comme « Séries » en haut de l'écran de séance.
+    /// The working sets validated, warm-up excluded, like « Séries » at the top of the live session screen.
     public var doneSets: Int
-    /// Les séries de travail prévues ; 0 pour une séance sans série, qui n'affiche pas de progression.
+    /// The planned working sets; 0 for a session with no sets, which shows no progress.
     public var plannedSets: Int
 
     public init(
@@ -40,19 +40,19 @@ public struct SessionActivityState: Sendable, Equatable, Codable {
     }
 }
 
-/// Pilote la Live Activity de la séance en cours. Implémenté par l'app au-dessus d'ActivityKit.
+/// Drives the Live Activity of the session in progress. Implemented by the app on top of ActivityKit.
 public protocol SessionActivityControlling: Sendable {
-    /// Démarre la Live Activity de la séance.
+    /// Starts the session Live Activity.
     func start(_ state: SessionActivityState) async
-    /// Met à jour la Live Activity en cours.
+    /// Updates the Live Activity in progress.
     func update(_ state: SessionActivityState) async
-    /// Termine la Live Activity en cours.
+    /// Ends the Live Activity in progress.
     func end() async
-    /// Termine toutes les Live Activities de séance, sauf celle de `sessionID` si elle est donnée.
+    /// Ends all session Live Activities, except the one of `sessionID` if given.
     func endAll(except sessionID: UUID?) async
 }
 
-/// Doublure qui garde les états reçus (démarrage puis mises à jour), dans l'ordre, et compte les fins.
+/// Fake that keeps the received states (start then updates), in order, and counts ends.
 public actor StubSessionActivityController: SessionActivityControlling {
     public private(set) var states: [SessionActivityState] = []
     public private(set) var endCount = 0

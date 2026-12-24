@@ -46,10 +46,10 @@ struct WeekShorteningTests {
 
     @Test func onlyTheFirstStrengthRoutinesStayInTheWeek() {
         let (first, second, third, run) = (day("A", order: 0), day("B", order: 1), day("C", order: 2), day("Footing", order: 3, kind: .run))
-        // La semaine ne suit pas l'ordre du programme : ce sont les premières routines du programme qui restent.
+        // The week does not follow the program's order: it is the program's first routines that stay.
         let program = Program(name: "Semaine", sessionsPerWeek: 4, weekLayout: [third.id, nil, first.id, run.id, second.id, nil, nil],
                               days: [first, second, third, run], createdAt: .t0, updatedAt: .t0)
-        // Elles se répartissent sur les jours de la musculation, du premier au dernier ; la course ne bouge pas.
+        // They are spread over the strength days, from first to last; the run does not move.
         #expect(names(WeekLayoutArranger.keeping(strengthDays: 2, of: program), in: program) == ["A", nil, nil, "Footing", "B", nil, nil])
         #expect(names(WeekLayoutArranger.keeping(strengthDays: 1, of: program), in: program) == ["A", nil, nil, "Footing", nil, nil, nil])
         #expect(names(WeekLayoutArranger.keeping(strengthDays: 0, of: program), in: program) == [nil, nil, nil, "Footing", nil, nil, nil])

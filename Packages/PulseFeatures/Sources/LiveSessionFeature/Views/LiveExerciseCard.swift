@@ -4,11 +4,11 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Un exercice : son en-tête (nom qui ouvre la fiche, « Dernière fois », ce que le jour a changé, RPE plafond, disques sur une
-/// barre, menu), ses séries et « + Ajouter une série ». Une section de la liste, pour que le balayage supprime une série.
-/// Les cartes d'un même super set se suivent de près, soudées par leurs coins intérieurs, avec une bande sur leur bord gauche.
+/// One exercise: its header (name that opens the detail screen, « Dernière fois », what the day changed, RPE cap, plates on a
+/// bar, menu), its sets and « + Ajouter une série ». One section of the list, so that a swipe deletes a set.
+/// The cards of one superset follow each other closely, joined by their inner corners, with a stripe on their left edge.
 struct LiveExerciseCard: View {
-    /// Les incréments proposés, dans l'unité affichée : en kilos, puis en livres.
+    /// The increments offered, in the displayed unit: in kilos, then in pounds.
     nonisolated static let kilogramIncrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
     nonisolated static let poundIncrementChoices: [Double] = [1, 2.5, 5, 10, 20]
 
@@ -16,7 +16,7 @@ struct LiveExerciseCard: View {
     let exercise: LiveExercise
     let index: Int
     let isLast: Bool
-    /// La série à faire maintenant dans toute la séance, pour éclairer sa ligne si elle est dans cette carte.
+    /// The set to do now in the whole session, to light up its row if it is in this card.
     var upcomingSetID: UUID?
     @Binding var rpeSet: UUID?
     @State private var isShowingSheet = false
@@ -53,7 +53,7 @@ struct LiveExerciseCard: View {
         .liveCardSpacing(Self.spacingAfter(superset))
     }
 
-    // MARK: En-tête
+    // MARK: Header
 
     /// The name and its buttons on one row, then the details across the whole card: squeezed beside the buttons, they wrapped
     /// every three words. At accessibility sizes the buttons move under the name.
@@ -67,14 +67,14 @@ struct LiveExerciseCard: View {
                 } label: {
                     Text(exercise.name)
                         .font(.headline)
-                        // Un exercice fini s'efface d'un cran : l'œil va à ceux qui restent.
+                        // A finished exercise fades by one step: the eye goes to the ones that remain.
                         .foregroundStyle(exercise.isDone ? PulsePalette.text2 : PulsePalette.text)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, minHeight: LiveSetRow.targetHeight, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                // Un titre : le rotor « Titres » saute d'un exercice à l'autre.
+                // A heading: the « Titres » rotor jumps from one exercise to the next.
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
                 HStack(spacing: 4) {
@@ -90,7 +90,7 @@ struct LiveExerciseCard: View {
         .pulseAnimation(.snappy(duration: 0.25), value: exercise.isDone)
         .padding(.horizontal, 12)
         .padding(.top, 4)
-        // La fiche peut fixer, changer ou retirer l'objectif à long terme : la séance le relit à la fermeture.
+        // The detail screen can set, change or remove the long-term goal: the session reads it again on close.
         .sheet(isPresented: $isShowingSheet, onDismiss: refreshLongTermGoals, content: { exerciseSheet })
         .sheet(isPresented: $isReplacing) {
             ReplaceExerciseSheet(model: model, exercise: exercise)
@@ -126,7 +126,7 @@ struct LiveExerciseCard: View {
         }
     }
 
-    /// Vrai quand la série validée qui attend sa confirmation est dans cet exercice : une seule carte présente la boîte.
+    /// True when the validated set waiting for its confirmation is in this exercise: only one card presents the dialog.
     private var isConfirmingSetDeletion: Binding<Bool> {
         Binding(get: { model.setAwaitingDeletion.map { pending in exercise.sets.contains { $0.id == pending } } ?? false },
                 set: { if !$0 { model.cancelSetDeletion() } })
@@ -156,8 +156,8 @@ struct LiveExerciseCard: View {
             Button(action: editNote) {
                 Label(String(localized: "Note", bundle: .module), systemImage: "note.text")
             }
-            // Sous-menu titré : en liste à plat, les poids s'affichaient sans dire à quoi ils servent. Une machine de cardio n'a
-            // pas de charge, donc pas d'incrément.
+            // Titled submenu: in a flat list, the weights were shown without saying what they are for. A cardio machine has no
+            // load, so no increment.
             if exercise.showsLoad {
                 Picker(selection: incrementBinding) {
                     Section(String(localized: "Pas des boutons − et + et des hausses de charge proposées", bundle: .module)) {
@@ -217,7 +217,7 @@ struct LiveExerciseCard: View {
                 set: { count in Task { await model.setWarmupCount(count, exercise: exercise.id) } })
     }
 
-    /// La valeur du menu est l'incrément en kilos ; en livres, celui de l'exercice coche le choix qui s'affiche pareil.
+    /// The menu value is the increment in kilos; in pounds, the exercise's increment checks the choice that displays the same.
     private var incrementBinding: Binding<Double> {
         Binding(get: { Self.selectedIncrement(exercise.incrementKg) },
                 set: { value in Task { await model.setIncrement(value, exercise: exercise.id) } })
@@ -239,7 +239,7 @@ struct LiveExerciseCard: View {
         .preferredColorScheme(.dark)
     }
 
-    // MARK: Ajouter
+    // MARK: Add
 
     private var addSetButton: some View {
         Button {
@@ -262,10 +262,10 @@ struct LiveExerciseCard: View {
     }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
 extension LiveExerciseCard {
-    /// « RPE 7,5 max » : le plafond du jour.
+    /// « RPE 7,5 max »: the day's cap.
     nonisolated static func rpeCapText(_ cap: Double) -> String {
         String(localized: "RPE \(PulseFormat.decimal(cap, maxFractionDigits: 1)) max", bundle: .module)
     }
@@ -283,24 +283,24 @@ extension LiveExerciseCard {
         return first.uppercased() + trimmed.dropFirst()
     }
 
-    /// « Super set A2 » : la lettre du groupe dans la séance, la place de l'exercice dans le groupe.
+    /// « Super set A2 »: the group's letter in the session, the exercise's place in the group.
     nonisolated static func supersetText(label: String) -> String {
         String(localized: "Super set \(label)", bundle: .module)
     }
 
-    /// « 2 séries faites sur 5 », « Exercice terminé » : l'anneau de la carte dit en mots.
+    /// « 2 séries faites sur 5 », « Exercice terminé »: the card's ring said in words.
     nonisolated static func progressSpokenText(done: Int, total: Int) -> String {
         if total > 0 && done >= total { return String(localized: "Exercice terminé", bundle: .module) }
         return done == 1 ? String(localized: "1 série faite sur \(total)", bundle: .module)
             : String(localized: "\(done) séries faites sur \(total)", bundle: .module)
     }
 
-    /// « Ajouter une série à Développé couché » : chaque carte a son bouton, VoiceOver dit lequel.
+    /// « Ajouter une série à Développé couché »: each card has its button, VoiceOver says which one.
     nonisolated static func addSetSpokenText(exercise: String) -> String {
         String(localized: "Ajouter une série à \(exercise)", bundle: .module)
     }
 
-    /// Les incréments proposés, en kilos : des kilos ronds en kilos, des livres rondes en livres.
+    /// The increments offered, in kilos: round kilos in kilos, round pounds in pounds.
     nonisolated static func incrementChoices(units: PulseUnits = .current) -> [Double] {
         switch units.weightUnit {
         case .kg: kilogramIncrementChoices
@@ -308,26 +308,26 @@ extension LiveExerciseCard {
         }
     }
 
-    /// Le choix du menu qui s'affiche comme l'incrément de l'exercice (2,5 kg coche « 5 lb ») ; l'incrément tel quel sinon.
+    /// The menu choice that displays as the exercise's increment (2.5 kg checks « 5 lb »); the increment as is otherwise.
     nonisolated static func selectedIncrement(_ incrementKg: Double, units: PulseUnits = .current) -> Double {
         let shown = units.displayedIncrement(kilograms: incrementKg)
         return incrementChoices(units: units).first { abs(units.displayedIncrement(kilograms: $0) - shown) < 0.001 } ?? incrementKg
     }
 
-    /// « 2,5 kg », « 5 lb » : un incrément de charge (en kilos), dans l'unité affichée.
+    /// « 2,5 kg », « 5 lb »: a load increment (in kilos), in the displayed unit.
     nonisolated static func incrementText(_ incrementKg: Double, units: PulseUnits = .current) -> String {
         let amount = PulseFormat.decimal(units.displayedIncrement(kilograms: incrementKg), maxFractionDigits: 2)
         return String(localized: "\(amount) \(units.weightSymbol)", bundle: .module)
     }
 }
 
-/// Les titres des colonnes d'une carte, alignés sur les cellules de `LiveSetRow` : mêmes largeurs, qui suivent le texte.
+/// The column titles of a card, aligned with the cells of `LiveSetRow`: same widths, which follow the text.
 private struct LiveColumnsHeader: View {
     let loadKind: LoadKind
     let tracksDuration: Bool
-    /// Faux quand l'exercice ne demande pas le RPE : la colonne disparaît, comme sa case.
+    /// False when the exercise does not ask for RPE: the column disappears, like its cell.
     var asksRPE = true
-    /// Faux pour une machine de cardio : pas de colonne de charge, une colonne de distance après la durée.
+    /// False for a cardio machine: no load column, a distance column after the duration.
     var showsLoad = true
     @ScaledMetric(relativeTo: .title2) private var weightWidth = LiveSetRow.weightWidth
     @ScaledMetric(relativeTo: .title2) private var valueWidth = LiveSetRow.valueWidth
@@ -361,10 +361,10 @@ private struct LiveColumnsHeader: View {
 }
 
 private extension View {
-    /// Les balayages d'une série. De gauche à droite : valide la série (ou la dévalide), comme la coche ; un balayage complet
-    /// suffit. De droite à gauche : supprime, poubelle rouge sur fond sombre. Une série validée ne part pas d'un balayage
-    /// complet et demande une confirmation : sa suppression ne se défait pas (issue #330). Un balayage fait ferme l'astuce qui
-    /// l'explique (issue #100).
+    /// The swipes of a set. Left to right: validates the set (or unvalidates it), like the checkmark; a full swipe is
+    /// enough. Right to left: deletes, red trash can on a dark background. A validated set is not removed by a full
+    /// swipe and asks for a confirmation: its deletion cannot be undone (issue #330). A completed swipe closes the tip that
+    /// explains it (issue #100).
     func setSwipeActions(model: LiveSessionModel, set: LiveSet) -> some View {
         let isDone = set.completedAt != nil
         return swipeActions(edge: .leading, allowsFullSwipe: true) {

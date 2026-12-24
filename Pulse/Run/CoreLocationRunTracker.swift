@@ -2,29 +2,29 @@ import CoreLocation
 import Foundation
 import PulseDomain
 
-/// La localisation de la course au-dessus de CoreLocation (spec V2a) : les mises à jour en direct réglées pour le sport, et une
-/// session d'arrière-plan gardée pendant le suivi d'une course, pour qu'elle continue écran verrouillé avec l'autorisation
-/// « lorsque l'app est active ». Les points partent tels quels : le filtre de précision et de vitesse est celui de
-/// `RunTrackBuilder`. Les mises à jour sans position partent aussi, comme états : « immobile » et « indisponible ».
+/// The run location on top of CoreLocation (spec V2a): live updates tuned for sport, and a background session kept
+/// while a run is tracked, so that it continues with the screen locked under the « lorsque l'app est active »
+/// permission. Points go out as they are: the accuracy and speed filter is the one in `RunTrackBuilder`. Updates
+/// without a position go out too, as states: « immobile » and « indisponible ».
 ///
-/// La session d'arrière-plan affiche la flèche de localisation : elle s'ouvre au premier `start(keepsRunningInBackground: true)`
-/// et dure jusqu'au `stop()` ou à un départ sans arrière-plan (`RunBackgroundSessionStep`). Un départ avec arrière-plan alors
-/// qu'elle est ouverte (le GPS relancé en pleine course, souvent écran verrouillé) la garde et ne relance que les mises à jour :
-/// iOS n'active une nouvelle session qu'au premier plan (#279). Un arrêt arrivé pendant qu'un départ attendait le fil principal
-/// l'emporte.
+/// The background session shows the location arrow: it opens at the first `start(keepsRunningInBackground: true)`
+/// and lasts until `stop()` or a start without background (`RunBackgroundSessionStep`). A start with background while
+/// it is open (GPS restarted mid-run, often with the screen locked) keeps it and only restarts the updates: iOS
+/// only activates a new session in the foreground (#279). A stop that arrived while a start waited for the main thread
+/// wins.
 actor CoreLocationRunTracker: RunLocationTracking {
     private var updates: Task<Void, Never>?
     private var background: CLBackgroundActivitySession?
     private var continuation: AsyncStream<RunLocationEvent>.Continuation?
-    /// Avance à chaque départ et à chaque arrêt : un départ repris après son attente sait qu'un appel plus récent l'a remplacé.
+    /// Advances on each start and each stop: a start resumed after its wait knows that a more recent call replaced it.
     private var generation = 0
 
     func authorization() async -> RunLocationAuthorization {
         await LocationPermission.shared.state()
     }
 
-    /// Service de localisation coupé dans les réglages : la demande n'aurait jamais de réponse, la course part sans position. La
-    /// lecture se fait ici, hors du fil principal, qu'elle peut bloquer.
+    /// Location service turned off in the settings: the request would never get an answer, the run starts without a
+    /// position. The read is done here, off the main thread, which it may block.
     func requestAuthorization() async -> RunLocationAuthorization {
         guard CLLocationManager.locationServicesEnabled() else { return .denied }
         return await LocationPermission.shared.request()
@@ -34,9 +34,9 @@ actor CoreLocationRunTracker: RunLocationTracking {
         await LocationPermission.shared.isAccuracyReduced()
     }
 
-    /// Remplace un suivi déjà démarré : le flux précédent se termine, la session d'arrière-plan ouverte est gardée si ce départ
-    /// en veut une. L'acteur est réentrant pendant la création de la session sur le fil principal : un arrêt ou un autre départ
-    /// arrivé entre-temps l'emporte, et ce départ rend un flux déjà terminé sans rien garder.
+    /// Replaces a tracking already started: the previous stream ends, the open background session is kept if this start
+    /// wants one. The actor is reentrant while the session is created on the main thread: a stop or another start that
+    /// arrived meanwhile wins, and this start returns an already finished stream without keeping anything.
     func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent> {
         generation += 1
         let token = generation
@@ -56,8 +56,8 @@ actor CoreLocationRunTracker: RunLocationTracking {
             do {
                 for try await update in CLLocationUpdate.liveUpdates(.fitness) {
                     guard !Task.isCancelled else { break }
-                    // Une mise à jour sans position dit l'état du service : immobile (les points sont suspendus, le signal
-                    // n'est pas perdu) ou position indisponible. Le service de course en a besoin pour ne pas confondre.
+                    // An update without a position tells the service state: stationary (points are suspended, the signal is not lost)
+                    // or position unavailable. The run service needs it to avoid confusing the two.
                     let unavailable = update.locationUnavailable || update.authorizationDenied
                         || update.authorizationDeniedGlobally || update.authorizationRestricted || update.insufficientlyInUse
                     let point = update.location.map(Self.point(from:))
@@ -65,10 +65,10 @@ actor CoreLocationRunTracker: RunLocationTracking {
                         continuation.yield(event)
                     }
                 }
-                // Un arrêt demandé annule la tâche ; sans annulation, c'est le système qui a fermé le flux.
-                if !Task.isCancelled { logger.error("Flux de localisation de la course terminé par le système") }
+                // A requested stop cancels the task; without cancellation, the system closed the stream.
+                if !Task.isCancelled { logger.error("Run location stream ended by the system") }
             } catch {
-                if !Task.isCancelled { logger.failure("Flux de localisation de la course interrompu", error) }
+                if !Task.isCancelled { logger.failure("Run location stream interrupted", error) }
             }
             continuation.finish()
         }
@@ -81,7 +81,7 @@ actor CoreLocationRunTracker: RunLocationTracking {
         endBackgroundSession()
     }
 
-    /// Arrête les mises à jour de position et termine leur flux ; la session d'arrière-plan reste.
+    /// Stops the position updates and ends their stream; the background session stays.
     private func stopUpdates() {
         updates?.cancel()
         updates = nil
@@ -89,7 +89,7 @@ actor CoreLocationRunTracker: RunLocationTracking {
         continuation = nil
     }
 
-    /// Garde, ouvre ou ferme la session d'arrière-plan selon `step` ; `created` est celle ouverte pour `.create`.
+    /// Keeps, opens or closes the background session according to `step`; `created` is the one opened for `.create`.
     private func apply(_ step: RunBackgroundSessionStep, created: CLBackgroundActivitySession?) {
         switch step {
         case .keep, .none: break
@@ -103,16 +103,16 @@ actor CoreLocationRunTracker: RunLocationTracking {
         background = nil
     }
 
-    /// Ce qu'une mise à jour de CoreLocation devient pour le service : son point s'il y en a un, puis « immobile » si le
-    /// système le dit ; sans point, « indisponible » l'emporte sur « immobile ». Une mise à jour sans rien de tout cela (demande
-    /// d'autorisation en cours…) ne livre rien.
+    /// What a CoreLocation update becomes for the service: its point if there is one, then « immobile » if the system
+    /// says so; without a point, « indisponible » wins over « immobile ». An update with none of this (authorization
+    /// request in progress...) delivers nothing.
     static func events(point: RunTrackPoint?, stationary: Bool, unavailable: Bool) -> [RunLocationEvent] {
         if let point { return stationary ? [.point(point), .stationary] : [.point(point)] }
         if unavailable { return [.unavailable] }
         return stationary ? [.stationary] : []
     }
 
-    /// Une précision verticale négative dit que l'altitude n'est pas connue.
+    /// A negative vertical accuracy says the altitude is not known.
     static func point(from location: CLLocation) -> RunTrackPoint {
         let hasAltitude = location.verticalAccuracy >= 0
         return RunTrackPoint(timestamp: location.timestamp, latitude: location.coordinate.latitude,
@@ -122,8 +122,8 @@ actor CoreLocationRunTracker: RunLocationTracking {
     }
 }
 
-/// L'autorisation de localisation, lue et demandée sur le fil principal, où vit le `CLLocationManager` et son délégué. La
-/// demande attend la réponse de l'utilisateur.
+/// The location authorization, read and requested on the main thread, where the `CLLocationManager` and its delegate
+/// live. The request waits for the user's answer.
 @MainActor
 private final class LocationPermission: NSObject, CLLocationManagerDelegate {
     static let shared = LocationPermission()
@@ -140,14 +140,14 @@ private final class LocationPermission: NSObject, CLLocationManagerDelegate {
         Self.authorization(manager.authorizationStatus)
     }
 
-    /// « Position exacte » coupée pour Pulse dans les réglages : seule une position approximative est livrée.
+    /// « Position exacte » turned off for Pulse in the settings: only an approximate position is delivered.
     func isAccuracyReduced() -> Bool {
         manager.accuracyAuthorization == .reducedAccuracy
     }
 
     func request() async -> RunLocationAuthorization {
         guard manager.authorizationStatus == .notDetermined else { return state() }
-        // Sans texte d'explication, le système ne montre jamais la demande : elle n'aurait pas de réponse.
+        // Without an explanation text, the system never shows the request: it would get no answer.
         guard Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") != nil else { return .denied }
         return await withCheckedContinuation { continuation in
             waiters.append(continuation)
@@ -155,7 +155,7 @@ private final class LocationPermission: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    /// Appelé à la création du gestionnaire puis à chaque changement : seule une réponse réveille la demande en attente.
+    /// Called when the manager is created then on each change: only an answer wakes the pending request.
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         MainActor.assumeIsolated {
             let state = state()

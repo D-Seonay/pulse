@@ -4,7 +4,7 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Le fuseau de la machine, celui que la réparation de `PersistenceStack` lit : ses minuits sont des jours sûrs.
+/// The machine's time zone, the one the `PersistenceStack` repair reads: its midnights are sure days.
 private let device = Calendar.autoupdatingCurrent
 
 private func deviceMidnight(_ offset: Int) -> Date {
@@ -12,7 +12,7 @@ private func deviceMidnight(_ offset: Int) -> Date {
     return device.date(byAdding: .day, value: offset, to: start) ?? start
 }
 
-/// Ce que le magasin V14 du test contient, pour le retrouver après la migration.
+/// What the test's V14 store contains, to find it again after the migration.
 private struct V14Lines {
     let program = UUID()
     let otherProgram = UUID()
@@ -42,8 +42,8 @@ private func insert(_ id: UUID, on date: Date, program: UUID?, title: String, up
     return row
 }
 
-/// Écrit un magasin V14 : un jour planifié, un jour déplacé, un jour validé, la ligne d'un autre programme, deux lignes du même
-/// jour (deux appareils), une ligne écrite à minuit d'un autre fuseau et une ligne déjà supprimée.
+/// Writes a V14 store: a scheduled day, a moved day, a validated day, a row of another program, two rows of the same
+/// day (two devices), a row written at midnight of another time zone and a row already deleted.
 private func writeV14Store(_ lines: V14Lines, in directory: URL) throws {
     let container = try makeFrozenContainer(PulseSchemaV14.self, synced: PulseSchemaV14.syncedModels,
                                             local: PulseSchemaV14.localModels, in: directory)
@@ -61,8 +61,8 @@ private func writeV14Store(_ lines: V14Lines, in directory: URL) throws {
     _ = insert(lines.foreign, on: deviceMidnight(0), program: lines.otherProgram, title: "Autre programme", in: context)
     _ = insert(lines.older, on: deviceMidnight(4), program: lines.program, title: "Doublon ancien", in: context)
     _ = insert(lines.newer, on: deviceMidnight(4), program: lines.program, title: "Doublon récent", updatedAt: Fixed.t2, in: context)
-    // Minuit d'un fuseau décalé d'une demi-heure : pas un minuit d'ici, son jour n'est qu'estimé. Seule dans ses trois jours :
-    // au-delà de UTC±11 (Auckland en été), l'estimation la lit un jour à côté.
+    // Midnight of a time zone offset by half an hour: not a midnight from here, its day is only estimated. Alone in its three days:
+    // beyond UTC±11 (Auckland in summer), the estimate reads it one day off.
     _ = insert(lines.elsewhere, on: deviceMidnight(8).addingTimeInterval(1_800), program: lines.program, title: "Ailleurs",
                in: context)
     let deleted = insert(lines.deleted, on: deviceMidnight(6), program: lines.program, title: "Supprimée", in: context)
@@ -70,9 +70,9 @@ private func writeV14Store(_ lines: V14Lines, in directory: URL) throws {
     try context.save()
 }
 
-/// Un magasin V14 réel avec des jours planifiés, déplacés et validés : à l'ouverture en V15, aucune ligne n'est perdue, chacune
-/// garde ses champs et sa date, celles d'ici prennent leurs clés, le doublon le plus ancien est marqué supprimé (pas effacé),
-/// la ligne d'un autre fuseau reste sans clé et se relit quand même.
+/// A real V14 store with scheduled, moved and validated days: on opening in V15, no row is lost, each
+/// keeps its fields and date, those from here get their keys, the oldest duplicate is marked deleted (not erased),
+/// the row of another time zone stays without a key and can still be read.
 @Test func v14StoreWithScheduledDaysOpensAsV15WithoutLosingALine() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -107,7 +107,7 @@ private func writeV14Store(_ lines: V14Lines, in directory: URL) throws {
     #expect(elsewhere.map(\.id) == [lines.elsewhere])
 }
 
-/// La même migration, rouverte une seconde fois : la réparation ne retouche plus rien.
+/// The same migration, reopened a second time: the repair no longer touches anything.
 @Test func reopeningTheMigratedStoreChangesNothing() throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -122,7 +122,7 @@ private func writeV14Store(_ lines: V14Lines, in directory: URL) throws {
     #expect(try snapshot() == first)
 }
 
-/// Un magasin V9 avec une ligne de la semaine datée : toutes les étapes s'enchaînent jusqu'à la V15, et la ligne prend sa clé.
+/// A V9 store with a dated row of the week: all the stages chain up to V15, and the row gets its key.
 @Test func v9StoreWithAScheduledDayMigratesThroughEveryStageToV15() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -149,7 +149,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

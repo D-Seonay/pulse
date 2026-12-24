@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La dose du formulaire (spec M5 §10, #182) : la dose fixe, ou « Dose selon mon poids » avec le ratio de l'utilisateur, son
-/// unité et l'aperçu du calcul. Pulse ne propose ni dose ni ratio : il multiplie le ratio saisi par le poids. Sans poids connu,
-/// l'interrupteur est grisé, dit pourquoi et propose d'ajouter une pesée.
+/// The form's dose section (spec M5 §10, #182): the fixed dose, or « Dose selon mon poids » with the user's ratio, its unit
+/// and the calculation preview. Pulse proposes neither a dose nor a ratio: it multiplies the entered ratio by the weight.
+/// With no known weight, the switch is grayed out, says why and offers to add a weigh-in.
 struct SupplementDoseSection: View {
     @Binding var draft: SupplementDraft
     let model: SupplementsModel
@@ -37,18 +37,18 @@ struct SupplementDoseSection: View {
             : String(localized: "Selon ton poids : indique un ratio par kilo, Pulse fait le calcul.", bundle: .module)
     }
 
-    // MARK: Lignes
+    // MARK: Rows
 
     private var perKgToggle: some View {
         Toggle(String(localized: "Dose selon mon poids", bundle: .module),
                isOn: Binding(get: { draft.perKg }, set: { draft.setPerKg($0, weightKg: model.weightKg) }))
-            // Sans poids, le mode se coupe encore (un complément déjà selon le poids), mais ne s'allume pas.
+            // Without a weight, the mode can still be turned off (a supplement already weight-based), but not turned on.
             .disabled(model.weightKg == nil && !draft.perKg)
             .frame(minHeight: 44)
             .accessibilityIdentifier(SupplementsIdentifiers.formPerKg)
     }
 
-    /// « Dose par prise », le champ et l'unité : trois éléments liés. Le titre est lu par le champ, l'unité est la valeur du sélecteur.
+    /// « Dose par prise », the field and the unit: three linked items. The field reads the title, the unit is the picker value.
     private var doseRow: some View {
         quantityRow(QuantityRow(title: String(localized: "Dose par prise", bundle: .module),
                                 prompt: String(localized: "Dose", bundle: .module), units: DoseUnit.allCases,
@@ -57,7 +57,7 @@ struct SupplementDoseSection: View {
                     value: $draft.dose)
     }
 
-    /// « Ratio par kilo », le champ et l'unité par kilo (g/kg, mg/kg…), sans les doses.
+    /// « Ratio par kilo », the field and the per-kilo unit (g/kg, mg/kg…), without doses.
     private var ratioRow: some View {
         quantityRow(QuantityRow(title: String(localized: "Ratio par kilo", bundle: .module),
                                 prompt: String(localized: "Ratio", bundle: .module), units: draft.availableUnits,
@@ -66,8 +66,8 @@ struct SupplementDoseSection: View {
                     value: $draft.ratio)
     }
 
-    /// La dose calculée et le calcul (« 75 kg × 0,1 g/kg = 7,5 g ») ; sans poids, la dernière dose calculée, qui reste celle des
-    /// prises jusqu'à la prochaine pesée.
+    /// The computed dose and the calculation (« 75 kg × 0,1 g/kg = 7,5 g »); without a weight, the last computed dose, which
+    /// stays that of the intakes until the next weigh-in.
     @ViewBuilder private var computedDose: some View {
         if let dose = draft.computedDose(weightKg: model.weightKg), let ratio = draft.ratio, let weightKg = model.weightKg,
            let preview = draft.perKgPreview(weightKg: weightKg) {
@@ -83,7 +83,7 @@ struct SupplementDoseSection: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier(SupplementsIdentifiers.formPreview)
         } else if draft.ratio != nil, let problem = draft.perKgProblem(weightKg: model.weightKg) {
-            // Une dose trop petite (avec l'unité à prendre), ou un ratio changé sans poids pour le recalculer.
+            // A dose too small (with the unit to take), or a ratio changed without a weight to recompute it.
             Text(problem)
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.bad)
@@ -109,7 +109,7 @@ struct SupplementDoseSection: View {
         .frame(minHeight: 44)
     }
 
-    /// Pourquoi l'interrupteur est grisé, et la pesée à ajouter.
+    /// Why the switch is grayed out, and the weigh-in to add.
     private var missingWeight: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(String(localized: "Pulse n'a pas encore ton poids : la dose selon ton poids a besoin d'une pesée.", bundle: .module))
@@ -120,7 +120,7 @@ struct SupplementDoseSection: View {
                 Button(String(localized: "Ajouter mon poids", bundle: .module)) { weighsIn = true }
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(SupplementsIdentifiers.formAddWeight)
-                    // Sur le bouton : posée sur la section, la feuille s'appliquerait à chacune de ses rangées.
+                    // On the button: placed on the section, the sheet would apply to each of its rows.
                     .sheet(isPresented: $weighsIn, onDismiss: model.clearWeighInError) {
                         NavigationStack {
                             SupplementWeighInSheet(model: model)
@@ -131,7 +131,7 @@ struct SupplementDoseSection: View {
         .padding(.vertical, 4)
     }
 
-    /// Une rangée de quantité : son titre, l'invite du champ, les unités proposées, leurs libellés écrits et dits.
+    /// A quantity row: its title, the field prompt, the units offered, their written and spoken labels.
     private struct QuantityRow {
         let title: String
         let prompt: String
@@ -141,8 +141,8 @@ struct SupplementDoseSection: View {
         let identifier: String
     }
 
-    /// Le titre, le champ et le sélecteur d'unité. Le titre est le nom du champ pour VoiceOver ; l'invite visible reste courte,
-    /// pour ne pas être coupée dans la rangée.
+    /// The title, the field and the unit picker. The title is the field name for VoiceOver; the visible prompt stays short, so
+    /// it is not cut off in the row.
     private func quantityRow(_ row: QuantityRow, value: Binding<Double?>) -> some View {
         let field = TextField(row.title, value: value, format: .number.locale(PulseLocale.current), prompt: Text(row.prompt))
             .pulseNumericKeyboard()

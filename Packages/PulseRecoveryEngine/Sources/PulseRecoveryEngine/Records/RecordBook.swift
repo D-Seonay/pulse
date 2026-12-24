@@ -1,18 +1,18 @@
 import Foundation
 import PulseDomain
 
-/// Calcule les records personnels depuis l'historique des séances (spec M4 §8.2).
+/// Computes personal records from the session history (spec M4 §8.2).
 public enum RecordBook {
-    /// Les paliers de « meilleure charge à N reps », au sens « à au moins N reps » : 100 kg × 6 compte pour 1, 3 et 5.
+    /// The tiers of « meilleure charge à N reps », in the sense « à au moins N reps »: 100 kg × 6 counts for 1, 3 and 5.
     public static let repTiers = [1, 3, 5, 8, 10, 12]
 
     public struct Result: Sendable, Equatable {
-        /// Les records enregistrés (`PersonalRecord`) : charge max, 1RM estimé et répétitions à une charge.
+        /// The recorded records (`PersonalRecord`): max load, estimated 1RM and reps at a load.
         public var records: [PersonalRecord]
         public var recordSetIDs: Set<UUID>
-        /// Les critères battus séance par séance, du plus ancien au plus récent, paliers compris. Recalculés à chaque fois
-        /// depuis l'historique, ils ne sont pas enregistrés : une version plus ancienne de l'app sur un autre appareil ne
-        /// saurait pas lire un nouveau genre de record.
+        /// The criteria beaten session by session, from oldest to most recent, tiers included. Recomputed each time
+        /// from the history, they are not stored: an older version of the app on another device
+        /// would not know how to read a new kind of record.
         public var sessionRecords: [SessionRecords]
 
         public init(records: [PersonalRecord] = [], recordSetIDs: Set<UUID> = [], sessionRecords: [SessionRecords] = []) {
@@ -22,7 +22,7 @@ public enum RecordBook {
         }
     }
 
-    /// Une valeur qui dépasse (ou fonde) le record d'un exercice dans une séance.
+    /// A value that exceeds (or founds) an exercise's record in a session.
     private struct Finding {
         var kind: RecordKind
         var value: Double
@@ -30,12 +30,12 @@ public enum RecordBook {
         var set: WorkoutSet
     }
 
-    /// Les meilleures valeurs des séances précédentes d'un exercice.
+    /// The best values of an exercise's previous sessions.
     private struct History {
         var maxWeight: Double?
         var oneRepMax: Double?
         var repsAtWeight: [Double: Int] = [:]
-        /// La meilleure charge à au moins N répétitions, par palier de `repTiers`.
+        /// The best load at at least N reps, per `repTiers` tier.
         var weightAtReps: [Int: Double] = [:]
     }
 
@@ -74,7 +74,7 @@ public enum RecordBook {
                        setID: finding.set.id, createdAt: now, updatedAt: now)
     }
 
-    /// Séries comptées (hors échauffement, avec des répétitions), regroupées par exercice dans l'ordre de la séance.
+    /// Counted sets (no warmup, with reps), grouped by exercise in session order.
     private static func groupedByExercise(_ sets: [WorkoutSet]) -> [(ExerciseReference, [WorkoutSet])] {
         var order: [ExerciseReference] = []
         var groups: [ExerciseReference: [WorkoutSet]] = [:]
@@ -85,10 +85,10 @@ public enum RecordBook {
         return order.map { ($0, groups[$0] ?? []) }
     }
 
-    /// La charge sur laquelle une série compte : positive en charge externe, lest (ou zéro) sinon. Au centième de kilo : une
-    /// charge en livres saisie au clavier (150 lb, 68,0389 kg) et la même proposée par le moteur (68,04 kg) sont une seule
-    /// charge, pas deux lignes de répétitions ni un record d'un gramme (issue #196). Deux charges faisables distinctes restent
-    /// distinctes : un quart de livre vaut onze centièmes de kilo.
+    /// The load a set counts on: positive for external load, added weight (or zero) otherwise. To the hundredth of a kilo: a
+    /// load in pounds typed on the keyboard (150 lb, 68.0389 kg) and the same one suggested by the engine (68.04 kg) are a single
+    /// load, not two rep lines nor a record by a gram (issue #196). Two distinct feasible loads stay
+    /// distinct: a quarter pound is eleven hundredths of a kilo.
     private static func weight(of set: WorkoutSet, kind: LoadKind) -> Double? {
         let weight = PlateRounding.cents(set.actualWeightKg ?? 0)
         switch kind {
@@ -130,7 +130,7 @@ public enum RecordBook {
         return [best]
     }
 
-    /// Une ligne par charge déjà faite lors d'une séance précédente, quand les répétitions dépassent le meilleur d'alors.
+    /// One line per load already done in a previous session, when the reps exceed the best of then.
     private static func repsAtWeightFindings(in sets: [WorkoutSet], kind: LoadKind, prior: History) -> [Finding] {
         bestRepsByWeight(in: sets, kind: kind)
             .sorted { $0.key < $1.key }
@@ -166,12 +166,12 @@ public enum RecordBook {
         return history
     }
 
-    // MARK: - Records séance par séance
+    // MARK: - Session-by-session records
 
-    /// Les critères qu'une séance bat sur un exercice déjà fait avant : charge max, 1RM estimé, paliers de répétitions (charge
-    /// externe ; pas le palier 1 quand la charge max est battue à la même valeur), puis répétitions à une charge déjà faite.
-    /// Chaque critère garde la meilleure valeur de la séance et le meilleur résultat d'avant la séance, même s'il a été battu
-    /// plusieurs fois dans la séance. Égaler n'est pas battre. `found` : les records de la séance, déjà calculés.
+    /// The criteria a session beats on an exercise already done before: max load, estimated 1RM, rep tiers (external
+    /// load; not tier 1 when the max load is beaten at the same value), then reps at a load already done.
+    /// Each criterion keeps the session's best value and the best result before the session, even if it was beaten
+    /// several times in the session. Equaling is not beating. `found`: the session's records, already computed.
     private static func beatenCriteria(_ found: [Finding], in sets: [WorkoutSet], kind: LoadKind,
                                        prior: History) -> [BeatenCriterion] {
         var beaten: [BeatenCriterion] = []
@@ -186,7 +186,7 @@ public enum RecordBook {
             let maxWeight = beaten.first { $0.criterion == .maxWeight }?.value
             for tier in repTiers {
                 guard let best = tiers[tier], best.value > (prior.weightAtReps[tier] ?? 0) else { continue }
-                // « À 1 rep » répète la charge max battue à la même valeur : une seule ligne suffit.
+                // « À 1 rep » repeats the max load beaten at the same value: a single line is enough.
                 if tier == 1, best.value == maxWeight { continue }
                 beaten.append(criterion(.weightAtReps(tier), best, previous: prior.weightAtReps[tier]))
             }
@@ -198,7 +198,7 @@ public enum RecordBook {
         return beaten
     }
 
-    /// Par palier, la série la plus lourde à au moins ce nombre de répétitions ; à égalité, la première.
+    /// Per tier, the heaviest set at at least this number of reps; on a tie, the first.
     private static func bestWeightByTier(in sets: [WorkoutSet]) -> [Int: Finding] {
         var best: [Int: Finding] = [:]
         for set in sets {
@@ -216,23 +216,23 @@ public enum RecordBook {
     }
 }
 
-/// Un critère de record, dans l'ordre où il s'affiche : le premier battu dans une séance est son critère principal.
+/// A record criterion, in the order it is displayed: the first one beaten in a session is its main criterion.
 public enum RecordCriterion: Sendable, Hashable {
     case maxWeight
     case estimatedOneRepMax
-    /// La meilleure charge à au moins N répétitions (`RecordBook.repTiers`).
+    /// The best load at at least N reps (`RecordBook.repTiers`).
     case weightAtReps(Int)
-    /// Le plus de répétitions à une charge (un lest ou une assistance hors charge externe ; 0 au poids du corps).
+    /// The most reps at a load (an added weight or an assistance outside external load; 0 at bodyweight).
     case repsAtWeight(Double)
 }
 
-/// Un critère battu dans une séance : la meilleure valeur de la séance (kilos, ou répétitions pour `repsAtWeight`) et le
-/// meilleur résultat d'avant la séance, `nil` quand il n'y en avait pas (« 🏆 nouveau »).
+/// A criterion beaten in a session: the session's best value (kilos, or reps for `repsAtWeight`) and the best result
+/// before the session, `nil` when there was none (« 🏆 nouveau »).
 public struct BeatenCriterion: Sendable, Equatable {
     public var criterion: RecordCriterion
     public var value: Double
     public var previous: Double?
-    /// La série qui donne la valeur : sa charge et ses répétitions.
+    /// The set that gives the value: its load and its reps.
     public var weightKg: Double
     public var reps: Int
     public var setID: UUID
@@ -246,11 +246,11 @@ public struct BeatenCriterion: Sendable, Equatable {
         self.setID = setID
     }
 
-    /// L'écart avec le meilleur résultat d'avant la séance ; `nil` sans résultat d'avant.
+    /// The gap with the best result before the session; `nil` without a previous result.
     public var gain: Double? { previous.map { value - $0 } }
 }
 
-/// Les critères battus par une séance sur un exercice, le principal en premier.
+/// The criteria beaten by a session on an exercise, the main one first.
 public struct SessionRecords: Sendable, Equatable, Identifiable {
     public var sessionID: UUID
     public var date: Date

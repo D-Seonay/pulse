@@ -3,13 +3,13 @@ import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Les textes de l'âge de forme : la carte de la vue Biométrie et son détail. Un repère d'entraînement : jamais d'« âge
-/// biologique », d'« âge du cœur » ni rien qui ressemble à un diagnostic.
+/// The texts of the fitness age: the card of the Biometrics view and its detail screen. A training marker: never a
+/// « âge biologique », an « âge du cœur » or anything that looks like a diagnosis.
 enum FitnessAgeText {
     static var title: String { String(localized: "Âge de forme", bundle: .module) }
     static var disclaimer: String { String(localized: "Repère d'entraînement, pas un avis médical.", bundle: .module) }
 
-    // MARK: - Carte
+    // MARK: - Card
 
     /// « 32 ans », « 20 ans ou moins », « 80 ans ou plus ».
     static func age(_ age: FitnessAge) -> String {
@@ -20,9 +20,9 @@ enum FitnessAgeText {
         }
     }
 
-    /// Le nombre et son unité, pour la carte : « 32 » en grand, « ans » en petit ; « 20 » et « ans ou moins ». L'unité est ce qui
-    /// suit le nombre dans le texte de `age`, pluriel du catalogue compris ; si une langue ne commençait pas par le nombre, le
-    /// texte entier resterait en grand.
+    /// The number and its unit, for the card: « 32 » big, « ans » small; « 20 » and « ans ou moins ». The unit is what
+    /// follows the number in the text of `age`, catalog plural included; if a language did not start with the number, the
+    /// whole text would stay big.
     static func ageParts(_ age: FitnessAge) -> (number: String, unit: String) {
         let full = self.age(age)
         let number = "\(age.years)"
@@ -30,8 +30,8 @@ enum FitnessAgeText {
         return (number, full.dropFirst(number.count).trimmingCharacters(in: .whitespaces))
     }
 
-    /// « 4 ans de moins que ton âge », « 2 ans de plus que ton âge », « C'est ton âge » ; « au moins… » quand l'âge touche une borne.
-    /// `nil` sans date de naissance, ou quand la borne ne permet pas de le dire.
+    /// « 4 ans de moins que ton âge », « 2 ans de plus que ton âge », « C'est ton âge »; « au moins… » when the age hits a bound.
+    /// `nil` without a birth date, or when the bound does not allow saying it.
     static func gap(_ estimate: FitnessAgeEstimate) -> String? {
         guard let gap = estimate.gap else { return nil }
         let years = abs(gap)
@@ -47,8 +47,8 @@ enum FitnessAgeText {
         return String(localized: "C'est ton âge", bundle: .module)
     }
 
-    /// L'écart sur deux lignes, à droite du chiffre : « 4 ans de moins » / « que ton âge ». « C'est ton âge » tient en une ligne ;
-    /// vide sans écart à dire. Les deux lignes mises bout à bout redonnent la phrase de `gap`.
+    /// The gap on two lines, to the right of the figure: « 4 ans de moins » / « que ton âge ». « C'est ton âge » fits on one line;
+    /// empty without a gap to say. The two lines put end to end give back the sentence of `gap`.
     static func gapLines(_ estimate: FitnessAgeEstimate) -> [String] {
         guard let gap = estimate.gap else { return [] }
         guard gap != 0 else { return [String(localized: "C'est ton âge", bundle: .module)] }
@@ -65,17 +65,17 @@ enum FitnessAgeText {
         return [first, String(localized: "que ton âge", bundle: .module)]
     }
 
-    /// « Ton âge, 36 ans » : la légende de l'anneau.
+    /// « Ton âge, 36 ans »: the legend of the ring.
     static func ownAgeLegend(years: Int) -> String {
         String(localized: "Ton âge, \(years) ans", bundle: .module)
     }
 
-    /// Les réserves de la carte, seulement quand elles changent la lecture du chiffre : une seule mesure, un sexe non précisé.
+    /// The caveats of the card, only when they change how the figure reads: a single measurement, an unspecified sex.
     static func reserves(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> [String] {
         var reserves: [String] = []
         if estimate.sampleCount == 1 {
             let date = StatsText.shortDate(estimate.measuredAt, calendar: calendar, today: today)
-            // « 8 sept. » finit déjà par un point : la phrase ne le double pas.
+            // « 8 sept. » already ends with a period: the sentence does not double it.
             let single = String(localized: "Une seule mesure, le \(date)", bundle: .module)
             let next = String(localized: "Le chiffre se précisera avec les prochaines sorties.", bundle: .module)
             reserves.append(single.hasSuffix(".") ? "\(single) \(next)" : "\(single). \(next)")
@@ -84,7 +84,7 @@ enum FitnessAgeText {
         return reserves
     }
 
-    /// « 1 an de moins qu'il y a trois mois » ; `nil` sans mesure entre 90 et 180 jours en arrière.
+    /// « 1 an de moins qu'il y a trois mois »; `nil` without a measurement between 90 and 180 days back.
     static func change(_ estimate: FitnessAgeEstimate) -> String? {
         guard let change = estimate.change else { return nil }
         let years = abs(change)
@@ -97,7 +97,7 @@ enum FitnessAgeText {
         String(localized: "Renseigne ta date de naissance dans les paramètres de ton profil pour comparer avec ton âge.", bundle: .module)
     }
 
-    /// « 1 mesure, le 8 sept. », « 6 mesures, la dernière le 2 déc. » : ce sur quoi repose le chiffre.
+    /// « 1 mesure, le 8 sept. », « 6 mesures, la dernière le 2 déc. »: what the figure rests on.
     static func basis(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> String {
         let date = StatsText.shortDate(estimate.measuredAt, calendar: calendar, today: today)
         return estimate.sampleCount == 1
@@ -105,20 +105,20 @@ enum FitnessAgeText {
             : String(localized: "\(estimate.sampleCount) mesures, la dernière le \(date)", bundle: .module)
     }
 
-    /// Sans sexe dans le profil, l'âge est comparé à la moyenne des deux courbes : l'écart avec la courbe d'un sexe est grand.
+    /// Without a sex in the profile, the age is compared to the average of the two curves: the gap with one sex's curve is large.
     static var unspecifiedSexNote: String {
         String(localized: "Hommes et femmes confondus : précise ton sexe dans ton profil pour un repère plus juste.", bundle: .module)
     }
 
-    /// Les lignes sous le chiffre : l'écart (ou l'invitation à renseigner la date de naissance), l'évolution, les mesures
-    /// retenues, puis la réserve sur le sexe quand le profil ne le précise pas.
+    /// The lines under the figure: the gap (or the invitation to enter the birth date), the change, the measurements
+    /// used, then the caveat about sex when the profile does not specify it.
     static func details(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> [String] {
         let first = estimate.chronologicalAge == nil ? birthDateInvite : gap(estimate)
         let sexNote = estimate.sex == .unspecified ? unspecifiedSexNote : nil
         return [first, change(estimate), basis(estimate, calendar: calendar, today: today), sexNote].compactMap { $0 }
     }
 
-    /// Ce que VoiceOver dit de la carte, d'une phrase : le titre, le chiffre, l'écart, l'évolution, les mesures et la mention.
+    /// What VoiceOver says of the card, in one sentence: the title, the figure, the gap, the change, the measurements and the note.
     static func spoken(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> String {
         ([title, age(estimate.age)] + details(estimate, calendar: calendar, today: today) + [disclaimer]).joined(separator: ", ")
     }
@@ -128,14 +128,14 @@ enum FitnessAgeText {
         String(localized: "Pulse le calcule à partir de la VO2 max d'Apple Santé. Autorise sa lecture pour l'afficher.", bundle: .module)
     }
     static var authorize: String { String(localized: "Autoriser la VO2 max", bundle: .module) }
-    /// Apple Santé jamais demandé : la feuille d'iOS montrera tous les types lus, pas la seule VO2 max.
+    /// Apple Health never asked: the iOS sheet will show all the types read, not just VO2 max.
     static var healthAccessReason: String {
         String(localized: "Pulse le calcule à partir de la VO2 max d'Apple Santé. Connecte Apple Santé pour l'afficher.", bundle: .module)
     }
     static var connectHealth: String { String(localized: "Connecter Apple Santé", bundle: .module) }
     static var noMeasurement: String { String(localized: "Aucune mesure de VO2 max sur les 90 derniers jours.", bundle: .module) }
-    /// Sur la carte, sous les puces de période de Stats : le chiffre vient des 90 derniers jours (`FitnessAge.windowDays`), pas
-    /// de la période choisie.
+    /// On the card, under the period chips of Stats: the figure comes from the last 90 days (`FitnessAge.windowDays`), not
+    /// from the chosen period.
     static var periodNote: String {
         String(localized: "Tiré de tes mesures de VO2 max des 90 derniers jours, quelle que soit la période.", bundle: .module)
     }
@@ -154,7 +154,7 @@ enum FitnessAgeText {
     static var loading: String { String(localized: "Chargement de l'âge de forme", bundle: .module) }
     static var openDetailHint: String { String(localized: "Ouvre le détail du calcul", bundle: .module) }
 
-    // MARK: - Détail
+    // MARK: - Detail
 
     static var vo2MaxTitle: String { String(localized: "Ta VO2 max", bundle: .module) }
     static var referenceTitle: String { String(localized: "Moyenne à ton âge", bundle: .module) }
@@ -179,7 +179,7 @@ enum FitnessAgeText {
         return String(localized: "\(number) millilitres par kilo et par minute", bundle: .module)
     }
 
-    /// « Médiane de 13 mesures sur 90 jours. Dernière mesure le 3 déc. » ; « 1 mesure sur 90 jours, le 3 déc. ».
+    /// « Médiane de 13 mesures sur 90 jours. Dernière mesure le 3 déc. »; « 1 mesure sur 90 jours, le 3 déc. ».
     static func measures(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> String {
         let date = StatsText.shortDate(estimate.measuredAt, calendar: calendar, today: today)
         return estimate.sampleCount == 1
@@ -187,8 +187,8 @@ enum FitnessAgeText {
             : String(localized: "Médiane de \(estimate.sampleCount) mesures sur 90 jours. Dernière mesure le \(date)", bundle: .module)
     }
 
-    /// « Moyenne des hommes de 36 ans » ; hors de 20–80 ans, la valeur est celle de la borne et la légende le dit (« de 20 ans
-    /// ou moins », « de 80 ans ou plus »). `nil` sans date de naissance.
+    /// « Moyenne des hommes de 36 ans »; outside 20–80 years, the value is that of the bound and the caption says so (« de 20 ans
+    /// ou moins », « de 80 ans ou plus »). `nil` without a birth date.
     static func referenceCaption(_ estimate: FitnessAgeEstimate) -> String? {
         guard let years = estimate.chronologicalAge, estimate.referenceVO2Max != nil else { return nil }
         let range = FitnessAge.range
@@ -202,7 +202,7 @@ enum FitnessAgeText {
         }
     }
 
-    /// Le calcul en clair. Sans sexe dans le profil, la référence est la moyenne des hommes et des femmes.
+    /// The calculation in plain words. Without a sex in the profile, the reference is the average of men and women.
     static func method(sex: Sex) -> String {
         let reference = sex == .unspecified
             ? String(localized: """
@@ -235,22 +235,22 @@ enum FitnessAgeText {
     }
 }
 
-/// L'échelle de la carte : 31 points de 20 à 80 ans, un tous les deux ans. Pleins jusqu'à l'âge de forme compris, l'âge réel
-/// en anneau quand il est sur l'échelle.
+/// The scale of the card: 31 dots from 20 to 80 years, one every two years. Filled up to and including the fitness age, the actual age
+/// as a ring when it is on the scale.
 enum FitnessAgeScale {
     static let step = 2
 
-    /// L'âge réel à montrer en anneau et dans la légende : `nil` sans date de naissance ou hors de 20 à 80 ans.
+    /// The actual age to show as a ring and in the legend: `nil` without a birth date or outside 20 to 80.
     static func ownAge(_ estimate: FitnessAgeEstimate) -> Int? {
         estimate.chronologicalAge.flatMap { FitnessAge.range.contains($0) ? $0 : nil }
     }
 
-    /// « 20 ans ou moins » : le premier point seul ; « 80 ans ou plus » : toute la rangée.
+    /// « 20 ans ou moins »: the first dot alone; « 80 ans ou plus »: the whole row.
     static func dots(_ estimate: FitnessAgeEstimate) -> [DotScaleDot] {
         DotScaleGeometry.dots(filledThrough: estimate.age.years, marker: ownAge(estimate), range: FitnessAge.range, step: step)
     }
 
-    /// « 20 », « 40 », « 60 », « 80 ans », sous les 1er, 11e, 21e et 31e points.
+    /// « 20 », « 40 », « 60 », « 80 ans », under the 1st, 11th, 21st and 31st dots.
     static var labels: [DotScaleLabel] {
         let range = FitnessAge.range
         return stride(from: range.lowerBound, through: range.upperBound, by: 20).map { years in

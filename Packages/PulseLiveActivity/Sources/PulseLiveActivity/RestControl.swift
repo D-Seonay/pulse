@@ -1,4 +1,4 @@
-/// Un bouton du repos de la Live Activity : −30 s, +30 s ou Passer.
+/// A Live Activity rest button: −30 s, +30 s or Skip.
 public enum RestControl: String, Sendable {
     case minus30
     case plus30

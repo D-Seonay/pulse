@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// La dernière donnée lue d'un type Apple Santé. HealthKit ne dit jamais si la lecture est refusée : ce n'est pas une autorisation
-/// (spec M7 §14).
+/// The last data read for an Apple Health type. HealthKit never says whether reading is denied: this is not an
+/// authorization (spec M7 §14).
 public struct HealthKindStatus: Sendable, Equatable, Identifiable {
     public var kind: HealthSampleKind
     public var latest: Date?
@@ -14,11 +14,11 @@ public struct HealthKindStatus: Sendable, Equatable, Identifiable {
     }
 }
 
-/// L'état de la lecture Apple Santé, reconstruit depuis le cache local.
+/// The state of the Apple Health reading, rebuilt from the local cache.
 public struct HealthReadStatus: Sendable, Equatable {
-    /// Un état par `HealthSampleKind.allCases`, dans cet ordre.
+    /// One state per `HealthSampleKind.allCases`, in that order.
     public var kinds: [HealthKindStatus]
-    /// Le plus récent `fetchedAt` du cache ; `nil` quand rien n'a été lu.
+    /// The most recent `fetchedAt` of the cache; `nil` when nothing has been read.
     public var lastRead: Date?
 
     public init(kinds: [HealthKindStatus], lastRead: Date?) {
@@ -26,8 +26,8 @@ public struct HealthReadStatus: Sendable, Equatable {
         self.lastRead = lastRead
     }
 
-    /// `latest` : le début du dernier échantillon du type, sauf pour le sommeil où une nuit commence la veille : on prend la fin
-    /// (le réveil), qui tombe le jour de la donnée.
+    /// `latest`: the start of the last sample of the type, except for sleep, where a night starts the day before: we take the
+    /// end (the wake-up), which falls on the day of the data.
     public static func read(cache: any HealthSampleCache) async throws -> HealthReadStatus {
         var kinds: [HealthKindStatus] = []
         var lastRead: Date?

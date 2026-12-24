@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Le temps d'une course, pauses retirées.
+/// The time of a run, pauses removed.
 public enum RunClock {
-    /// Secondes en mouvement entre `start` et `date`, pauses retirées (une pause ouverte court jusqu'à `date`).
+    /// Moving seconds between `start` and `date`, pauses removed (an open pause runs until `date`).
     public static func movingSeconds(from start: Date, pauses: [RunPause], at date: Date) -> Double {
         var seconds = date.timeIntervalSince(start)
         for pause in pauses {

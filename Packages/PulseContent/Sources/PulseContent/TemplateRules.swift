@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Règles propres à un modèle de programme, évaluées dans l'ordre de la spec M2 §4.3.
+/// Rules specific to one program template, evaluated in the order of spec M2 §4.3.
 enum TemplateRules {
     static func issues(for template: ProgramTemplate, in library: ContentLibrary) -> [ContentIssue] {
         var issues: [ContentIssue] = []
         let dayIDs = template.days.map(\.id)
         if Set(dayIDs).count != dayIDs.count {
-            issues.append(ContentIssue(rule: .dayID, subject: template.id, message: "identifiants de jour en double"))
+            issues.append(ContentIssue(rule: .dayID, subject: template.id, message: "duplicate day identifiers"))
         }
         for day in template.days {
             issues += dayIssues(for: day, template: template, in: library)
@@ -24,12 +24,12 @@ enum TemplateRules {
             let targets = [day.run?.targetMinutes != nil, day.run?.targetKm != nil].filter { $0 }.count
             if day.run == nil || targets != 1 || !day.exercises.isEmpty {
                 issues.append(ContentIssue(rule: .runTarget, subject: subject,
-                                           message: "jour de course : un seul objectif, pas d'exercice"))
+                                           message: "run day: a single goal, no exercise"))
             }
         case .strength:
             if !(1...10).contains(day.exercises.count) || day.run != nil {
                 issues.append(ContentIssue(rule: .runTarget, subject: subject,
-                                           message: "jour de musculation : 1 à 10 exercices, pas de course"))
+                                           message: "strength day: 1 to 10 exercises, no run"))
             }
         }
         for exercise in day.exercises {
@@ -40,12 +40,12 @@ enum TemplateRules {
         return issues
     }
 
-    /// Un exercice ne figure qu'une fois dans un même jour.
+    /// An exercise appears only once in the same day.
     private static func duplicateExerciseIssues(for day: TemplateDay, subject: String) -> [ContentIssue] {
         let counts = Dictionary(grouping: day.exercises, by: \.exercise).filter { $0.value.count > 1 }
         return counts.keys.sorted().map {
             ContentIssue(rule: .duplicateExerciseInDay, subject: "\(subject)/\($0)",
-                         message: "exercice présent plusieurs fois dans le jour")
+                         message: "exercise present several times in the day")
         }
     }
 
@@ -54,30 +54,30 @@ enum TemplateRules {
         func add(_ rule: ContentRule, _ message: String) { issues.append(ContentIssue(rule: rule, subject: subject, message: message)) }
         let found = library.exercise(id: exercise.exercise)
         if let found {
-            if found.retired { add(.templateExercise, "exercice retiré") }
+            if found.retired { add(.templateExercise, "retired exercise") }
         } else {
-            add(.templateExercise, "exercice inconnu")
+            add(.templateExercise, "unknown exercise")
         }
-        if !(1...6).contains(exercise.sets) { add(.templateSets, "1 à 6 séries") }
+        if !(1...6).contains(exercise.sets) { add(.templateSets, "1 to 6 sets") }
         let isTimed = found?.tracksDuration == true
         let bounds = isTimed ? durationSeconds : 1...30
         if !bounds.contains(exercise.repsMin) || exercise.repsMin > exercise.repsMax || !bounds.contains(exercise.repsMax) {
-            add(.templateReps, isTimed ? "durée : 10 ≤ min ≤ max ≤ 300 s" : "1 ≤ min ≤ max ≤ 30")
+            add(.templateReps, isTimed ? "duration: 10 ≤ min ≤ max ≤ 300 s" : "1 ≤ min ≤ max ≤ 30")
         }
         if exercise.targetRPE < 6 || exercise.targetRPE > 10 || (exercise.targetRPE * 2).rounded() != exercise.targetRPE * 2 {
-            add(.templateRPE, "RPE de 6 à 10 par pas de 0,5")
+            add(.templateRPE, "RPE from 6 to 10 in steps of 0.5")
         }
-        if !ContentValidator.allowedRests.contains(exercise.restSeconds) { add(.templateRest, "repos : 60, 90, 120 ou 180 s") }
+        if !ContentValidator.allowedRests.contains(exercise.restSeconds) { add(.templateRest, "rest: 60, 90, 120 or 180 s") }
         return issues
     }
 
-    /// Pour un exercice tenu dans le temps (gainage…), `repsMin` et `repsMax` sont des secondes.
+    /// For a timed exercise (plank...), `repsMin` and `repsMax` are seconds.
     static let durationSeconds = 10...300
 
-    /// Les tailles permises d'un super set : une paire, un tri-set, jusqu'à un circuit de cinq exercices.
+    /// The allowed sizes of a superset: a pair, a tri-set, up to a circuit of five exercises.
     static let supersetSizes = 2...5
 
-    /// Un groupe de super set a de deux à cinq exercices, consécutifs.
+    /// A superset group has two to five exercises, consecutive.
     private static func supersetIssues(for day: TemplateDay, subject: String) -> [ContentIssue] {
         let groups = Dictionary(grouping: day.exercises.indices.filter { day.exercises[$0].supersetGroup != nil },
                                 by: { day.exercises[$0].supersetGroup ?? 0 })
@@ -86,7 +86,7 @@ enum TemplateRules {
             let consecutive = zip(positions, positions.dropFirst()).allSatisfy { $1 == $0 + 1 }
             guard !supersetSizes.contains(positions.count) || !consecutive else { return nil }
             return ContentIssue(rule: .superset, subject: subject,
-                                message: "super set \(group) : de deux à cinq exercices consécutifs attendus")
+                                message: "superset \(group): two to five consecutive exercises expected")
         }
     }
 
@@ -98,11 +98,11 @@ enum TemplateRules {
         let missing = dayIDs.subtracting(placed)
         if week.count != 7 || !unknown.isEmpty || !missing.isEmpty {
             issues.append(ContentIssue(rule: .suggestedWeek, subject: template.id,
-                                       message: "7 entrées, identifiants connus, chaque jour placé au moins une fois"))
+                                       message: "7 entries, known identifiers, each day placed at least once"))
         }
         if template.sessionsPerWeek != placed.count {
             issues.append(ContentIssue(rule: .sessionsPerWeek, subject: template.id,
-                                       message: "sessionsPerWeek \(template.sessionsPerWeek) ≠ \(placed.count) jours placés"))
+                                       message: "sessionsPerWeek \(template.sessionsPerWeek) ≠ \(placed.count) placed days"))
         }
         return issues
     }

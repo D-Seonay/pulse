@@ -4,8 +4,8 @@ import PulseServices
 // MARK: - Rappel de check-in
 
 extension SettingsModel {
-    /// Allume ou coupe le rappel de check-in : l'écran suit tout de suite. L'allumer demande l'autorisation des notifications si
-    /// elle n'a pas encore été donnée ; refusée, le lien vers les réglages d'iOS s'affiche.
+    /// Turns the check-in reminder on or off: the screen follows right away. Turning it on asks for notification permission if
+    /// it has not been given yet; if denied, the link to the iOS settings is shown.
     func setCheckInReminderEnabled(_ enabled: Bool) async {
         guard let service = environment.checkInReminders else { return }
         checkInReminder?.enabled = enabled
@@ -14,7 +14,7 @@ extension SettingsModel {
         if enabled { await refreshNotificationStatus() }
     }
 
-    /// L'heure du rappel ; `nil` : au réveil habituel.
+    /// The reminder time; `nil`: at the usual wake-up time.
     func setCheckInReminderMinutes(_ minutes: Int?) async {
         guard let service = environment.checkInReminders else { return }
         checkInReminder?.chosenMinutes = minutes

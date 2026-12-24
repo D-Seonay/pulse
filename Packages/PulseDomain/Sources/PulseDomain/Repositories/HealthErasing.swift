@@ -1,11 +1,11 @@
 import Foundation
 
-/// Effacement de ce que Pulse a écrit dans Apple Santé. Implémenté par `PulseHealth` en M4 ; stub d'ici là.
+/// Erases what Pulse wrote to Apple Health. Implemented by `PulseHealth` in M4; stub until then.
 public protocol HealthErasing: Sendable {
     func deleteAllSamplesWrittenByPulse() async throws
 }
 
-/// Doublure qui compte les appels et lance `error` si fourni.
+/// Fake that counts calls and throws `error` if provided.
 public final class StubHealthEraser: HealthErasing, @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0

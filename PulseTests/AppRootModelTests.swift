@@ -6,7 +6,7 @@ import PulseServices
 import Testing
 
 @MainActor
-/// En série : deux tests posent l'unité de poids de l'app, que les autres lisent.
+/// Serial: two tests set the app's weight unit, which the others read.
 @Suite(.serialized) struct AppRootModelTests {
     private static let day = Date(timeIntervalSince1970: 1_793_000_000)
 
@@ -52,8 +52,8 @@ import Testing
         #expect(model.today != nil && model.onboarding == nil)
     }
 
-    /// Un parcours terminé en région États-Unis (brouillon en livres) : l'unité de l'app est en livres dès la fin de
-    /// l'onboarding, avant la relecture du profil (issue #195).
+    /// A flow finished in the United States region (draft in pounds): the app's unit is pounds from the end of
+    /// onboarding, before the profile is read again (issue #195).
     @Test func finishingAPoundDraftPutsTheAppInPounds() async throws {
         PulseUnits.setWeightUnit(.kg)
         let model = AppRootModel(dependencies: .testing())
@@ -67,7 +67,7 @@ import Testing
         #expect(onboarding.isFinished)
         model.onboardingFinished()
         #expect(PulseUnits.current.weightUnit == .lb)
-        // La relecture du profil, lancée par la racine, repose l'unité : on l'attend avant de rendre les kilos aux autres tests.
+        // The profile reload, started by the root, sets the unit again: we wait for it before giving kilograms back to the other tests.
         for _ in 0..<200 where model.profile == nil {
             try await Task.sleep(for: .milliseconds(10))
         }
@@ -75,8 +75,8 @@ import Testing
         PulseUnits.setWeightUnit(.kg)
     }
 
-    /// Un profil terminé en kilos, plus ancien, restauré depuis iCloud pendant l'onboarding d'un brouillon en livres : l'app
-    /// reste en kilos, sans passage par les livres du brouillon écarté.
+    /// A profile finished in kilograms, older, restored from iCloud during the onboarding of a draft in pounds: the app
+    /// stays in kilograms, without going through the pounds of the discarded draft.
     @Test func aRestoredKilogramProfileKeepsTheAppInKilograms() async throws {
         defer { PulseUnits.setWeightUnit(.kg) }
         PulseUnits.setWeightUnit(.kg)
@@ -128,7 +128,7 @@ import Testing
         #expect(await dependencies.liveSession.current() == nil)
         #expect(await activity.endAllCalls.last == .some(nil))
     }
-    // MARK: Stockage indisponible
+    // MARK: Storage unavailable
 
     @Test func aStoreThatDidNotOpenShowsItsOwnScreenInsteadOfOnboarding() async throws {
         let dependencies = AppDependencies.testing(storeError: "Le stockage n'a pas pu être ouvert")
@@ -136,14 +136,14 @@ import Testing
         await model.load()
         #expect(model.destination == .storageUnavailable)
         #expect(model.onboarding == nil && model.today == nil)
-        // Seule une relance rouvre le magasin : pas de « Réessayer ».
+        // Only a relaunch reopens the store: no « Réessayer ».
         #expect(!model.canRetryStorage)
-        // La Live Activity d'une séance que l'app ne peut pas lire n'est pas fermée.
+        // The Live Activity of a session the app cannot read is not closed.
         let activity = try #require(dependencies.sessionActivity as? StubSessionActivityController)
         #expect(await activity.endAllCalls.isEmpty)
     }
 
-    // MARK: Course (revue V2a : câblage côté app)
+    // MARK: Run (V2a review: app-side wiring)
 
     @Test func tabsCreateTheRunAndHandItToTheLiveActivityButtons() async throws {
         let dependencies = AppDependencies.testing()
@@ -190,8 +190,8 @@ import Testing
         #expect(await dependencies.run.service.recoveryOffer() == nil)
     }
 
-    /// Deux retours rapprochés ne relisent les onglets qu'une fois ; une donnée changée hors des écrans fait relire au retour
-    /// suivant, et le passage de minuit aussi.
+    /// Two close returns reload the tabs only once; data changed outside the screens makes the next return reload, and
+    /// so does the passing of midnight.
     @Test func closeActivationsReloadTheTabsOnceAndMidnightStillReloads() async throws {
         let dependencies = AppDependencies.testing()
         try await dependencies.profiles.save(Self.completedProfile())
@@ -206,7 +206,7 @@ import Testing
         model.noteDataChange()
         await model.becameActive(at: noon.addingTimeInterval(180))
         #expect(model.activationReloads == 2)
-        // 23 h 57 relit (dernière relecture trop vieille) ; 0 h 01, quatre minutes plus tard, relit parce que le jour a changé.
+        // 23:57 reloads (last reload too old); 00:01, four minutes later, reloads because the day changed.
         let lateEvening = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 27, hour: 23, minute: 57)))
         await model.becameActive(at: lateEvening)
         #expect(model.activationReloads == 3)

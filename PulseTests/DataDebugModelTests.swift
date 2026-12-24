@@ -63,7 +63,7 @@ import Testing
     }
 }
 
-/// Inspecteur dont le premier comptage réussit et tous les suivants échouent : le recomptage après effacement échoue.
+/// Inspector whose first count succeeds and all the following ones fail: the recount after erasing fails.
 private actor RecountFailingInspector: StoreInspector {
     struct RecountFailure: Error {}
 

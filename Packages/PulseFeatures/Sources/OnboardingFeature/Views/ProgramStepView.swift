@@ -3,9 +3,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran « Ton programme » : le modèle recommandé en grand, avec sa semaine ; les autres en lignes, rangés selon qu'ils
-/// tiennent ou non dans les séances par semaine demandées ; puis « Je construis le mien ». Chaque modèle annonce la semaine
-/// que son adoption donnera, pas celle de sa fiche.
+/// « Ton programme » screen: the recommended template large, with its week; the others in rows, sorted by whether they fit
+/// in the requested sessions per week; then « Je construis le mien ». Each template announces the week its adoption will
+/// give, not that of its detail screen.
 struct ProgramStepView: View {
     @Bindable var model: OnboardingModel
 
@@ -30,7 +30,7 @@ struct ProgramStepView: View {
         }
     }
 
-    /// Un groupe de modèles en lignes, sous son titre ; rien quand il est vide.
+    /// A group of templates in rows, under its title; nothing when it is empty.
     @ViewBuilder
     private func group(_ title: String, _ list: [ProgramChoice]) -> some View {
         if !list.isEmpty {
@@ -69,7 +69,7 @@ struct ProgramStepView: View {
         PulseHaptics.selection()
     }
 
-    /// « Adopter Full Body », ou « Continuer sans programme » pour « Je construis le mien ».
+    /// « Adopter Full Body », or « Continuer sans programme » for « Je construis le mien ».
     private func buttonTitle(_ choices: ProgramChoices) -> String {
         let all = [choices.recommended].compactMap { $0 } + choices.fitting + choices.larger
         guard !model.choseCustomProgram, let selected = all.first(where: { $0.id == model.selectedTemplateID }) else {
@@ -79,9 +79,9 @@ struct ProgramStepView: View {
     }
 }
 
-/// La carte du modèle recommandé : nom, badge, la semaine que l'adoption donnera (en mots puis jour par jour) et, quand le
-/// modèle est raccourci aux séances demandées, ce qui reste de côté. La phrase de sa fiche n'est montrée que pour un modèle
-/// entier : raccourci, elle annoncerait des séances que la semaine n'a pas.
+/// The card of the recommended template: name, badge, the week adoption will give (in words then day by day) and, when the
+/// template is shortened to the requested sessions, what is left aside. The sentence from its detail screen is shown only
+/// for a whole template: shortened, it would announce sessions the week does not have.
 struct RecommendedProgramCard: View {
     let choice: ProgramChoice
     let isSelected: Bool
@@ -123,8 +123,8 @@ struct RecommendedProgramCard: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// Le nom, le badge « Recommandé » et la coche du choix sur une ligne ; le badge passe sous le nom aux tailles
-    /// d'accessibilité.
+    /// The name, the « Recommandé » badge and the choice check on one line; the badge moves under the name at accessibility
+    /// sizes.
     @ViewBuilder
     private func header(_ palette: AccentPalette) -> some View {
         let name = Text(choice.template.name.localized)
@@ -159,8 +159,8 @@ struct RecommendedProgramCard: View {
     }
 }
 
-/// La ligne d'un autre modèle : son nom, sa semaine en mots, la même semaine en sept petites cases et la coche du choix. Aux
-/// tailles d'accessibilité les cases passent sous le texte.
+/// The row of another template: its name, its week in words, the same week in seven small boxes and the choice check. At
+/// accessibility sizes the boxes move under the text.
 struct ProgramChoiceRow: View {
     let choice: ProgramChoice
     let isSelected: Bool
@@ -204,7 +204,7 @@ struct ProgramChoiceRow: View {
     }
 }
 
-/// La semaine d'une ligne, en sept petites cases : les mêmes pictogrammes que la légende, un repos en pointillés.
+/// A row's week, in seven small boxes: the same pictograms as the legend, a rest dashed.
 struct MiniWeekRow: View {
     let days: [WeekPreviewDay]
 
@@ -217,9 +217,8 @@ struct MiniWeekRow: View {
         .accessibilityHidden(true)
     }
 
-    /// Une case de 15 pt, à taille fixe : sept cases qui suivraient Dynamic Type déborderaient de la ligne, et la ligne lit
-    /// déjà la semaine en mots. D'où un pictogramme de 8 pt et un rayon de 4, sous l'échelle des rayons (`radiusMicro` ferait
-    /// de la case un rond).
+    /// A 15 pt box, fixed size: seven boxes following Dynamic Type would overflow the row, and the row already reads the week
+    /// in words. Hence an 8 pt pictogram and a radius of 4, below the radius scale (`radiusMicro` would make the box a circle).
     @ViewBuilder
     private func cell(_ kind: WeekPreviewDay.Kind) -> some View {
         let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
@@ -237,8 +236,8 @@ struct MiniWeekRow: View {
     }
 }
 
-/// Les sept jours L à D : la couleur ne porte pas seule le type de jour. Un pictogramme (haltère, coureur) marque une séance, et
-/// un repos est tracé en pointillés.
+/// The seven days M to S: color alone does not carry the day type. A pictogram (dumbbell, runner) marks a session, and a
+/// rest is drawn dashed.
 struct WeekPreviewRow: View {
     let days: [WeekPreviewDay]
     @Environment(\.pulseTheme) private var theme
@@ -290,10 +289,10 @@ struct WeekPreviewRow: View {
     }
 }
 
-/// La légende des aperçus de semaine : un pictogramme par type de jour, avec son nom. Les cartes la lisent déjà jour par jour à
-/// VoiceOver, la légende est donc masquée.
+/// The legend of the week previews: one pictogram per day type, with its name. The cards already read it day by day to
+/// VoiceOver, so the legend is hidden.
 struct WeekPreviewLegend: View {
-    /// La case du repos grandit avec le texte de la légende, comme les pictogrammes voisins.
+    /// The rest box grows with the legend text, like the neighboring pictograms.
     @ScaledMetric(relativeTo: .footnote) private var restMarkSize: CGFloat = 14
 
     var body: some View {
@@ -316,7 +315,7 @@ struct WeekPreviewLegend: View {
             if let image = WeekPreviewDay.Kind.run.systemImage { Image(systemName: image) }
         }
         item(WeekPreviewDay.Kind.rest.localizedName.capitalized) {
-            // Un rayon de 3, sous l'échelle des rayons : la case de 14 pt reste un carré, comme les cases des semaines.
+            // A radius of 3, below the radius scale: the 14 pt box stays a square, like the week boxes.
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .strokeBorder(PulsePalette.muted.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 .frame(width: restMarkSize, height: restMarkSize)
@@ -336,7 +335,7 @@ struct WeekPreviewLegend: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .program))
 }
 
-#Preview("Programme, accessibilité XL") {
+#Preview("Program, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .program))
         .dynamicTypeSize(.accessibility3)
 }

@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V15 avec un profil d'avant l'objectif de poids : à l'ouverture en V16, le profil reste, se relit sans objectif,
-/// puis accepte un poids visé.
+/// A V15 store with a profile from before the weight goal: on opening in V16, the profile stays, reads back with no goal,
+/// then accepts a target weight.
 @Test func v15StoreOpensAsV16WithoutATargetWeight() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -40,7 +40,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

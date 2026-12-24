@@ -4,7 +4,7 @@ import PulseServices
 @testable import RunFeature
 import Synchronization
 
-/// Calendrier grégorien Europe/Paris en français, et dates locales de Paris.
+/// Gregorian Europe/Paris calendar in French, and local Paris dates.
 enum RunTestClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -14,7 +14,7 @@ enum RunTestClock {
         return calendar
     }()
 
-    /// `"2026-11-24T07:00"` lu en heure de Paris.
+    /// `"2026-11-24T07:00"` read in Paris time.
     static func date(_ text: String) -> Date {
         let formatter = DateFormatter()
         formatter.calendar = calendar
@@ -26,7 +26,7 @@ enum RunTestClock {
     }
 }
 
-/// Une horloge que le test avance.
+/// A clock the test advances.
 final class RunMutableClock: Sendable {
     private let value: Mutex<Date>
 
@@ -41,7 +41,7 @@ final class RunMutableClock: Sendable {
     }
 }
 
-/// Un vrai `RunSessionService` sur les doublures du domaine et des dépôts en mémoire, et le coordinateur construit dessus.
+/// A real `RunSessionService` on the domain fakes and in-memory repositories, and the coordinator built on it.
 @MainActor
 struct RunFeatureFixture {
     nonisolated static let start = RunTestClock.date("2026-11-24T07:00")
@@ -55,7 +55,7 @@ struct RunFeatureFixture {
     let preferences = InMemoryRunPreferencesStore()
     let service: RunSessionService
     let strengthActive: Bool
-    /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
+    /// The photo service, on an in-memory repository; the environment only gets it with `withPhotos`.
     let photos: SessionPhotoService
     let withPhotos: Bool
 
@@ -89,7 +89,7 @@ struct RunFeatureFixture {
         RunCoordinator(environment: environment)
     }
 
-    /// Un brouillon de course laissé par un processus précédent : quelques points au nord du départ.
+    /// A run draft left by a previous process: a few points north of the start.
     static func interruptedDraft() -> RunDraft {
         let points = (0..<60).map { second in
             RunTrackPoint(timestamp: start.addingTimeInterval(Double(second)), latitude: 48.8566 + Double(second) * 3 / 111_320,

@@ -104,8 +104,8 @@ private struct EraseFixture {
 }
 // swiftlint:enable force_unwrapping
 
-/// Le miroir CloudKit n'exporte que ce qui passe par l'historique persistant : chaque enregistrement
-/// synchronisé effacé doit y laisser une suppression (spec M2 §7.2, suppression enregistrement par enregistrement).
+/// The CloudKit mirror only exports what goes through the persistent history: each erased synced
+/// record must leave a deletion there (spec M2 §7.2, record-by-record deletion).
 @Test func eraseRecordsADeleteInHistoryForEverySyncedRecord() async throws {
     let fixture = try EraseFixture()
     try await SampleDataSeeder(container: fixture.box.container, calendar: Fixed.calendar).seed(now: Fixed.t0)
@@ -119,7 +119,7 @@ private struct EraseFixture {
         guard case .delete(let deletion) = change else { return nil }
         return deletion.changedPersistentIdentifier.entityName
     }
-    #expect(syncedCount == 34, "jeu d'exemple : 34 enregistrements synchronisés sur les 17 tables")
+    #expect(syncedCount == 34, "sample set: 34 synced records across the 17 tables")
     #expect(deletes.filter { syncedEntities.contains($0) }.count == syncedCount)
 }
 
@@ -168,7 +168,7 @@ private struct EraseFixture {
     #expect(try ModelContext(container).fetchCount(FetchDescriptor<StoredSessionPhoto>()) == 0)
 }
 
-/// Les photos de corps vivent hors du magasin : l'effacement total doit les vider elles aussi, même si Santé échoue.
+/// Body photos live outside the store: the full erase must empty them too, even if Apple Health fails.
 @Test func eraserDeletesBodyPhotos() async throws {
     let fixture = try EraseFixture()
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent("pulse-body-\(UUID().uuidString)", isDirectory: true)
@@ -184,7 +184,7 @@ private struct EraseFixture {
     #expect(!FileManager.default.fileExists(atPath: directory.path))
 }
 
-/// Une archive d'export des photos de corps restée dans son dossier temporaire ne survit pas à l'effacement total.
+/// A body photo export archive left in its temporary folder does not survive the full erase.
 @Test func eraserRemovesTheBodyPhotoExportDirectory() async throws {
     let fixture = try EraseFixture()
     let export = FileManager.default.temporaryDirectory.appendingPathComponent("pulse-body-export-\(UUID().uuidString)",
@@ -198,7 +198,7 @@ private struct EraseFixture {
     #expect(!FileManager.default.fileExists(atPath: export.path))
 }
 
-/// Le fichier GPX d'une course à partager (son tracé) ne survit pas à l'effacement total.
+/// The GPX file of a run to share (its track) does not survive the full erase.
 @Test func eraserRemovesTheRunGPXDirectory() async throws {
     let fixture = try EraseFixture()
     let gpx = FileManager.default.temporaryDirectory.appendingPathComponent("pulse-gpx-\(UUID().uuidString)", isDirectory: true)

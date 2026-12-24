@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Génère les sons de la séance de Pulse (#186) dans Pulse/Sounds, à la racine du paquet de l'app :
+"""Generates the sounds of Pulse's session (#186) in Pulse/Sounds, at the root of the app bundle:
 
-- pulse-rest-end.caf : deux notes de cloche montantes (la5 puis mi6), 1,4 s. L'écran de séance le joue à la fin du repos, et la
-  notification de fin de repos le reprend (`UNNotificationSound(named:)`, fichier de moins de 30 s dans le paquet de l'app).
-- pulse-rest-tick.caf : un tic bref (70 ms), pour chacune des trois dernières secondes avec « Bips 3-2-1 ».
-- pulse-record.caf : trois notes de cloche qui montent vite (do6, mi6, sol6) et un do7 qui scintille, 0,9 s. L'écran de séance
-  le joue à la validation d'une série qui bat un record (« Son des records »).
+- pulse-rest-end.caf: two rising bell notes (A5 then E6), 1.4 s. The session screen plays it at the end of the rest, and
+  the end-of-rest notification reuses it (`UNNotificationSound(named:)`, a file under 30 s in the app bundle).
+- pulse-rest-tick.caf: a brief tick (70 ms), for each of the last three seconds with « Bips 3-2-1 ».
+- pulse-record.caf: three bell notes rising quickly (C6, E6, G6) and a shimmering C7, 0.9 s. The session screen plays
+  it when a set that beats a record is validated (« Son des records »).
 
-Synthèse additive sans dépendance (bibliothèque standard), PCM 16 bits mono à 44,1 kHz, puis `afconvert -f caff -d LEI16`
-(macOS). Le résultat est déterministe : relancer le script redonne les mêmes fichiers.
+Additive synthesis with no dependency (standard library), 16-bit mono PCM at 44.1 kHz, then
+`afconvert -f caff -d LEI16` (macOS). The result is deterministic: running the script again gives the same files.
 
-Usage : scripts/generate-rest-sounds.py
+Usage: scripts/generate-rest-sounds.py
 """
 import math
 import os
@@ -24,12 +24,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT = os.path.join(ROOT, "Pulse", "Sounds")
 RATE = 44_100
 
-# Les partiels d'une petite cloche douce : (rapport à la fondamentale, amplitude, constante d'amortissement relative).
+# The partials of a small soft bell: (ratio to the fundamental, amplitude, relative damping constant).
 BELL_PARTIALS = ((1.0, 1.0, 1.0), (2.0, 0.32, 0.55), (3.0, 0.12, 0.4), (4.17, 0.05, 0.3))
 
 
 def bell(frequency, start, decay, duration, samples):
-    """Ajoute à `samples` une note de cloche qui commence à `start` secondes et s'éteint avec la constante `decay`."""
+    """Adds to `samples` a bell note that starts at `start` seconds and dies away with the `decay` constant."""
     first = int(start * RATE)
     attack = int(0.004 * RATE)
     for index in range(int(duration * RATE)):
@@ -45,7 +45,7 @@ def bell(frequency, start, decay, duration, samples):
 
 
 def tick(samples):
-    """Un tic court et net, aigu mais sans dureté : une sinusoïde très amortie et son octave."""
+    """A short, clean tick, high but not harsh: a heavily damped sine wave and its octave."""
     attack = int(0.002 * RATE)
     for index in range(len(samples)):
         time = index / RATE
@@ -54,7 +54,7 @@ def tick(samples):
 
 
 def finish(samples, peak_db, fade_out):
-    """Normalise au niveau de crête voulu (en dBFS) et ferme les dernières `fade_out` secondes en fondu, sans clic."""
+    """Normalizes to the wanted peak level (in dBFS) and fades out the last `fade_out` seconds, without a click."""
     peak = max(abs(value) for value in samples) or 1.0
     gain = 10 ** (peak_db / 20) / peak
     fade = int(fade_out * RATE)
@@ -75,15 +75,15 @@ def write(name, samples):
             file.writeframes(frames)
         target = os.path.join(OUTPUT, name + ".caf")
         subprocess.run(["afconvert", "-f", "caff", "-d", "LEI16", source, target], check=True)
-    print(f"{os.path.relpath(target, ROOT)} : {len(samples) / RATE:.2f} s")
+    print(f"{os.path.relpath(target, ROOT)}: {len(samples) / RATE:.2f} s")
 
 
 def main():
     if sys.platform != "darwin":
-        sys.exit("afconvert n'existe que sur macOS.")
+        sys.exit("afconvert only exists on macOS.")
     end = [0.0] * int(1.4 * RATE)
-    bell(880.0, 0.0, 0.32, 1.4, end)  # la5, jusqu'au fondu final : pas de coupure audible
-    bell(1_318.51, 0.16, 0.45, 1.24, end)  # mi6, une quinte au-dessus
+    bell(880.0, 0.0, 0.32, 1.4, end)  # A5, up to the final fade: no audible cut
+    bell(1_318.51, 0.16, 0.45, 1.24, end)  # E6, a fifth above
     write("pulse-rest-end", finish(end, peak_db=-3, fade_out=0.08))
 
     beep = [0.0] * int(0.07 * RATE)
@@ -91,10 +91,10 @@ def main():
     write("pulse-rest-tick", finish(beep, peak_db=-6, fade_out=0.01))
 
     record = [0.0] * int(0.9 * RATE)
-    bell(1_046.50, 0.0, 0.14, 0.9, record)  # do6
-    bell(1_318.51, 0.07, 0.14, 0.83, record)  # mi6
-    bell(1_567.98, 0.14, 0.22, 0.76, record)  # sol6, tenu un peu plus
-    bell(2_093.00, 0.21, 0.30, 0.69, record)  # do7 : l'accord se pose
+    bell(1_046.50, 0.0, 0.14, 0.9, record)  # C6
+    bell(1_318.51, 0.07, 0.14, 0.83, record)  # E6
+    bell(1_567.98, 0.14, 0.22, 0.76, record)  # G6, held a little longer
+    bell(2_093.00, 0.21, 0.30, 0.69, record)  # C7: the chord settles
     write("pulse-record", finish(record, peak_db=-4, fade_out=0.08))
 
 

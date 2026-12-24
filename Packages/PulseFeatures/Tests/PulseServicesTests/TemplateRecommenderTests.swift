@@ -6,15 +6,15 @@ import Testing
 struct TemplateRecommenderTests {
     private let templates = ContentLibrary.bundled.programTemplates
 
-    /// Le modèle est choisi pour les séances de musculation que le curseur laisse, pas pour le total de la semaine.
+    /// The template is chosen for the strength sessions the cursor leaves, not for the week's total.
     @Test func recommendations() {
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 3, templates: templates) == "ppl-3")
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 6, templates: templates) == "ppl-6")
         #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 3, templates: templates) == "full-body")
         #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 4, templates: templates) == "full-body",
-                "4 séances au milieu du curseur : 2 de musculation, plus près de Full Body que de Haut / Bas")
+                "4 sessions at the middle of the slider: 2 strength sessions, closer to Full Body than to Upper / Lower")
         #expect(TemplateRecommender.recommendedID(focus: 0.35, daysPerWeek: 6, templates: templates) == "upper-lower",
-                "6 séances côté force : 4 de musculation")
+                "6 sessions on the strength side: 4 strength sessions")
         #expect(TemplateRecommender.recommendedID(focus: 0.9, daysPerWeek: 3, templates: templates) == "runner-strength")
     }
 
@@ -27,7 +27,7 @@ struct TemplateRecommenderTests {
         for focus in stride(from: 0.0, through: 1.0, by: 0.05) {
             for days in 2...7 {
                 #expect(TemplateRecommender.recommendedID(focus: focus, daysPerWeek: days, templates: templates) != "hyrox",
-                        "focus \(focus), \(days) séances")
+                        "focus \(focus), \(days) sessions")
             }
         }
     }
@@ -45,12 +45,12 @@ struct TemplateRecommenderTests {
 
     @Test func closestStrengthDayCountWins() {
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 5, templates: templates) == "ppl-3",
-                "4 séances de musculation : plus près de 3 que de 6")
+                "4 strength sessions: closer to 3 than to 6")
         #expect(TemplateRecommender.recommendedID(focus: 0, daysPerWeek: 5, templates: templates) == "ppl-6")
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 2, templates: templates) == "ppl-3")
     }
 
-    /// À distance égale, le premier modèle du focus dans l'ordre de la bibliothèque l'emporte.
+    /// At equal distance, the first template of the focus in library order wins.
     @Test func aTieKeepsTheLibraryOrder() {
         func template(_ id: String, strengthDays: Int) -> ProgramTemplate {
             let days = (0..<strengthDays).map { TemplateDay(id: "d\($0)", name: LocalizedText(fr: "J\($0)"), kind: .strength) }
@@ -60,7 +60,7 @@ struct TemplateRecommenderTests {
                                    suggestedWeek: days.map(\.id) + [String?](repeating: nil, count: 7 - strengthDays))
         }
         let pair = [template("two", strengthDays: 2), template("four", strengthDays: 4)]
-        #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 6, templates: pair) == "two", "3 de musculation")
+        #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 6, templates: pair) == "two", "3 strength sessions")
         #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 6, templates: pair.reversed()) == "four")
     }
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Un exercice du contenu embarqué (spec M2 §4.1). Reste dans le bundle, jamais copié dans SwiftData.
+/// An exercise of the bundled content (spec M2 §4.1). It stays in the bundle, never copied into SwiftData.
 public struct Exercise: Sendable, Equatable, Codable, Identifiable {
     public var id: String
     public var name: LocalizedText
@@ -17,16 +17,15 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
     public var cues: LocalizedList
     public var mistakes: LocalizedList
     public var alternatives: [String]
-    /// Zones douloureuses pour lesquelles l'exercice est déconseillé ; vide quand le catalogue ne le précise pas.
+    /// Painful areas for which the exercise is not recommended; empty when the catalog does not say.
     public var riskAreas: [PainArea]
-    /// Exercice chronométré (gainage, planche) : la série se note en secondes, pas en répétitions.
+    /// Timed exercise (plank, core hold): the set is logged in seconds, not reps.
     public var tracksDuration: Bool
-    /// Un exercice retiré n'est plus proposé mais reste résoluble par les anciennes séries.
+    /// A retired exercise is no longer offered but can still be resolved by old sets.
     public var retired: Bool
-    /// L'identifiant de son illustration dans `exercise-illustrations.json` (#183) ; `nil` quand il n'en a pas encore.
+    /// The identifier of its illustration in `exercise-illustrations.json` (#183); `nil` when it has none yet.
     public var illustration: String?
-    /// Les prises et variantes qui changent ce que l'exercice fait travailler (prise serrée, buste penché…) ; vide quand le
-    /// catalogue n'en donne pas.
+    /// The grips and variants that change what the exercise works (close grip, leaning torso…); empty when the catalog gives none.
     public var variants: [ExerciseVariant]
 
     public init(id: String, name: LocalizedText, primaryMuscles: [Muscle], secondaryMuscles: [Muscle],
@@ -82,12 +81,12 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
-/// Une prise ou une variante d'un exercice et ce qu'elle change : « Prise serrée — les triceps prennent le relais ».
+/// A grip or a variant of an exercise and what it changes: « Prise serrée — les triceps prennent le relais ».
 public struct ExerciseVariant: Sendable, Equatable, Codable {
     public var name: LocalizedText
-    /// Ce qui change par rapport à la version de référence, en une phrase.
+    /// What changes compared to the reference version, in one sentence.
     public var effect: LocalizedText
-    /// Les muscles que la variante met davantage au travail ; vide quand elle change la difficulté plutôt que la cible.
+    /// The muscles the variant works more; empty when it changes the difficulty rather than the target.
     public var emphasis: [Muscle]
 
     public init(name: LocalizedText, effect: LocalizedText, emphasis: [Muscle] = []) {
@@ -104,7 +103,7 @@ public struct ExerciseVariant: Sendable, Equatable, Codable {
     }
 }
 
-/// Le fichier `exercises.json` entier.
+/// The whole `exercises.json` file.
 public struct ExerciseCatalog: Sendable, Equatable, Codable {
     public var schemaVersion: Int
     public var contentVersion: String

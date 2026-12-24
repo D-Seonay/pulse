@@ -6,8 +6,8 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// Les photos de la séance live et du récap : le même identifiant que la séance enregistrée, un seul modèle, et rien pour une
-/// séance saisie après coup.
+/// The photos of the live session and of the recap: the same identifier as the saved session, a single model, and nothing
+/// for a session entered after the fact.
 @MainActor
 struct LiveSessionPhotosTests {
     @Test func livePhotosUseTheLiveSessionID() async throws {
@@ -43,7 +43,7 @@ struct LiveSessionPhotosTests {
         #expect(recap.photos === live.photos)
     }
 
-    /// Abandonnée sans série validée, la séance n'est pas enregistrée : son modèle de photos s'arrête et ne garde rien.
+    /// Abandoned with no validated set, the session is not saved: its photo model stops and keeps nothing.
     @Test func abandoningAnUnsavedSessionDiscardsItsPhotos() async throws {
         let fixture = LiveFixture(withPhotos: true)
         let live = try await fixture.startedModel(LiveFixture.plankLaunch)
@@ -56,7 +56,7 @@ struct LiveSessionPhotosTests {
         #expect(try await fixture.photos.photos(for: live.session.id).isEmpty)
     }
 
-    /// Abandonnée avec des séries validées, la séance est enregistrée et garde ses photos.
+    /// Abandoned with validated sets, the session is saved and keeps its photos.
     @Test func abandoningASavedSessionKeepsItsPhotos() async throws {
         let fixture = LiveFixture(withPhotos: true)
         let live = try await fixture.startedModel(LiveFixture.plankLaunch)
@@ -70,7 +70,7 @@ struct LiveSessionPhotosTests {
         #expect(try await fixture.photos.photos(for: live.session.id).count == 1)
     }
 
-    /// « Abandonner » du bandeau fait le même ménage.
+    /// « Abandonner » from the banner does the same cleanup.
     @Test func abandoningFromTheBannerDiscardsUnsavedPhotos() async throws {
         let fixture = LiveFixture(withPhotos: true)
         let coordinator = fixture.coordinator()
@@ -93,8 +93,8 @@ struct LiveSessionPhotosTests {
         #expect(flow.recap?.photos == nil)
     }
 
-    /// La saisie après coup n'offre pas de photos : la fabrique des séances passées ne reçoit pas le dépôt des photos, qui ne
-    /// serait donc pas nettoyé si la saisie était annulée. On les ajoute depuis le détail de la séance.
+    /// Entering after the fact offers no photos: the factory of past sessions does not receive the photo repository, which
+    /// would then not be cleaned up if the entry were canceled. They are added from the session's detail screen.
     @Test func aPastEntryOffersNoPhotos() async throws {
         let fixture = LiveFixture(withPhotos: true)
         let train = fixture.environment.train

@@ -2,7 +2,7 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Ce que le widget écrit, calculé une fois pour toutes ses tailles : la maison, l'écran verrouillé, VoiceOver.
+/// What the widget writes, computed once for all its sizes: Home Screen, Lock Screen, VoiceOver.
 public struct RecoveryWidgetContent: Sendable, Equatable {
     public static let kind = "RecoveryWidget"
 
@@ -14,18 +14,18 @@ public struct RecoveryWidgetContent: Sendable, Equatable {
         String(localized: "Ton score du matin et ta séance du jour.", bundle: .module)
     }
 
-    /// `nil` tant que le score du jour n'est pas prêt.
+    /// `nil` until today's score is ready.
     public var score: Int?
     public var category: RecoveryCategory?
-    /// Le nom de la catégorie, suivi de « · estimé » quand le score l'est ; jamais porté par la seule couleur.
+    /// The category name, followed by « · estimé » when the score is; never carried by color alone.
     public var categoryText: String
-    /// La séance du jour, en une ligne ; `nil` sans score.
+    /// Today's session, on one line; `nil` when there is no score.
     public var footer: String?
-    /// Une ligne pour le widget en ligne de l'écran verrouillé : « 58 · fatigue modérée ».
+    /// One line for the inline Lock Screen widget: « 58 · fatigue modérée ».
     public var inlineText: String
     public var accessibilityLabel: String
 
-    /// L'instantané compte pour le jour de `date` seulement : le lendemain matin, le score d'hier ne reste pas affiché.
+    /// The snapshot counts for the day of `date` only: the next morning, yesterday's score does not stay displayed.
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> RecoveryWidgetContent {
         guard let snapshot, calendar.isDate(snapshot.day, inSameDayAs: date) else { return notReady }
         let name = snapshot.category.localizedName
@@ -41,7 +41,7 @@ public struct RecoveryWidgetContent: Sendable, Equatable {
             accessibilityLabel: spoken.joined(separator: ", "))
     }
 
-    /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
+    /// An example, for the widget gallery and the placeholder before the first load.
     public static func sample(at date: Date, calendar: Calendar) -> RecoveryWidgetContent {
         let snapshot = WidgetSnapshot(day: date, score: 58, category: .moderateFatigue, isEstimated: false,
                                       sessionTitle: "Push", isLightened: true)

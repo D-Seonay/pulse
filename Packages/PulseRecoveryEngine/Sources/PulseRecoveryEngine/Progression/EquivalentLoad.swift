@@ -1,12 +1,12 @@
 import PulseDomain
 
-/// La charge équivalente au remplacement d'un exercice sans historique (spec M4 §8.3) : le 1RM estimé de l'exercice remplacé,
-/// passé d'un matériel à l'autre par un coefficient, puis ramené aux répétitions visées par Brzycki inversé. C'est une
-/// approximation, affichée comme une proposition à ajuster.
+/// The load equivalent when an exercise with no history is replaced (spec M4 §8.3): the estimated 1RM of the replaced exercise,
+/// converted from one equipment to the other by a coefficient, then brought back to the target reps by inverse Brzycki. It is an
+/// approximation, shown as a suggestion to adjust.
 public enum EquivalentLoad {
-    /// La force qu'un matériel laisse exprimer, rapportée à la barre **(choix du constructeur, approximation)**. Les haltères
-    /// et la kettlebell comptent la charge d'une seule main, comme on les note ; la machine guidée et la Smith aident un peu ;
-    /// la poulie perd par ses renvois. L'élastique et le poids du corps n'ont pas de charge comparable.
+    /// The strength an equipment lets you express, relative to the barbell **(builder's choice, approximation)**. Dumbbells
+    /// and the kettlebell count the load of one hand, as they are logged; the guided machine and the Smith machine help a bit;
+    /// the cable loses to its pulleys. Resistance band and bodyweight have no comparable load.
     private static func strength(_ equipment: Equipment) -> Double? {
         switch equipment {
         case .barbell: 1
@@ -20,16 +20,15 @@ public enum EquivalentLoad {
         }
     }
 
-    /// Le coefficient de `from` vers `to` ; `nil` quand l'un des deux n'a pas de charge comparable. Aller puis revenir donne 1.
+    /// The coefficient from `from` to `to`; `nil` when either has no comparable load. Going there and back gives 1.
     public static func coefficient(from: Equipment, to: Equipment) -> Double? {
         guard let source = strength(from), let target = strength(to) else { return nil }
         return target / source
     }
 
-    /// La charge proposée sur l'exercice de remplacement pour `targetReps` répétitions, quand on passe du matériel
-    /// `switching.from` au matériel `switching.to`, arrondie à ce qui se charge (jamais moins que la barre), ou `nil` sans 1RM,
-    /// sans répétitions ou entre matériels incomparables. Au-delà de 20 répétitions,
-    /// l'estimation s'arrête à 20 : Brzycki ne vaut plus grand-chose au-delà.
+    /// The load suggested on the replacement exercise for `targetReps` reps, when switching from equipment `switching.from` to
+    /// equipment `switching.to`, rounded to what can be loaded (never less than the bar), or `nil` without 1RM, without reps
+    /// or between incomparable equipment. Beyond 20 reps, the estimate stops at 20: Brzycki is not worth much beyond that.
     public static func estimate(oneRepMaxKg: Double, switching: (from: Equipment, to: Equipment), targetReps: Int,
                                 rounding: WeightRounding, incrementKg: Double) -> Double? {
         guard oneRepMaxKg > 0, targetReps > 0,

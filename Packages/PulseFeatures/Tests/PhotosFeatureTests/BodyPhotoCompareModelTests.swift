@@ -67,7 +67,7 @@ struct BodyPhotoCompareModelTests {
         model.pose = .back
         #expect(model.before?.id == backBefore.id)
         #expect(model.after?.id == backAfter.id)
-        // Une pose sans deux dates n'est pas retenue.
+        // A pose without two dates is not kept.
         model.pose = .side
         #expect(model.pose == .back)
     }

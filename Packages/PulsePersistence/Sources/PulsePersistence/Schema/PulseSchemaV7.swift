@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Septième version (phases de sommeil) : `StoredRecoveryReading`, local, gagne les minutes de léger, de paradoxal, d'endormi
-/// sans phase et d'éveil, optionnelles (migration légère). Aucun modèle synchronisé ne change : les phases ne vont pas sur iCloud.
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Seventh version (sleep stages): `StoredRecoveryReading`, local, gains the minutes of light sleep, REM, asleep
+/// with no stage and awake, optional (lightweight migration). No synced model changes: stages do not go to iCloud.
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV7: VersionedSchema {
     public static let versionIdentifier = Schema.Version(7, 0, 0)
 
-    /// Les 17 modèles synchronisés, figés en V8 : `StoredProfile`, qui gagne les réglages de sommeil en V8, par sa copie figée ;
-    /// `StoredDailyRecovery` et `StoredCheckIn`, qui gagnent leur clé de jour en V9, par leur copie figée en V8.
+    /// The 17 synced models, frozen in V8: `StoredProfile`, which gains the sleep settings in V8, by its frozen copy;
+    /// `StoredDailyRecovery` and `StoredCheckIn`, which gain their day key in V9, by their frozen copy in V8.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV7.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self,
@@ -29,7 +29,7 @@ public enum PulseSchemaV7: VersionedSchema {
 }
 
 extension PulseSchemaV7 {
-    /// Copie figée de `StoredProfile` en V7 : ne pas modifier.
+    /// Frozen copy of `StoredProfile` in V7: do not modify.
     @Model
     public final class StoredProfile {
         public var id: UUID = UUID()

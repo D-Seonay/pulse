@@ -11,7 +11,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   overreached: "Surmenage",
 };
 
-/** Les noms des catégories dans l'app en anglais (RecoveryCategory, catalogue de chaînes de PulseDomain). */
+/** The category names in the app in English (RecoveryCategory, PulseDomain's string catalog). */
 export const CATEGORY_LABEL_EN: Record<Category, string> = {
   optimal: "Optimal",
   normal: "Normal",
@@ -26,9 +26,9 @@ export const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
 
 export const WEIGHTS = { hrv: 0.5, restingHeartRate: 0.25, sleep: 0.25 } as const;
 
-/** Part de sommeil profond supposée par le simulateur. */
+/** Share of deep sleep assumed by the simulator. */
 export const DEEP_SHARE = 0.15;
-/** Écart-type de ln(SDNN) supposé par le simulateur. */
+/** Standard deviation of ln(SDNN) assumed by the simulator. */
 export const HRV_LOG_SD = 0.12;
 
 const TARGET_SLEEP_MINUTES = 480;

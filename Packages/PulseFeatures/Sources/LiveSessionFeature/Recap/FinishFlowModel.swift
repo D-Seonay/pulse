@@ -5,9 +5,9 @@ import PulseDomain
 import PulseServices
 import SupplementsFeature
 
-/// La suite de « Terminer » et d'« Abandonner » (spec M4 §14.6, §16) : la confirmation, l'heure de fin d'une séance oubliée, puis
-/// le récap (terminer) ou l'abandon. Une séance sans série validée ne va jamais au récap : elle s'abandonne. Chaque étape est
-/// une propriété que la vue lit ; `onFinished` ferme la séance une fois enregistrée ou abandonnée.
+/// The sequel to « Terminer » and « Abandonner » (spec M4 §14.6, §16): the confirmation, the end time of a forgotten
+/// session, then the recap (finish) or the abandon. A session without a validated set never goes to the recap: it is
+/// abandoned. Each step is a property the view reads; `onFinished` closes the session once saved or abandoned.
 @MainActor
 @Observable
 public final class FinishFlowModel {
@@ -16,17 +16,17 @@ public final class FinishFlowModel {
         case abandon
     }
 
-    /// Une confirmation en attente.
+    /// A pending confirmation.
     public enum Confirmation: Sendable, Equatable {
-        /// « Il reste N séries prévues » : terminer quand même ?
+        /// « Il reste N séries prévues »: finish anyway?
         case unfinished(remaining: Int)
         case abandon
-        /// « Terminer » sans aucune série validée (issue #205) : rien à enregistrer, l'abandon est proposé à la place du récap.
+        /// « Terminer » without any validated set (issue #205): nothing to save, the abandon is offered instead of the recap.
         case nothingValidated
     }
 
-    /// La séance est restée ouverte plus de 3 h : l'heure de fin proposée, celle de la dernière série plus son repos. À la
-    /// reprise, l'autre choix est de continuer la séance plutôt que de la clore maintenant.
+    /// The session stayed open more than 3 h: the suggested end time, that of the last set plus its rest. On resume, the other
+    /// choice is to continue the session rather than close it now.
     public struct ForgottenPrompt: Sendable, Equatable {
         public var intent: Intent
         public var suggestedEnd: Date
@@ -40,18 +40,18 @@ public final class FinishFlowModel {
 
     @ObservationIgnored private let live: LiveSessionModel
     @ObservationIgnored private var isProceeding = false
-    /// « Continuer la séance » à la reprise : la dernière action de la séance et l'heure de la réponse. Tant que la séance n'a
-    /// pas bougé, la question n'est pas reposée, sauf si plus de 3 h passent encore sans action après la réponse : c'est un
-    /// nouvel oubli.
+    /// « Continuer la séance » on resume: the last action of the session and the time of the answer. As long as the session
+    /// has not moved, the question is not asked again, unless more than 3 h pass without action after the answer: that is a
+    /// new oversight.
     @ObservationIgnored private var continued: (lastActionAt: Date, answeredAt: Date)?
     @ObservationIgnored private let onFinished: @MainActor () -> Void
     @ObservationIgnored private let onMinimize: (@MainActor () -> Void)?
     @ObservationIgnored private let onReviewWanted: (@MainActor () -> Void)?
 
-    /// `onMinimize` ferme l'écran sans finir la séance (`LiveSessionCoordinator.minimize`) ; `nil` sans bandeau pour la
-    /// reprendre, comme une saisie après coup.
-    /// `onReviewWanted` est appelé avant `onFinished` quand le récap enregistré veut une demande de note : l'écran qui reste
-    /// affiché la fait une fois le plein écran fermé.
+    /// `onMinimize` closes the screen without finishing the session (`LiveSessionCoordinator.minimize`); `nil` without a
+    /// banner to resume it, like an after-the-fact entry.
+    /// `onReviewWanted` is called before `onFinished` when the saved recap wants a rating request: the screen that stays
+    /// shown makes it once the full screen is closed.
     public init(live: LiveSessionModel, onFinished: @escaping @MainActor () -> Void,
                 onMinimize: (@MainActor () -> Void)? = nil, onReviewWanted: (@MainActor () -> Void)? = nil) {
         self.live = live
@@ -62,13 +62,13 @@ public final class FinishFlowModel {
 
     var calendar: Calendar { live.environment.calendar }
 
-    /// Vrai quand l'écran peut se réduire : la séance continue et son bandeau « Reprendre » la rouvre.
+    /// True when the screen can be minimized: the session goes on and its « Reprendre » banner reopens it.
     public var canMinimize: Bool { onMinimize != nil }
 
-    // MARK: Gestes de l'écran
+    // MARK: Screen gestures
 
-    /// « Terminer » : une confirmation s'il reste des séries de travail prévues non validées, sinon la suite. Sans aucune série
-    /// validée, il n'y a rien à enregistrer : l'abandon est proposé à la place du récap (issue #205).
+    /// « Terminer »: a confirmation if planned work sets remain unvalidated, otherwise the sequel. Without any validated set,
+    /// there is nothing to save: the abandon is offered instead of the recap (issue #205).
     public func finishTapped() async {
         guard isIdle else { return }
         guard live.session.hasValidatedSet else {
@@ -85,19 +85,19 @@ public final class FinishFlowModel {
         }
     }
 
-    /// « Abandonner » : toujours une confirmation.
+    /// « Abandonner »: always a confirmation.
     public func abandonTapped() {
         guard isIdle else { return }
         confirmation = .abandon
     }
 
-    /// La confirmation se ferme sans choix (le système peut la fermer sans passer par un bouton) : la séance reste telle quelle.
+    /// The confirmation closes without a choice (the system can close it without a button): the session stays as it is.
     public func cancelConfirmation() {
         confirmation = nil
     }
 
-    /// Le oui de la confirmation en attente. L'état est lu et effacé tout de suite : la fermeture de la fenêtre qui suit ne le
-    /// retrouve plus. La tâche rendue est la suite, que les tests attendent.
+    /// The yes of the pending confirmation. The state is read and cleared right away: the window close that follows does not
+    /// find it anymore. The returned task is the sequel, which the tests await.
     @discardableResult
     public func confirm() -> Task<Void, Never>? {
         guard let pending = confirmation, !isProceeding else { return nil }
@@ -106,28 +106,28 @@ public final class FinishFlowModel {
         return run { await $0.start(intent) }
     }
 
-    /// La séance oubliée vient d'être rouverte (spec M4 §16) : l'alerte propose de la terminer à `suggestedEnd`, ce qui mène au
-    /// récap, ou de continuer, ce que fait aussi sa fermeture sans bouton (`cancelForgotten()`). Déjà affichée, ou écartée
-    /// depuis moins de 3 h sans action, elle n'est pas reposée.
+    /// The forgotten session was just reopened (spec M4 §16): the alert offers to finish it at `suggestedEnd`, which leads to
+    /// the recap, or to continue, which closing it without a button also does (`cancelForgotten()`). Already shown, or
+    /// dismissed less than 3 h ago without action, it is not shown again.
     public func offerToClose(at suggestedEnd: Date) {
         guard isIdle, !isStillContinued else { return }
         forgotten = ForgottenPrompt(intent: .finish, suggestedEnd: suggestedEnd, isOnResume: true)
     }
 
-    /// Vrai quand terminer la séance oubliée l'abandonne : sans série validée, rien ne s'enregistre, et le bouton de l'alerte
-    /// dit « Abandonner » au lieu de « Terminer à… ».
+    /// True when finishing the forgotten session abandons it: without a validated set, nothing is saved, and the alert button
+    /// says « Abandonner » instead of « Terminer à… ».
     public var closingForgottenAbandons: Bool {
         !live.session.hasValidatedSet
     }
 
-    /// Vrai quand « Continuer la séance » vaut encore : la séance n'a pas bougé depuis, et la réponse a moins de 3 h.
+    /// True when « Continuer la séance » still holds: the session has not moved since, and the answer is less than 3 h old.
     private var isStillContinued: Bool {
         guard let continued, live.session.lastActionAt == continued.lastActionAt else { return false }
         return live.environment.now().timeIntervalSince(continued.answeredAt) <= ActiveSessionService.forgottenAfter
     }
 
-    /// Le choix de l'alerte de la séance oubliée : l'heure proposée (le choix par défaut) ou celle de maintenant. Même règle que
-    /// `confirm()` : le choix est pris avant la fermeture de l'alerte.
+    /// The choice of the forgotten session alert: the suggested time (the default choice) or the current time. Same rule as
+    /// `confirm()`: the choice is taken before the alert closes.
     @discardableResult
     public func chooseEnd(usingSuggestion: Bool) -> Task<Void, Never>? {
         guard let prompt = forgotten, !isProceeding else { return nil }
@@ -136,30 +136,30 @@ public final class FinishFlowModel {
         return run { await $0.complete(prompt.intent, endedAt: endedAt) }
     }
 
-    /// L'alerte de la séance oubliée se ferme sans bouton, ou « Continuer la séance » à la reprise : la séance reste ouverte,
-    /// rien n'est enregistré ni abandonné. C'est le choix sûr, car ni l'heure proposée ni celle de maintenant n'ont été
-    /// voulues ; « Terminer » rouvre l'alerte.
+    /// The forgotten session alert closes without a button, or « Continuer la séance » on resume: the session stays open,
+    /// nothing is saved or abandoned. This is the safe choice, since neither the suggested time nor the current time was
+    /// wanted; « Terminer » reopens the alert.
     public func cancelForgotten() {
         if forgotten?.isOnResume == true { continued = (live.session.lastActionAt, live.environment.now()) }
         forgotten = nil
     }
 
-    /// Le chevron de l'en-tête : l'écran se ferme, la séance continue et son bandeau « Reprendre » apparaît. Sans effet pendant
-    /// une étape de la suite (confirmation, alerte, récap).
+    /// The header chevron: the screen closes, the session goes on and its « Reprendre » banner appears. No effect during a
+    /// step of the sequel (confirmation, alert, recap).
     public func minimize() {
         guard isIdle, let onMinimize else { return }
         onMinimize()
     }
 
-    /// « Enregistrer » ou « Enregistrer sans évaluer l'effort » du récap, une fois la séance écrite.
+    /// « Enregistrer » or « Enregistrer sans évaluer l'effort » of the recap, once the session is written.
     public func recapSaved() {
         if recap?.shouldRequestReview == true { onReviewWanted?() }
         recap = nil
         onFinished()
     }
 
-    /// « Revenir à la séance » du récap : rien n'est encore écrit, la séance reprend telle quelle et « Terminer » ouvrira un
-    /// récap neuf. Sans effet pendant un enregistrement.
+    /// « Revenir à la séance » of the recap: nothing is written yet, the session resumes as is and « Terminer » will open a
+    /// new recap. No effect during a save.
     public func resumeFromRecap() {
         guard let recap, !recap.isSaving else { return }
         self.recap = nil
@@ -169,14 +169,14 @@ public final class FinishFlowModel {
         errorMessage = nil
     }
 
-    // MARK: Suite
+    // MARK: Sequel
 
-    /// Aucune étape en cours : ni confirmation, ni alerte, ni récap, ni suite qui s'exécute.
+    /// No step in progress: no confirmation, no alert, no recap, no sequel running.
     private var isIdle: Bool {
         !isProceeding && confirmation == nil && forgotten == nil && recap == nil
     }
 
-    /// Lance la suite, qui tient `isProceeding` du geste jusqu'à son terme : un second « Terminer » ou « Abandonner » attend.
+    /// Starts the sequel, which holds `isProceeding` from the gesture to its end: a second « Terminer » or « Abandonner » waits.
     private func run(_ work: @escaping @MainActor (FinishFlowModel) async -> Void) -> Task<Void, Never> {
         isProceeding = true
         return Task { [self] in
@@ -185,8 +185,7 @@ public final class FinishFlowModel {
         }
     }
 
-    /// L'heure de fin : celle que propose le service pour une séance oubliée, celle saisie pour une séance passée, sinon
-    /// maintenant.
+    /// The end time: the one the service suggests for a forgotten session, the one entered for a past session, otherwise now.
     private func start(_ intent: Intent) async {
         errorMessage = nil
         if let suggested = await live.environment.service.suggestedEnd() {
@@ -196,14 +195,14 @@ public final class FinishFlowModel {
         }
     }
 
-    /// Sans série validée, terminer revient à abandonner : une séance oubliée et vide, close à l'heure proposée, n'ouvre pas de
-    /// récap et n'écrit rien.
+    /// Without a validated set, finishing amounts to abandoning: a forgotten, empty session, closed at the suggested time,
+    /// does not open a recap and writes nothing.
     private func complete(_ intent: Intent, endedAt: Date) async {
         switch live.session.hasValidatedSet ? intent : .abandon {
         case .finish:
-            // Les compléments de la séance ne concernent qu'une séance faite aujourd'hui, pas une saisie après coup.
+            // The session supplements only concern a session done today, not an after-the-fact entry.
             let supplements = live.session.isPastEntry ? nil : live.environment.supplements.map(SupplementsModel.init)
-            // Les photos prises pendant la séance sont dans le modèle de la séance live : le récap le reprend.
+            // The photos taken during the session are in the live session model: the recap takes them over.
             let model = RecapModel(service: live.environment.service, endedAt: endedAt, supplements: supplements,
                                    photos: live.photos,
                                    reviewPrompt: live.session.isPastEntry ? nil : live.environment.reviewPrompt,
@@ -223,15 +222,15 @@ public final class FinishFlowModel {
     }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
 extension FinishFlowModel {
-    /// « 08:41 », en heure du calendrier de l'app ; « 8:41 AM » aux États-Unis.
+    /// « 08:41 », in the app calendar's time; « 8:41 AM » in the United States.
     nonisolated static func timeText(_ date: Date, calendar: Calendar) -> String {
         PulseDateText.time(date, calendar: calendar)
     }
 
-    /// Le titre et le message de la confirmation d'une séance sans série validée.
+    /// The title and the message of the confirmation for a session without a validated set.
     nonisolated static var nothingValidatedTitle: String {
         String(localized: "Aucune série validée", bundle: .module)
     }

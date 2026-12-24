@@ -7,7 +7,7 @@ import Synchronization
 import Testing
 @testable import TodayFeature
 
-/// Calendrier grégorien Europe/Paris en français et dates locales de Paris.
+/// Gregorian Europe/Paris calendar in French and local Paris dates.
 enum TodayClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -26,7 +26,7 @@ enum TodayClock {
     }
 }
 
-/// Une horloge que le test peut avancer.
+/// A clock the test can advance.
 final class MutableClock: Sendable {
     private let value: Mutex<Date>
 
@@ -41,7 +41,7 @@ final class MutableClock: Sendable {
     }
 }
 
-/// Une source Apple Santé qu'on peut faire échouer après coup, au-dessus d'un scénario.
+/// An Apple Health source that can be made to fail afterwards, on top of a scenario.
 actor SwitchableHealthSource: HealthSampleSource {
     private let inner: any HealthSampleSource
     private var fails = false
@@ -74,7 +74,7 @@ actor SwitchableHealthSource: HealthSampleSource {
     }
 }
 
-/// Les doublures d'un écran d'accueil, le rafraîchisseur du jour construit dessus, et le modèle.
+/// The fakes of a home screen, the daily refresher built on them, and the model.
 @MainActor
 struct TodayFixture {
     let profiles = InMemoryProfileRepository()
@@ -86,19 +86,19 @@ struct TodayFixture {
     let liveSession: ActiveSessionService
     let source: SwitchableHealthSource
     let clock: MutableClock
-    /// Ce que l'appareil retient d'une fois sur l'autre : la demande d'accès à Apple Santé.
+    /// What the device remembers from one time to the next: the request for Apple Health access.
     let once = InMemoryOnceLog()
-    /// Les questions de rattrapage refusées : partagées par tous les modèles de la fixture, comme sur l'appareil.
+    /// The refused catch-up questions: shared by all the fixture models, as on the device.
     let dismissals = InMemoryCatchUpDismissals()
-    /// Les bilans de fin de bloc écartés (#247), partagés de même.
+    /// The dismissed end-of-block recaps (#247), shared the same way.
     let blockDismissals = InMemoryBlockReviewDismissals()
     let scheduledDays = InMemoryScheduledDayRepository(calendar: TodayClock.calendar)
     let planning: PlanningService
-    /// Les douleurs en cours d'année (#245), lues par le passage du jour, la séance et l'accueil.
+    /// The pain episodes during the year (#245), read by the daily run, the session and the home screen.
     let painEpisodes = InMemoryPainEpisodeRepository()
     let environment: TodayEnvironment
 
-    /// `health` remplace la source du scénario (par exemple une source qui compte ses lectures) ; `recovery` le dépôt des scores.
+    /// `health` replaces the scenario source (for example a source that counts its reads); `recovery` the score repository.
     init(scenario: HealthScenario = .goodNight, at start: String = "2026-11-02T08:00",
          health: (any HealthSampleSource)? = nil, recovery: (any RecoveryRepository)? = nil) {
         let calendar = TodayClock.calendar
@@ -137,8 +137,8 @@ struct TodayFixture {
         TodayModel(environment: environment)
     }
 
-    /// Un profil terminé, avec le programme `templateID` adopté ; `since` date l'onboarding et le programme (l'instant de l'horloge
-    /// par défaut) : le rattrapage ne propose pas les jours d'avant.
+    /// A finished profile, with the program `templateID` adopted; `since` dates the onboarding and the program (the clock
+    /// instant by default): the catch-up does not offer the days before.
     @discardableResult
     func adopt(_ templateID: String, firstName: String? = nil, since: Date? = nil) async throws -> Program {
         let start = since ?? clock.now

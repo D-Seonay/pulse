@@ -1,15 +1,15 @@
 import Foundation
 
-/// Les métadonnées d'une photo de séance ; l'image vit à part (`PhotoImage`).
+/// The metadata of a session photo; the image lives apart (`PhotoImage`).
 public struct SessionPhoto: Sendable, Equatable, Identifiable, Codable {
     public var id: UUID
     public var sessionID: UUID
-    /// Rang d'affichage dans la séance, à partir de 0.
+    /// Display rank in the session, starting at 0.
     public var order: Int
     public var createdAt: Date
     public var updatedAt: Date
 
-    /// Nombre de photos au plus par séance.
+    /// Maximum number of photos per session.
     public static let maxPerSession = 6
 
     public init(id: UUID, sessionID: UUID, order: Int, createdAt: Date, updatedAt: Date) {
@@ -21,11 +21,11 @@ public struct SessionPhoto: Sendable, Equatable, Identifiable, Codable {
     }
 }
 
-/// Une image et sa vignette, toutes deux en JPEG.
+/// An image and its thumbnail, both in JPEG.
 public struct PhotoImage: Sendable, Equatable {
-    /// Grand côté de 2 048 px, environ 600 Ko.
+    /// Long side of 2 048 px, about 600 KB.
     public var image: Data
-    /// Grand côté de 400 px.
+    /// Long side of 400 px.
     public var thumbnail: Data
 
     public init(image: Data, thumbnail: Data) {

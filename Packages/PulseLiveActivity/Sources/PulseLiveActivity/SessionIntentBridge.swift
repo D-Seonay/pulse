@@ -1,10 +1,10 @@
 import Foundation
 
-/// Le passage des boutons de la Live Activity vers le service de séance de l'app. Les intentions s'exécutent dans le processus de
-/// l'app, qui pose `handler` au lancement ; sans `handler`, un bouton ne fait rien.
+/// The path of the Live Activity buttons to the app's session service. Intents run in the app process,
+/// which sets `handler` at launch; without `handler`, a button does nothing.
 public enum SessionIntentBridge {
     @MainActor public static var handler: (@Sendable (RestControl) async -> Void)?
-    /// « Valider » : reçoit la série que l'activité affichait.
+    /// « Valider »: receives the set the activity was showing.
     @MainActor public static var validateHandler: (@Sendable (UUID) async -> Void)?
 
     public static func handle(_ control: RestControl) async {

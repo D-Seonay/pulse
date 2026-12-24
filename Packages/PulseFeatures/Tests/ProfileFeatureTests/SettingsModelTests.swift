@@ -9,8 +9,8 @@ struct SettingsModelTests {
     let profiles = InMemoryProfileRepository()
     let cache = InMemoryHealthSampleCache()
 
-    /// L'environnement de l'écran ; `refreshHealth`, l'autorisation des notifications, la réponse d'iOS et la demande d'accès à
-    /// Apple Santé au choix du test.
+    /// The screen environment; `refreshHealth`, the notification authorization, iOS's answer and the Apple Health access
+    /// request are the test's choice.
     func environment(notifications: NotificationAuthorizationStatus = .authorized,
                      permission: StubNotificationAuthorizer = StubNotificationAuthorizer(granted: true),
                      refreshHealth: @escaping @Sendable () async -> Void = {},
@@ -46,8 +46,8 @@ struct SettingsModelTests {
         CachedHealthSample(kind: kind, start: start, end: end, value: 1, fetchedAt: fetchedAt)
     }
 
-    /// Le chemin de `setWeightUnit(_:)` sans l'unité globale de l'app (que d'autres tests lisent en parallèle) : le profil
-    /// enregistré passe en livres, et ses barres, disques et incréments par défaut prennent les valeurs en livres.
+    /// The path of `setWeightUnit(_:)` without the app's global unit (which other tests read in parallel): the saved profile
+    /// switches to pounds, and its default bars, plates and increments take the pound values.
     @Test func switchingToPoundsSavesTheUnitAndSwapsTheDefaults() async throws {
         _ = try await storeProfile()
         var saved: [UserProfile] = []
@@ -97,7 +97,7 @@ struct SettingsModelTests {
         #expect(health.lastRead == fetched)
         #expect(health.kinds.map(\.kind) == HealthSampleKind.allCases)
         #expect(health.kinds.first { $0.kind == .bodyMass }?.latest == weighed)
-        #expect(health.kinds.first { $0.kind == .sleep }?.latest == wakeUp, "Une nuit compte au jour du réveil")
+        #expect(health.kinds.first { $0.kind == .sleep }?.latest == wakeUp, "A night counts on the day of the wake-up")
         #expect(health.kinds.first { $0.kind == .run }?.latest == nil)
     }
 
@@ -112,11 +112,11 @@ struct SettingsModelTests {
         #expect(try await profiles.load()?.theme == .amethyst)
         #expect(model.profile?.theme == .amethyst)
         #expect(model.profile?.updatedAt == ProfileTestClock.now)
-        #expect(saved.profiles.map(\.theme) == [.amethyst], "L'app reçoit le nouveau thème")
+        #expect(saved.profiles.map(\.theme) == [.amethyst], "The app receives the new theme")
         #expect(model.errorMessage == nil)
 
         await model.update { $0.theme = .amethyst }
-        #expect(saved.profiles.count == 1, "Un réglage inchangé ne prévient pas l'app")
+        #expect(saved.profiles.count == 1, "An unchanged setting does not notify the app")
     }
 
     @Test func invalidUpdateShowsMessageAndReloads() async throws {
@@ -128,12 +128,12 @@ struct SettingsModelTests {
         await model.update { $0.defaultRestSeconds = 75 }
 
         #expect(model.errorMessage == "Choisis un repos de 60, 90, 120 ou 180 secondes.")
-        #expect(model.profile == stored, "Le profil stocké est relu, inchangé")
+        #expect(model.profile == stored, "The stored profile is read back, unchanged")
         #expect(try await profiles.load() == stored)
         #expect(saved.profiles.isEmpty)
 
         await model.update { $0.defaultRestSeconds = 120 }
-        #expect(model.errorMessage == nil, "Un réglage valide efface le message")
+        #expect(model.errorMessage == nil, "A valid setting clears the message")
         #expect(model.profile?.defaultRestSeconds == 120)
     }
 
@@ -164,7 +164,7 @@ struct SettingsModelTests {
         await model.update { $0.heightCm = 90 }
         await model.update { $0.heightCm = 90 }
         #expect(model.errorMessage == "Entre une taille entre 100 et 250 centimètres.")
-        #expect(model.failureCount == 2, "La même erreur deux fois : deux annonces")
+        #expect(model.failureCount == 2, "The same error twice: two announcements")
 
         await model.commitHeight("abc")
         #expect(model.failureCount == 3)
@@ -186,11 +186,11 @@ struct SettingsModelTests {
         #expect(model.profile?.heightCm == 178.5)
 
         await model.commitHeight("")
-        #expect(model.profile?.heightCm == nil, "Un champ vidé efface la taille")
+        #expect(model.profile?.heightCm == nil, "An emptied field clears the height")
         #expect(model.errorMessage == nil)
     }
 
-    /// Un profil dont les trois notifications sont coupées.
+    /// A profile whose three notifications are off.
     private func storeProfileWithNotificationsOff() async throws {
         var profile = try await storeProfile()
         profile.morningScoreNotification = false
@@ -207,7 +207,7 @@ struct SettingsModelTests {
             saved.profiles.append($0)
         }
         await model.load()
-        #expect(!model.notificationsDenied, "Pas encore demandée : pas de lien vers les réglages d'iOS")
+        #expect(!model.notificationsDenied, "Not requested yet: no link to the iOS settings")
 
         await model.setNotification(true) { $0.morningScoreNotification = $1 }
 
@@ -240,7 +240,7 @@ struct SettingsModelTests {
 
         await model.setNotification(true) { $0.restTimerNotificationEnabled = $1 }
 
-        #expect(await permission.requestCount == 0, "Refusées dans iOS : seule l'app Réglages peut les rendre")
+        #expect(await permission.requestCount == 0, "Denied in iOS: only the Settings app can give them back")
         #expect(try await profiles.load()?.restTimerNotificationEnabled == false)
         #expect(model.notificationsDenied)
     }
@@ -277,11 +277,11 @@ struct SettingsModelTests {
     }
 }
 
-// MARK: - Sommeil
+// MARK: - Sleep
 
 extension SettingsModelTests {
-    /// Le plan relu dans le dépôt des profils, avec des réveils à `wake` (minutes après minuit) du lundi 16 au vendredi
-    /// 20 novembre (aucun : pas d'heure habituelle).
+    /// The plan reread from the profile repository, with wake-ups at `wake` (minutes after midnight) from Monday 16 to Friday
+    /// November 20 (none: no usual time).
     private func sleepPlan(wake: Int? = nil) -> @Sendable () async -> SleepPlan? {
         let profiles = profiles
         let wokeUp = wake.map { wake in
@@ -298,7 +298,7 @@ extension SettingsModelTests {
 
         await model.update { $0.sleepGoalMinutes = 450 }
 
-        #expect(model.sleepPlan?.goalMinutes == 450, "Le footer suit le nouvel objectif")
+        #expect(model.sleepPlan?.goalMinutes == 450, "The footer follows the new goal")
     }
 
     @Test func followingNightsWritesNothingInTheProfile() async throws {
@@ -312,7 +312,7 @@ extension SettingsModelTests {
         await model.chooseWake(false, weekend: false)
 
         let saved = try #require(try await profiles.load())
-        #expect(saved.weekdayWakeMinutes == nil, "L'heure mesurée n'est jamais écrite")
+        #expect(saved.weekdayWakeMinutes == nil, "The measured time is never written")
         #expect(model.sleepPlan?.wakeMinutes(weekend: false) == 420)
     }
 
@@ -325,13 +325,13 @@ extension SettingsModelTests {
         await model.chooseWake(true, weekend: false)
         await model.chooseWake(true, weekend: true)
         let saved = try #require(try await profiles.load())
-        #expect(saved.weekdayWakeMinutes == 420, "07:00, jamais l'heure tirée d'Apple Santé")
-        #expect(saved.weekendWakeMinutes == 540, "09:00, jamais l'heure tirée d'Apple Santé")
+        #expect(saved.weekdayWakeMinutes == 420, "07:00, never the time taken from Apple Health")
+        #expect(saved.weekendWakeMinutes == 540, "09:00, never the time taken from Apple Health")
 
         await model.setWake(553, weekend: true)
-        #expect(try await profiles.load()?.weekendWakeMinutes == 555, "Arrondi à 5 minutes")
+        #expect(try await profiles.load()?.weekendWakeMinutes == 555, "Rounded to 5 minutes")
         await model.chooseWake(true, weekend: true)
-        #expect(try await profiles.load()?.weekendWakeMinutes == 555, "Déjà choisie : l'heure reste")
+        #expect(try await profiles.load()?.weekendWakeMinutes == 555, "Already chosen: the time stays")
     }
 
     @Test func deniedNotificationsTurnTheBedtimeReminderBackOff() async throws {
@@ -348,7 +348,7 @@ extension SettingsModelTests {
     }
 }
 
-/// Les profils reçus par `onProfileSaved`.
+/// The profiles received by `onProfileSaved`.
 @MainActor
 final class SavedProfiles {
     var profiles: [UserProfile] = []

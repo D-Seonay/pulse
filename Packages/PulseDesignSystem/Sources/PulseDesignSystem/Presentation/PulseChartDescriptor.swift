@@ -2,20 +2,20 @@ import Accessibility
 import Foundation
 import SwiftUI
 
-/// Le descripteur de graphique audio d'un graphique de l'app : VoiceOver le lit comme un résumé, puis le joue en sons
-/// (Audio Graphs) et le détaille point par point. Les axes et les séries sont en français, les dates en toutes lettres
-/// (« 28 octobre »), les valeurs avec leur unité dite en toutes lettres (« 80 kilos »).
-/// À poser sur un graphique : `.accessibilityChartDescriptor(PulseChartDescriptor(...))`.
+/// The audio chart descriptor of an app chart: VoiceOver reads it as a summary, then plays it as sounds (Audio Graphs)
+/// and details it point by point. Axes and series are in French, dates spelled out (« 28 octobre »), values with their
+/// unit spelled out (« 80 kilos »).
+/// To put on a chart: `.accessibilityChartDescriptor(PulseChartDescriptor(...))`.
 public struct PulseChartDescriptor: AXChartDescriptorRepresentable {
-    /// L'axe horizontal : des dates, ou des catégories dans un ordre donné.
+    /// The horizontal axis: dates, or categories in a given order.
     public enum XAxis: Sendable {
         case dates(title: String)
         case categories(title: String, names: [String])
     }
 
-    /// L'axe vertical : son titre, l'unité dite en toutes lettres (« kilos », « séances ») et la plage de valeurs.
-    /// `valueText` dit une valeur à sa façon (« 1 kilo », « 2 séances » : le pluriel suit la valeur) ; sans lui, la valeur est
-    /// suivie de `unit`.
+    /// The vertical axis: its title, the unit spelled out (« kilos », « séances ») and the range of values.
+    /// `valueText` says a value its own way (« 1 kilo », « 2 séances »: the plural follows the value); without it, the value
+    /// is followed by `unit`.
     public struct YAxis: Sendable {
         public let title: String
         public let unit: String
@@ -29,19 +29,19 @@ public struct PulseChartDescriptor: AXChartDescriptorRepresentable {
             self.valueText = valueText
         }
 
-        /// Ce que VoiceOver dit d'une valeur de l'axe.
+        /// What VoiceOver says for an axis value.
         func spoken(_ value: Double) -> String {
             valueText?(value) ?? PulseChartDescriptor.speak(value: value, unit: unit)
         }
     }
 
-    /// La position d'un point sur l'axe horizontal.
+    /// The position of a point on the horizontal axis.
     public enum XValue: Sendable {
         case date(Date)
         case category(String)
     }
 
-    /// Un point : sa position sur l'axe horizontal et sa valeur.
+    /// A point: its position on the horizontal axis and its value.
     public struct Point: Sendable {
         public let x: XValue
         public let y: Double
@@ -97,7 +97,7 @@ public struct PulseChartDescriptor: AXChartDescriptorRepresentable {
         )
     }
 
-    /// Le résumé donné, suivi de « Pas assez de données » quand aucune série n'a deux points : une tendance n'existe pas.
+    /// The given summary, followed by « Pas assez de données » when no series has two points: a trend does not exist.
     private func spokenSummary(_ usable: [Series]) -> String {
         guard !usable.contains(where: { $0.points.count >= 2 }) else { return summary }
         let notEnough = String(localized: "Pas assez de données.", bundle: .module)
@@ -110,7 +110,7 @@ public struct PulseChartDescriptor: AXChartDescriptorRepresentable {
             let seconds = usable.flatMap(\.points).compactMap { point -> Double? in
                 if case .date(let date) = point.x { date.timeIntervalSince1970 } else { nil }
             }
-            // Une plage vide (aucun point ou un seul) fait au moins un jour : l'axe reste lisible.
+            // An empty range (no point or a single one) is at least one day: the axis stays readable.
             let lower = seconds.min() ?? 0
             let upper = max(seconds.max() ?? lower, lower + 86_400)
             return AXNumericDataAxisDescriptor(
@@ -136,7 +136,7 @@ public struct PulseChartDescriptor: AXChartDescriptorRepresentable {
         return AXDataSeriesDescriptor(name: series.name, isContinuous: isContinuous, dataPoints: points)
     }
 
-    /// « 80 kilos », « 62,5 kilos » ; juste le nombre sans unité.
+    /// « 80 kilos », « 62,5 kilos »; just the number without a unit.
     static func speak(value: Double, unit: String) -> String {
         let number = PulseFormat.grouped(value, maxFractionDigits: 2)
         return unit.isEmpty ? number : "\(number) \(unit)"

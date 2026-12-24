@@ -4,17 +4,17 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// La fiche d'un muscle : où il se trouve, ce qu'il fait, comment le cibler, les exercices qui le travaillent et ses séries des
-/// 7 derniers jours.
+/// A muscle's detail screen: where it is, what it does, how to target it, the exercises that work it and its sets over the
+/// last 7 days.
 @MainActor
 @Observable
 public final class MuscleDetailModel {
     public let muscle: Muscle
-    /// Les exercices où il est principal : ceux dont il est le premier muscle d'abord, puis l'ordre alphabétique.
+    /// The exercises where it is primary: those where it is the first muscle first, then alphabetical order.
     public private(set) var primaryExercises: [ExerciseInfo] = []
-    /// Les exercices où il aide sans être principal.
+    /// The exercises where it helps without being primary.
     public private(set) var secondaryExercises: [ExerciseInfo] = []
-    /// Les séries pondérées des 7 derniers jours ; nul tant qu'elles ne sont pas lues ou si la lecture échoue.
+    /// The weighted sets of the last 7 days; nil until they are read or if the read fails.
     public private(set) var weeklySets: Double?
     /// The last day each exercise was done, over the past year: done exercises lead both lists, most recent first.
     public private(set) var lastDone: [ExerciseReference: Date] = [:]
@@ -59,7 +59,7 @@ public final class MuscleDetailModel {
         return dates
     }
 
-    /// La fiche d'un exercice de la liste.
+    /// The detail screen of an exercise from the list.
     public func sheet(for reference: ExerciseReference) -> ExerciseSheetModel {
         ExerciseSheetModel(environment: environment, reference: reference)
     }

@@ -34,8 +34,8 @@ const LENS = DOT_RING + 16;
 const THRESHOLDS = [0.4, 0.65, 0.9];
 
 /**
- * Les couleurs du cadran viennent des jetons de globals.css : l'encre, et le rouge du papier (le cadran est posé sur
- * une carte), celui de l'app en clair (#c02b08).
+ * The dial's colors come from the tokens of globals.css: the ink, and the paper red (the dial sits on
+ * a card), the app's own in light mode (#c02b08).
  */
 const INK = "var(--color-ink)";
 

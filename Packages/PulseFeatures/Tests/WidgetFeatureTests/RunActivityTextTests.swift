@@ -67,8 +67,8 @@ struct RunActivityTextTests {
                 == "Course Sortie facile, en pause, 10 minutes, 4,4 kilomètres, 5 minutes 32 par kilomètre")
     }
 
-    /// Issue #206 : une activité périmée hors pause se dit interrompue et lit le temps figé de la dernière mise à jour, pas un
-    /// chrono qui tourne encore.
+    /// Issue #206: a stale activity that is not paused says it is interrupted and reads the frozen time of the last update, not
+    /// a timer that still runs.
     @Test func anInterruptedActivitySaysSoAndReadsTheFrozenTime() {
         #expect(RunActivityText.interruptedTitle == "Interrompue")
         #expect(RunActivityText.interruptedHint == "Ouvre Pulse pour retrouver ta course")
@@ -76,7 +76,7 @@ struct RunActivityTextTests {
                 == "Course Sortie facile, interrompue, 10 minutes, 4,4 kilomètres, 5 minutes 32 par kilomètre")
         #expect(RunActivityText.isInterrupted(isStale: true, isPaused: false))
         #expect(!RunActivityText.isInterrupted(isStale: false, isPaused: false))
-        // En pause, le temps figé est juste : l'activité reste « en pause ».
+        // When paused, the frozen time is correct: the activity stays « en pause ».
         #expect(!RunActivityText.isInterrupted(isStale: true, isPaused: true))
     }
 
@@ -92,8 +92,8 @@ struct RunActivityTextTests {
             == "Course Fractionné, Effort 3 sur 8, 400 mètres, 4,4 kilomètres, 5 minutes 32 par kilomètre")
     }
 
-    /// Le bloc en cours passe à plat dans `PulseRunAttributes.ContentState` (côté app) puis se relit (côté widget) : rien ne se
-    /// perd, sauf la fin prévue en pause.
+    /// The current block is flattened into `PulseRunAttributes.ContentState` (app side) then read back (widget side): nothing
+    /// is lost, except the planned end while paused.
     @Test func intervalSurvivesTheFlatActivityFields() {
         let endsAt = Date(timeIntervalSince1970: 1_000)
         let timed = RunActivityInterval(block: IntervalBlock(kind: .recovery, repetition: 3, length: .seconds(90)), repetitions: 8,

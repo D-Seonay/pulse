@@ -4,25 +4,25 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'encre de la courbe : la tendance en plein, les pesées plus claires mais à 3:1 contre le papier et la carte (WCAG 1.4.11).
+/// The ink of the curve: the trend solid, the weigh-ins lighter but at 3:1 against the paper and the card (WCAG 1.4.11).
 enum WeightInk {
     static let trendOpacity = 1.0
     static let weighInOpacity = 0.6
     static let trend = PulsePalette.ink.opacity(trendOpacity)
     static let weighIn = PulsePalette.ink.opacity(weighInOpacity)
-    /// L'objectif : la même encre que les pesées, en pointillés pour s'en distinguer sans couleur.
+    /// The goal: the same ink as the weigh-ins, dashed to stand apart without color.
     static let goal = PulsePalette.ink.opacity(weighInOpacity)
     static let goalDash: [CGFloat] = [5, 4]
 }
 
-/// Le descripteur de graphique audio du poids : la tendance et les pesées, les axes et le résumé dits en français. Les valeurs
-/// sont dans l'unité affichée (kilos ou livres), comme la courbe.
+/// The audio graph descriptor of the weight: the trend and the weigh-ins, the axes and the summary spoken in French. The
+/// values are in the displayed unit (kilos or pounds), like the curve.
 enum WeightChartDescriptor {
     static func make(weighed: [WeightDay], line: [StatsPoint], current: Double?, target: Double? = nil, calendar: Calendar,
                      today: Date, units: PulseUnits = .current) -> PulseChartDescriptor {
         let shown = { (kilograms: Double) in units.displayedWeight(kilograms: kilograms) }
         let values = weighed.map { shown($0.weightKg) } + line.map { shown($0.value) } + (target.map { [shown($0)] } ?? [])
-        // L'objectif est une droite : un point au premier et au dernier jour pesés.
+        // The goal is a straight line: one point on the first and the last weighed day.
         let span = [weighed.map(\.date).min(), weighed.map(\.date).max()].compactMap { $0 }
         let goalSeries = target.map { kilograms in
             [PulseChartDescriptor.Series(name: String(localized: "Objectif", bundle: .module),
@@ -44,19 +44,19 @@ enum WeightChartDescriptor {
             calendar: calendar)
     }
 
-    /// « 78,4 kilos » d'une valeur de l'axe, déjà dans l'unité affichée ; « indisponible » pour une valeur non finie.
+    /// « 78,4 kilos » for an axis value, already in the displayed unit; « indisponible » for a non-finite value.
     private static func spokenValue(_ value: Double, units: PulseUnits) -> String {
         value.isFinite ? PulseSpoken.displayedWeight(value, units: units) : ProfileText.weightSpoken(value)
     }
 }
 
-/// Les 90 derniers jours : un point par jour pesé, la ligne de la tendance sur 7 jours et, s'il y en a un, l'objectif en
-/// pointillés. Le domaine des dates est épinglé aux 90 jours et la zone du graphique rognée, comme les courbes de Stats.
+/// The last 90 days: one point per weighed day, the 7-day trend line and, if there is one, the dashed goal. The date domain
+/// is pinned to the 90 days and the chart area clipped, like the Stats curves.
 struct WeightChart: View {
     static let days = 90
 
     let trend: WeightTrend
-    /// Le poids visé, en kilos ; nul sans objectif.
+    /// The target weight, in kilos; nil without a goal.
     var targetWeightKg: Double?
     let calendar: Calendar
     let today: Date
@@ -74,7 +74,7 @@ struct WeightChart: View {
         }
     }
 
-    /// Du début du jour, 89 jours avant aujourd'hui, au début de demain.
+    /// From the start of the day, 89 days before today, to the start of tomorrow.
     private var domain: ClosedRange<Date> {
         let start = calendar.startOfDay(for: today)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? today
@@ -98,7 +98,7 @@ struct WeightChart: View {
                        ProfileText.goalLineSpoken(target: targetWeightKg, current: trend.current)]
             .compactMap { $0 }.joined(separator: ", ")
         return Chart {
-            // L'objectif, sous la courbe et les pesées : il entre dans le domaine des poids, donc reste visible même loin des pesées.
+            // The goal, under the curve and the weigh-ins: it enters the weight domain, so it stays visible even far from the weigh-ins.
             if let target = targetWeightKg {
                 RuleMark(y: .value(weightLabel, units.displayedWeight(kilograms: target)))
                     .foregroundStyle(WeightInk.goal)
@@ -106,7 +106,7 @@ struct WeightChart: View {
                     .accessibilityLabel(String(localized: "Objectif", bundle: .module))
                     .accessibilityValue(ProfileText.weightSpoken(target))
             }
-            // La courbe est décorative : le résumé et le descripteur disent la tendance, et chaque pesée est lue une fois, avec sa date.
+            // The curve is decorative: the summary and the descriptor give the trend, and each weigh-in is read once, with its date.
             ForEach(line) { point in
                 LineMark(x: .value(dateLabel, point.date, unit: .day),
                          y: .value(weightLabel, units.displayedWeight(kilograms: point.value)),
@@ -137,7 +137,7 @@ struct WeightChart: View {
                                                                  units: units))
     }
 
-    /// « Pesée » et « Tendance sur 7 jours » côte à côte, l'une sous l'autre quand la largeur manque.
+    /// « Pesée » and « Tendance sur 7 jours » side by side, one under the other when the width is short.
     private var legend: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 14) { legendItems }
@@ -177,8 +177,8 @@ struct WeightChart: View {
 }
 
 private extension View {
-    /// Les axes des courbes de Stats : filets pointillés, étiquettes grises, dates en « 12 nov. », poids en « 78 kg » (les
-    /// valeurs de l'axe sont déjà dans l'unité affichée).
+    /// The axes of the Stats curves: dashed gridlines, gray labels, dates as « 12 nov. », weights as « 78 kg » (the axis values
+    /// are already in the displayed unit).
     func weightAxes(calendar: Calendar, units: PulseUnits) -> some View {
         chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in

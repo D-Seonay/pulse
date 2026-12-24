@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les séries consécutives d'un même exercice dans une séance.
+/// The consecutive sets of the same exercise in a session.
 public struct HevyExerciseBlock: Sendable, Equatable {
     public let name: String
     public let notes: String?
@@ -23,8 +23,8 @@ public enum HevyWorkouts {
         let endedAt: Date
     }
 
-    /// Une séance par (`title`, `startedAt`, `endedAt`), triées par début croissant (à égalité, dans l'ordre de l'export) ;
-    /// une séance compte un bloc par suite de lignes consécutives du même exercice.
+    /// One session per (`title`, `startedAt`, `endedAt`), sorted by ascending start (on a tie, in export order);
+    /// a session has one block per run of consecutive rows of the same exercise.
     public static func group(_ rows: [HevyRow]) -> [HevyWorkout] {
         var order: [Key] = []
         var grouped: [Key: [HevyRow]] = [:]

@@ -2,7 +2,7 @@
 import Foundation
 import PulseDomain
 
-/// Calendrier grégorien Europe/Paris en français et dates locales de Paris.
+/// Gregorian Europe/Paris calendar in French and Paris local dates.
 enum WidgetClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -22,7 +22,7 @@ enum WidgetClock {
 }
 
 enum WidgetSample {
-    /// Le lundi 2 novembre : 58, fatigue modérée, « Push », séance allégée.
+    /// Monday 2 November: 58, moderate fatigue, « Push », lightened session.
     static func snapshot(isEstimated: Bool = false, sessionTitle: String? = "Push", isLightened: Bool = true) -> WidgetSnapshot {
         WidgetSnapshot(day: WidgetClock.date("2026-11-02T00:00"), score: 58, category: .moderateFatigue,
                        isEstimated: isEstimated, sessionTitle: sessionTitle, isLightened: isLightened)

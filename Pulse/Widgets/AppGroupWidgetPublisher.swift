@@ -2,14 +2,14 @@ import PulseDomain
 import WidgetFeature
 import WidgetKit
 
-/// Écrit l'instantané du jour, l'ambiance et l'apparence choisies dans le groupe d'apps, et demande aux widgets de se recharger
-/// quand l'un d'eux a changé (l'unité de poids passe par `SharedWeightUnit`). Le widget est un confort : une erreur d'écriture ou l'absence
-/// du groupe d'apps ne remonte jamais à l'app.
+/// Writes today's snapshot, the chosen theme and appearance to the app group, and asks the widgets to reload when one of them
+/// changed (the weight unit goes through `SharedWeightUnit`). The widget is a comfort: a write error or a missing app group
+/// never reaches the app.
 struct AppGroupWidgetPublisher: WidgetPublishing {
     private let file: WidgetSnapshotFile?
     private let theme: WidgetThemeStore
 
-    /// `file` vaut `nil` sans groupe d'apps (appareil non signé pour lui) : aucun instantané n'est publié.
+    /// `file` is `nil` without an app group (device not signed for it): no snapshot is published.
     init(file: WidgetSnapshotFile?, theme: WidgetThemeStore = .appGroup()) {
         self.file = file
         self.theme = theme
@@ -20,7 +20,7 @@ struct AppGroupWidgetPublisher: WidgetPublishing {
         do {
             changed = try file?.write(snapshot) ?? false
         } catch {
-            logger.failure("Instantané du widget non écrit", error)
+            logger.failure("Widget snapshot not written", error)
             return
         }
         guard changed else { return }
@@ -39,13 +39,13 @@ struct AppGroupWidgetPublisher: WidgetPublishing {
 
     func clear() async {
         theme.clear()
-        // Plus de profil : retour aux kilos, pour l'app comme pour les widgets.
+        // No profile: back to kilograms, for the app and for the widgets.
         WidgetUnitsStore.appGroup().clear()
         PulseUnits.setWeightUnit(.kg)
         do {
             try file?.delete()
         } catch {
-            logger.failure("Instantané du widget non effacé", error)
+            logger.failure("Widget snapshot not erased", error)
         }
         reloadTimelines()
     }

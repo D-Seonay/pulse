@@ -4,20 +4,20 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Records (spec M7 §10) : les records de force, qui ouvrent la progression de l'exercice, les records récents, puis les
-/// meilleurs temps de course. Un record ignore la période ; elle ne sert qu'à marquer ce qui a été battu dedans, et une phrase
-/// en tête de vue le dit.
+/// The Records view (spec M7 §10): strength records, which open the exercise progression, recent records, then the best race
+/// times. A record ignores the period; it only serves to mark what was beaten within it, and a sentence at the top of the
+/// view says so.
 struct RecordsSection: View {
     let records: RecordStats
     let window: StatsWindow
-    /// Ouvre la fiche de l'exercice sur l'onglet Progression.
+    /// Opens the exercise detail screen on the Progression tab.
     let open: (ExerciseReference) -> Void
-    /// Le record dont la feuille de partage est ouverte (appui long › « Partager ce record »).
+    /// The record whose share sheet is open (long press › « Partager ce record »).
     @State private var sharing: ShareCardContent?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
-            // Sous les puces de période, avant les cartes : la période ne choisit pas les records affichés.
+            // Under the period chips, before the cards: the period does not choose the records displayed.
             StatsNote(text: Self.periodNote)
             StrengthRecordsCard(lines: records.strength, window: window, open: open) { sharing = $0 }
             RecentRecordsCard(days: records.recent, window: window, open: open)
@@ -26,9 +26,9 @@ struct RecordsSection: View {
         .shareCardSheet(content: $sharing)
     }
 
-    /// La phrase en tête de vue. Deux marques, deux notions : « nouveau » (Force, Course) dit un record battu dans la période
-    /// choisie (en force, le gain s'affiche à sa place quand un record d'avant la période existe), « premier » (Records
-    /// récents, `StatsText.firstRecordMark`) un tout premier résultat sur un critère, quelle que soit la période.
+    /// The sentence at the top of the view. Two marks, two notions: « nouveau » (Strength, Run) says a record beaten in the chosen
+    /// period (in strength, the gain is shown in its place when a record from before the period exists), « premier » (Recent
+    /// records, `StatsText.firstRecordMark`) a very first result on a criterion, whatever the period.
     static var periodNote: String {
         String(localized: """
             Records de tout l'historique : la période choisie ne sert qu'à marquer ceux battus pendant celle-ci, d'un gain ou \
@@ -42,7 +42,7 @@ struct RecordsSection: View {
 }
 
 public extension View {
-    /// L'appui long › « Partager ce record », et la même action pour VoiceOver. Sans contenu (aucun record), rien.
+    /// Long press › « Partager ce record », and the same action for VoiceOver. With no content (no record), nothing.
     func recordShareMenu(_ content: ShareCardContent?, share: @escaping (ShareCardContent) -> Void) -> some View {
         contextMenu {
             if let content {
@@ -55,9 +55,9 @@ public extension View {
     }
 }
 
-// MARK: - Force
+// MARK: - Strength
 
-/// Une ligne par exercice : le 1RM estimé (ou les répétitions au poids du corps), la série qui l'a donné et l'écart.
+/// One row per exercise: the estimated 1RM (or the bodyweight reps), the set that gave it and the gap.
 private struct StrengthRecordsCard: View {
     let lines: [StrengthRecordLine]
     let window: StatsWindow
@@ -88,7 +88,7 @@ private struct StrengthRecordsCard: View {
         Button {
             open(line.exercise)
         } label: {
-            // Aux tailles d'accessibilité, le nom d'exercice prend toute la largeur : la valeur et le gain passent dessous.
+            // At accessibility sizes, the exercise name takes the full width: the value and the gain move below.
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                 : AnyLayout(HStackLayout(spacing: 12))
@@ -132,7 +132,7 @@ private struct StrengthRecordsCard: View {
         .recordShareMenu(RecordShareCard.strength(line, calendar: window.calendar), share: share)
     }
 
-    /// « 96 kg » pour un 1RM estimé, « 14 reps » pour un record de répétitions.
+    /// « 96 kg » for an estimated 1RM, « 14 reps » for a rep record.
     private func value(_ line: StrengthRecordLine) -> String {
         switch line.kind {
         case .repsAtWeight: String(localized: "\(Int(line.value.rounded())) reps", bundle: .module)
@@ -140,7 +140,7 @@ private struct StrengthRecordsCard: View {
         }
     }
 
-    /// « 85 kg × 5 · 28 oct. » ; la date seule quand la série n'est plus dans l'historique ou se fait au poids du corps.
+    /// « 85 kg × 5 · 28 oct. »; the date alone when the set is no longer in the history or is done at bodyweight.
     private func origin(_ line: StrengthRecordLine) -> String {
         var parts: [String] = []
         if let weight = line.weightKg, weight > 0, let reps = line.reps {
@@ -150,7 +150,7 @@ private struct StrengthRecordsCard: View {
         return parts.joined(separator: " · ")
     }
 
-    /// « +2,5 kg » (ou « +2 reps ») quand le record bat celui d'avant la période ; « nouveau » s'il est le premier.
+    /// « +2,5 kg » (or « +2 reps ») when the record beats the one from before the period; « nouveau » if it is the first.
     private func mark(_ line: StrengthRecordLine) -> String? {
         if let gain = line.gain, gain > 0 {
             return switch line.kind {
@@ -162,10 +162,10 @@ private struct StrengthRecordsCard: View {
     }
 }
 
-// MARK: - Course
+// MARK: - Run
 
-/// Les meilleurs temps sur 5 km, 10 km et semi-marathon : le meilleur segment d'une course (tracé Pulse ou échantillons d'Apple
-/// Santé), sinon le temps ramené à l'allure moyenne de la sortie (spec M7 §10).
+/// The best times over 5 km, 10 km and half marathon: the best segment of a run (Pulse track or Apple Health samples),
+/// otherwise the time scaled to the average pace of the run (spec M7 §10).
 private struct RunRecordsCard: View {
     let runs: [RunBest]
     let window: StatsWindow
@@ -224,7 +224,7 @@ private struct RunRecordsCard: View {
         .recordShareMenu(RecordShareCard.run(run, calendar: window.calendar), share: share)
     }
 
-    /// « meilleur segment de la sortie du 14 sept. » quand le parcours l'a donné, sinon « allure moyenne de la sortie du 14 sept. ».
+    /// « meilleur segment de la sortie du 14 sept. » when the route gave it, otherwise « allure moyenne de la sortie du 14 sept. ».
     private func detail(_ run: RunBest) -> String? {
         guard run.seconds != nil, let date = run.date else { return nil }
         let day = StatsText.shortDate(date, calendar: window.calendar, today: window.today)
@@ -243,19 +243,19 @@ private struct RunRecordsCard: View {
 }
 
 #if DEBUG
-#Preview("Records, 30 jours") {
+#Preview("Records, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in
         RecordsSection(records: snapshot.records, window: window) { _ in }
     }
 }
 
-#Preview("Records, sans historique") {
+#Preview("Records, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in
         RecordsSection(records: snapshot.records, window: window) { _ in }
     }
 }
 
-#Preview("Records, accessibilité 3") {
+#Preview("Records, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in
         RecordsSection(records: snapshot.records, window: window) { _ in }
     }

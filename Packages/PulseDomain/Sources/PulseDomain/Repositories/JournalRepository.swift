@@ -1,9 +1,9 @@
 import Foundation
 
-/// Le journal : une entrée par jour civil, synchronisée comme les check-ins.
+/// The journal: one entry per civil day, synced like check-ins.
 public protocol JournalRepository: Sendable {
-    /// Les entrées des jours dont minuit tombe dans `[from, to)`, triées par jour.
+    /// The entries of the days whose midnight falls in `[from, to)`, sorted by day.
     func entries(from: Date, to: Date) async throws -> [JournalEntry]
-    /// Remplace l'entrée du même jour civil ; une entrée vide (`isEmpty`) supprime celle du jour.
+    /// Replaces the entry of the same civil day; an empty entry (`isEmpty`) deletes the day's.
     func save(_ entry: JournalEntry) async throws
 }

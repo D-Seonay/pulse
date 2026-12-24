@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Les efforts d'un fractionné guidé, avec le temps et l'allure de chacun. Chaque ligne est dite en entier : « Effort 3,
+/// The efforts of guided intervals, with the time and pace of each. Each row is read in full: « Effort 3,
 /// 400 mètres en 1 minute 32 secondes, allure 3 minutes 50 par kilomètre ».
 public struct RunIntervalEffortsList: View {
     private let efforts: [RunIntervalEffort]
@@ -23,7 +23,7 @@ public struct RunIntervalEffortsList: View {
         }
     }
 
-    /// Côte à côte, l'un sous l'autre aux tailles de texte d'accessibilité.
+    /// Side by side, one under the other at accessibility text sizes.
     private func row(_ effort: RunIntervalEffort) -> some View {
         let line = RunText.effortLine(effort)
         let layout = typeSize.isAccessibilitySize
@@ -47,12 +47,12 @@ public struct RunIntervalEffortsList: View {
 }
 
 #if DEBUG
-#Preview("Efforts du fractionné") {
+#Preview("Interval efforts") {
     RunIntervalEffortsList(efforts: RunPreviewSupport.intervalEfforts)
         .padding()
 }
 
-#Preview("Efforts, accessibilité 3") {
+#Preview("Efforts, accessibility 3") {
     RunIntervalEffortsList(efforts: RunPreviewSupport.intervalEfforts)
         .padding()
         .dynamicTypeSize(.accessibility3)

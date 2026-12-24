@@ -72,14 +72,14 @@ struct RoutineFromSessionTests {
         #expect(exercise.restSeconds == 60)
     }
 
-    /// Un exercice tenu garde une seule fourchette, même quand les durées s'écartent d'une série à l'autre.
+    /// A held exercise keeps a single range, even when the durations differ from one set to the next.
     @Test func heldExercisesKeepASingleRange() {
         let exercise = day([set(plank, seconds: 30), set(plank, seconds: 60), set(plank, seconds: 90)]).exercises[0]
         #expect(exercise.setTargets == nil && exercise.repsMin == 30 && exercise.repsMax == 90)
         #expect(RoutineRules.issues(in: exercise, tracksDuration: true).isEmpty)
     }
 
-    /// Une séance hors des bornes de l'éditeur donne une routine valide : séries, répétitions et secondes ramenées dans les bornes.
+    /// A session outside the editor's bounds gives a valid routine: sets, reps and seconds are brought back within the bounds.
     @Test func outOfRangeValuesAreClampedToTheRoutineRules() {
         let many = day(Array(repeating: set(bench, reps: 8), count: 12)).exercises[0]
         #expect(many.sets == 10)

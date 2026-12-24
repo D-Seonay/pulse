@@ -1,11 +1,11 @@
 import Foundation
 import SwiftUI
 
-/// Un cache borné : au-delà de `limit` valeurs, la moins récemment lue part. Une valeur lue redevient la plus récente.
+/// A bounded cache: beyond `limit` values, the least recently read one goes. A value read becomes the most recent again.
 struct BoundedCache<Key: Hashable, Value> {
     let limit: Int
     private var values: [Key: Value] = [:]
-    /// Les clés, de la moins récemment lue à la plus récente.
+    /// The keys, from least recently read to most recent.
     private var order: [Key] = []
 
     init(limit: Int) {
@@ -15,7 +15,7 @@ struct BoundedCache<Key: Hashable, Value> {
     var count: Int { values.count }
     var isEmpty: Bool { values.isEmpty }
 
-    /// La valeur de `key`, qui devient la plus récente ; `nil` si elle n'y est pas.
+    /// The value of `key`, which becomes the most recent; `nil` if it is not there.
     mutating func value(for key: Key) -> Value? {
         guard let value = values[key] else { return nil }
         touch(key)
@@ -30,7 +30,7 @@ struct BoundedCache<Key: Hashable, Value> {
         }
     }
 
-    /// Ne garde que les clés de `keys`.
+    /// Keeps only the keys of `keys`.
     mutating func keep(_ keys: Set<Key>) {
         guard values.keys.contains(where: { !keys.contains($0) }) else { return }
         values = values.filter { keys.contains($0.key) }
@@ -43,13 +43,13 @@ struct BoundedCache<Key: Hashable, Value> {
     }
 }
 
-/// Les vignettes décodées d'un modèle de photos : une vignette n'est décodée qu'une fois, pas à chaque passage de sa case dans
-/// `body` (#208). Borné, pour qu'une longue frise ne garde pas toutes ses images décodées. Il appartient au modèle, qui n'y
-/// laisse que les vignettes qu'il détient : quand la section des photos de corps se reverrouille et oublie ses vignettes, les
-/// images décodées partent avec elles.
+/// The decoded thumbnails of a photos model: a thumbnail is decoded only once, not on each pass of its box through
+/// `body` (#208). Bounded, so a long strip does not keep all its images decoded. It belongs to the model, which leaves in
+/// it only the thumbnails it holds: when the body photos section relocks and forgets its thumbnails, the decoded images
+/// go with them.
 @MainActor
 final class DecodedPhotoCache {
-    /// De quoi couvrir plusieurs écrans de vignettes (400 px de grand côté, moins d'un Mo décodée).
+    /// Enough to cover several screens of thumbnails (400 px on the long side, under 1 MB decoded).
     static let defaultLimit = 36
 
     private var images: BoundedCache<UUID, Image>
@@ -61,7 +61,7 @@ final class DecodedPhotoCache {
     var count: Int { images.count }
     var isEmpty: Bool { images.isEmpty }
 
-    /// L'image de la photo `id`, décodée depuis `data` la première fois ; `nil` si les octets ne sont pas une image.
+    /// The image of photo `id`, decoded from `data` the first time; `nil` if the bytes are not an image.
     func image(for id: UUID, data: Data) -> Image? {
         if let cached = images.value(for: id) { return cached }
         guard let decoded = Image(photoData: data) else { return nil }
@@ -69,7 +69,7 @@ final class DecodedPhotoCache {
         return decoded
     }
 
-    /// Ne garde que les photos de `ids` : celles dont le modèle détient encore la vignette.
+    /// Keeps only the photos of `ids`: those whose thumbnail the model still holds.
     func keep(_ ids: Set<UUID>) {
         images.keep(ids)
     }

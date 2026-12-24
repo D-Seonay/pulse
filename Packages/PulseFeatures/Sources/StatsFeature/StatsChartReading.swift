@@ -3,25 +3,25 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// La lecture d'un graphique sous le doigt : où tracer la règle, la date et les valeurs écrites dans l'annotation, et la même
-/// lecture dite par VoiceOver.
+/// The reading of a chart under the finger: where to draw the rule, the date and the values written in the annotation, and the same
+/// reading spoken by VoiceOver.
 struct StatsChartReading: Equatable {
-    /// La position de la règle sur l'axe des dates : la date du point, ou le milieu de son grain quand la marque couvre un jour
-    /// ou une semaine (Swift Charts y pose les points et le centre des barres).
+    /// The position of the rule on the date axis: the date of the point, or the middle of its bucket when the mark covers a day
+    /// or a week (Swift Charts puts the points and the center of the bars there).
     let date: Date
     /// « 12 nov. », « Nuit du 12 nov. », « Semaine du 9 nov. ».
     let title: String
-    /// Une valeur par ligne, avec son unité : « 56 ms », « Ligne de base 54 ms ».
+    /// One value per line, with its unit: « 56 ms », « Ligne de base 54 ms ».
     let lines: [String]
     /// « Nuit du 12 novembre, 56 millisecondes, ligne de base 54 millisecondes ».
     let spoken: String
 }
 
-/// Les lectures des graphiques à axe de dates des Stats : le point le plus proche du doigt, puis ses textes, aux formats de
-/// `StatsText`. Des fonctions pures, testées.
+/// The readings of the Stats charts with a date axis: the point nearest the finger, then its texts, in the formats of
+/// `StatsText`. Pure functions, tested.
 enum StatsChartReadings {
-    /// L'élément dont la marque est la plus proche de `date` : son milieu de grain quand `unit` est donné, sa date sinon. `nil`
-    /// sans élément.
+    /// The item whose mark is nearest to `date`: its bucket middle when `unit` is given, its date otherwise. `nil`
+    /// without items.
     static func nearest<Item>(_ items: [Item], to date: Date, unit: Calendar.Component?, calendar: Calendar,
                               at itemDate: (Item) -> Date) -> Item? {
         items.min { lhs, rhs in
@@ -31,35 +31,35 @@ enum StatsChartReadings {
         }
     }
 
-    /// Le milieu du grain qui commence à `start`, ou `start` lui-même sans grain.
+    /// The middle of the bucket that starts at `start`, or `start` itself without a bucket.
     static func anchor(_ start: Date, unit: Calendar.Component?, calendar: Calendar) -> Date {
         guard let unit, let end = calendar.date(byAdding: unit, value: 1, to: start) else { return start }
         return start.addingTimeInterval(end.timeIntervalSince(start) / 2)
     }
 
-    /// L'unité de grain d'un graphique : un jour ou une semaine.
+    /// The bucket unit of a chart: a day or a week.
     static func unit(of bucket: StatsBucket) -> Calendar.Component {
         bucket == .day ? .day : .weekOfYear
     }
 
-    // MARK: Titres
+    // MARK: Titles
 
-    /// « 12 nov. » par jour, « Semaine du 9 nov. » par semaine.
+    /// « 12 nov. » per day, « Semaine du 9 nov. » per week.
     static func bucketTitle(_ date: Date, bucket: StatsBucket, calendar: Calendar) -> String {
         let day = StatsText.dayMonth(date, calendar: calendar, month: .abbreviated)
         return bucket == .day ? day : String(localized: "Semaine du \(day)", bundle: .module)
     }
 
-    /// « Nuit du 12 nov. » par jour, « Semaine du 9 nov. » par semaine.
+    /// « Nuit du 12 nov. » per day, « Semaine du 9 nov. » per week.
     static func nightTitle(_ date: Date, bucket: StatsBucket, calendar: Calendar) -> String {
         guard bucket == .day else { return bucketTitle(date, bucket: bucket, calendar: calendar) }
         let day = StatsText.dayMonth(date, calendar: calendar, month: .abbreviated)
         return String(localized: "Nuit du \(day)", bundle: .module)
     }
 
-    // MARK: Lectures
+    // MARK: Readings
 
-    /// La courbe du ratio : « 12 nov. », « Ratio 1,12 ». Les points n'ont pas de grain : la règle tombe sur le jour.
+    /// The ratio curve: « 12 nov. », « Ratio 1,12 ». The points have no bucket: the rule lands on the day.
     static func ratio(_ points: [StatsPoint], at date: Date, calendar: Calendar) -> StatsChartReading? {
         guard let point = nearest(points, to: date, unit: nil, calendar: calendar, at: \.date) else { return nil }
         let value = PulseFormat.decimal(point.value, maxFractionDigits: 2)
@@ -69,7 +69,7 @@ enum StatsChartReadings {
                                  spoken: "\(spoken.label), \(spoken.value)")
     }
 
-    /// Les barres de charge : « Semaine du 9 nov. », puis chaque discipline chargée (« Musculation 2 140 »), ou « Aucune
+    /// The load bars: « Semaine du 9 nov. », then each loaded discipline (« Musculation 2 140 »), or « Aucune
     /// charge ».
     static func load(_ bars: [LoadBar], at date: Date, bucket: StatsBucket, calendar: Calendar) -> StatsChartReading? {
         let unit = unit(of: bucket)
@@ -85,7 +85,7 @@ enum StatsChartReadings {
                                  spoken: ([when] + spokenParts).joined(separator: ", "))
     }
 
-    /// La VFC ou la FC au repos : « Nuit du 12 nov. », « 56 ms », « Ligne de base 54 ms ».
+    /// HRV or resting heart rate: « Nuit du 12 nov. », « 56 ms », « Ligne de base 54 ms ».
     static func baseline(_ points: [BaselinePoint], measure: BiometricMeasure, at date: Date, bucket: StatsBucket,
                          calendar: Calendar) -> StatsChartReading? {
         let unit = unit(of: bucket)
@@ -101,8 +101,8 @@ enum StatsChartReadings {
                                  spoken: "\(spoken.label), \(spoken.value)")
     }
 
-    /// Le sommeil : « Nuit du 12 nov. », « 7 h 12 », puis chaque phase (« Profond 1 h 20 ») ; une nuit d'avant les phases ne
-    /// donne que le profond.
+    /// Sleep: « Nuit du 12 nov. », « 7 h 12 », then each stage (« Profond 1 h 20 »); a night from before the stages
+    /// gives only the deep.
     static func sleep(_ points: [SleepPoint], at date: Date, bucket: StatsBucket, calendar: Calendar) -> StatsChartReading? {
         let unit = unit(of: bucket)
         guard let point = nearest(points, to: date, unit: unit, calendar: calendar, at: \.date) else { return nil }
@@ -124,7 +124,7 @@ enum StatsChartReadings {
 }
 
 extension BiometricMeasure {
-    /// « ms », « bpm » : l'unité écrite, comme sur l'axe et dans les tuiles.
+    /// « ms », « bpm »: the written unit, as on the axis and in the tiles.
     var unitSymbol: String {
         switch self {
         case .hrv: "ms"

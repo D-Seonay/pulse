@@ -104,7 +104,7 @@ struct HevyImporterTests {
         #expect(try await allSessions().count == 2)
     }
 
-    /// Une séance dont tous les exercices sont ignorés n'est pas créée, et le bilan le dit ; le cardio seul de l'aperçu aussi.
+    /// A session whose exercises are all ignored is not created, and the recap says so; so do preview cardio-only ones.
     @Test func workoutsLeftWithoutAnExerciseAreCounted() async throws {
         let cardio = HevyFixtures.row("Course", title: "Cardio", start: "4 nov. 2026, 10:00", end: "4 nov. 2026, 11:00",
                                       distance: "5", seconds: "1800")
@@ -120,7 +120,7 @@ struct HevyImporterTests {
         #expect(try await allSessions().map(\.title) == ["Push 🫷🫸"])
     }
 
-    /// Une séance déjà en base n'est pas une séance écartée.
+    /// A session already stored is not a skipped session.
     @Test func aSessionAlreadySavedIsNotCountedAsSkipped() async throws {
         let importer = makeImporter()
         let preview = try await importer.preview(data)
@@ -154,7 +154,7 @@ struct HevyImporterTests {
         let preview = try await interrupted.preview(data)
         var choices = proposed(preview)
         choices[triceps] = .create(HevyNameGuesser.draft(for: triceps))
-        // « Push » est enregistrée, « Pull » (qui porte l'exercice créé) échoue.
+        // « Push » is saved, « Pull » (which carries the created exercise) fails.
         await #expect(throws: CountingWorkoutRepository.Failure.self) {
             _ = try await interrupted.run(preview, choices: choices, progress: { _ in })
         }
@@ -192,7 +192,7 @@ struct HevyImporterTests {
         let importer = makeImporter()
         let preview = try await importer.preview(data)
         _ = try await importer.run(preview, choices: proposed(preview), progress: { _ in })
-        // Le développé couché de la séance Pulse bat celui du 26 octobre.
+        // The bench press of the Pulse session beats the one from October 26.
         #expect(try await workouts.session(id: pulse.id)?.sets.first?.isPersonalRecord == true)
 
         #expect(try await importer.removeImportedSessions() == 2)
@@ -209,7 +209,7 @@ struct HevyImporterTests {
     }
 }
 
-/// Les valeurs de progression reçues, dans l'ordre.
+/// The progress values received, in order.
 private final class Steps: Sendable {
     private let stored = Mutex<[Double]>([])
 
@@ -220,7 +220,7 @@ private final class Steps: Sendable {
     }
 }
 
-/// En série : les tests UserDefaults partagent une suite et la vident.
+/// Serialized: the UserDefaults tests share a suite and clear it.
 @Suite(.serialized)
 struct HevyMappingStoreTests {
     private let suite = "fr.seonay.pulse.tests.hevy-mappings"

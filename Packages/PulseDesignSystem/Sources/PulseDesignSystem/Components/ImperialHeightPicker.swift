@@ -1,39 +1,39 @@
 import PulseDomain
 import SwiftUI
 
-/// Les textes de la saisie d'une taille en pieds et pouces. Des fonctions pures.
+/// The texts of the height input in feet and inches. Pure functions.
 enum ImperialHeightText {
-    /// Les pieds proposés : de 3 à 8 (la taille acceptée va de 100 à 250 cm, soit de 3 pi 4 po à 8 pi 2 po).
+    /// The offered feet: from 3 to 8 (the accepted height goes from 100 to 250 cm, that is 3 pi 4 po to 8 pi 2 po).
     static let feetRange = 3...8
 
-    /// Les pieds du menu, plus la valeur stockée quand elle sort de la plage : un menu sans son choix courant n'affiche rien.
+    /// The feet of the menu, plus the stored value when it is out of range: a menu without its current choice shows nothing.
     static func feetChoices(current: Int?) -> [Int] {
         var choices = Array(feetRange)
         if let current, !feetRange.contains(current) { choices.append(current) }
         return choices.sorted()
     }
 
-    /// « 5 pi », « 5 ft » en anglais.
+    /// « 5 pi », « 5 ft » in English.
     static func feet(_ feet: Int) -> String {
         String(localized: "\(feet) pi", bundle: .module)
     }
 
-    /// « 11 po », « 11 in » en anglais.
+    /// « 11 po », « 11 in » in English.
     static func inches(_ inches: Int) -> String {
         String(localized: "\(inches) po", bundle: .module)
     }
 
-    /// « Taille, en pieds » : le nom du premier menu pour VoiceOver.
+    /// « Taille, en pieds »: the name of the first menu for VoiceOver.
     static func feetLabel(title: String) -> String {
         String(localized: "\(title), en pieds", bundle: .module)
     }
 
-    /// « Taille, en pouces » : le nom du second menu pour VoiceOver.
+    /// « Taille, en pouces »: the name of the second menu for VoiceOver.
     static func inchesLabel(title: String) -> String {
         String(localized: "\(title), en pouces", bundle: .module)
     }
 
-    /// « 5 pieds », ou « Non renseignée » sans taille.
+    /// « 5 pieds », or « Non renseignée » without a height.
     static func spokenFeet(_ feet: Int?) -> String {
         guard let feet else { return notSet }
         return PulseSpoken.count(feet, singular: String(localized: "pied", bundle: .module),
@@ -49,17 +49,17 @@ enum ImperialHeightText {
     static var notSet: String { String(localized: "Non renseignée", bundle: .module) }
 }
 
-/// La taille en pieds et pouces, dans une région au système américain ou britannique (issue #195) : deux menus, les pieds puis
-/// les pouces, côte à côte ; l'un sous l'autre aux tailles d'accessibilité. La taille reste en centimètres : `onChange` reçoit
-/// la valeur à stocker, `nil` quand « — » efface la taille. Les mêmes pieds et pouces qu'avant gardent la valeur stockée
-/// (`ImperialHeight.centimeters(feet:inches:replacing:)`). Sans taille, les pouces attendent les pieds.
+/// The height in feet and inches, in a region on the US or British system (issue #195): two menus, feet then inches, side
+/// by side; one under the other at accessibility sizes. The height stays in centimeters: `onChange` receives the value to
+/// store, `nil` when « — » clears the height. The same feet and inches as before keep the stored value
+/// (`ImperialHeight.centimeters(feet:inches:replacing:)`). Without a height, the inches wait for the feet.
 public struct ImperialHeightPicker: View {
     private let title: String
     private let centimeters: Double?
     private let onChange: (Double?) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// `title` : le nom du champ (« Taille »), dit par VoiceOver avant l'unité de chaque menu.
+    /// `title`: the name of the field (« Taille »), said by VoiceOver before the unit of each menu.
     public init(title: String, centimeters: Double?, onChange: @escaping (Double?) -> Void) {
         self.title = title
         self.centimeters = centimeters
@@ -112,7 +112,7 @@ public struct ImperialHeightPicker: View {
 }
 
 private extension View {
-    /// Un menu sans son titre (dit par VoiceOver, pas affiché), à la cible tactile de 44 points.
+    /// A menu without its title (said by VoiceOver, not shown), at the 44 point touch target.
     func imperialHeightMenu() -> some View {
         pickerStyle(.menu)
             .labelsHidden()
@@ -122,7 +122,7 @@ private extension View {
 }
 
 #if DEBUG
-#Preview("Taille en pieds et pouces") {
+#Preview("Height in feet and inches") {
     VStack(alignment: .leading, spacing: 16) {
         ImperialHeightPicker(title: "Taille", centimeters: 180) { _ in }
         ImperialHeightPicker(title: "Taille", centimeters: nil) { _ in }

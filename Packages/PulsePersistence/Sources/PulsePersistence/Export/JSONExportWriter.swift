@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// En-tête de l'export : versions, date, langue.
+/// Export header: versions, date, language.
 public struct ExportMetadata: Sendable {
     public var appVersion: String
     public var contentVersion: String
@@ -16,7 +16,7 @@ public struct ExportMetadata: Sendable {
     }
 }
 
-/// Construit et écrit le document JSON d'export (spec M2 §6.1).
+/// Builds and writes the export JSON document (spec M2 §6.1).
 public enum JSONExportWriter {
     public static func document(from snapshot: ExportSnapshot, metadata: ExportMetadata,
                                 exerciseNames: (String) -> String?) -> ExportDocument {
@@ -40,7 +40,7 @@ public enum JSONExportWriter {
                               contentExercises: names)
     }
 
-    /// Écrit `Pulse-AAAA-MM-JJ.json` dans `directory` et renvoie son URL.
+    /// Writes `Pulse-AAAA-MM-JJ.json` in `directory` and returns its URL.
     public static func write(_ document: ExportDocument, to directory: URL, date: Date, timeZone: TimeZone) throws -> URL {
         let url = directory.appendingPathComponent("Pulse-\(ExportNaming.dayStamp(date, timeZone: timeZone)).json")
         try ExportCoding.encoder(timeZone: timeZone).encode(document).write(to: url, options: .atomic)
@@ -49,7 +49,7 @@ public enum JSONExportWriter {
 }
 
 enum ExportNaming {
-    /// Le chemin libre d'une photo : `photoPath`, puis avec 4 caractères de son identifiant (8, 12… en cas de nouvelle collision).
+    /// The free path of a photo: `photoPath`, then with 4 characters of its identifier (8, 12… on a new collision).
     static func uniquePhotoPath(_ photo: SessionPhoto, timeZone: TimeZone, taken: Set<String>) -> String {
         let base = photoPath(photo, timeZone: timeZone)
         guard taken.contains(base) else { return base }
@@ -64,13 +64,13 @@ enum ExportNaming {
         return "\(stem)-\(id).jpg"
     }
 
-    /// `photos/AAAA-MM-JJ-<8 premiers caractères de la séance>-<rang + 1>.jpg`, le jour étant celui de la prise de vue.
+    /// `photos/AAAA-MM-JJ-<8 premiers caractères de la séance>-<rang + 1>.jpg`, the day being the one the photo was taken.
     static func photoPath(_ photo: SessionPhoto, timeZone: TimeZone) -> String {
         let session = photo.sessionID.uuidString.prefix(8).lowercased()
         return "photos/\(dayStamp(photo.createdAt, timeZone: timeZone))-\(session)-\(photo.order + 1).jpg"
     }
 
-    /// `AAAA-MM-JJ` dans le fuseau donné.
+    /// `AAAA-MM-JJ` in the given time zone.
     static func dayStamp(_ date: Date, timeZone: TimeZone) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone

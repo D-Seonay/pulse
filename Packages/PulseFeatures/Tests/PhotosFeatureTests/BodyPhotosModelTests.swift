@@ -4,13 +4,13 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le verrou des photos de corps : Face ID à l'apparition, le cache quand la scène n'est plus active, le reverrouillage en
-/// arrière-plan et à la sortie de la section.
+/// The body photo lock: Face ID on appearance, the cover when the scene is no longer active, relocking in the
+/// background and on leaving the section.
 @MainActor
 struct BodyPhotosModelTests: BodyPhotosModelTesting {
     let service = Self.makeService()
 
-    // MARK: Verrou
+    // MARK: Lock
 
     @Test func appearAuthenticatesWhenLocked() async throws {
         let photo = try await seed(.front, "2026-11-01T08:00")
@@ -73,7 +73,7 @@ struct BodyPhotosModelTests: BodyPhotosModelTesting {
         #expect(model.days.count == 1)
         #expect(!model.showsCover)
         #expect(model.headerLines.contains(BodyPhotosTestText.noPasscode))
-        // L'interrupteur est inactif : le réglage ne bouge pas.
+        // The switch is inactive: the setting does not move.
         await model.setLockEnabled(false)
         #expect(authentication.reasons.isEmpty)
     }
@@ -134,7 +134,7 @@ struct BodyPhotosModelTests: BodyPhotosModelTesting {
         #expect(authentication.reasons.count == 2)
         #expect(model.lockState == .locked)
         #expect(model.showsCover)
-        // Le retour de l'invite (inactive puis active) ne relance pas une nouvelle demande.
+        // The prompt coming back (inactive then active) does not start a new request.
         model.scenePhaseChanged(.inactive)
         model.scenePhaseChanged(.active)
         await model.pendingUnlock?.value
@@ -191,7 +191,7 @@ struct BodyPhotosModelTests: BodyPhotosModelTesting {
         try await seed(.front, "2026-11-01T08:00")
         let model = await unlockedModel(StubOwnerAuthentication())
         model.screenAppeared()
-        // La liste disparaît, la comparaison apparaît.
+        // The list disappears, the comparison appears.
         model.screenDisappeared(grace: .milliseconds(20))
         let leave = model.pendingLeave
         model.screenAppeared()
@@ -200,8 +200,8 @@ struct BodyPhotosModelTests: BodyPhotosModelTesting {
         #expect(model.days.count == 1)
     }
 
-    /// L'appareil photo s'ouvre en plein écran par-dessus la feuille d'ajout : iOS peut faire disparaître la liste et la feuille
-    /// en dessous. La feuille et l'appareil photo comptent parmi les écrans de la section, donc rien ne se reverrouille.
+    /// The camera opens full screen over the add sheet: iOS may make the list and the sheet underneath disappear. The sheet
+    /// and the camera count among the section's screens, so nothing relocks.
     @Test func theCameraOverTheAddSheetKeepsTheUnlock() async throws {
         try await seed(.front, "2026-11-01T08:00")
         let model = await unlockedModel(StubOwnerAuthentication())

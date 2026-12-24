@@ -1,7 +1,7 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Écran 2, `sante` : ce que Pulse lit dans Apple Santé, avant la modale native.
+/// Screen 2, `sante`: what Pulse reads in Apple Health, before the native dialog.
 struct HealthAccessView: View {
     let model: OnboardingModel
 
@@ -50,7 +50,7 @@ struct HealthAccessView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .health))
 }
 
-#Preview("Apple Santé, accessibilité XL") {
+#Preview("Apple Health, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .health))
         .dynamicTypeSize(.accessibility3)
 }

@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Une nuit enregistrée par l'iPhone, sans montre : l'accueil montre un score mesuré sur le sommeil, pas le check-in.
+/// A night recorded by the iPhone, without a watch: Today shows a score measured on sleep, not the check-in.
 @MainActor
 struct TodayModelSleepOnlyTests {
     @Test func aNightWithoutHeartDataStillGivesAScore() async throws {
@@ -12,7 +12,7 @@ struct TodayModelSleepOnlyTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .scored(let recovery) = model.score else {
-            Issue.record("Un score sur le sommeil seul était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A sleep-only score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(!recovery.isEstimated)

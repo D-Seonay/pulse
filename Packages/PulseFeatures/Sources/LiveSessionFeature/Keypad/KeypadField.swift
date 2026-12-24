@@ -1,12 +1,12 @@
 import Foundation
 
-/// Le champ d'une série auquel le clavier est lié : l'exercice, la série et la valeur saisie.
+/// The set field the keypad is bound to: the exercise, the set and the typed value.
 public struct KeypadField: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         case weight
         case reps
         case duration
-        /// La distance d'une série de cardio, tapée en kilomètres ou en miles.
+        /// The distance of a cardio set, typed in kilometers or miles.
         case distance
     }
 

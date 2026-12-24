@@ -6,8 +6,8 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// La carte d'une course et son allure cible (#244) : sortie longue raccourcie en fatigue modérée, fourchette tirée d'un effort
-/// récent, glissée de 10 s/km en fatigue modérée, allure des efforts d'un fractionné guidé.
+/// The run card and its target pace (#244): long run shortened under moderate fatigue, range drawn from a recent effort,
+/// shifted by 10 s/km under moderate fatigue, pace of the efforts of a guided intervals run.
 struct RunCardPaceTests {
     private let library = ContentLibrary.bundled
     private var directory: ExerciseDirectory { ExerciseDirectory(library: library, userExercises: []) }
@@ -28,7 +28,7 @@ struct RunCardPaceTests {
 
     private func run(_ state: SessionCardState) -> RunCard? {
         if case .run(let card) = state { return card }
-        Issue.record("Une carte de course était attendue, obtenu \(state)")
+        Issue.record("A run card was expected, got \(state)")
         return nil
     }
 
@@ -36,7 +36,7 @@ struct RunCardPaceTests {
         RoutineDay(order: 3, name: "Sortie longue", kind: .run, runType: .long, runTargetMinutes: minutes)
     }
 
-    /// Un 5 km en 25:00 : allure 5 km de 5:00/km, une sortie facile entre 6:00 et 6:30/km.
+    /// A 5 km in 25:00: 5 km pace of 5:00/km, an easy run between 6:00 and 6:30/km.
     private let fiveK = RunPaceEffort(meters: 5_000, seconds: 1_500, date: TodayClock.date("2026-10-20T08:00"))
 
     @Test func longRunUnderFatigueIsShortened() throws {
@@ -46,7 +46,7 @@ struct RunCardPaceTests {
         #expect(card.target == "1 h")
         #expect(card.suggestion == "Fatigue modérée : sortie longue raccourcie de 20 %, à allure facile.")
         #expect(card.launch.targetMinutes == 60 && card.launch.adjustmentNote == "raccourcie de 20 %, fatigue modérée")
-        // « Séance d'origine » : la sortie reprend sa durée prévue.
+        // « Séance d'origine »: the run takes its planned duration back.
         let restored = recovery(50, originalChosen: true)
         let original = try #require(run(SessionCardState.make(session: TodaySession(plannedDay: .run(longRun(minutes: 75)),
                                                                                     recovery: restored),
@@ -62,7 +62,7 @@ struct RunCardPaceTests {
         #expect(card.pace == "Allure cible 6:00\u{2013}6:30 /km")
         #expect(card.paceSpoken == "Allure cible : 6 minutes à 6 minutes 30 par kilomètre")
         #expect(card.launch.paceTarget?.source == fiveK)
-        // Sans effort exploitable, pas de cible.
+        // Without a usable effort, no target.
         let none = try #require(run(SessionCardState.make(session: session, score: .scored(scored), directory: directory)))
         #expect(none.pace == nil && none.launch.paceTarget == nil)
     }
@@ -77,7 +77,7 @@ struct RunCardPaceTests {
         #expect(try pace(50) == "Allure cible 6:10\u{2013}6:40 /km")
         #expect(try pace(50, originalChosen: true) == "Allure cible 6:00\u{2013}6:30 /km")
         #expect(try pace(70) == "Allure cible 6:00\u{2013}6:30 /km")
-        // Sans score (check-in à faire), la cible est celle d'un jour ordinaire.
+        // Without a score (check-in to do), the target is that of an ordinary day.
         let session = TodaySession(plannedDay: .run(longRun(minutes: 60)), recovery: nil)
         let unscored = try #require(run(SessionCardState.make(session: session, score: nil, directory: directory, paceSource: fiveK)))
         #expect(unscored.pace == "Allure cible 6:00\u{2013}6:30 /km")
@@ -85,7 +85,7 @@ struct RunCardPaceTests {
 
     @Test func guidedIntervalsShowTheEffortPace() throws {
         guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day = RunDayEditor.setIntervals(.standard, in: day)

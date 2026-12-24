@@ -4,7 +4,7 @@ import Testing
 
 @testable import PulseServices
 
-/// La fin d'une course, la reprise d'un brouillon, le récap et la suppression.
+/// The end of a run, resuming a draft, the recap and deletion.
 @Suite(.timeLimit(.minutes(1)))
 struct RunSessionFinishTests {
     private func trace(meters: Double) -> [RunTrackPoint] {
@@ -82,7 +82,7 @@ struct RunSessionFinishTests {
         #expect(try await fixture.drafts.load() == nil)
     }
 
-    /// La séance HealthKit terminée par le système, ou qui échoue à la fin : l'entraînement est écrit sans elle, une fois.
+    /// The HealthKit session ended by the system, or failing at the end: the workout is written without it, once.
     @Test(arguments: [false, true])
     func finishFallsBackToSaveWhenLiveSessionCannotFinish(finishThrows: Bool) async throws {
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(failsOnFinish: finishThrows))
@@ -110,7 +110,7 @@ struct RunSessionFinishTests {
         #expect(recap.track != nil)
     }
 
-    /// Sans séance HealthKit au départ, la course est enregistrée et son entraînement écrit à la fin, sans séance vivante.
+    /// With no HealthKit session at the start, the run is saved and its workout written at the end, with no live session.
     @Test func healthKitStartFailureStillRecordsTheRun() async throws {
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(failsOnStart: true))
         _ = try await fixture.service.start(.free())
@@ -151,7 +151,7 @@ struct RunSessionFinishTests {
         _ = try await fixture.service.start(.free())
     }
 
-    // MARK: Reprise
+    // MARK: Resume
 
     @Test func interruptedDraftIsOfferedWithReplayedDistance() async throws {
         let draft = RunSessionFixture.interruptedDraft(meters: 2_000)
@@ -188,8 +188,8 @@ struct RunSessionFinishTests {
         #expect(await fixture.activity.endAllCount == 1)
     }
 
-    /// 1 km puis 20 min à piétiner, et le processus meurt : la course s'arrête au dernier déplacement, pas au dernier point, et
-    /// sa durée ne compte pas l'arrêt.
+    /// 1 km then 20 min of standing around, and the process dies: the run ends at the last movement, not the last point, and
+    /// its duration does not count the stop.
     @Test func interruptedRunEndsAtLastMovement() async throws {
         let fixture = RunSessionFixture()
         let snapshot = try await fixture.service.start(.free())
@@ -199,7 +199,7 @@ struct RunSessionFinishTests {
         let last = try #require(points.last)
         await fixture.push(RunTraceFactory.standing(after: last, count: 120, every: 10))
 
-        // Le processus meurt ; au lancement suivant, la séance HealthKit n'est pas récupérée.
+        // The process dies; on the next launch, the HealthKit session is not recovered.
         let recorder = StubRunWorkoutRecorder()
         let relaunched = fixture.relaunched(recorder: recorder)
         let offer = try #require(await relaunched.recoveryOffer())
@@ -213,7 +213,7 @@ struct RunSessionFinishTests {
         #expect(try #require(await recorder.saved.values.first).end == lastMovement)
     }
 
-    /// Une séance HealthKit rattachée au lancement, sans que la course reprenne : « Enregistrer » la termine avant d'écrire.
+    /// A HealthKit session attached at launch, without the run resuming: « Enregistrer » ends it before writing.
     @Test func saveInterruptedDiscardsARecoveredSession() async throws {
         let draft = RunSessionFixture.interruptedDraft(meters: 2_000)
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(recoverable: true), draft: draft)
@@ -226,7 +226,7 @@ struct RunSessionFinishTests {
         #expect(recap.session.healthKitUUID != nil)
     }
 
-    /// Un brouillon revenu après l'enregistrement de sa course : il est vidé, sans rien proposer ni écrire une seconde fois.
+    /// A draft that came back after its run was saved: it is cleared, without offering anything or writing a second time.
     @Test func draftOfAnAlreadySavedRunIsCleared() async throws {
         let draft = RunSessionFixture.interruptedDraft(meters: 500)
         let fixture = RunSessionFixture(draft: draft)
@@ -253,7 +253,7 @@ struct RunSessionFinishTests {
         #expect(await fixture.location.startCount == 1)
         #expect(await fixture.service.current()?.sessionID == draft.sessionID)
 
-        // La course reprend là où le brouillon s'arrêtait.
+        // The run resumes where the draft stopped.
         let more = RunTraceFactory.clean(meters: 2_300, speed: 3, start: fixture.start).suffix(from: draft.points.count)
         await fixture.push(Array(more))
         let recap = try await fixture.service.finish()
@@ -261,7 +261,7 @@ struct RunSessionFinishTests {
         #expect(await fixture.recorder.finished.count == 1)
     }
 
-    // MARK: Récap et suppression
+    // MARK: Recap and deletion
 
     @Test func completeRecapStoresRPEAndNote() async throws {
         let fixture = RunSessionFixture()

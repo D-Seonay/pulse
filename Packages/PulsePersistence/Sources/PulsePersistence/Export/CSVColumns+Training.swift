@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Colonnes des tables d'entraînement, dans l'ordre de déclaration des entités.
+/// Columns of the training tables, in the declaration order of the entities.
 enum CSVColumns {
     static let profile: [CSVColumn<UserProfile>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "first_name") { item, _ in item.firstName },
@@ -120,9 +120,9 @@ enum CSVColumns {
         .init(name: "distance_meters") { $1.num($0.1.distanceMeters) }
     ]
 
-    /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km, le dénivelé et, pour un fractionné
-    /// guidé, le rang, le temps et la distance de chaque effort y figurent. Une distance absente reste une case vide entre deux
-    /// `|`, pour que chaque valeur garde le rang de son effort.
+    /// The track itself is not flattened: only its point count, the times per km, the elevation gain and, for a guided intervals
+    /// workout, the rank, time and distance of each effort appear. A missing distance stays an empty cell between two
+    /// `|`, so that each value keeps the rank of its effort.
     static let runTracks: [CSVColumn<RunTrack>] = [
         .init(name: "session_id") { $1.uuid($0.id) },
         .init(name: "split_seconds") { $1.doubles($0.splits.map(\.seconds)) },
@@ -133,8 +133,8 @@ enum CSVColumns {
         .init(name: "point_count") { $1.int($0.points.count) }
     ]
 
-    /// Les octets ne sont pas dans la table : `file` est le chemin relatif du `.jpg` réellement écrit dans l'archive (`files`),
-    /// ou, sans archive, le nom que donnerait l'export dans son fuseau, comme les dates des autres colonnes.
+    /// The bytes are not in the table: `file` is the relative path of the `.jpg` actually written in the archive (`files`),
+    /// or, without an archive, the name the export would give in its time zone, like the dates of the other columns.
     static func sessionPhotos(timeZone: TimeZone, files: [UUID: String]) -> [CSVColumn<SessionPhoto>] {
         [
             .init(name: "id") { $1.uuid($0.id) }, .init(name: "session_id") { $1.uuid($0.sessionID) },

@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Un jour du carnet (issue #140) : le score du matin (et la nuit qui le précède), le check-in, les séances commencées ce jour-là
-/// et le journal du soir.
+/// A day of the log (issue #140): the morning score (and the night before it), the check-in, the sessions started that day
+/// and the evening journal.
 public struct CarnetDay: Sendable, Equatable, Identifiable {
-    /// Minuit local du jour.
+    /// Local midnight of the day.
     public var day: Date
     public var recovery: DailyRecovery?
     public var checkIn: CheckIn?
-    /// Les séances terminées commencées ce jour-là, dans l'ordre.
+    /// The finished sessions started that day, in order.
     public var sessions: [WorkoutSession]
     public var journal: JournalEntry?
 
@@ -24,22 +24,22 @@ public struct CarnetDay: Sendable, Equatable, Identifiable {
         self.journal = journal
     }
 
-    /// Vrai sans rien à montrer : le carnet ne garde pas ces jours.
+    /// True with nothing to show: the log does not keep these days.
     public var isEmpty: Bool {
         recovery == nil && checkIn == nil && sessions.isEmpty && journal == nil
     }
 }
 
-/// Une page du carnet : les jours non vides de `[from, to)`, du plus récent au plus ancien.
+/// A page of the log: the non-empty days of `[from, to)`, from the most recent to the oldest.
 public struct CarnetPage: Sendable, Equatable {
     public var from: Date
     public var to: Date
     public var days: [CarnetDay]
 }
 
-/// Le seul chemin vers le journal : la carte « Hier soir » de l'accueil, le carnet et ce qui pèse sur la récupération.
+/// The only path to the journal: the « Hier soir » card of the Today tab, the log and what weighs on recovery.
 public final class JournalService: Sendable {
-    /// Le carnet se lit par pages de ce nombre de jours.
+    /// The log is read in pages of this number of days.
     public static let pageDays = 30
 
     private let journal: any JournalRepository
@@ -57,13 +57,13 @@ public final class JournalService: Sendable {
         self.now = now
     }
 
-    /// Minuit d'hier : le soir dont parle la carte de l'accueil le matin.
+    /// Yesterday's midnight: the evening the Today tab card talks about in the morning.
     public func lastEvening() -> Date {
         let today = calendar.startOfDay(for: now())
         return calendar.date(byAdding: .day, value: -1, to: today) ?? today
     }
 
-    /// L'entrée du jour civil de `day`, s'il y en a une.
+    /// The entry for the civil day of `day`, if there is one.
     public func entry(for day: Date) async throws -> JournalEntry? {
         let start = calendar.startOfDay(for: day)
         guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return nil }
@@ -77,7 +77,7 @@ public final class JournalService: Sendable {
         return min(limit, entries.filter { !$0.isEmpty }.count)
     }
 
-    /// Enregistre les tags et la note du jour de `day`, et renvoie l'entrée gardée ; `nil` quand il ne reste rien (entrée retirée).
+    /// Saves the tags and the note of the day of `day`, and returns the entry kept; `nil` when nothing remains (entry removed).
     @discardableResult
     public func save(day: Date, tags: [JournalTag], note: String?) async throws -> JournalEntry? {
         let start = calendar.startOfDay(for: day)
@@ -89,7 +89,7 @@ public final class JournalService: Sendable {
         return entry.isEmpty ? nil : entry
     }
 
-    /// La page du carnet qui finit avant `end` (exclu) ; par défaut, celle qui finit aujourd'hui (inclus).
+    /// The log page that ends before `end` (excluded); by default, the one that ends today (included).
     public func carnet(endingBefore end: Date? = nil, days: Int = JournalService.pageDays) async throws -> CarnetPage {
         let today = calendar.startOfDay(for: now())
         let to = end.map { calendar.startOfDay(for: $0) } ?? calendar.date(byAdding: .day, value: 1, to: today) ?? today
@@ -113,28 +113,28 @@ public final class JournalService: Sendable {
         return CarnetPage(from: from, to: to, days: days)
     }
 
-    /// Ce que chaque tag, saisi ou détecté à partir des séances, change au lendemain, sur les `TagImpactAnalyzer.windowDays`
-    /// derniers jours.
+    /// What each tag, entered or detected from the sessions, changes the next day, over the last `TagImpactAnalyzer.windowDays`
+    /// days.
     public func impacts() async throws -> [TagImpact] {
         try await read().impacts
     }
 
-    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Ta soirée d'hier » de l'écran
-    /// « Pourquoi » (issue #145).
+    /// What marked yesterday evening and whose gap the next day is clear: the « Ta soirée d'hier » section of the
+    /// « Pourquoi » screen (issue #145).
     public func lastEveningImpacts() async throws -> [TagImpact] {
         let reading = try await read()
         return TagImpactAnalyzer.notable(reading.impacts, on: lastEvening(), entries: reading.entries, sessions: reading.sessions,
                                          calendar: calendar)
     }
 
-    /// Les écarts de la période, avec les soirées dont ils viennent.
+    /// The gaps of the period, with the evenings they come from.
     private struct ImpactReading {
         var impacts: [TagImpact] = []
         var entries: [JournalEntry] = []
         var sessions: [WorkoutSession] = []
     }
 
-    /// Les soirées et les matins de la période des écarts, lus en parallèle, et les écarts qui en découlent.
+    /// The evenings and mornings of the gaps period, read in parallel, and the gaps that follow from them.
     private func read() async throws -> ImpactReading {
         let today = calendar.startOfDay(for: now())
         guard let to = calendar.date(byAdding: .day, value: 1, to: today),

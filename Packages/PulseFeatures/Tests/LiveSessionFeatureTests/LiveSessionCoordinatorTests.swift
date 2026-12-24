@@ -67,7 +67,7 @@ import Testing
     await coordinator.resume()
     #expect(coordinator.isPresented)
     #expect(coordinator.model() === model)
-    // Pendant une confirmation, le chevron ne ferme rien.
+    // During a confirmation, the chevron closes nothing.
     flow.abandonTapped()
     flow.minimize()
     #expect(coordinator.isPresented)
@@ -135,7 +135,7 @@ import Testing
     #expect(saved.first { $0.status == .abandoned }?.endedAt == LiveClock.date("2026-11-02T08:02"))
 }
 
-/// Une séance poussée avec la première série du bench validée à 08:00 (repos 120 s), laissée de côté, puis l'horloge à `time`.
+/// A session pushed with the first bench set validated at 08:00 (rest 120 s), set aside, then the clock at `time`.
 @MainActor
 private func leftOpenSession(_ fixture: LiveFixture, until time: String) async throws -> LiveSessionCoordinator {
     try await fixture.seedBenchHistory()
@@ -148,7 +148,7 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     return coordinator
 }
 
-/// Spec M4 §16 : la reprise d'une séance laissée ouverte plus de 3 h propose d'abord de la clore à l'heure proposée.
+/// Spec M4 §16: resuming a session left open more than 3 h first offers to close it at the suggested time.
 @MainActor @Test func resumingAForgottenSessionOffersToCloseItAtTheSuggestedEnd() async throws {
     let fixture = LiveFixture()
     let coordinator = try await leftOpenSession(fixture, until: "2026-11-03T07:30")
@@ -186,14 +186,14 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     await coordinator.start(LiveFixture.plankLaunch)
     #expect(coordinator.isPresented)
     #expect(coordinator.finishFlow().forgotten?.suggestedEnd == LiveClock.date("2026-11-02T08:02"))
-    // Une séance enregistrée que ce coordinateur n'a pas encore montrée : même alerte.
+    // A saved session that this coordinator has not shown yet: same alert.
     let unseen = fixture.coordinator()
     await unseen.start(LiveFixture.plankLaunch)
     #expect(unseen.isPresented)
     #expect(unseen.finishFlow().forgotten?.suggestedEnd == LiveClock.date("2026-11-02T08:02"))
 }
 
-/// Spec M4 §16 : revenir au premier plan sur l'écran de séance resté ouvert est une reprise.
+/// Spec M4 §16: coming back to the foreground on a session screen left open is a resume.
 @MainActor @Test func returningToTheOpenScreenOffersToCloseAForgottenSessionOnce() async throws {
     let fixture = LiveFixture()
     let coordinator = try await leftOpenSession(fixture, until: "2026-11-03T07:30")
@@ -215,14 +215,14 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     await coordinator.refresh()
     let flow = coordinator.finishFlow()
     flow.cancelForgotten()
-    // Ni le retour suivant au premier plan, ni une reprise par le bandeau ne la reposent.
+    // Neither the next return to the foreground nor a resume from the banner raises it again.
     fixture.clock.set("2026-11-03T07:40")
     await coordinator.refresh()
     #expect(flow.forgotten == nil)
     coordinator.isPresented = false
     await coordinator.resume()
     #expect(flow.forgotten == nil && coordinator.isPresented)
-    // Une série validée à 07:45 (repos 120 s), puis plus de 3 h sans rien : la question revient.
+    // A set validated at 07:45 (rest 120 s), then more than 3 h with nothing: the question comes back.
     fixture.clock.set("2026-11-03T07:45")
     let model = coordinator.model()
     await model.tap(set: model.session.exercises[0].sets[1].id)
@@ -231,7 +231,7 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     #expect(flow.forgotten?.suggestedEnd == LiveClock.date("2026-11-03T07:47"))
 }
 
-/// « Continuer » à 07:30, puis plus rien : un nouvel oubli de plus de 3 h après la réponse repose la question, une fois.
+/// « Continuer » at 07:30, then nothing: a new lapse of more than 3 h after the answer raises the question again, once.
 @MainActor @Test func aSecondForgottenGapAfterContinuingAsksAgain() async throws {
     let fixture = LiveFixture()
     let coordinator = try await leftOpenSession(fixture, until: "2026-11-03T07:30")
@@ -241,14 +241,14 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     flow.cancelForgotten()
     fixture.clock.set("2026-11-03T10:30")
     await coordinator.refresh()
-    #expect(flow.forgotten == nil, "3 h pile après la réponse : pas encore")
+    #expect(flow.forgotten == nil, "Exactly 3 h after the answer: not yet")
     fixture.clock.set("2026-11-03T10:31")
     await coordinator.refresh()
     let prompt = try #require(flow.forgotten)
     #expect(prompt.suggestedEnd == LiveClock.date("2026-11-02T08:02") && prompt.isOnResume)
     flow.cancelForgotten()
     await coordinator.refresh()
-    #expect(flow.forgotten == nil, "La seconde réponse vaut à son tour 3 h")
+    #expect(flow.forgotten == nil, "The second answer is in turn worth 3 h")
 }
 
 @MainActor @Test func returningToTheTabsDoesNotAsk() async throws {
@@ -306,7 +306,7 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     await first.start(LiveFixture.pushLaunch)
     #expect(first.notice != nil)
     _ = try await fixture.service.abandon(endedAt: LiveClock.date("2026-11-02T08:30"))
-    // Un coordinateur neuf sur les mêmes préférences : l'app relancée. L'autorisation est redemandée, l'avis ne revient pas.
+    // A new coordinator on the same preferences: the app relaunched. Permission is asked again, the notice does not come back.
     let relaunched = fixture.coordinator()
     await relaunched.start(LiveFixture.plankLaunch)
     #expect(relaunched.isPresented)
@@ -321,12 +321,12 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
                                         updatedAt: fixture.clock.now))
     let coordinator = fixture.coordinator()
     await coordinator.start(LiveFixture.pushLaunch)
-    // « Fin de repos » est coupée dans Pulse : rien ne sonnerait de toute façon, donc ni demande ni avis.
+    // « Fin de repos » is turned off in Pulse: nothing would ring anyway, so no request and no notice.
     #expect(coordinator.isPresented)
     #expect(coordinator.notice == nil)
     #expect(await fixture.authorizer.requestCount == 0)
     #expect(!fixture.environment.once.hasHappened(.notificationsDisabledNotice))
-    // Le réglage rallumé, la séance suivante demande et prévient, une fois.
+    // The setting turned back on, the next session asks and notifies, once.
     _ = try await fixture.service.abandon(endedAt: LiveClock.date("2026-11-02T08:30"))
     coordinator.didFinish()
     _ = try await profiles.update { $0.restTimerNotificationEnabled = true }
@@ -360,7 +360,7 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     #expect(await fixture.authorizer.requestCount == 1)
 }
 
-/// Un snapshot qu'on ne peut pas enregistrer : aucune séance ne démarre.
+/// A snapshot that cannot be saved: no session starts.
 private actor SaveFailingStore: ActiveSessionStore {
     struct Failure: Error {}
 

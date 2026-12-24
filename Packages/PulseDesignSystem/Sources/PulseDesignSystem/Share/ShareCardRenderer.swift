@@ -6,8 +6,8 @@ import PulseDomain
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// L'image partagée : le PNG de la carte et le nom de son fichier. Les apps de la feuille de partage (Instagram, WhatsApp,
-/// Photos…) la reçoivent comme une image.
+/// The shared image: the PNG of the card and the name of its file. The apps in the share sheet (Instagram, WhatsApp,
+/// Photos…) receive it as an image.
 public struct ShareCardImage: Transferable, Sendable {
     public let png: Data
     public let fileName: String
@@ -23,8 +23,8 @@ public struct ShareCardImage: Transferable, Sendable {
     }
 }
 
-/// Tire la carte en image, à 1 080 pixels de large. La carte se dessine hors de l'écran : le thème et la silhouette du profil
-/// sont passés à la main, l'environnement de l'écran ne la suit pas.
+/// Renders the card as an image, 1,080 pixels wide. The card is drawn off screen: the theme and the profile figure are
+/// passed by hand, the screen environment does not reach it.
 @MainActor
 public enum ShareCardRenderer {
     public static func cgImage(content: ShareCardContent, format: ShareCardFormat, photo: CGImage? = nil, theme: Theme = .amber,
@@ -39,8 +39,8 @@ public enum ShareCardRenderer {
         return renderer.cgImage
     }
 
-    /// L'image sans fond (un sticker à coller sur sa propre photo en story) : le contenu de la carte à l'encre blanche ombrée,
-    /// sur du transparent, à 1 080 pixels de large et à la hauteur de son contenu.
+    /// The image without a background (a sticker to paste on one's own photo in a story): the card content in shadowed white
+    /// ink, on transparent, 1,080 pixels wide and as tall as its content.
     public static func stickerImage(content: ShareCardContent, theme: Theme = .amber,
                                     figure: MuscleMapFigure = .female) -> CGImage? {
         let sticker = ShareCardView(content: content, format: .story, isSticker: true)
@@ -53,8 +53,8 @@ public enum ShareCardRenderer {
         return renderer.cgImage
     }
 
-    /// La photo d'un fond de carte, lue depuis son JPEG, redressée selon son orientation et ramenée à `maxPixelSize` pixels sur
-    /// son grand côté (assez pour 1 920 pixels de haut) ; `nil` si les données ne sont pas une image.
+    /// The photo of a card background, read from its JPEG, rotated upright by its orientation and scaled to `maxPixelSize`
+    /// pixels on its long side (enough for 1,920 pixels high); `nil` if the data is not an image.
     nonisolated public static func photo(from data: Data, maxPixelSize: Int = 2_048) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -63,7 +63,7 @@ public enum ShareCardRenderer {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    /// Le PNG de `image` ; `nil` si ImageIO ne sait pas l'écrire.
+    /// The PNG of `image`; `nil` if ImageIO cannot write it.
     nonisolated public static func png(_ image: CGImage) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {

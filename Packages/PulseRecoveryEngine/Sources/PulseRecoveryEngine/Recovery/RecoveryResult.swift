@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Contribution d'un facteur au score du jour. `weight` est le poids après renormalisation sur les facteurs présents.
+/// A factor's contribution to the day's score. `weight` is the weight after renormalization over the present factors.
 public struct FactorScore: Sendable, Equatable {
     public let factor: Factor
     public let score: Double
@@ -18,19 +18,19 @@ public struct FactorScore: Sendable, Equatable {
     }
 }
 
-/// Score de récupération d'un jour, avec son détail par facteur.
+/// A day's recovery score, with its breakdown by factor.
 public struct RecoveryResult: Sendable, Equatable {
     public let day: Date
     public let score: Double
     public let category: RecoveryCategory
-    /// Facteurs présents, toujours dans l'ordre `hrv`, `restingHeartRate`, `sleep`.
+    /// Present factors, always in the order `hrv`, `restingHeartRate`, `sleep`.
     public let factors: [FactorScore]
-    /// Facteurs absents, dans le même ordre.
+    /// Missing factors, in the same order.
     public let missing: [Factor]
     public let calibration: CalibrationState
-    /// Ce que le calcul dit de lui-même pour l'écran « Pourquoi ».
+    /// What the calculation says about itself for the « Pourquoi » screen.
     public let insight: RecoveryInsight?
-    /// Le ressenti du matin et ce qu'il change au score mesuré ; `nil` sans check-in. `score` est alors `feeling.score`.
+    /// The morning feeling and what it changes in the measured score; `nil` without a check-in. `score` is then `feeling.score`.
     public let feeling: FeelingAdjustment.Result?
 
     public init(day: Date, score: Double, category: RecoveryCategory, factors: [FactorScore], missing: [Factor],
@@ -45,15 +45,15 @@ public struct RecoveryResult: Sendable, Equatable {
         self.feeling = feeling
     }
 
-    /// Vrai avec une ligne de base complète et tous les facteurs présents (spec V1 §6.3). Ce n'est plus la règle de hausse
-    /// des charges : `ProgressionPolicy.make` la décide sur la catégorie du jour, calibration en cours ou facteur manquant
-    /// compris (issue #201). Gardé pour les scénarios du moteur, qui le lisent encore.
+    /// True with a complete baseline and all factors present (spec V1 §6.3). No longer the rule for raising loads:
+    /// `ProgressionPolicy.make` decides it from the day's category, calibration in progress or missing factor included (issue #201).
+    /// Kept for the engine scenarios, which still read it.
     public var allowsProgressiveOverload: Bool {
         calibration == .ready && missing.isEmpty
     }
 }
 
-/// Résultat du calcul : un score mesuré, ou un check-in à demander quand trop de facteurs manquent.
+/// Result of the calculation: a measured score, or a check-in to ask for when too many factors are missing.
 public enum RecoveryOutcome: Sendable, Equatable {
     case measured(RecoveryResult)
     case needsCheckIn(missing: [Factor])

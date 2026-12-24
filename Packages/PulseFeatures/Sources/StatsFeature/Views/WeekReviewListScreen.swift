@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// « Bilans de la semaine », poussé depuis les Stats : les huit dernières semaines (depuis le début de l'historique), calculées à
-/// la volée ; toucher une semaine ouvre son bilan en feuille.
+/// « Bilans de la semaine », pushed from Stats: the last eight weeks (since the start of the history), computed on the fly;
+/// touching a week opens its review in a sheet.
 struct WeekReviewListScreen: View {
     @State private var model: WeekReviewListModel
     @State private var opened: WeekReview?
@@ -95,7 +95,7 @@ struct WeekReviewListScreen: View {
     }
 }
 
-/// La ligne « Bilans de la semaine » en bas de l'onglet Stats.
+/// The « Bilans de la semaine » row at the bottom of the Stats tab.
 struct WeekReviewsRow: View {
     let action: () -> Void
 

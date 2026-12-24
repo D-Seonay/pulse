@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// Le dépôt que voient l'Accueil, le planning, les stats et l'historique : il masque les courses de la montre déjà couvertes par
-/// une course Pulse (`RunDuplicates`). `WorkoutHistory` garde le dépôt brut, il doit voir les séances importées pour les aligner.
+/// The repository that Today, Planning, Stats and History see: it hides the watch runs already covered by
+/// a Pulse run (`RunDuplicates`). `WorkoutHistory` keeps the raw repository, it must see the imported sessions to align them.
 public struct DeduplicatingWorkoutRepository: WorkoutRepository {
     private static let margin: TimeInterval = 24 * 3_600
 
@@ -12,24 +12,24 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         self.base = base
     }
 
-    /// Lit un jour de plus de chaque côté pour que le doublon d'une course proche d'un bord soit vu, résout, puis recoupe.
+    /// Reads one more day on each side so that the duplicate of a run near an edge is seen, resolves, then trims back.
     public func sessions(from: Date, to: Date) async throws -> [WorkoutSession] {
         let wide = try await base.sessions(from: from.addingTimeInterval(-Self.margin), to: to.addingTimeInterval(Self.margin))
         return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
     }
 
-    /// Les mêmes séances sans leurs séries, par la lecture « en-têtes » du dépôt : les doublons se résolvent sur l'en-tête.
+    /// The same sessions without their sets, through the repository's « en-têtes » read: duplicates are resolved on the header.
     public func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession] {
         let wide = try await base.sessionHeaders(from: from.addingTimeInterval(-Self.margin), to: to.addingTimeInterval(Self.margin))
         return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
     }
 
-    /// Les doublons masqués sont des séances de la montre : le compte des séances Pulse est celui du dépôt brut.
+    /// The hidden duplicates are watch sessions: the count of Pulse sessions is the raw repository's.
     public func completedPulseSessionCount(kind: SessionKind) async throws -> Int {
         try await base.completedPulseSessionCount(kind: kind)
     }
 
-    /// Les doublons masqués viennent d'Apple Santé : ils ne font jamais le début de l'historique, lu au dépôt brut.
+    /// The hidden duplicates come from Apple Health: they never set the start of the history, read from the raw repository.
     public func oldestRecordedStart() async throws -> Date? {
         try await base.oldestRecordedStart()
     }
@@ -38,13 +38,13 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         try await base.oldestRecordedStart(before: date, excluding: excluded)
     }
 
-    /// Les séances qui ont des séries sont de la musculation : aucune n'est un doublon de course ni n'en emprunte la FC, la
-    /// lecture du dépôt brut est déjà celle que rendrait `sessions(from:to:)` filtrée.
+    /// Sessions that have sets are strength training: none is a run duplicate or borrows its heart rate, so
+    /// reading the raw repository already gives what `sessions(from:to:)` would return filtered.
     public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
         try await base.sessions(containing: exercises, from: from, to: to)
     }
 
-    /// Une course Pulse se lit avec la FC et le RPE estimé de son doublon, comme dans les listes.
+    /// A Pulse run is read with the heart rate and estimated RPE of its duplicate, as in the lists.
     public func session(id: UUID) async throws -> WorkoutSession? {
         guard let session = try await base.session(id: id), RunDuplicates.isPulseRun(session) else {
             return try await base.session(id: id)
@@ -54,8 +54,8 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         return RunDuplicates.resolve(window).first { $0.id == id } ?? session
     }
 
-    /// Une course Pulse déjà enregistrée garde en magasin sa FC et son RPE estimé : ce que la lecture a emprunté à un doublon de la
-    /// montre n'y entre jamais (les valeurs lues d'Apple Santé restent locales, spec M8). Une course neuve garde la FC du direct.
+    /// A Pulse run already saved keeps its heart rate and estimated RPE in the store: what the read borrowed from a watch
+    /// duplicate never goes in (values read from Apple Health stay local, spec M8). A new run keeps the live heart rate.
     public func save(_ session: WorkoutSession) async throws {
         guard RunDuplicates.isPulseRun(session), let stored = try await base.session(id: session.id) else {
             return try await base.save(session)

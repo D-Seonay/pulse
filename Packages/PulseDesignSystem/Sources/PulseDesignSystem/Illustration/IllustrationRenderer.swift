@@ -1,12 +1,12 @@
 import PulseDomain
 import SwiftUI
 
-/// Dessine une illustration dans un `Canvas` : la silhouette en trame de points (ou pleine pour une vignette), chaque morceau
-/// détouré d'un liseré vide pour qu'un bras se lise devant le tronc, et le matériel en trait fin. Les muscles principaux de
-/// l'exercice prennent des points pleins, le reste du corps des points plus petits, les membres de derrière plus petits encore :
-/// le contraste dit ce qui travaille, comme sur la carte musculaire.
-/// Ce qui ne change pas d'une image à l'autre : l'illustration, son matériel, les segments soulignés et le cadre de tout le
-/// mouvement. Préparé une fois par vue, pas à chaque image.
+/// Draws an illustration in a `Canvas`: the figure in halftone dots (or solid for a thumbnail), each piece outlined by an
+/// empty rim so that an arm reads in front of the torso, and the equipment in a thin line. The main muscles of the
+/// exercise get solid dots, the rest of the body smaller dots, the back limbs smaller still: the contrast says what is
+/// working, as on the muscle map.
+/// What does not change from one frame to the next: the illustration, its equipment, the highlighted segments and the
+/// frame of the whole movement. Prepared once per view, not per frame.
 struct IllustrationScene {
     let illustration: ExerciseIllustration
     let equipment: Equipment
@@ -27,14 +27,14 @@ enum IllustrationRenderer {
         case solid
     }
 
-    /// La lumière (0…1) de chaque profondeur : membres de derrière, corps, muscles principaux.
+    /// The light (0…1) of each depth: back limbs, body, main muscles.
     static let farLevel = 0.14
     static let bodyLevel = 0.36
     static let highlightLevel = 0.74
-    /// Le liseré vide autour d'un morceau, en unités de toile.
+    /// The empty rim around a piece, in canvas units.
     static let gap = 0.75
 
-    /// Les segments qui portent un muscle.
+    /// The segments that carry a muscle.
     static func segments(for muscles: Set<Muscle>) -> Set<IllustrationSegment> {
         Set(muscles.map { muscle -> IllustrationSegment in
             switch muscle {
@@ -47,7 +47,7 @@ enum IllustrationRenderer {
         })
     }
 
-    /// Ramène `bounds` (en unités de toile) au centre de `size`.
+    /// Brings `bounds` (in canvas units) to the center of `size`.
     static func transform(fitting bounds: CGRect, in size: CGSize) -> CGAffineTransform {
         guard bounds.width > 0, bounds.height > 0 else { return .identity }
         let scale = min(size.width / bounds.width, size.height / bounds.height)
@@ -56,8 +56,8 @@ enum IllustrationRenderer {
         return CGAffineTransform(translationX: dx, y: dy).scaledBy(x: scale, y: scale)
     }
 
-    /// Le cadre de l'illustration sur tout le mouvement : la silhouette, le décor et la charge, avec une marge ; le sol et les
-    /// montants de poulie n'y comptent pas. Le même pour toutes les images de la boucle, pour que rien ne saute.
+    /// The frame of the illustration over the whole movement: the figure, the setting and the load, with a margin; the floor
+    /// and the pulley uprights do not count. The same for all frames of the loop, so that nothing jumps.
     static func bounds(for illustration: ExerciseIllustration, equipment: Equipment, margin: Double = 3) -> CGRect {
         var bounds = CGRect.null
         for progress in stride(from: 0.0, through: 1.0, by: 0.25) {
@@ -71,13 +71,13 @@ enum IllustrationRenderer {
             }
         }
         guard !bounds.isNull else { return CGRect(x: 0, y: 0, width: PoseCanvas.width, height: PoseCanvas.height) }
-        // Le sol reste dans le cadre quand la silhouette s'en approche.
+        // The floor stays in the frame when the figure gets close to it.
         if illustration.floor - bounds.maxY < 4 { bounds.size.height = max(bounds.height, illustration.floor - bounds.minY) }
         return bounds.insetBy(dx: -margin, dy: -margin)
     }
 
-    /// Dessine `scene` à `progress` : une passe par morceau. Le morceau efface d'abord son liseré (une seule opération de
-    /// fusion), puis se remplit d'un coup avec la trame préparée en motif (`tiledImage`) : plus de calque ni de découpe par forme.
+    /// Draws `scene` at `progress`: one pass per piece. The piece first erases its rim (a single merge operation), then fills
+    /// in one go with the halftone prepared as a pattern (`tiledImage`): no more layer or clipping per shape.
     static func draw(_ scene: IllustrationScene, progress: Double, fill: Fill, in context: inout GraphicsContext, size: CGSize) {
         guard size.width > 1, size.height > 1 else { return }
         let illustration = scene.illustration
@@ -88,7 +88,7 @@ enum IllustrationRenderer {
                                            showsLegs: illustration.showsLegs)
         let strokes = IllustrationEquipment.strokes(for: illustration, joints: joints, equipment: scene.equipment)
         let ink = PulsePalette.ink
-        // Un pas fixé par la taille du dessin, pas par le zoom : la trame reste la même d'un exercice à l'autre.
+        // A step set by the drawing size, not by the zoom: the halftone stays the same from one exercise to the next.
         let spacing = max(1.6, min(size.width, size.height * 1.25) / 85)
         let resolvedInk = ink.resolve(in: context.environment)
         var patterns: [Double: GraphicsContext.Shading] = [:]
@@ -136,8 +136,8 @@ enum IllustrationRenderer {
         }
     }
 
-    /// Le motif de la trame : deux rangées de points, la seconde décalée d'un demi-pas comme une vraie trame. Posé en tuiles à
-    /// partir de l'origine de la toile, il cale tous les morceaux sur une seule grille.
+    /// The halftone pattern: two rows of dots, the second shifted by half a step like a real halftone. Laid in tiles from
+    /// the canvas origin, it aligns all pieces on a single grid.
     struct HalftoneTile {
         let size: CGSize
         let dots: [CGRect]
@@ -154,8 +154,8 @@ enum IllustrationRenderer {
             dots = centers.map { CGRect(x: $0.x - radius, y: $0.y - radius, width: radius * 2, height: radius * 2) }
         }
 
-        /// Le motif en tuiles, dessiné dans `color` (déjà résolue pour l'apparence du `Canvas`) : une petite image tramée une fois,
-        /// en pixels à `pixelScale`, que le `Canvas` répète.
+        /// The pattern in tiles, drawn in `color` (already resolved for the `Canvas` appearance): a small halftone image made
+        /// once, in pixels at `pixelScale`, which the `Canvas` repeats.
         func shading(color: Color.Resolved, pixelScale: CGFloat = 3) -> GraphicsContext.Shading {
             let width = max(1, Int((size.width * pixelScale).rounded()))
             let height = max(1, Int((size.height * pixelScale).rounded()))
@@ -167,7 +167,7 @@ enum IllustrationRenderer {
             }
             let scaleX = CGFloat(width) / size.width
             let scaleY = CGFloat(height) / size.height
-            // CoreGraphics compte y vers le haut : la tuile est retournée pour garder la rangée décalée en bas.
+            // CoreGraphics counts y upward: the tile is flipped to keep the shifted row at the bottom.
             bitmap.translateBy(x: 0, y: CGFloat(height))
             bitmap.scaleBy(x: scaleX, y: -scaleY)
             bitmap.setFillColor(color.cgColor)

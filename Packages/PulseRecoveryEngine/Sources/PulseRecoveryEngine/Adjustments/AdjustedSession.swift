@@ -1,6 +1,6 @@
 import PulseDomain
 
-/// Le jour du programme après application du tableau de la catégorie, avec les ajustements nommés (spec V1 §6.5).
+/// The program day after applying the category table, with the named adjustments (spec V1 §6.5).
 public struct AdjustedSession: Sendable, Equatable {
     public var day: RoutineDay
     public var adjustments: [SessionAdjustment]

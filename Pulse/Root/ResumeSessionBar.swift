@@ -3,15 +3,15 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le bandeau « Reprendre la séance » en haut des onglets avant iOS 26.1 (ensuite, `ResumeSessionAccessory` sous les onglets),
-/// quand une séance est en cours sans être à l'écran (après une relance) : son titre, sa durée et son avancement ; pendant un
-/// repos, l'anneau, « Repos », la série suivante et le temps restant (`ResumeSessionLabel`). Dessous, « Reprendre » et
-/// « Abandonner », confirmé, qui garde les séries validées (spec M4 §16).
+/// The « Reprendre la séance » banner at the top of the tabs before iOS 26.1 (after that, `ResumeSessionAccessory` under
+/// the tabs), when a session is in progress without being on screen (after a relaunch): its title, duration and
+/// progress; during a rest, the ring, « Repos », the next set and the time left (`ResumeSessionLabel`). Below,
+/// « Reprendre » and « Abandonner », confirmed, which keeps the validated sets (spec M4 §16).
 struct ResumeSessionBar: View {
-    /// Ce que le test d'interface touche pour reprendre la séance après un arrêt forcé.
+    /// What the UI test taps to resume the session after a forced stop.
     static let resumeIdentifier = "session.resume"
 
-    /// La séance en cours, lue du coordinateur : une série validée ailleurs (Live Activity) la change.
+    /// The session in progress, read from the coordinator: a set validated elsewhere (Live Activity) changes it.
     let session: LiveSession
     let onResume: () -> Void
     let onAbandon: () -> Void
@@ -21,7 +21,7 @@ struct ResumeSessionBar: View {
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
-                // VoiceOver lit le bandeau en un élément, sur « Reprendre » : le texte ne se lit pas une seconde fois.
+                // VoiceOver reads the banner as one element, on « Reprendre »: the text is not read a second time.
                 ResumeSessionLabel(session: session, style: .card)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityHidden(true)
@@ -38,7 +38,7 @@ struct ResumeSessionBar: View {
         }
     }
 
-    /// Côte à côte, l'un sous l'autre aux tailles de texte d'accessibilité.
+    /// Side by side, one under the other at accessibility text sizes.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
@@ -55,20 +55,20 @@ struct ResumeSessionBar: View {
 
 #if DEBUG
 extension ResumeSessionBar {
-    /// Une séance de 30 minutes, pour les aperçus du bandeau et de l'accessoire.
+    /// A 30-minute session, for the banner and accessory previews.
     static var previewSession: LiveSession {
         LiveSession(title: "Push", startedAt: Date(timeIntervalSinceNow: -1_800), lastActionAt: Date())
     }
 }
 
-#Preview("Reprendre la séance, accessibilité 3") {
+#Preview("Resume the session, accessibility 3") {
     ResumeSessionBar(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
         .padding()
         .background(PulsePalette.background)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Reprendre la séance") {
+#Preview("Resume the session") {
     ResumeSessionBar(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
         .padding()
         .background(PulsePalette.background)

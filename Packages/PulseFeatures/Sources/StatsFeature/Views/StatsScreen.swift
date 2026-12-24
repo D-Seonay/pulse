@@ -5,25 +5,25 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// L'onglet Stats (spec M7 §5 et §12, maquette `stats`) : l'en-tête, le segment des six vues, les puces de période, puis la
-/// vue choisie. La période est gardée d'un lancement à l'autre ; toucher un record de force pousse la fiche de l'exercice.
+/// The Stats tab (spec M7 §5 and §12, `stats` mockup): the header, the segment of the six views, the period chips, then the
+/// chosen view. The period is kept across launches; touching a strength record pushes the exercise detail screen.
 public struct StatsScreen: View {
     private let model: StatsModel
-    /// La période choisie, gardée par sa valeur brute ; poussée dans le modèle à l'apparition et à chaque choix.
+    /// The chosen period, kept as its raw value; pushed into the model on appear and on every choice.
     @AppStorage("stats.period") private var storedPeriod = StatsPeriod.month.rawValue
     @State private var openedExercise: ExerciseReference?
-    /// Vrai quand l'écran Nuit est poussé depuis la carte Sommeil de la vue Biométrie.
+    /// True when the Night screen is pushed from the Sleep card of the Biometrics view.
     @State private var showsNights = false
-    /// Le modèle de l'écran Nuit, créé au toucher du lien : il garde la nuit affichée tant que l'écran reste poussé.
+    /// The model of the Night screen, created when the link is touched: it keeps the displayed night while the screen stays pushed.
     @State private var nightModel: NightModel?
-    /// Vrai quand le détail de l'âge de forme est poussé depuis sa carte de la vue Biométrie.
+    /// True when the fitness age detail is pushed from its card in the Biometrics view.
     @State private var showsFitnessAge = false
-    /// La liste des bilans de la semaine, créée au toucher de sa ligne : elle garde ses bilans tant qu'elle reste poussée.
+    /// The list of week reviews, created when its row is touched: it keeps its reviews while it stays pushed.
     @State private var weekReviewList: WeekReviewListModel?
-    /// Le bilan de l'année, ouvert en plein écran depuis la carte « Ton année ».
+    /// The year review, opened full screen from the « Ton année » card.
     @State private var yearReview: YearReviewModel?
-    /// Une astuce au plus par ouverture : celle de la vue choisie, si elle n'a pas déjà été vue (issue #100). L'onglet reste en
-    /// mémoire : la place se rouvre chaque fois qu'il redevient visible, par exemple après « Revoir les astuces ».
+    /// At most one tip per opening: the one for the chosen view, if it has not been seen yet (issue #100). The tab stays in
+    /// memory: the place reopens each time it becomes visible again, for example after « Revoir les astuces ».
     @State private var tipPlace = PulseTipPlace(.firstAvailable) {
         ChartSelectionTip()
         RecordsTip()
@@ -58,12 +58,12 @@ public struct StatsScreen: View {
             updateTipEligibility()
         }
         .onChange(of: storedPeriod) { applyStoredPeriod() }
-        // Les paramètres des astuces gardent leur valeur tout le lancement : l'onglet quitté, aucune ne reste éligible.
+        // The tip parameters keep their value for the whole launch: once the tab is left, none stays eligible.
         .onDisappear {
             ChartSelectionTip.isEligible = false
             RecordsTip.isEligible = false
         }
-        // Un record ouvert : le geste est connu, l'astuce des records ne se montre plus.
+        // A record is opened: the gesture is known, so the records tip no longer shows.
         .onChange(of: openedExercise) { _, opened in
             if opened != nil { StatsTips.performed(.openRecord) }
         }
@@ -72,20 +72,20 @@ public struct StatsScreen: View {
         }
     }
 
-    /// La fiche d'un exercice, ouverte sur l'onglet Progression (spec M7 §10).
+    /// The exercise detail screen, opened on the Progression tab (spec M7 §10).
     private func progressionSheet(for reference: ExerciseReference) -> ExerciseSheetModel {
         let sheet = ExerciseSheetModel(environment: model.environment.train, reference: reference)
         sheet.tab = .progression
         return sheet
     }
 
-    /// Pousse l'écran Nuit sur la nuit la plus récente.
+    /// Pushes the Night screen on the most recent night.
     private func openNights() {
         nightModel = NightModel(service: model.environment.nights, initialDay: nil, calendar: model.environment.calendar)
         showsNights = true
     }
 
-    /// La liste des bilans poussée tant que son modèle existe ; revenir en arrière l'oublie.
+    /// The list of reviews is pushed as long as its model exists; going back forgets it.
     private var showsWeekReviews: Binding<Bool> {
         Binding(get: { weekReviewList != nil }, set: { if !$0 { weekReviewList = nil } })
     }
@@ -135,7 +135,7 @@ public struct StatsScreen: View {
         }
         .refreshable { await model.load() }
         .onChange(of: tipEligibility) { updateTipEligibility() }
-        // Sur le conteneur, toujours présent : l'erreur est annoncée à chaque échec, même au texte identique.
+        // On the container, always present: the error is announced on every failure, even with identical text.
         .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
     }
 
@@ -144,7 +144,7 @@ public struct StatsScreen: View {
         RecordsTip.isEligible = tipEligibility.records
     }
 
-    /// Les astuces que la vue affichée rend éligibles : le doigt sur un graphique, ou les records à toucher.
+    /// The tips that the displayed view makes eligible: a finger on a chart, or records to touch.
     private var tipEligibility: StatsTipEligibility {
         guard let snapshot = model.snapshot else { return StatsTipEligibility(chart: false, records: false) }
         return StatsTipEligibility(
@@ -166,7 +166,7 @@ public struct StatsScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// « Du 22 oct. au 20 nov. » : la fenêtre glissante de la période choisie.
+    /// « Du 22 oct. au 20 nov. »: the sliding window of the chosen period.
     private var intervalTitle: String {
         let calendar = model.environment.calendar
         let interval = model.period.interval(now: model.environment.now(), calendar: calendar)
@@ -181,7 +181,7 @@ public struct StatsScreen: View {
                 set: { if let period = $0 { storedPeriod = period.rawValue } })
     }
 
-    /// La vue choisie, sur la période de la lecture affichée (et non celle demandée, encore en lecture).
+    /// The chosen view, on the period of the displayed reading (not the requested one, still being read).
     @ViewBuilder
     private func section(_ snapshot: StatsSnapshot) -> some View {
         let window = StatsWindow(period: snapshot.period, now: model.environment.now(), calendar: model.environment.calendar)
@@ -202,7 +202,7 @@ public struct StatsScreen: View {
     }
 }
 
-/// Le segment des six vues : il défile à l'horizontale quand il ne tient pas (iPhone mini, texte agrandi).
+/// The segment of the six views: it scrolls horizontally when it does not fit (iPhone mini, enlarged text).
 private struct StatsViewSegment: View {
     let model: StatsModel
 
@@ -244,7 +244,7 @@ private struct StatsViewSegment: View {
 }
 
 extension View {
-    /// L'onglet a son propre en-tête : la barre de navigation n'apparaît que sur les écrans poussés. Sans effet sur Mac.
+    /// The tab has its own header: the navigation bar only appears on pushed screens. No effect on Mac.
     func hidingNavigationBar() -> some View {
         #if os(iOS)
         toolbar(.hidden, for: .navigationBar)

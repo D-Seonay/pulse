@@ -1,12 +1,11 @@
 import PulseDomain
 import SwiftUI
 
-/// La carte musculaire : face et dos côte à côte, dans la silhouette de `muscleMapFigure`. Corps en `muscleBody`, régions
-/// de base éteintes en `muscleOff`, niveaux 1 à 4 en mélange accent / `muscleOff`. Les régions en surimpression ne sont
-/// dessinées que si elles sont allumées.
-/// Avec `pulseMonochrome` (widget teinté, transparent, en veille), où ces aplats se confondraient, tout s'écrit à l'encre du
-/// premier plan et seule l'opacité distingue le corps, les régions éteintes et les niveaux (`monochromeOpacity`).
-/// `label` est lu par VoiceOver à la place du dessin : les appelants passent `MuscleMapSummary.text`, qui donne les niveaux.
+/// The muscle map: front and back side by side, in the figure of `muscleMapFigure`. Body in `muscleBody`, unlit base
+/// regions in `muscleOff`, levels 1 to 4 in an accent / `muscleOff` mix. Overlay regions are only drawn if they are lit.
+/// With `pulseMonochrome` (tinted widget, clear, always-on), where these flat fills would blend together, everything is
+/// drawn in the foreground ink and only opacity tells the body, unlit regions and levels apart (`monochromeOpacity`).
+/// `label` is read by VoiceOver in place of the drawing: callers pass `MuscleMapSummary.text`, which gives the levels.
 public struct MuscleMapView: View {
     private let levels: [MuscleMapRegion: Int]
     private let label: String
@@ -65,8 +64,8 @@ public struct MuscleMapView: View {
         }
     }
 
-    /// L'opacité d'une couche en monochrome : le corps à peine marqué, une région éteinte un peu plus, une région allumée à la
-    /// part d'accent de son niveau (`MuscleIntensity.accentShares`) ; une région en surimpression éteinte : rien.
+    /// The opacity of a layer in monochrome: the body barely marked, an unlit region a little more, a lit region at the
+    /// accent share of its level (`MuscleIntensity.accentShares`); an unlit overlay region: nothing.
     nonisolated static func monochromeOpacity(for region: MuscleMapRegion?, levels: [MuscleMapRegion: Int]) -> Double? {
         guard let region else { return 0.14 }
         let level = levels[region] ?? 0
@@ -77,15 +76,15 @@ public struct MuscleMapView: View {
         return region.isOverlay ? nil : 0.3
     }
 
-    /// Ramène la `viewBox` sur la toile : d'abord le décalage de son origine, puis l'échelle.
+    /// Brings the `viewBox` onto the canvas: first the shift of its origin, then the scale.
     static func transform(for box: CGRect, in size: CGSize) -> CGAffineTransform {
         let scale = min(size.width / box.width, size.height / box.height)
-        // `translatedBy` s'applique avant l'échelle : le point devient `(p − origine) × échelle`.
+        // `translatedBy` applies before the scale: the point becomes `(p − origine) × échelle`.
         return CGAffineTransform(scaleX: scale, y: scale).translatedBy(x: -box.minX, y: -box.minY)
     }
 
-    /// Le corps en `muscleBody`, une région allumée à son niveau, une région de base éteinte en `muscleOff`,
-    /// une région en surimpression éteinte : rien.
+    /// The body in `muscleBody`, a lit region at its level, an unlit base region in `muscleOff`,
+    /// an unlit overlay region: nothing.
     private func fill(for region: MuscleMapRegion?, accent: PulseTone) -> Color? {
         guard let region else { return PulsePalette.muscleBody }
         let level = levels[region] ?? 0
@@ -94,7 +93,7 @@ public struct MuscleMapView: View {
     }
 }
 
-#Preview("Séance Push") {
+#Preview("Push session") {
     MuscleMapView(
         levels: [.chest: 4, .triceps: 3, .frontDeltoid: 2],
         label: MuscleMapSummary.text(levels: [.chest: .maximum, .triceps: .strong, .frontDelts: .moderate]),
@@ -104,7 +103,7 @@ public struct MuscleMapView: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Silhouette d'homme") {
+#Preview("Male silhouette") {
     MuscleMapView(
         levels: [.chest: 4, .triceps: 3, .frontDeltoid: 2],
         label: MuscleMapSummary.text(levels: [.chest: .maximum, .triceps: .strong, .frontDelts: .moderate]),
@@ -115,7 +114,7 @@ public struct MuscleMapView: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     MuscleMapView(
         levels: [.chest: 4, .triceps: 3, .frontDeltoid: 2],
         label: MuscleMapSummary.text(levels: [.chest: .maximum, .triceps: .strong, .frontDelts: .moderate]),

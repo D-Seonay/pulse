@@ -1,16 +1,16 @@
-/// Les jeux de données nommés de la fausse source Apple Santé, utilisés par les tests, les aperçus et le test d'interface.
+/// The named data sets of the fake Apple Health source, used by tests, previews and the UI test.
 public enum HealthScenario: String, CaseIterable, Sendable {
-    /// Nuit du jour excellente, ligne de base complète : score optimal.
+    /// Excellent night of the day, full baseline: optimal score.
     case goodNight
-    /// Nuit du jour courte et agitée : fatigue modérée.
+    /// Short, restless night of the day: moderate fatigue.
     case badNight
-    /// Comme `goodNight`, sans mesure de VFC.
+    /// Like `goodNight`, without an HRV measurement.
     case missingHRV
-    /// Seulement les trois dernières nuits, montre portée mais suivi du sommeil éteint : ni ligne de base ni sommeil, check-in
-    /// demandé.
+    /// Only the last three nights, watch worn but sleep tracking off: neither baseline nor sleep, check-in
+    /// requested.
     case threeNights
-    /// Le sommeil de l'iPhone, sans montre : 60 nuits de sommeil, ni VFC ni FC de repos. Score mesuré sur le sommeil seul.
+    /// The iPhone's sleep, no watch: 60 nights of sleep, no HRV or resting heart rate. Score measured on sleep alone.
     case sleepOnly
-    /// Aucune donnée.
+    /// No data.
     case noData
 }

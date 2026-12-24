@@ -1,7 +1,7 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-/// La Live Activity de séance, partagée entre l'app et `PulseWidgets` : ActivityKit et AppIntents, iOS seulement.
+/// The session Live Activity, shared between the app and `PulseWidgets`: ActivityKit and AppIntents, iOS only.
 let package = Package(
     name: "PulseLiveActivity",
     platforms: [.iOS(.v26)],

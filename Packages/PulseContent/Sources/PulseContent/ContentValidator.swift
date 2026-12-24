@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Les règles de validation du contenu (spec M2 §4.1 et §4.3).
+/// The content validation rules (spec M2 §4.1 and §4.3).
 public enum ContentRule: String, Sendable, CaseIterable {
     case exerciseCount
     case idFormat
@@ -32,7 +32,7 @@ public enum ContentRule: String, Sendable, CaseIterable {
     case illustration
 }
 
-/// Un problème de contenu, avec l'identifiant concerné et un message lisible.
+/// A content issue, with the identifier concerned and a readable message.
 public struct ContentIssue: Sendable, Equatable, CustomStringConvertible {
     public let rule: ContentRule
     public let subject: String
@@ -44,10 +44,10 @@ public struct ContentIssue: Sendable, Equatable, CustomStringConvertible {
         self.message = message
     }
 
-    public var description: String { "[\(rule.rawValue)] \(subject) : \(message)" }
+    public var description: String { "[\(rule.rawValue)] \(subject): \(message)" }
 }
 
-/// Valide une bibliothèque entière et renvoie tous les problèmes d'un coup.
+/// Validates a whole library and returns all the issues at once.
 public enum ContentValidator {
     static let expectedExerciseCount = 107
     static let minimumPerPattern = 4
@@ -68,12 +68,12 @@ public enum ContentValidator {
         var issues: [ContentIssue] = []
         if library.exercises.count != expectedExerciseCount {
             issues.append(ContentIssue(rule: .exerciseCount, subject: "catalog",
-                                       message: "\(library.exercises.count) exercices au lieu de \(expectedExerciseCount)"))
+                                       message: "\(library.exercises.count) exercises instead of \(expectedExerciseCount)"))
         }
         var seen = Set<String>()
         for exercise in library.exercises {
             if !seen.insert(exercise.id).inserted {
-                issues.append(ContentIssue(rule: .duplicateID, subject: exercise.id, message: "identifiant en double"))
+                issues.append(ContentIssue(rule: .duplicateID, subject: exercise.id, message: "duplicate identifier"))
             }
             issues += ExerciseRules.issues(for: exercise, in: library)
         }
@@ -86,17 +86,17 @@ public enum ContentValidator {
         return issues.filter { !ignoring.contains($0.rule) }
     }
 
-    /// Chaque cible de la table des noms Hevy existe et n'est pas retirée.
+    /// Every target of the Hevy names table exists and is not retired.
     private static func hevyNameIssues(in library: ContentLibrary) -> [ContentIssue] {
         library.hevyNames.sorted { $0.key < $1.key }.compactMap { name, id in
             guard let target = library.exercise(id: id) else {
-                return ContentIssue(rule: .hevyNames, subject: name, message: "cible inconnue : \(id)")
+                return ContentIssue(rule: .hevyNames, subject: name, message: "unknown target: \(id)")
             }
-            return target.retired ? ContentIssue(rule: .hevyNames, subject: name, message: "cible retirée : \(id)") : nil
+            return target.retired ? ContentIssue(rule: .hevyNames, subject: name, message: "retired target: \(id)") : nil
         }
     }
 
-    /// Chaque plan utilisé par au moins un exercice doit en avoir au moins 4 non retirés.
+    /// Every pattern used by at least one exercise must have at least 4 that are not retired.
     private static func patternPopulationIssues(in library: ContentLibrary) -> [ContentIssue] {
         let active = Dictionary(grouping: library.activeExercises, by: \.pattern)
         return MovementPattern.allCases.compactMap { pattern in
@@ -104,7 +104,7 @@ public enum ContentValidator {
             let count = active[pattern]?.count ?? 0
             guard count < minimumPerPattern else { return nil }
             return ContentIssue(rule: .patternPopulation, subject: pattern.rawValue,
-                                message: "\(count) exercice(s), minimum \(minimumPerPattern)")
+                                message: "\(count) exercise(s), minimum \(minimumPerPattern)")
         }
     }
 }

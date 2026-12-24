@@ -5,11 +5,11 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Le bilan de l'année (« Ton année avec Pulse ») : les fonctions pures de `YearReview` et le calendrier des annonces.
+/// The year review (« Ton année avec Pulse »): the pure functions of `YearReview` and the announcement calendar.
 struct YearReviewTests {
     private let calendar = TestClock.calendar
     private let directory = ExerciseDirectory(library: .bundled, userExercises: [])
-    /// Le 9 décembre 2026 : l'année 2026 est en cours.
+    /// December 9, 2026: the year 2026 is in progress.
     private let december = TestClock.date("2026-12-09T12:00")
 
     private func strength(_ text: String, week: Int = 1, lifts: [StatsLift] = StatsFixtures.push) -> WorkoutSession {
@@ -22,7 +22,7 @@ struct YearReviewTests {
                         fitnessAge: fitnessAge, now: now ?? december, calendar: calendar)
     }
 
-    /// Une séance de musculation le lundi de chaque semaine, à partir de la semaine du `first`, `count` fois.
+    /// One strength session on the Monday of each week, starting from the week of `first`, `count` times.
     private func weekly(from first: String, count: Int, lifts: [StatsLift] = StatsFixtures.push) -> [WorkoutSession] {
         let start = TestClock.date(first)
         return (0..<count).compactMap { index in
@@ -32,7 +32,7 @@ struct YearReviewTests {
         }
     }
 
-    // MARK: - Calendrier
+    // MARK: - Calendar
 
     @Test func theStatsCardShowsInDecemberAndJanuaryOnly() {
         #expect(YearReviewCalendar.statsYear(now: TestClock.date("2026-11-30T23:59"), calendar: calendar) == nil)
@@ -49,8 +49,8 @@ struct YearReviewTests {
         #expect(YearReviewCalendar.profileYears(now: TestClock.date("2027-06-15T08:00"), calendar: calendar) == [2026, 2027])
     }
 
-    /// Un iPhone en calendrier bouddhiste ou japonais dit « Ton année 2026 », pas 2569 ni 8 (#291) : l'année du bilan est
-    /// grégorienne, dans le fuseau du calendrier de l'iPhone.
+    /// An iPhone with a Buddhist or Japanese calendar says « Ton année 2026 », not 2569 or 8 (#291): the review year is
+    /// Gregorian, in the time zone of the iPhone calendar.
     @Test func theYearIsGregorianWhateverTheCalendarOfTheIPhone() {
         for identifier in [Calendar.Identifier.buddhist, .japanese] {
             var other = Calendar(identifier: identifier)
@@ -62,7 +62,7 @@ struct YearReviewTests {
         }
     }
 
-    // MARK: - Seuil et période
+    // MARK: - Threshold and period
 
     @Test func anEmptyYearHasNoReview() {
         #expect(make([]) == nil)
@@ -72,7 +72,7 @@ struct YearReviewTests {
     @Test func fewerThanFiveSessionsHideTheReview() {
         let four = weekly(from: "2026-03-02T18:00", count: 4)
         #expect(make(four) == nil)
-        // Un abandon ne compte pas.
+        // An abandoned session does not count.
         var abandoned = strength("2026-04-06T18:00")
         abandoned.status = .abandoned
         #expect(make(four + [abandoned]) == nil)
@@ -86,7 +86,7 @@ struct YearReviewTests {
         #expect(review.start == TestClock.date("2026-11-24T00:00"))
         #expect(review.end == TestClock.date("2026-12-09T00:00"))
         #expect(!review.isComplete)
-        // La grille part de la semaine du 24 novembre : 6 colonnes jusqu'à celle du 28 décembre, les jours d'avant vides.
+        // The grid starts at the week of November 24: 6 columns up to the week of December 28, the earlier days empty.
         #expect(review.regularity.weeks.count == 6)
         #expect(review.regularity.weeks[0][0].level == nil)
         #expect(review.regularity.weeks[0][1].level != nil)
@@ -99,13 +99,13 @@ struct YearReviewTests {
         #expect(review.start == TestClock.date("2026-01-01T00:00"))
         #expect(review.end == TestClock.date("2026-12-31T00:00"))
         #expect(review.isComplete)
-        // Du lundi 29 décembre 2025 au lundi 28 décembre 2026 : 53 colonnes.
+        // From Monday December 29, 2025 to Monday December 28, 2026: 53 columns.
         #expect(review.regularity.weeks.count == 53)
         #expect(review.regularity.weeks[0].prefix(3).allSatisfy { $0.level == nil })
         #expect(review.regularity.weeks[0][3].level == 0)
     }
 
-    /// Le 31 décembre à 23 h 30 appartient à 2026, le 1er janvier à 0 h 30 à 2027, à l'heure de Paris comme dans Stats.
+    /// December 31 at 23:30 belongs to 2026, January 1 at 00:30 to 2027, in Paris time as in Stats.
     @Test func theYearBoundaryFollowsTheCalendarTimeZone() throws {
         let sessions = weekly(from: "2026-11-30T18:00", count: 4)
             + [strength("2026-12-31T23:30"), strength("2027-01-01T00:30")]
@@ -156,9 +156,9 @@ struct YearReviewTests {
 
     // MARK: - Records
 
-    /// Le progrès part du meilleur 1RM d'avant le premier record de l'année : celui de l'an d'avant pour le développé couché,
-    /// celui de la première séance de l'année pour le squat, découvert en mars. Un exercice fait une seule fois n'a ni record
-    /// battu ni progrès.
+    /// Progress starts from the best 1RM before the first record of the year: last year's for the bench press, the one from
+    /// the first session of the year for the squat, discovered in March. An exercise done only once has no beaten record
+    /// and no progress.
     @Test func recordGainsStartFromTheBestBeforeTheFirstRecordOfTheYear() throws {
         let bench = [StatsLift(id: "bench-press-barbell", name: "Développé couché", startKg: 80, weeklyKg: 2.5, reps: 5)]
         let squat = [StatsLift(id: "back-squat-barbell", name: "Squat", startKg: 100, weeklyKg: 5, reps: 5)]
@@ -168,7 +168,7 @@ struct YearReviewTests {
             + [StatsFixtures.strengthSession(deadlift, title: "B", start: TestClock.date("2026-03-06T18:00"), week: 1)]
         let review = try #require(make(before + year))
         let records = try #require(review.records)
-        // Développé couché : 3 séances qui battent l'an d'avant ; squat : ses 2e et 3e séances battent la 1re.
+        // Bench press: 3 sessions that beat last year; squat: its 2nd and 3rd sessions beat the 1st.
         #expect(records.beaten == 5)
         #expect(records.gains.map(\.exercise) == [.content(id: "back-squat-barbell"), .content(id: "bench-press-barbell")])
         #expect(records.gains.allSatisfy { !$0.name.isEmpty })
@@ -180,8 +180,8 @@ struct YearReviewTests {
         #expect(benchGain.toKg == OneRepMax.brzycki(weightKg: 87.5, reps: 5))
     }
 
-    /// Comme le nombre de séances, les records de l'année ne viennent que des séances terminées : une séance abandonnée ne
-    /// compte ni ses records battus ni son progrès (#282).
+    /// Like the session count, the year's records only come from finished sessions: an abandoned session counts neither its
+    /// beaten records nor its progress (#282).
     @Test func anAbandonedSessionAddsNoRecord() throws {
         let bench = [StatsLift(id: "bench-press-barbell", name: "Développé couché", startKg: 80, weeklyKg: 2.5, reps: 5)]
         let completed = weekly(from: "2026-03-02T18:00", count: 5, lifts: bench)
@@ -212,10 +212,10 @@ struct YearReviewTests {
         #expect(gains.allSatisfy { $0.gainKg > 0 })
     }
 
-    // MARK: - Régularité
+    // MARK: - Regularity
 
     @Test func theBestStreakAndMonthStayInsideTheYear() throws {
-        // Deux séances par semaine (l'objectif) pendant 6 semaines en mars-avril, puis une seule en mai.
+        // Two sessions a week (the goal) for 6 weeks in March and April, then only one in May.
         let pairs = weekly(from: "2026-03-02T18:00", count: 6) + weekly(from: "2026-03-04T18:00", count: 6)
         let review = try #require(make(pairs + [strength("2026-05-04T18:00")]))
         #expect(review.regularity.bestStreak?.weeks == 6)
@@ -226,8 +226,8 @@ struct YearReviewTests {
         #expect(levels.filter { $0 > 0 }.count == 13)
     }
 
-    /// Sur un iPhone en calendrier hégirien ou hébreu, le meilleur mois et la régularité restent en mois et semaines
-    /// grégoriens : « mars », pas un mois hégirien à cheval sur février et mars (#291).
+    /// On an iPhone with an Islamic or Hebrew calendar, the best month and the regularity stay in Gregorian months and
+    /// weeks: « mars », not an Islamic month straddling February and March (#291).
     @Test func theBestMonthIsGregorianWhateverTheCalendarOfTheIPhone() throws {
         let pairs = weekly(from: "2026-03-02T18:00", count: 6) + weekly(from: "2026-03-04T18:00", count: 6)
         let expected = try #require(make(pairs + [strength("2026-05-04T18:00")]))
@@ -245,7 +245,7 @@ struct YearReviewTests {
         }
     }
 
-    // MARK: - Corps
+    // MARK: - Body
 
     private func recovery(_ text: String, resting: Double?, hrv: Double?, estimated: Bool = false) -> DailyRecovery {
         let day = TestClock.date(text)
@@ -265,7 +265,7 @@ struct YearReviewTests {
             let padded = day < 10 ? "0\(day)" : "\(day)"
             nights.append(recovery("2026-02-\(padded)T00:00", resting: 60, hrv: 40))
             nights.append(recovery("2026-11-\(padded)T00:00", resting: 54, hrv: 50))
-            // Une nuit estimée par check-in n'a pas de mesure ; une nuit isolée en mars ne fait pas un mois.
+            // A night estimated from the check-in has no measurement; a single night in March does not make a month.
             nights.append(recovery("2026-05-\(padded)T00:00", resting: 99, hrv: 99, estimated: true))
         }
         nights.append(recovery("2026-12-02T00:00", resting: 70, hrv: 20))
@@ -289,7 +289,7 @@ struct YearReviewTests {
         let dates = try #require(YearReview.fitnessAgeDates(start: start, end: TestClock.date("2026-12-09T00:00"), calendar: calendar))
         #expect(dates.then == TestClock.date("2026-04-01T00:00"))
         #expect(dates.now == TestClock.date("2026-12-10T00:00").addingTimeInterval(-1))
-        // Depuis le 24 novembre : une seule fenêtre, pas de comparaison.
+        // Since November 24: a single window, no comparison.
         #expect(YearReview.fitnessAgeDates(start: TestClock.date("2026-11-24T00:00"), end: TestClock.date("2026-12-09T00:00"),
                                            calendar: calendar) == nil)
     }

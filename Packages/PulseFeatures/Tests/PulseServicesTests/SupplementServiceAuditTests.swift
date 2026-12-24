@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les compléments relevés par l'audit (#216, #208) : stock à zéro, prise écrite dans Apple Santé mais non marquée, rappels
-/// recalculés hors file.
+/// The supplements raised by the audit (#216, #208): zero stock, an intake written to Apple Health but not marked, reminders
+/// recomputed off the queue.
 struct SupplementServiceAuditTests {
     private typealias Fixture = SupplementFixtures
     private let repository: ScriptedSupplementRepository
@@ -47,22 +47,22 @@ struct SupplementServiceAuditTests {
         try await service.untake(supplementID: half.id)
         #expect(try await stock(last.id) == 1)
         #expect(try await stock(half.id) == 0.5)
-        // Une seconde prise repart du stock rendu.
+        // A second intake starts again from the returned stock.
         try await service.take(supplementID: last.id)
         #expect(try await stock(last.id) == 0)
     }
 
-    /// L'écriture Apple Santé réussit, mais la prise ne peut pas être marquée « écrite » : l'échantillon est retiré, la prise
-    /// reste enregistrée, et le nouvel essai n'écrit qu'un échantillon.
+    /// The Apple Health write succeeds, but the intake cannot be marked « écrite »: the sample is removed, the intake
+    /// stays recorded, and the new attempt writes only one sample.
     @Test func anIntakeWrittenToHealthButNotMarkedNeverWritesTwice() async throws {
         let vitamin = Fixture.supplement("Vitamine D3", unit: .iu, dose: 1_000, health: .vitaminD)
         try await service.save(vitamin)
-        // Première sauvegarde de la prise : réussie. Seconde (la marque « écrite ») : refusée.
+        // First save of the intake: succeeded. Second (the « écrite » mark): refused.
         await repository.failIntakeSave(number: 2)
         #expect(try await service.take(supplementID: vitamin.id))
         var intakes = try await repository.intakes(from: .distantPast, to: .distantFuture)
         #expect(intakes.count == 1 && !intakes[0].writtenToHealthKit)
-        // L'échantillon écrit a été retiré d'Apple Santé.
+        // The written sample was removed from Apple Health.
         #expect(await health.saved.isEmpty)
         #expect(await health.deleted.count == 1)
 
@@ -73,8 +73,8 @@ struct SupplementServiceAuditTests {
         #expect(saved.count == 1 && saved.keys.first?.uuidString == intakes[0].healthKitUUID)
     }
 
-    /// Un recalcul des rappels qui a lu les prises avant une prise, et poserait ses rappels après elle : par la file, la prise
-    /// attend la fin de ce recalcul, et le rappel du complément pris n'est pas reposé.
+    /// A reminder recompute that read the intakes before an intake, and would post its reminders after it: through the queue, the
+    /// intake waits for that recompute to end, and the reminder of the supplement taken is not posted again.
     @Test func aStaleRescheduleDoesNotBringBackAReminderAlreadyTaken() async throws {
         let creatine = Fixture.supplement(minutes: 20 * 60)
         try await service.save(creatine)
@@ -85,7 +85,7 @@ struct SupplementServiceAuditTests {
         let stale = Task { await service.rescheduleReminders() }
         while await !repository.isHolding { await Task.yield() }
         let take = Task { try await service.take(supplementID: creatine.id) }
-        // Hors file, la prise et son recalcul passaient ici, avant que le recalcul retenu ne pose ses rappels périmés.
+        // Off the queue, the intake and its recompute went through here, before the held recompute posted its stale reminders.
         for _ in 0..<200 where await repository.intakeCount == 0 { try await Task.sleep(for: .milliseconds(1)) }
         await repository.releaseRead()
         await stale.value
@@ -93,8 +93,8 @@ struct SupplementServiceAuditTests {
         #expect(await !reminders.reminders.contains { $0.supplementID == creatine.id && $0.day == today })
     }
 
-    /// La pose des notifications ne tient pas la file des prises : un « Pris » touché pendant qu'un recalcul pose ses rappels
-    /// est enregistré sans attendre, et les rappels posés en dernier sont ceux d'après la prise.
+    /// Posting notifications does not hold the intake queue: a « Pris » tapped while a recompute posts its reminders
+    /// is recorded without waiting, and the reminders posted last are the ones from after the intake.
     @Test func anIntakeDoesNotWaitForRemindersBeingPosted() async throws {
         let creatine = Fixture.supplement(minutes: 20 * 60)
         try await service.save(creatine)
@@ -112,7 +112,7 @@ struct SupplementServiceAuditTests {
     }
 }
 
-/// Des rappels en mémoire dont une pose peut être retenue, comme un centre de notifications lent.
+/// In-memory reminders where a post can be held, like a slow notification center.
 private actor HoldingReminderScheduler: SupplementReminderScheduling {
     private(set) var reminders: [SupplementReminder] = []
     private(set) var isHolding = false
@@ -137,8 +137,8 @@ private actor HoldingReminderScheduler: SupplementReminderScheduling {
     }
 }
 
-/// Un dépôt de compléments en mémoire qui peut refuser la n-ième sauvegarde d'une prise, et retenir une lecture des prises
-/// après l'avoir faite (la lecture rend alors l'état d'avant ce qui arrive pendant l'attente).
+/// An in-memory supplement repository that can refuse the n-th save of an intake, and hold an intake read
+/// after performing it (the read then returns the state from before what happens during the wait).
 private actor ScriptedSupplementRepository: SupplementRepository {
     enum Failure: Error { case refused }
 

@@ -3,15 +3,15 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'écran Paramètres (spec M7 §15), poussé depuis la page Profil : un sommaire de dix entrées en trois groupes. Chaque entrée
-/// rappelle le réglage en cours et ouvre la page de ses réglages (`SettingsPageView`). Un seul `SettingsModel` sert le sommaire
-/// et les pages : il est lu une fois, à l'ouverture, et les résumés suivent chaque écriture.
+/// The Settings screen (spec M7 §15), pushed from the Profile page: an index of ten entries in three groups. Each entry
+/// recalls the current setting and opens the page of its settings (`SettingsPageView`). A single `SettingsModel` serves
+/// the index and the pages: it is read once, on opening, and the summaries follow each write.
 struct SettingsScreen: View {
     @State private var model: SettingsModel
     let screens: ProfileAppScreens
     @Environment(\.scenePhase) private var scenePhase
 
-    /// `onProfileSaved` part après chaque écriture : l'app reprend le thème et le prénom, la page Profil se recharge.
+    /// `onProfileSaved` fires after each write: the app takes the theme and first name, the Profile page reloads.
     init(environment: ProfileEnvironment, screens: ProfileAppScreens, onProfileSaved: @escaping @MainActor (UserProfile) -> Void) {
         _model = State(initialValue: SettingsModel(environment: environment, onProfileSaved: onProfileSaved))
         self.screens = screens
@@ -20,27 +20,27 @@ struct SettingsScreen: View {
     var body: some View {
         list
             .scrollContentBackground(.hidden)
-            // Posée ici seulement : le sommaire reste sous la page ouverte, un réglage refusé n'est annoncé qu'une fois.
+            // Placed here only: the index stays under the open page, a refused setting is announced only once.
             .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
             .pulseScreenBackground(aura: 0.5)
             .navigationTitle(String(localized: "Paramètres", bundle: .module))
             .pulseInlineTitle()
             .onAppear { model.environment.analytics.track(.settingsScreen) }
             .task {
-                // Au retour d'une page, rien n'est relu sauf ce qui change hors des Paramètres (l'accès à Apple Santé demandé
-                // depuis le Diagnostic).
+                // On return from a page, nothing is read again except what changes outside Settings (Apple Health access requested
+                // from Diagnostic).
                 if model.hasLoaded { await model.refreshHealthState() } else { await model.load() }
             }
             .onChange(of: scenePhase) { _, phase in
-                // Au retour des réglages d'iOS, le message sur les notifications suit.
+                // On return from the iOS settings, the message about notifications follows.
                 if phase == .active { Task { await model.refreshNotificationStatus() } }
             }
     }
 
     private var list: some View {
         List {
-            // Ici, seulement une lecture en échec : le message d'un réglage refusé s'affiche sur sa page, qui l'efface en
-            // se fermant.
+            // Here, only a failed read: the message of a refused setting shows on its page, which clears it when it
+            // closes.
             if let message = model.errorMessage {
                 Section {
                     SettingsErrorText(message: message)
@@ -63,7 +63,7 @@ struct SettingsScreen: View {
         }
     }
 
-    /// Un groupe du sommaire. Sans profil, seule « À propos » s'ouvre : son résumé ne dépend pas du profil.
+    /// An index group. Without a profile, only « À propos » opens: its summary does not depend on the profile.
     private func entries(_ pages: [SettingsPage], title: String? = nil, profile: UserProfile?) -> some View {
         Section {
             ForEach(pages) { page in
@@ -83,8 +83,8 @@ struct SettingsScreen: View {
     }
 }
 
-/// Une entrée du sommaire : la pastille d'icône, le titre (jamais tronqué) et le résumé du réglage en cours, sur deux lignes au
-/// plus. VoiceOver lit un seul élément : « Matériel, barre 20 kilos, 7 disques ».
+/// An index entry: the icon badge, the title (never truncated) and the summary of the current setting, on two lines at
+/// most. VoiceOver reads a single element: « Matériel, barre 20 kilos, 7 disques ».
 struct SettingsEntryRow: View {
     let page: SettingsPage
     let summary: SettingsSummaryLine
@@ -117,7 +117,7 @@ struct SettingsEntryRow: View {
     }
 }
 
-/// Le message d'un réglage refusé ou d'une lecture en échec, en tête de liste.
+/// The message of a refused setting or a failed read, at the top of the list.
 struct SettingsErrorText: View {
     let message: String
 
@@ -130,10 +130,10 @@ struct SettingsErrorText: View {
 }
 
 #if DEBUG
-/// Prépare l'environnement de l'aperçu puis pousse l'écran ; `notificationsDenied` montre le lien vers les réglages d'iOS.
+/// Prepares the preview environment then pushes the screen; `notificationsDenied` shows the link to the iOS settings.
 private struct SettingsPreviewHost: View {
     var notificationsDenied = false
-    /// Une page à montrer à la place du sommaire.
+    /// A page to show in place of the index.
     var page: SettingsPage?
     @State private var environment: ProfileEnvironment?
 
@@ -151,7 +151,7 @@ private struct SettingsPreviewHost: View {
             var environment = await ProfilePreviewSupport.environment()
             let status: NotificationAuthorizationStatus = notificationsDenied ? .denied : .authorized
             environment.notificationStatus = { status }
-            // Une nuit, une VFC, une FC au repos et une pesée lues ce matin ; ni course, ni vélo, ni masse grasse.
+            // A night, an HRV, a resting heart rate and a weigh-in read this morning; no run, no ride, no body fat.
             let night = ProfilePreviewSupport.day(-1, hour: 23)
             let morning = ProfilePreviewSupport.day(0, hour: 7)
             try? await environment.healthCache.insert([
@@ -167,7 +167,7 @@ private struct SettingsPreviewHost: View {
     }
 }
 
-/// Une page seule, sur un modèle chargé : pour les aperçus et les rendus.
+/// A single page, on a loaded model: for previews and renders.
 struct SettingsPagePreview: View {
     let page: SettingsPage
     @State private var model: SettingsModel
@@ -183,20 +183,20 @@ struct SettingsPagePreview: View {
     }
 }
 
-#Preview("Paramètres") {
+#Preview("Settings") {
     SettingsPreviewHost()
 }
 
-#Preview("Paramètres, très grand texte") {
+#Preview("Settings, very large text") {
     SettingsPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Paramètres, notifications coupées") {
+#Preview("Settings, notifications off") {
     SettingsPreviewHost(notificationsDenied: true)
 }
 
-#Preview("Paramètres, page Matériel") {
+#Preview("Settings, Equipment page") {
     SettingsPreviewHost(page: .equipment)
 }
 #endif

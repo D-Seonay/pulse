@@ -6,10 +6,10 @@ import SwiftUI
 import UIKit
 #endif
 
-/// La feuille d'ajout d'une photo de corps : le conseil, la pose, puis « Prendre une photo » ou « Choisir dans Photos ». Une fois
-/// l'image traitée, son aperçu et sa date (le jour de la case vide touchée, sinon celle de la photo), modifiable mais jamais après
-/// aujourd'hui. Si la pose a déjà une photo ce jour-là, « Enregistrer » propose de la remplacer, avec confirmation. Une image
-/// traitée ne s'abandonne qu'après confirmation.
+/// The sheet to add a body photo: the tip, the pose, then « Prendre une photo » or « Choisir dans Photos ». Once the
+/// image is processed, its preview and its date (the day of the empty cell tapped, otherwise that of the photo), editable but never after
+/// today. If the pose already has a photo that day, « Enregistrer » offers to replace it, with confirmation. A processed
+/// image is only discarded after confirmation.
 struct BodyPhotoAddSheet: View {
     let model: BodyPhotosModel
     let request: BodyPhotoAddRequest
@@ -69,7 +69,7 @@ struct BodyPhotoAddSheet: View {
             .toolbar { toolbar }
             .confirmationDialog(replaceTitle, isPresented: replacing, titleVisibility: .visible) {
                 Button(PhotoText.replace, role: .destructive) {
-                    // La photo montrée dans la confirmation, lue avant que la fermeture du dialogue ne l'efface.
+                    // The photo shown in the confirmation, read before closing the dialog erases it.
                     let confirmed = replaced?.id
                     Task { await save(replacing: confirmed) }
                 }
@@ -82,14 +82,14 @@ struct BodyPhotoAddSheet: View {
                 Button(PhotoText.keepPhoto, role: .cancel) {}
             }
         }
-        // Une image traitée ne se perd pas d'un glissé : « Annuler » demande confirmation.
+        // A processed image is not lost by a swipe: « Annuler » asks for confirmation.
         .interactiveDismissDisabled(draft != nil)
         .bodyPhotoPrivacy(model)
         .trackingCameraState($cameraState)
         .photosPicker(isPresented: $showsPicker, selection: $selection, matching: .images)
         .onChange(of: selection) { _, item in importItem(item) }
-        // La feuille et l'appareil photo comptent parmi les écrans de la section, comme la visionneuse : si iOS fait disparaître
-        // la liste sous eux, la section ne se reverrouille pas en pleine prise de vue.
+        // The sheet and the camera count among the screens of the section, like the viewer: if iOS makes
+        // the list disappear under them, the section does not relock in the middle of a shot.
         .cameraCover(isPresented: $showsCamera, onAppear: { model.screenAppeared() }, onDisappear: { model.screenDisappeared() },
                      onCapture: { loader in Task { await prepare(loader) } })
         .onAppear {
@@ -177,7 +177,7 @@ struct BodyPhotoAddSheet: View {
         return model.replaceTitle(replaced)
     }
 
-    /// Passe l'image choisie dans Photos au traitement ; une image qui ne se charge pas compte comme illisible.
+    /// Passes the image chosen in Photos to processing; an image that fails to load counts as unreadable.
     private func importItem(_ item: PhotosPickerItem?) {
         guard let item else { return }
         selection = nil
@@ -194,7 +194,7 @@ struct BodyPhotoAddSheet: View {
         if let prepared { takenAt = request.takenAt(proposed: prepared.takenAt, calendar: model.calendar) }
     }
 
-    /// Si la pose a déjà une photo ce jour-là, demande d'abord la confirmation du remplacement.
+    /// If the pose already has a photo that day, first asks for confirmation of the replacement.
     private func confirmOrSave() async {
         if let existing = await model.photoToReplace(pose: pose, on: takenAt) {
             replaced = existing
@@ -238,11 +238,11 @@ private struct AddSheetPreview: View {
     }
 }
 
-#Preview("Ajout d'une photo de corps") {
+#Preview("Adding a body photo") {
     AddSheetPreview()
 }
 
-#Preview("Ajout d'une photo de corps, accessibilité 3") {
+#Preview("Adding a body photo, accessibility 3") {
     AddSheetPreview()
         .dynamicTypeSize(.accessibility3)
 }

@@ -1,37 +1,37 @@
 import Foundation
 
-/// Combien de notifications chaque type de Pulse peut laisser en attente (#280). iOS en garde au plus 64 par app et ignore les
-/// suivantes sans erreur ni journal : la somme des budgets reste sous `ceiling`, quatre de moins que la limite, pour qu'un type
-/// ajouté plus tard ne fasse rien sauter sans bruit (`NotificationBudgetTests` refait le compte).
+/// How many notifications each Pulse type may leave pending (#280). iOS keeps at most 64 per app and ignores the rest
+/// without an error or a log: the sum of the budgets stays under `ceiling`, four below the limit, so that a type added
+/// later does not silently drop anything (`NotificationBudgetTests` redoes the count).
 ///
-/// L'ordre de priorité suit `Kind.allCases` : les notifications à identifiant unique, puis les rappels du matin et du soir, puis
-/// les photos de corps ; les compléments passent en dernier et prennent ce qui reste sous le plafond. Dans un type, au-delà du
-/// budget, ce sont les plus proches qui restent (`soonest`) : les rappels du jour avant ceux des jours suivants.
+/// The priority order follows `Kind.allCases`: single-identifier notifications, then the morning and evening reminders,
+/// then body photos; supplements come last and take what is left under the ceiling. Within a type, beyond the budget, the
+/// closest ones stay (`soonest`): the day's reminders before those of the following days.
 public enum NotificationBudget {
-    /// La limite d'iOS.
+    /// The iOS limit.
     public static let systemLimit = 64
-    /// Le plafond de Pulse, avec une marge sous la limite d'iOS.
+    /// Pulse's ceiling, with a margin under the iOS limit.
     public static let ceiling = 60
 
-    /// Les types de notifications, du plus prioritaire au moins prioritaire.
+    /// The notification types, from highest to lowest priority.
     public enum Kind: CaseIterable, Sendable {
-        /// « Pulse ne peut plus enregistrer », envoyée tout de suite.
+        /// « Pulse ne peut plus enregistrer », sent right away.
         case storageRefusal
-        /// La fin du repos : un seul identifiant, chaque repos remplace le précédent.
+        /// The end of the rest: a single identifier, each rest replaces the previous one.
         case restEnd
-        /// Le score du matin, tout de suite ou à l'heure prévue.
+        /// The morning score, right away or at the planned time.
         case morningScore
         /// « Course toujours en cours ? ».
         case runForgotten
-        /// Le check-in sans montre : aujourd'hui et demain.
+        /// The check-in without a watch: today and tomorrow.
         case checkIn
-        /// Le coucher : la veille entre minuit et 3 h, puis sept soirs.
+        /// Bedtime: the night before between midnight and 3 am, then seven evenings.
         case bedtime
-        /// Le bilan de la semaine, répété chaque dimanche.
+        /// The week recap, repeated every Sunday.
         case weekReview
-        /// Les photos de corps, planifiées trois échéances d'avance.
+        /// Body photos, scheduled three due dates ahead.
         case bodyPhoto
-        /// Les compléments, un par complément et par jour dû : ce qui reste sous le plafond.
+        /// Supplements, one per supplement and per due day: what is left under the ceiling.
         case supplements
     }
 
@@ -43,7 +43,7 @@ public enum NotificationBudget {
     public static let bedtime = BedtimeReminderPlanner.horizonEvenings + 1
     public static let weekReview = 1
     public static let bodyPhoto = BodyPhotoReminderPlanner.count
-    /// 42 aujourd'hui : trois rappels par jour sur les 14 jours de l'horizon.
+    /// 42 today: three reminders per day over the 14 days of the horizon.
     public static let supplements = ceiling - (storageRefusal + restEnd + morningScore + runForgotten + checkIn + bedtime + weekReview
         + bodyPhoto)
 
@@ -61,10 +61,10 @@ public enum NotificationBudget {
         }
     }
 
-    /// La somme des budgets : au plus `ceiling`.
+    /// The sum of the budgets: at most `ceiling`.
     public static var total: Int { Kind.allCases.map(budget(for:)).reduce(0, +) }
 
-    /// Les `budget(for: kind)` éléments qui sonnent le plus tôt, dans l'ordre chronologique.
+    /// The `budget(for: kind)` elements that ring the earliest, in chronological order.
     public static func soonest<Element>(_ elements: [Element], for kind: Kind, fireDate: (Element) -> Date) -> [Element] {
         Array(elements.sorted { fireDate($0) < fireDate($1) }.prefix(budget(for: kind)))
     }

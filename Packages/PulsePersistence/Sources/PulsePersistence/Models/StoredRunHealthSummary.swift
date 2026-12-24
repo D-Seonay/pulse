@@ -1,9 +1,9 @@
 import Foundation
 import SwiftData
 
-/// La FC moyenne et le RPE estimé d'une course Pulse, gardés dans le magasin local : la ligne synchronisée de la séance
-/// les porte à `nil` (frontière M8). Une ligne par séance : `sessionID` est une clé unique (le magasin local n'est pas
-/// soumis aux règles de CloudKit).
+/// The average heart rate and estimated RPE of a Pulse run, kept in the local store: the session's synced row
+/// carries them as `nil` (M8 boundary). One row per session: `sessionID` is a unique key (the local store is not
+/// subject to the CloudKit rules).
 @Model
 public final class StoredRunHealthSummary {
     @Attribute(.unique) public var sessionID: UUID = UUID()

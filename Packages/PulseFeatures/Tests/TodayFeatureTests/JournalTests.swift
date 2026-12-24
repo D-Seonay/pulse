@@ -12,7 +12,7 @@ private let calendar: Calendar = {
     calendar.locale = Locale(identifier: "fr_FR")
     return calendar
 }()
-/// Le jeudi 19 novembre 2026, 8 h.
+/// Thursday, November 19, 2026, 8:00.
 private let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 19, hour: 8))!
 private let today = calendar.startOfDay(for: now)
 private let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
@@ -23,7 +23,7 @@ private func service(_ journal: InMemoryJournalRepository = InMemoryJournalRepos
                    now: { now })
 }
 
-/// Un journal dont le premier enregistrement attend `release()`, et qui compte les enregistrements.
+/// A journal whose first save waits for `release()`, and that counts the saves.
 private actor GatedJournalRepository: JournalRepository {
     private let base = InMemoryJournalRepository(calendar: calendar)
     private(set) var saves = 0
@@ -47,8 +47,8 @@ private actor GatedJournalRepository: JournalRepository {
     }
 }
 
-/// L'app quitte le premier plan (inactive, puis arrière-plan) pendant que l'écran disparaît : plusieurs fins de saisie pour une
-/// même note n'en font qu'un enregistrement (#208).
+/// The app leaves the foreground (inactive, then background) while the screen disappears: several input ends for the
+/// same note make only one save (#208).
 @MainActor
 @Test func committingTheSameNoteTwiceSavesItOnce() async {
     let journal = GatedJournalRepository()
@@ -74,7 +74,7 @@ private actor GatedJournalRepository: JournalRepository {
 
     model.note = "Dîner tard, couché tôt"
     await model.commitNote()
-    #expect(await journal.saves == 2, "Une note changée s'enregistre de nouveau")
+    #expect(await journal.saves == 2, "A changed note is saved again")
 }
 
 private func effect(_ metric: TagImpactMetric, tagged: Double, other: Double, size: Double) -> TagImpactEffect {
@@ -276,10 +276,10 @@ struct JournalTextTests {
 
 @MainActor
 @Test func editingLastEveningRefreshesTheWhySection() async throws {
-    // Le modèle de l'accueil relit la section après un enregistrement de la carte : vérifié par le service, qui la calcule.
+    // The home model rereads the section after a card save: checked through the service, which computes it.
     let journal = InMemoryJournalRepository(calendar: calendar)
     let recovery = InMemoryRecoveryRepository(calendar: calendar)
-    // 45 jours : 11 lendemains d'alcool, un de plus avec hier soir ; il en faut 10 pour comparer (#200).
+    // 45 days: 11 days after alcohol, one more with last night; 10 are needed to compare (#200).
     for offset in -45...0 {
         let tagged = abs(offset) % 4 == 2
         let day = calendar.date(byAdding: .day, value: offset, to: today)!

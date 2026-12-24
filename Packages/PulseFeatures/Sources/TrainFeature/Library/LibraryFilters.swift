@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le haut de la bibliothèque : le bouton « Filtres », qui porte le nombre de critères posés, puis les groupes musculaires sur
-/// une ligne qui défile ; en dessous, chaque critère posé, retirable d'un toucher, et « Tout effacer ».
+/// The top of the library: the « Filtres » button, which shows the number of criteria set, then the muscle groups on
+/// a scrolling line; below, each criterion set, removable with a tap, and « Tout effacer ».
 struct LibraryFilterBar: View {
     @Bindable var model: LibraryModel
     @State private var isFiltering = false
@@ -29,7 +29,7 @@ struct LibraryFilterBar: View {
                     .padding(.horizontal, PulseMetrics.spacing)
                 }
                 .onAppear {
-                    // Un groupe déjà choisi (au retour d'une fiche) reste visible, même en fin de ligne.
+                    // A group already chosen (on return from a detail screen) stays visible, even at the end of the line.
                     if let group = model.filter.group { proxy.scrollTo(group, anchor: .center) }
                 }
             }
@@ -58,7 +58,7 @@ struct LibraryFilterBar: View {
         .accessibilityIdentifier(TrainIdentifiers.libraryFilters)
     }
 
-    /// Les critères posés en plus du groupe, chacun avec sa croix.
+    /// The criteria set in addition to the group, each with its cross.
     private var activeCriteria: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: PulseSpacing.sm) {
@@ -94,8 +94,8 @@ struct LibraryFilterBar: View {
     }
 }
 
-/// Une pilule de la rangée qui défile : la pastille unique de l'app (`PillButtonStyle`), pleine quand elle est choisie. La
-/// rangée défile dans son `ScrollView` horizontal ; la pilule garde la largeur de son texte, sur une seule ligne.
+/// A pill of the scrolling row: the single pill of the app (`PillButtonStyle`), filled when chosen. The row
+/// scrolls in its horizontal `ScrollView`; the pill keeps the width of its text, on a single line.
 private struct LibraryChip: View {
     let label: String
     var systemImage: String?
@@ -103,7 +103,7 @@ private struct LibraryChip: View {
     let action: () -> Void
 
     var body: some View {
-        // Pas de `PulseHaptics.selection()` ici : le style vibre déjà à l'appui, et deux retours pour un toucher, c'est un de trop.
+        // No `PulseHaptics.selection()` here: the style already vibrates on press, and two feedbacks for one tap is one too many.
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage {
@@ -119,9 +119,9 @@ private struct LibraryChip: View {
     }
 }
 
-// MARK: - Critères posés
+// MARK: - Criteria set
 
-/// Un critère posé en plus du groupe, tel que la rangée des critères le montre et le retire.
+/// A criterion set in addition to the group, as the criteria row shows and removes it.
 enum LibraryCriterion: Hashable {
     case muscle(Muscle)
     case equipment(Equipment)
@@ -171,11 +171,11 @@ extension ExerciseFilter.Kind {
     }
 }
 
-// MARK: - Feuille des filtres
+// MARK: - Filters sheet
 
-/// Les filtres fins : un muscle précis (ceux du groupe choisi, ou tous), un ou plusieurs matériels, polyarticulaire ou
-/// mouvement isolé, un côté à la fois, favoris seulement. La liste se met à jour derrière ; le bouton du bas dit combien
-/// restent, ou propose de réinitialiser les filtres quand aucun exercice ne passe.
+/// The fine filters: a specific muscle (those of the chosen group, or all), one or more pieces of equipment, compound or
+/// isolation movement, one side at a time, favorites only. The list updates behind it; the bottom button says how many
+/// remain, or offers to reset the filters when no exercise passes.
 struct LibraryFiltersSheet: View {
     @Bindable var model: LibraryModel
     @Environment(\.dismiss) private var dismiss
@@ -220,8 +220,8 @@ struct LibraryFiltersSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    /// « Voir 12 exercices » ferme la feuille. Sans résultat, il réinitialise les filtres de la feuille s'il y en a, sinon il
-    /// ferme la feuille et le dit.
+    /// « Voir 12 exercices » closes the sheet. With no result, it resets the sheet's filters if there are any, otherwise it
+    /// closes the sheet and says so.
     private var resultsButton: some View {
         let canReset = model.filter.refinementCount > 0
         let resets = model.results.isEmpty && canReset
@@ -247,7 +247,7 @@ struct LibraryFiltersSheet: View {
         .frame(maxWidth: .infinity, minHeight: PulseMetrics.minTapTarget, alignment: .leading)
     }
 
-    /// Les muscles du groupe choisi, ou tous sans groupe.
+    /// The muscles of the chosen group, or all without a group.
     private var muscleOptions: [(value: MuscleChoice, label: String)] {
         let muscles = Muscle.allCases.filter { model.filter.group == nil || MuscleGroup($0) == model.filter.group }
         return [(MuscleChoice.all, String(localized: "Tous", bundle: .module))]
@@ -273,7 +273,7 @@ struct LibraryFiltersSheet: View {
                 })
     }
 
-    /// Retire les critères de la feuille et garde le groupe choisi dans la rangée.
+    /// Removes the criteria of the sheet and keeps the group chosen in the row.
     private func resetRefinements() {
         model.filter = ExerciseFilter(group: model.filter.group)
     }

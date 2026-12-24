@@ -2,9 +2,9 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Ce que l'écran « Pourquoi » dit du calcul du jour, relu à la volée depuis les nuits : nuits de la ligne de base VFC (et
-/// celles écartées), origine de la FC de repos, dette de sommeil. Rien n'est enregistré : après le figement de midi, la lecture
-/// suit les nuits du cache, pas le score figé. Avec `cycle`, elle dit aussi la phase lutéale et ce qu'elle a changé (#243).
+/// What the « Pourquoi » screen says about the day's computation, reread on the fly from the nights: HRV baseline nights
+/// (and discarded ones), source of the resting heart rate, sleep debt. Nothing is saved: after the noon freeze, the reading
+/// follows the cached nights, not the frozen score. With `cycle`, it also gives the luteal phase and what it changed (#243).
 public enum TodayInsight {
     public static func make(nights: [NightSample], now: Date, sleepGoalMinutes: Int, cycle: CycleContext? = nil,
                             calendar: Calendar) -> RecoveryInsight {

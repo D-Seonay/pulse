@@ -1,14 +1,14 @@
 import Foundation
 
-/// Le partage de la semaine que l'onboarding tire du profil : `sessions` séances par semaine, dont `runs` sorties de course ;
-/// le reste, `strength`, en musculation.
+/// The split of the week that onboarding derives from the profile: `sessions` sessions per week, of which `runs` are
+/// runs; the rest, `strength`, is strength.
 public struct WeekSplit: Sendable, Equatable {
-    /// Les séances par semaine choisies : la semaine adoptée n'en compte pas plus, sauf si le modèle seul en compte déjà plus.
+    /// The sessions per week chosen: the adopted week has no more, unless the template alone already has more.
     public var sessions: Int
-    /// Les sorties que le curseur demande, jamais plus que `sessions`.
+    /// The runs the slider asks for, never more than `sessions`.
     public var runs: Int
 
-    /// Les séances de musculation que la semaine demande : celles que les sorties ne prennent pas.
+    /// The strength sessions the week asks for: those the runs do not take.
     public var strength: Int {
         sessions - runs
     }
@@ -18,7 +18,7 @@ public struct WeekSplit: Sendable, Equatable {
         self.runs = min(max(0, runs), self.sessions)
     }
 
-    /// Le partage du curseur : `round(jours × (1 − focus))` séances de musculation, le reste en sorties.
+    /// The slider's split: `round(jours × (1 − focus))` strength sessions, the rest in runs.
     public init(focus: Double, daysPerWeek: Int) {
         self.init(sessions: daysPerWeek, runs: RunDayPlanner.requestedRuns(focus: focus, daysPerWeek: daysPerWeek))
     }

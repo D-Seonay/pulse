@@ -2,43 +2,42 @@ import Foundation
 import Observation
 import PulseDomain
 
-/// L'onglet affiché, que choisissent l'utilisateur, un lien du widget ou une notification ; l'écran Compléments, qu'ouvre un
-/// rappel touché ; l'écran Photos de corps, qu'ouvre le rappel de photos ; et un compteur qui change quand l'action « Pris »
-/// d'un rappel a enregistré une prise. Un lien vers l'accueil referme l'écran qui y était poussé ; le contrôle « Séance du
-/// jour » demande en plus de lancer la séance du jour. Les raccourcis Siri demandent aussi l'écran « Pourquoi » du score et
-/// le départ de la course du jour ; un rappel de coucher touché demande l'écran Nuit, celui du dimanche le bilan de la semaine.
+/// The tab shown, chosen by the user, a widget link or a notification; the Supplements screen, opened by a tapped
+/// reminder; the body Photos screen, opened by the photos reminder; and a counter that changes when the « Pris »
+/// action of a reminder recorded an intake. A link to Today closes the screen pushed there; the « Séance du jour »
+/// control also asks to start the session of the day. Siri shortcuts also ask for the « Pourquoi » screen of the score
+/// and the start of the day's run; a tapped bedtime reminder asks for the Night screen, the Sunday one the week recap.
 @MainActor
 @Observable
 final class AppRouter {
     var selectedTab: MainTabView.Item = .today
     var isShowingSupplements = false
     private(set) var supplementsVersion = 0
-    /// Change à chaque lien vers l'accueil : l'écran « Pourquoi » poussé se referme.
+    /// Changes on each link to Today: the pushed « Pourquoi » screen closes.
     private(set) var todayRootVersion = 0
-    /// Change à chaque demande de lancement de la séance du jour ; `pendingSessionStart` dit si elle reste à traiter.
+    /// Changes on each request to start the session of the day; `pendingSessionStart` says whether it is still to handle.
     private(set) var sessionStartRequests = 0
-    /// Vrai tant que la demande du contrôle « Séance du jour » n'a pas été traitée par les onglets (au lancement à froid, ils
-    /// n'existent pas encore).
+    /// True until the tabs have handled the « Séance du jour » control request (on a cold launch, they do not exist yet).
     var pendingSessionStart = false
-    /// Change à chaque demande de l'écran « Pourquoi » ; `pendingWhy` dit si elle reste à traiter.
+    /// Changes on each request for the « Pourquoi » screen; `pendingWhy` says whether it is still to handle.
     private(set) var whyRequests = 0
-    /// Vrai tant que la demande de l'écran « Pourquoi » n'a pas été traitée par les onglets.
+    /// True until the tabs have handled the request for the « Pourquoi » screen.
     var pendingWhy = false
-    /// Change à chaque demande de l'écran Nuit ; `pendingNight` dit si elle reste à traiter.
+    /// Changes on each request for the Night screen; `pendingNight` says whether it is still to handle.
     private(set) var nightRequests = 0
-    /// Vrai tant que la demande de l'écran Nuit (un rappel de coucher touché) n'a pas été traitée par les onglets.
+    /// True until the tabs have handled the request for the Night screen (a tapped bedtime reminder).
     var pendingNight = false
-    /// Change à chaque demande de course ; `pendingRunStart` dit si elle reste à traiter.
+    /// Changes on each run request; `pendingRunStart` says whether it is still to handle.
     private(set) var runStartRequests = 0
-    /// Vrai tant que la demande « Lancer une course » n'a pas été traitée par les onglets.
+    /// True until the tabs have handled the « Lancer une course » request.
     var pendingRunStart = false
-    /// Vrai quand un rappel de photos touché demande l'écran Photos de corps : l'onglet Profil y va, puis le remet à faux.
+    /// True when a tapped photos reminder asks for the body Photos screen: the Profile tab goes there, then sets it back to false.
     var opensBodyPhotos = false
-    /// Le bilan de la semaine à présenter en feuille par-dessus les onglets : le rappel du dimanche touché, ou l'entrée de
-    /// l'accueil. La feuille fermée le remet à `nil`.
+    /// The week recap to present as a sheet over the tabs: the tapped Sunday reminder, or the Today entry. Closing the
+    /// sheet sets it back to `nil`.
     var weekReview: WeekReviewRequest?
-    /// Vrai quand « Vérifier l'accès » du check-in de l'accueil demande le diagnostic Apple Santé, présenté en feuille. La
-    /// feuille fermée le remet à faux.
+    /// True when « Vérifier l'accès » in the Today check-in asks for the Apple Health diagnostics, presented as a sheet.
+    /// Closing the sheet sets it back to false.
     var showsHealthDiagnostics = false
 
     func open(_ link: AppLink) {
@@ -56,13 +55,13 @@ final class AppRouter {
             pendingSessionStart = true
             sessionStartRequests += 1
         case .why:
-            // Sans passer par `showTodayRoot` : son changement de version refermerait l'écran « Pourquoi » qu'on demande.
+            // Without going through `showTodayRoot`: its version change would close the « Pourquoi » screen being requested.
             selectedTab = .today
             isShowingSupplements = false
             pendingWhy = true
             whyRequests += 1
         case .night:
-            // Comme « Pourquoi » : sans `showTodayRoot`, qui refermerait l'écran poussé.
+            // Like « Pourquoi »: without `showTodayRoot`, which would close the pushed screen.
             selectedTab = .today
             isShowingSupplements = false
             pendingNight = true
@@ -75,7 +74,7 @@ final class AppRouter {
         }
     }
 
-    /// Oublie les demandes en attente : après l'onboarding, une demande faite pendant ne lance rien des minutes plus tard.
+    /// Forgets the pending requests: after onboarding, a request made during it does not launch anything minutes later.
     func dropPendingRequests() {
         pendingSessionStart = false
         pendingWhy = false
@@ -84,12 +83,12 @@ final class AppRouter {
         weekReview = nil
     }
 
-    /// Une prise vient d'être enregistrée hors de l'écran : les vues des compléments se relisent.
+    /// An intake was just recorded outside the screen: the supplement views reload.
     func supplementsChanged() {
         supplementsVersion += 1
     }
 
-    /// L'accueil lui-même : l'onglet, sans l'écran Compléments ni l'écran « Pourquoi » poussés.
+    /// Today itself: the tab, without the pushed Supplements and « Pourquoi » screens.
     private func showTodayRoot() {
         selectedTab = .today
         isShowingSupplements = false
@@ -97,8 +96,8 @@ final class AppRouter {
     }
 }
 
-/// Une demande de bilan de la semaine : la semaine choisie (son lundi), ou `nil` pour la semaine qui se termine au moment de
-/// l'afficher (`WeekReviewCalendar.endingWeek`). Chaque demande est neuve : la même semaine redemandée rouvre la feuille.
+/// A week recap request: the chosen week (its Monday), or `nil` for the week that ends when it is displayed
+/// (`WeekReviewCalendar.endingWeek`). Each request is new: the same week requested again reopens the sheet.
 struct WeekReviewRequest: Identifiable, Equatable {
     let id = UUID()
     let weekStart: Date?

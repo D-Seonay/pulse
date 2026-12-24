@@ -2,20 +2,20 @@ import Foundation
 import SwiftUI
 import TipKit
 
-/// Les astuces des gestes cachés (issue #100) : TipKit les montre une fois, au bon moment. Chaque feature déclare ses astuces
-/// et leurs règles ; l'app configure TipKit une seule fois au lancement et remet toutes les astuces en jeu depuis les Paramètres.
+/// The tips for hidden gestures (issue #100): TipKit shows them once, at the right moment. Each feature declares its tips
+/// and their rules; the app configures TipKit once at launch and puts all tips back in play from Settings.
 @MainActor
 public enum PulseTips {
-    /// Vrai une fois TipKit configuré par l'app. Avant, et dans les tests des packages, les dons et les invalidations ne
-    /// touchent pas TipKit.
+    /// True once TipKit is configured by the app. Before that, and in package tests, donations and invalidations do not
+    /// touch TipKit.
     public private(set) static var isConfigured = false
 
-    /// Une seule fois, au lancement de l'app. Une astuce nouvelle par jour au plus, sur toute l'app : aucune ne s'empile sur une
-    /// autre. `hidesAll` les coupe toutes, pour que les tests d'interface ne tombent pas sur une astuce inattendue. Si
-    /// « Revoir les astuces » a été touché au lancement d'avant, le magasin de TipKit repart de zéro avant la configuration.
+    /// Once, at app launch. At most one new tip per day, across the whole app: none stacks on another. `hidesAll` turns them
+    /// all off, so UI tests do not run into an unexpected tip. If « Revoir les astuces » was tapped before the previous launch,
+    /// the TipKit store restarts from zero before the configuration.
     public static func configure(hidesAll: Bool, defaults: UserDefaults = .standard) {
         if TipsResetFlag(defaults: defaults).consume() {
-            // Le magasin illisible ou absent n'empêche pas la suite : les astuces repartent de ce qu'il en reste.
+            // A missing or unreadable store does not stop the rest: tips restart from whatever remains of it.
             try? Tips.resetDatastore()
         }
         if hidesAll { Tips.hideAllTipsForTesting() }
@@ -23,13 +23,13 @@ public enum PulseTips {
             try Tips.configure([.displayFrequency(.daily)])
             isConfigured = true
         } catch {
-            // Déjà configuré, ou magasin illisible : l'app marche sans astuces.
+            // Already configured, or unreadable store: the app works without tips.
         }
     }
 
-    /// « Revoir les astuces » : chaque astuce fermée ou déjà vue redevient éligible tout de suite, sans relancer l'app. Elle
-    /// revient quand ses règles sont de nouveau remplies. `resetEligibility()` ne dit pas s'il remet à zéro le compteur de
-    /// `MaxDisplayCount` : au lancement suivant, le magasin repart aussi de zéro (`TipsResetFlag`).
+    /// « Revoir les astuces »: each dismissed or already seen tip becomes eligible again right away, without relaunching the
+    /// app. It comes back when its rules are met again. `resetEligibility()` does not say whether it resets the
+    /// `MaxDisplayCount` counter: at the next launch, the store also restarts from zero (`TipsResetFlag`).
     public static func review(_ tips: [any Tip], defaults: UserDefaults = .standard) async {
         TipsResetFlag(defaults: defaults).request()
         for tip in tips {
@@ -37,36 +37,36 @@ public enum PulseTips {
         }
     }
 
-    /// Le geste que l'astuce explique vient d'être fait : elle ne se montre plus, et se ferme si elle est à l'écran.
+    /// The gesture the tip explains was just done: it is no longer shown, and closes if it is on screen.
     public static func actionPerformed(_ tip: some Tip) {
         guard isConfigured else { return }
         tip.invalidate(reason: .actionPerformed)
     }
 
-    /// Un événement des règles d'une astuce, compté par TipKit.
+    /// An event in a tip's rules, counted by TipKit.
     public static func donate(_ event: Tips.Event<Tips.EmptyDonation>) {
         guard isConfigured else { return }
         Task { await event.donate() }
     }
 }
 
-/// La remise à zéro du magasin de TipKit demandée par « Revoir les astuces », faite au lancement suivant, avant
-/// `Tips.configure`. Un drapeau dans `UserDefaults`, effacé dès qu'il est lu.
+/// The TipKit store reset requested by « Revoir les astuces », done at the next launch, before `Tips.configure`. A flag in
+/// `UserDefaults`, cleared as soon as it is read.
 struct TipsResetFlag {
     static let key = "pulse.tips.resetPending"
     let defaults: UserDefaults
 
-    /// Vrai quand une remise à zéro attend le prochain lancement.
+    /// True when a reset is waiting for the next launch.
     var isPending: Bool {
         defaults.bool(forKey: Self.key)
     }
 
-    /// « Revoir les astuces » vient d'être touché.
+    /// « Revoir les astuces » was just tapped.
     func request() {
         defaults.set(true, forKey: Self.key)
     }
 
-    /// Au lancement : vrai s'il faut remettre le magasin à zéro, une seule fois.
+    /// At launch: true if the store must be reset, only once.
     func consume() -> Bool {
         guard isPending else { return false }
         defaults.removeObject(forKey: Self.key)
@@ -74,27 +74,27 @@ struct TipsResetFlag {
     }
 }
 
-/// La place d'une astuce sur un écran : au plus une par ouverture. La première astuce montrée la garde jusqu'à la fermeture
-/// de l'écran, même une fois fermée : une autre attend la prochaine ouverture.
+/// The place of a tip on a screen: at most one per opening. The first tip shown keeps it until the screen closes, even
+/// once dismissed: another waits for the next opening.
 public struct TipSlot: Equatable, Sendable {
     private var shownID: String?
 
     public init() {}
 
-    /// Vrai quand l'astuce `id` peut se montrer : la place est libre, ou c'est déjà la sienne.
+    /// True when tip `id` may be shown: the place is free, or it is already its own.
     public func allows(_ id: String) -> Bool {
         shownID == nil || shownID == id
     }
 
-    /// L'astuce `id` vient de se montrer : la place est à elle pour cette ouverture.
+    /// Tip `id` was just shown: the place is its own for this opening.
     public mutating func claim(_ id: String) {
         if shownID == nil { shownID = id }
     }
 }
 
-/// Les astuces d'un écran et leur place : la première éligible du groupe, une seule par ouverture (`TipSlot`). Avec
-/// `.ordered`, une astuce attend que celles d'avant soient vues ; avec `.firstAvailable`, la première éligible passe. L'écran
-/// qui la tient peut lire l'astuce montrée (pour animer la place qu'elle prend) et rouvrir la place (`reset()`).
+/// The tips of a screen and their place: the first eligible one in the group, only one per opening (`TipSlot`). With
+/// `.ordered`, a tip waits until the ones before it are seen; with `.firstAvailable`, the first eligible one goes. The
+/// screen that holds it can read the tip shown (to animate the space it takes) and reopen the place (`reset()`).
 @MainActor
 @Observable
 public final class PulseTipPlace {
@@ -109,19 +109,19 @@ public final class PulseTipPlace {
         group = TipGroup(priority, tips)
     }
 
-    /// L'astuce à montrer maintenant, ou `nil`.
+    /// The tip to show now, or `nil`.
     public var tip: (any Tip)? {
         guard let tip = group.currentTip, slot.allows(tip.id) else { return nil }
         return tip
     }
 
-    /// L'identifiant de l'astuce montrée : la valeur à suivre pour animer son arrivée.
+    /// The identifier of the tip shown: the value to follow to animate its arrival.
     public var tipID: String? {
         tip?.id
     }
 
-    /// Une nouvelle ouverture de l'écran (un onglet qui redevient visible, des astuces remises en jeu) : la place est libre et
-    /// le groupe relit ses astuces.
+    /// A new opening of the screen (a tab that becomes visible again, tips put back in play): the place is free and the group
+    /// reads its tips again.
     public func reset() {
         slot = TipSlot()
         group = TipGroup(priority, makeTips)
@@ -132,16 +132,16 @@ public final class PulseTipPlace {
     }
 }
 
-/// L'astuce d'un écran, posée dans le flux de la page (`PulseTipPlace`). Sans astuce à montrer, elle ne prend aucune place.
+/// The tip of a screen, placed in the flow of the page (`PulseTipPlace`). With no tip to show, it takes no space.
 public struct PulseTipView: View {
     @State private var place: PulseTipPlace
 
-    /// Une place propre à la vue, pour la durée de l'écran.
+    /// A place owned by the view, for the lifetime of the screen.
     public init(_ priority: TipGroup.Priority = .ordered, @Tips.GroupBuilder tips: @escaping () -> [any Tip]) {
         _place = State(initialValue: PulseTipPlace(priority, tips: tips))
     }
 
-    /// La place que tient l'écran, qui lit l'astuce montrée ou rouvre la place.
+    /// The place the screen holds, which reads the tip shown or reopens the place.
     public init(place: PulseTipPlace) {
         _place = State(initialValue: place)
     }

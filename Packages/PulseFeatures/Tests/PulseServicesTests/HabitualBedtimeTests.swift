@@ -12,13 +12,13 @@ struct HabitualBedtimeTests {
         times.enumerated().map { index, time in TestClock.date(String(format: "2026-11-%02dT%@", index + 1, time)) }
     }
 
-    /// Une nuit endormie sans phase, de `asleep` jusqu'à 7 h le matin de `wake`.
+    /// A night asleep with no stage, from `asleep` until 07:00 in the morning of `wake`.
     private func night(_ asleep: String, wakingOn wake: String) -> CachedHealthSample {
         CachedHealthSample(kind: .sleep, start: TestClock.date(asleep), end: TestClock.date("\(wake)T07:00"),
                            sleepStage: .asleepUnspecified, fetchedAt: now)
     }
 
-    // MARK: Médiane
+    // MARK: Median
 
     @Test func fewerThanFiveNightsGiveNoHabitualTime() {
         #expect(HabitualBedtime.minutes(fellAsleep: dates(["23:00", "23:10", "23:20", "23:30"]), calendar: calendar) == nil)
@@ -38,7 +38,7 @@ struct HabitualBedtimeTests {
     }
 
     @Test func evenCountAveragesAndRoundsToFiveMinutes() {
-        // 23:02 et 23:09 → 23:05,5 → 23:05.
+        // 23:02 and 23:09 → 23:05.5 → 23:05.
         let times = dates(["22:40", "23:02", "23:09", "23:30", "22:50", "23:45"])
         #expect(HabitualBedtime.minutes(fellAsleep: times, calendar: calendar) == 23 * 60 + 5)
     }
@@ -50,7 +50,7 @@ struct HabitualBedtimeTests {
         #expect(!HabitualBedtime.isCapped(habitual: 15))
     }
 
-    /// Un coucher vers 00:45 ou 01:30 : le rappel reste le soir, à 23:55, au lieu de passer au début de la journée.
+    /// A bedtime around 00:45 or 01:30: the reminder stays in the evening, at 23:55, instead of moving to the start of the day.
     @Test func lateBedtimesAreCappedBeforeMidnight() {
         #expect(HabitualBedtime.reminderMinutes(habitual: 45) == 23 * 60 + 55)
         #expect(HabitualBedtime.reminderMinutes(habitual: 90) == 23 * 60 + 55)
@@ -73,7 +73,7 @@ struct HabitualBedtimeTests {
 
     @Test func readerUsesTheLastFourteenNightsOfTheCache() async throws {
         let cache = InMemoryHealthSampleCache()
-        // Deux vieilles nuits très tardives hors fenêtre, puis cinq nuits récentes autour de minuit.
+        // Two old, very late nights outside the window, then five recent nights around midnight.
         try await cache.insert([night("2026-11-01T03:00", wakingOn: "2026-11-01"),
                                 night("2026-11-02T03:00", wakingOn: "2026-11-02")])
         try await cache.insert([
@@ -103,7 +103,7 @@ struct HabitualBedtimeTests {
         #expect(await HabitualBedtimeReader(cache: cache, calendar: calendar).minutes(now: now) == nil)
     }
 
-    // MARK: Planification
+    // MARK: Scheduling
 
     @Test func aFollowingSupplementIsPlannedThirtyMinutesBeforeTheHabitualTime() {
         let magnesium = Fixture.supplement("Magnésium", timing: .bedtime, minutes: 22 * 60 + 30)
@@ -154,14 +154,14 @@ struct HabitualBedtimeTests {
         #expect(overview.habitualBedtimeMinutes == 23 * 60 + 10)
         #expect(overview.followingNights == [magnesium.id])
         #expect(overview.items.first { $0.supplement.id == magnesium.id }?.plannedMinutes == 22 * 60 + 40)
-        // Le magasin synchronisé garde l'heure fixe : l'heure déduite n'y est jamais écrite.
+        // The synced store keeps the fixed time: the inferred time is never written there.
         let stored = try await repository.supplements(includeArchived: false).first { $0.id == magnesium.id }
         #expect(stored?.timeOfDayMinutes == 22 * 60 + 30)
 
         try await service.save(magnesium, followsNights: false)
         #expect(store.followingNights.isEmpty)
 
-        // Un enregistrement qui échoue ne change pas le réglage.
+        // A save that fails does not change the setting.
         await repository.setFailing(true)
         await #expect(throws: (any Error).self) { try await service.save(magnesium, followsNights: true) }
         #expect(store.followingNights.isEmpty)
@@ -170,7 +170,7 @@ struct HabitualBedtimeTests {
     }
 }
 
-/// Le dépôt en mémoire, dont l'enregistrement d'un complément peut échouer.
+/// The in-memory repository, where saving a supplement can fail.
 private actor FailingSaveSupplementRepository: SupplementRepository {
     private struct Failure: Error {}
     private let base = InMemorySupplementRepository()

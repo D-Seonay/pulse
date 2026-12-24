@@ -2,15 +2,15 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// « Pourquoi ce score ? » : la lecture de la nuit, ce que le moteur a changé, les signaux du score et la formule,
-/// puis les choix secondaires. Poussé dans la pile de l'accueil depuis la carte de récupération ou le bouton « Pourquoi ? ».
-/// « Valider et démarrer » (ou la mobilité, ou la reprise) est ancré en bas, comme sur l'accueil : il reste sous le pouce
-/// sans faire défiler tout l'écran.
+/// « Pourquoi ce score ? »: the night's reading, what the engine changed, the score signals and the formula,
+/// then the secondary choices. Pushed onto the Today tab stack from the recovery card or the « Pourquoi ? » button.
+/// « Valider et démarrer » (or mobility, or the resume) is docked at the bottom, as on the Today tab: it stays under the thumb
+/// without scrolling the whole screen.
 struct WhyView: View {
     let model: TodayModel
-    /// Lance la séance affichée.
+    /// Starts the displayed session.
     let onStart: () -> Void
-    /// Rouvre la séance en cours.
+    /// Reopens the session in progress.
     let onResume: () -> Void
 
     var body: some View {
@@ -41,7 +41,7 @@ struct WhyView: View {
                     .buttonStyle(PrimaryButtonStyle())
             }
         }
-        // Le même mot que le lien de la carte : l'écran explique le score, qu'il ait adapté la séance ou non.
+        // The same word as the card link: the screen explains the score, whether or not it adapted the session.
         .navigationTitle(String(localized: "Pourquoi ce score ?", bundle: .module))
         .pulseInlineTitle()
     }
@@ -55,8 +55,8 @@ struct WhyView: View {
     }
 }
 
-/// « Lecture de ce matin » sur la carte opale. La trame s'efface derrière l'en-tête et le paragraphe : la lumière du coin haut
-/// droit tombait en plein sur la première ligne et la rendait illisible.
+/// « Lecture de ce matin » on the opal card. The halftone fades behind the header and the paragraph: the light from the top
+/// right corner fell right on the first line and made it unreadable.
 private struct ReadingCard: View {
     let text: String
     let spokenText: String
@@ -64,7 +64,7 @@ private struct ReadingCard: View {
     var body: some View {
         OpalCard {
             VStack(alignment: .leading, spacing: 6) {
-                // L'en-tête de toutes les dalles opales : l'étiquette d'instrument de la carte de récupération.
+                // The header of all opal slabs: the instrument label of the recovery card.
                 Text(String(localized: "Lecture de ce matin", bundle: .module))
                     .pulseEyebrow(PulsePalette.opalMuted)
                     .accessibilityAddTraits(.isHeader)
@@ -80,7 +80,7 @@ private struct ReadingCard: View {
     }
 }
 
-// MARK: - Ce que le moteur a changé
+// MARK: - What the engine changed
 
 private struct ChangesSection: View {
     let changes: [WhyContent.Change]
@@ -102,8 +102,8 @@ private struct ChangesSection: View {
     }
 }
 
-/// La pastille (« −4 », « 7,5 », « = »), le titre et ce que l'ajustement change ; empilés aux tailles d'accessibilité.
-/// La pastille n'est pas lue : le titre dit déjà la même chose.
+/// The pill (« −4 », « 7,5 », « = »), the title and what the adjustment changes; stacked at accessibility sizes.
+/// The pill is not read: the title already says the same thing.
 private struct ChangeRow: View {
     let change: WhyContent.Change
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -146,7 +146,7 @@ private struct ChangeRow: View {
     }
 }
 
-// MARK: - Les signaux
+// MARK: - Signals
 
 private struct SignalsSection: View {
     let signals: [WhyContent.Signal]
@@ -193,8 +193,8 @@ private struct SignalsSection: View {
     }
 }
 
-/// Le titre et la valeur sur une ligne, la barre dessous, colorée par la catégorie que cette valeur atteindrait. La valeur est écrite :
-/// la couleur ne porte jamais seule l'information.
+/// The title and value on one line, the bar below, colored by the category this value would reach. The value is written:
+/// color never carries the information alone.
 private struct SignalBar: View {
     let signal: WhyContent.Signal
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -235,9 +235,9 @@ private struct SignalBar: View {
     }
 }
 
-// MARK: - Boutons
+// MARK: - Buttons
 
-/// « Rétablir la séance d'origine » ou « Revenir à l'ajustée », et le dernier mot. L'action principale est ancrée en bas
+/// « Rétablir la séance d'origine » or « Revenir à l'ajustée », and the last word. The main action is docked at the bottom
 /// (`WhyView`).
 private struct SecondaryActions: View {
     let model: TodayModel
@@ -265,8 +265,8 @@ private struct SecondaryActions: View {
 import CheckInFeature
 import PulseServices
 
-/// Prépare le modèle de l'aperçu, le rafraîchit (et enregistre `answers` quand les nuits ne suffisent pas), puis montre l'écran
-/// dans une pile de navigation.
+/// Prepares the preview model, refreshes it (and saves `answers` when the nights are not enough), then shows the screen
+/// in a navigation stack.
 private struct WhyPreviewHost: View {
     let scenario: HealthScenario
     var answers: [CheckInQuestion: Int] = [:]
@@ -293,19 +293,19 @@ private struct WhyPreviewHost: View {
     }
 }
 
-#Preview("Score mesuré, fatigue") {
+#Preview("Measured score, fatigue") {
     WhyPreviewHost(scenario: .badNight)
 }
 
-#Preview("Score estimé") {
+#Preview("Estimated score") {
     WhyPreviewHost(scenario: .threeNights, answers: [.sleep: 3, .pain: 3, .motivation: 3])
 }
 
-#Preview("Surmenage") {
+#Preview("Overreaching") {
     WhyPreviewHost(scenario: .threeNights, answers: [.sleep: 0, .pain: 1, .motivation: 0])
 }
 
-#Preview("Score mesuré, accessibilité 3") {
+#Preview("Measured score, accessibility 3") {
     WhyPreviewHost(scenario: .badNight)
         .dynamicTypeSize(.accessibility3)
 }

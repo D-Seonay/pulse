@@ -4,8 +4,8 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Une ligne de « Séries par muscle » : le muscle, ses séries pondérées, sa part du plus travaillé (0…1) et s'il fait partie
-/// des peu sollicités.
+/// A row of « Séries par muscle »: the muscle, its weighted sets, its share of the most worked one (0…1) and whether it is part
+/// of the under-worked ones.
 struct MuscleRow: Identifiable, Equatable {
     var muscle: Muscle
     var sets: Double
@@ -15,12 +15,12 @@ struct MuscleRow: Identifiable, Equatable {
     var id: Muscle { muscle }
 }
 
-/// La liste de la vue Muscles et la ligne des peu sollicités. Rien n'est recalculé : les séries viennent de
-/// `MuscleStats.weights`, les peu sollicités de `MuscleStats.neglected` (la règle des groupes sous 4 séries par semaine).
+/// The list of the Muscles view and the under-worked line. Nothing is recomputed: the sets come from
+/// `MuscleStats.weights`, the under-worked ones from `MuscleStats.neglected` (the rule of groups under 4 sets per week).
 enum MuscleRows {
-    /// Tous les muscles qui ont des séries sur la période, du plus au moins travaillé (à égalité, l'ordre de
-    /// `Muscle.allCases`), plus, à zéro, les muscles d'un groupe délaissé sans aucune série. Un muscle est « peu sollicité »
-    /// quand il est nommé par un groupe délaissé : ses muscles travaillés, ou tous ses muscles s'il n'en a aucun.
+    /// All the muscles that have sets over the period, from most to least worked (on a tie, the order of
+    /// `Muscle.allCases`), plus, at zero, the muscles of a neglected group without any set. A muscle is « peu sollicité »
+    /// when it is named by a neglected group: its worked muscles, or all its muscles if it has none.
     static func rows(weights: [Muscle: Double], neglected: [NeglectedGroup]) -> [MuscleRow] {
         let low = lowMuscles(neglected)
         let loads = Muscle.allCases.compactMap { muscle -> MuscleLoad? in
@@ -35,15 +35,15 @@ enum MuscleRows {
             .map { MuscleRow(muscle: $0.muscle, sets: $0.sets, fraction: most > 0 ? $0.sets / most : 0, isLow: low.contains($0.muscle)) }
     }
 
-    /// Les muscles des groupes délaissés : ceux qui ont des séries, ou tout le groupe quand il n'en a aucune.
+    /// The muscles of the neglected groups: those that have sets, or the whole group when it has none.
     static func lowMuscles(_ groups: [NeglectedGroup]) -> Set<Muscle> {
         Set(groups.flatMap { group in
             group.muscles.isEmpty ? Muscle.allCases.filter { MuscleGroup($0) == group.group } : group.muscles.map(\.muscle)
         })
     }
 
-    /// « pectoraux et abdominaux » : les muscles travaillés de chaque groupe délaissé, ou le nom du groupe quand il n'a aucune
-    /// série (« jambes »), dans l'ordre des groupes ; `nil` sans groupe délaissé.
+    /// « pectoraux et abdominaux »: the worked muscles of each neglected group, or the group name when it has no
+    /// sets (« jambes »), in group order; `nil` without a neglected group.
     static func lowNames(_ groups: [NeglectedGroup]) -> String? {
         let names = groups.flatMap { group in
             group.muscles.isEmpty ? [inline(group.group.localizedName)] : group.muscles.map { StatsText.inlineName($0.muscle) }
@@ -51,17 +51,17 @@ enum MuscleRows {
         return names.isEmpty ? nil : names.formatted(.list(type: .and).locale(PulseLocale.current))
     }
 
-    /// « Peu sollicités sur 30 jours : » : la période suit le sélecteur.
+    /// « Peu sollicités sur 30 jours : »: the period follows the selector.
     static func lowLead(period: StatsPeriod) -> String {
         String(localized: "Peu sollicités sur \(period.title) :", bundle: .module)
     }
 
-    /// « Peu sollicités sur 30 jours : pectoraux et abdominaux. », la ligne entière.
+    /// « Peu sollicités sur 30 jours : pectoraux et abdominaux. », the whole line.
     static func lowSentence(_ groups: [NeglectedGroup], period: StatsPeriod) -> String? {
         lowNames(groups).map { "\(lowLead(period: period)) \($0)." }
     }
 
-    /// « Pectoraux, 12 séries, peu sollicité » : la ligne dite par VoiceOver, sans dépendre de la couleur de la barre.
+    /// « Pectoraux, 12 séries, peu sollicité »: the line spoken by VoiceOver, without depending on the bar color.
     static func spoken(_ row: MuscleRow) -> String {
         let sets = StatsText.setsText(row.sets)
         return row.isLow

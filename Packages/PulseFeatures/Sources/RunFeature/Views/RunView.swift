@@ -41,22 +41,22 @@ struct RunView: View {
         .pulseScreenBackground(aura: 0.5)
         .pulseAnnounceError(model.errorMessage)
         .onChange(of: model.snapshot?.distanceMeters) { previous, current in
-            // Le passage d'un km est dit à VoiceOver sans couper la parole en cours, seulement sans annonces vocales.
+            // A km pass is said to VoiceOver without cutting off the speech in progress, only without voice announcements.
             if let text = model.kilometerAnnouncement(from: previous, to: current) { PulseAnnouncement.post(text, priority: .low) }
         }
         .onChange(of: model.snapshot?.interval.map { $0.spans.count * 2 + ($0.isFinished ? 1 : 0) }) { previous, current in
-            // Le changement de bloc est dit à VoiceOver, seulement sans annonces vocales.
+            // The block change is said to VoiceOver, only without voice announcements.
             if previous != nil, previous != current, let text = model.intervalAnnouncement() { PulseAnnouncement.post(text) }
         }
         .onChange(of: model.snapshot?.signalLost) { previous, current in
-            // Le signal perdu en pleine course, puis retrouvé, est dit à VoiceOver une fois par changement.
+            // The signal lost mid-run, then found again, is said to VoiceOver once per change.
             if let text = RunText.signalAnnouncement(from: previous, to: current) { PulseAnnouncement.post(text) }
         }
         .onChange(of: model.snapshot?.positionUnavailable) { previous, current in
             if let text = RunText.positionAnnouncement(from: previous, to: current) { PulseAnnouncement.post(text) }
         }
         .task {
-            // Le premier bloc d'un fractionné guidé est dit au départ, comme par la voix, seulement sans annonces vocales.
+            // The first block of guided intervals is said at the start, like by the voice, only without voice announcements.
             if let text = model.takeStartAnnouncement() { PulseAnnouncement.post(text) }
         }
         .confirmationDialog(String(localized: "Terminer la course ?", bundle: .module), isPresented: $confirmsFinish,
@@ -84,7 +84,7 @@ struct RunView: View {
         .runActionBar { buttons(snapshot) }
     }
 
-    // MARK: En-tête
+    // MARK: Header
 
     private func header(_ snapshot: RunSnapshot) -> some View {
         VStack(spacing: 4) {
@@ -122,17 +122,17 @@ struct RunView: View {
         } else if let notice = model.approximateNotice {
             RunApproximateLocationNotice(text: notice)
         } else if snapshot.positionUnavailable {
-            // Le suivi n'a pas pu repartir : rien ne promet le retour de la distance.
+            // Tracking could not restart: nothing promises that distance will come back.
             RunNoticeLine(text: RunText.positionUnavailable, systemImage: "location.slash")
         } else if snapshot.signalLost {
-            // Le signal reçu puis perdu : la distance n'avance plus, l'écran le dit au lieu de rester sur « Prêt ».
+            // The signal received then lost: distance no longer advances, the screen says so instead of staying on « Prêt ».
             RunNoticeLine(text: RunText.signalLost, systemImage: "location.slash")
         } else if snapshot.gps != .ready {
             RunNoticeLine(text: RunText.gpsStatus(snapshot.gps), systemImage: "location")
         }
     }
 
-    // MARK: Pause et Terminer
+    // MARK: Pause and Finish
 
     /// Side by side, « Pause » (the filled one, under the thumb) on the right; stacked at accessibility text sizes, « Pause » on
     /// top. « Terminer » stays a step back: ending a run by mistake costs more than pausing it.
@@ -198,22 +198,22 @@ struct RunAnnouncesButton: View {
 }
 
 #if DEBUG
-#Preview("Course en cours") {
+#Preview("Run in progress") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator()
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Course en pause") {
+#Preview("Run paused") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator(paused: true)
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Localisation refusée") {
+#Preview("Location denied") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator(locationDenied: true)
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Course, accessibilité 3") {
+#Preview("Run, accessibility 3") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator()
     RunFlowView(model: coordinator.model())
         .dynamicTypeSize(.accessibility3)

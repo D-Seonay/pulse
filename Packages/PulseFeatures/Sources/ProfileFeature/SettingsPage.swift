@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les pages des Paramètres, dans l'ordre du sommaire : une entrée par sujet, chacune ouvre la page de ses réglages.
+/// The Settings pages, in index order: one entry per topic, each opens the page of its settings.
 enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
     case profile
     case health
@@ -15,7 +15,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// Le titre de l'entrée du sommaire et de la page.
+    /// The title of the index entry and of the page.
     var title: String {
         switch self {
         case .profile: String(localized: "Mon profil", bundle: .module)
@@ -46,13 +46,13 @@ enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// L'identifiant d'accessibilité de l'entrée du sommaire, pour les tests d'interface : « settings.page.equipment ».
+    /// The accessibility identifier of the index entry, for UI tests: « settings.page.equipment ».
     var identifier: String { "settings.page.\(rawValue)" }
 
-    /// Vrai quand la page se lit sans profil : « À propos » reste ouvert même quand les réglages n'ont pas pu être lus.
+    /// True when the page reads without a profile: « À propos » stays open even when the settings could not be read.
     var needsProfile: Bool { self != .about }
 
-    /// Les réglages de la page, dans l'ordre de l'écran : ceux de ses sections.
+    /// The page's settings, in screen order: those of its sections.
     var settings: [SettingID] {
         switch self {
         case .profile: ProfileSettingsSection.settings
@@ -68,19 +68,19 @@ enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// La page où se trouve un réglage.
+    /// The page where a setting is.
     static func page(of setting: SettingID) -> SettingsPage? {
         allCases.first { $0.settings.contains(setting) }
     }
 }
 
-/// Les groupes du sommaire : le profil et Apple Santé sans titre, puis « Entraînement » et « App ».
+/// The index groups: the profile and Apple Health with no title, then « Entraînement » and « App ».
 enum SettingsGroup: CaseIterable, Sendable {
     case personal
     case training
     case app
 
-    /// `nil` : le premier groupe n'a pas de titre.
+    /// `nil`: the first group has no title.
     var title: String? {
         switch self {
         case .personal: nil
@@ -98,28 +98,28 @@ enum SettingsGroup: CaseIterable, Sendable {
     }
 }
 
-/// Chaque réglage (ou ligne d'information) des Paramètres. Chaque section déclare les siens (`settings`) ; un test vérifie que
-/// chacun est sur une page et une seule.
+/// Each setting (or info row) in Settings. Each section declares its own (`settings`); a test checks that each one is on
+/// one page and only one.
 enum SettingID: String, CaseIterable, Sendable {
-    // Mon profil
+    // My profile
     case firstName, birthDate, sex, trainingAge, height
-    // Apple Santé
+    // Apple Health
     case healthConnect, healthKinds, healthRefresh, noWatch, considerCycle
     // Adaptation
     case adaptationEnabled, antiInterferenceRules
-    // Séance
+    // Session
     case autoWarmup, restFullScreen, defaultRest, restEndSound, countdownBeeps, recordSound
-    // Matériel
+    // Equipment
     case barWeights, availablePlates, upperIncrement, lowerIncrement
-    // Course
+    // Run
     case runAnnouncements
-    // Sommeil
+    // Sleep
     case sleepGoal, weekdayWake, weekendWake, bedtimeReminder, bedtimeLead
     // Notifications
     case morningScore, morningDeadline, checkInReminder, checkInReminderTime, supplementReminders, restEndNotification,
          weekReviewReminder, weekReviewReminderTime
-    // Affichage
+    // Display
     case appearance, theme, weightUnit, language, reviewTips
-    // À propos
+    // About
     case version, rateApp, licences, diagnostics, medicalNotice, usageStatistics
 }

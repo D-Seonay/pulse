@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Les exercices, l'historique et les jours de récupération partagés par les suites de la séance en direct.
+/// The exercises, history and recovery days shared by the live session suites.
 enum LiveFixtures {
     static let directory = ExerciseDirectory(library: .bundled, userExercises: [])
     static let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -46,8 +46,8 @@ enum LiveFixtures {
                               profile: UserProfile(createdAt: .t0, updatedAt: .t0))
     }
 
-    /// Une séance planifiée. Sans `warmups`, l'échauffement automatique est éteint : ces tests regardent la progression, les
-    /// séries d'échauffement ont leurs propres tests.
+    /// A planned session. Without `warmups`, the automatic warm-up is off: these tests look at progression, warm-up
+    /// sets have their own tests.
     static func session(_ launch: SessionLaunch, history: [ExerciseReference: [WorkoutSet]] = [:], warmups: Bool = false,
                         settings: [ExerciseReference: ExerciseSettings] = [:],
                         recent: [ExerciseReference: [RecentExerciseSession]] = [:],

@@ -1,12 +1,12 @@
 import Foundation
 import PulseDomain
 
-/// Un jour où une séance manquée peut être rattrapée.
+/// A day where a missed session can be caught up.
 public struct CatchUpTarget: Sendable, Equatable, Identifiable {
     public var day: PlanningDay
-    /// La séance prévue ce jour-là, que le rattrapage remplace ; `nil` un jour de repos.
+    /// The session planned that day, which the catch-up replaces; `nil` on a rest day.
     public var replaces: RoutineDay?
-    /// Le premier jour de repos à venir : le rattrapage n'y prend la place d'aucune séance.
+    /// The first upcoming rest day: the catch-up takes the place of no session there.
     public var isRecommended: Bool
 
     public init(day: PlanningDay, replaces: RoutineDay?, isRecommended: Bool) {
@@ -18,15 +18,15 @@ public struct CatchUpTarget: Sendable, Equatable, Identifiable {
     public var id: Date { day.id }
 }
 
-/// La question de l'accueil le lendemain d'une séance manquée : faire la séance d'hier aujourd'hui, ou garder celle prévue.
+/// The Today tab question the day after a missed session: do yesterday's session today, or keep the planned one.
 public struct CatchUpOffer: Sendable, Equatable {
-    /// Hier, à minuit.
+    /// Yesterday, at midnight.
     public var missedDate: Date
-    /// La séance manquée.
+    /// The missed session.
     public var missed: RoutineDay
-    /// Aujourd'hui, à minuit : le jour où la séance manquée serait rattrapée.
+    /// Today, at midnight: the day the missed session would be caught up.
     public var today: Date
-    /// La séance prévue aujourd'hui, que le rattrapage remplace ; `nil` un jour de repos.
+    /// The session planned today, which the catch-up replaces; `nil` on a rest day.
     public var replaces: RoutineDay?
 
     public init(missedDate: Date, missed: RoutineDay, today: Date, replaces: RoutineDay?) {
@@ -37,19 +37,19 @@ public struct CatchUpOffer: Sendable, Equatable {
     }
 }
 
-/// Rattraper une séance manquée de la semaine en cours sur un jour à venir de la même semaine.
+/// Catching up a missed session of the current week on an upcoming day of the same week.
 ///
-/// Le jour cible reçoit une ligne `.user` portant la séance manquée, son origine dans `movedFromDate`. Le jour manqué garde sa
-/// séance dans une ligne `.user` au statut `.skipped` : c'est elle qui le montre « Rattrapée ». Les autres jours ne bougent pas,
-/// la semaine type reprend après le rattrapage, et « Rétablir la semaine type » efface les deux lignes.
+/// The target day gets a `.user` line carrying the missed session, its origin in `movedFromDate`. The missed day keeps its
+/// session in a `.user` line with `.skipped` status: that is what shows it as « Rattrapée ». The other days do not move, the
+/// template week resumes after the catch-up, and « Rétablir la semaine type » erases both lines.
 public enum CatchUp {
-    /// Un jour passé, prévu, sans séance qui le valide, et pas encore rattrapé.
+    /// A past day, planned, with no session that validates it, and not caught up yet.
     public static func canCatchUp(_ day: PlanningDay) -> Bool {
         day.state == .missed && day.isPast && day.routine != nil
     }
 
-    /// Les jours de `week` où rattraper `source` : aujourd'hui ou plus tard, pas encore validés, hors repos imposés ; les jours
-    /// de repos d'abord, puis les jours déjà chargés, chacun dans l'ordre de la semaine.
+    /// The days of `week` where `source` can be caught up: today or later, not validated yet, excluding mandatory rests; rest
+    /// days first, then days already loaded, each in week order.
     public static func targets(for source: PlanningDay, in week: [PlanningDay]) -> [CatchUpTarget] {
         guard canCatchUp(source) else { return [] }
         let open = week.filter { $0.date > source.date && $0.isMovable && $0.state != .mandatoryRest }
@@ -60,10 +60,10 @@ public enum CatchUp {
             + loaded.map { CatchUpTarget(day: $0, replaces: $0.routine, isRecommended: false) }
     }
 
-    /// Les deux lignes qu'un rattrapage écrit : la séance de `source` sur `target`, et `source` marqué rattrapé. Elles
-    /// reprennent les lignes existantes de ces jours ; la ligne de `source` perd le lien d'un échange ou d'un déplacement qui
-    /// l'avait amenée là. Une course que la règle des jambes lourdes avait rendue facile est rattrapée telle que prévue au
-    /// programme : la sortie facile ne tenait qu'au jour manqué, et la ligne n'a pas de champ pour la garder.
+    /// The two lines a catch-up writes: the session of `source` on `target`, and `source` marked as caught up. They build on the
+    /// existing lines of those days; the line of `source` loses the link of a swap or move that had brought it there. A run that
+    /// the heavy legs rule had made easy is caught up as the program planned it: the easy outing only held for the missed day,
+    /// and the line has no field to keep it.
     public static func lines(source: PlanningDay, target: PlanningDay, programID: UUID, now: Date)
         -> (source: ScheduledDay, target: ScheduledDay) {
         let routine = source.routine
@@ -94,7 +94,7 @@ public enum CatchUp {
         return (caughtUp, moved)
     }
 
-    /// Vrai pour la ligne d'un jour dont la séance a été rattrapée un autre jour.
+    /// True for the line of a day whose session was caught up on another day.
     public static func isCaughtUp(_ line: ScheduledDay?) -> Bool {
         line?.status == .skipped && line?.moveReason == .user
     }

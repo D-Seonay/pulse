@@ -3,16 +3,16 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le bloc en cours d'un fractionné guidé : son nom (« Effort 3/8 »), sa longueur, ce qu'il en reste (compte à rebours rafraîchi
-/// chaque seconde pour un bloc en temps, mètres restants pour un bloc en distance), le bloc suivant et « Bloc suivant ». En
-/// pause, le compte à rebours est figé et « Bloc suivant » est désactivé. Une fois le fractionné terminé : « Fractionné terminé ».
-/// « Bloc suivant » demande une confirmation : touché par erreur en courant, il ne se défait pas (issue #330).
+/// The current block of guided intervals: its name (« Effort 3/8 »), its length, what is left of it (countdown refreshed
+/// every second for a timed block, remaining meters for a distance block), the next block and « Bloc suivant ». On
+/// pause, the countdown is frozen and « Bloc suivant » is disabled. Once the intervals are done: « Fractionné terminé ».
+/// « Bloc suivant » asks for confirmation: touched by mistake while running, it cannot be undone (issue #330).
 struct RunIntervalCard: View {
     let snapshot: RunSnapshot
     let progress: IntervalProgress
-    /// « Bloc suivant », avec le rang du bloc affiché : le service ignore le geste si ce bloc vient de finir.
+    /// « Bloc suivant », with the index of the displayed block: the service ignores the gesture if that block just ended.
     let skip: (Int) -> Void
-    /// Le bloc que « Bloc suivant » propose de terminer, le temps de la confirmation.
+    /// The block that « Bloc suivant » offers to end, while the confirmation is up.
     @State private var skipping: IntervalSpan?
 
     var body: some View {
@@ -29,7 +29,7 @@ struct RunIntervalCard: View {
         .accessibilityIdentifier(RunIdentifiers.intervalCard)
         .confirmationDialog(String(localized: "Passer au bloc suivant ?", bundle: .module), isPresented: isConfirmingSkip,
                             titleVisibility: .visible, presenting: skipping) { span in
-            // Mis en pause pendant la confirmation : « Bloc suivant » reste sans effet, comme son bouton désactivé.
+            // Paused during the confirmation: « Bloc suivant » has no effect, like its disabled button.
             Button(String(localized: "Bloc suivant", bundle: .module)) { if !snapshot.isPaused { skip(span.index) } }
         } message: { span in
             Text(RunText.intervalSkipMessage(PulseIntervalText.title(span.block, repetitions: progress.repetitions)))

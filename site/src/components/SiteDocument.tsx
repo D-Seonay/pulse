@@ -6,8 +6,8 @@ import type { Locale } from "@/lib/i18n";
 import "@/app/globals.css";
 
 /*
- * Inter et JetBrains Mono ne servent qu'en repli de SF Pro et SF Mono (globals.css, --font-sans et --font-mono) :
- * sans préchargement, un appareil Apple ne les télécharge pas, et les autres les chargent dès que le texte s'affiche.
+ * Inter and JetBrains Mono only serve as fallbacks for SF Pro and SF Mono (globals.css, --font-sans and --font-mono):
+ * without preloading, an Apple device does not download them, and the others load them as soon as text is displayed.
  */
 const sans = Inter({
   variable: "--font-inter",
@@ -28,9 +28,9 @@ const mono = JetBrains_Mono({
 });
 
 /**
- * Le document commun aux deux langues : `<html lang>`, les polices, la feuille de style et la mesure d'audience.
- * Chaque langue a sa mise en page racine (`app/(fr)/layout.tsx`, `app/(en)/layout.tsx`), seule façon de servir un
- * attribut `lang` juste dans le HTML de chaque page ; la page 404 l'utilise aussi (`app/global-not-found.tsx`).
+ * The document shared by both languages: `<html lang>`, the fonts, the style sheet and the audience measurement.
+ * Each language has its own root layout (`app/(fr)/layout.tsx`, `app/(en)/layout.tsx`), the only way to serve a
+ * correct `lang` attribute in each page's HTML; the 404 page uses it too (`app/global-not-found.tsx`).
  */
 export function SiteDocument({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (

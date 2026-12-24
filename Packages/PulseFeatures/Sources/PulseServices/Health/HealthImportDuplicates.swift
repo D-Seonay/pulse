@@ -1,10 +1,10 @@
 import Foundation
 
-/// Les lignes importées d'Apple Santé passent par iCloud, le cache non : deux appareils qui importent le même échantillon avant
-/// de se synchroniser en font deux lignes au même identifiant Apple Santé. Une seule est gardée par identifiant.
+/// Rows imported from Apple Health go through iCloud, the cache does not: two devices that import the same sample before
+/// syncing make two rows with the same Apple Health identifier. Only one is kept per identifier.
 enum HealthImportDuplicates {
-    /// La ligne gardée par identifiant (la première selon `isPreferred`) et les autres, à supprimer. Une ligne sans identifiant
-    /// n'est ni gardée ni en double.
+    /// The row kept per identifier (the first according to `isPreferred`) and the others, to delete. A row without an identifier
+    /// is neither kept nor a duplicate.
     static func split<Row>(_ rows: [Row], uuid: (Row) -> String?,
                            isPreferred: (Row, Row) -> Bool) -> (kept: [String: Row], duplicates: [Row]) {
         var kept = [String: Row]()

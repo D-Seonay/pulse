@@ -4,18 +4,17 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Les barres empilées musculation / course / vélo, chacune à son motif à l'encre (plein, trame de points, hachures) : par
-/// jour sur 7 jours, par semaine au-delà. L'axe n'est pas borné à la période : la première barre de semaine couvre sa semaine
-/// entière (voir `LoadStats.bars`).
+/// The stacked bars strength / run / bike, each with its own ink pattern (solid, dot halftone, hatching): per day over 7 days,
+/// per week beyond. The axis is not bounded to the period: the first week bar covers its whole week (see `LoadStats.bars`).
 struct LoadBarsCard: View {
     let bars: [LoadBar]
-    /// Les totaux de la période seule : la première barre peut couvrir des jours d'avant la période.
+    /// The totals of the period alone: the first bar may cover days from before the period.
     let totals: LoadTotals
     let window: StatsWindow
     @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 170
 
-    /// Ce que vaut la charge, qui n'a pas d'unité : les minutes d'une séance multipliées par son effort (RPE) noté, sinon
-    /// estimé, sinon 6 ; plafonné à 5 pour le vélo (`TrainingLoad.loadSession`).
+    /// What the load is worth, which has no unit: the minutes of a session multiplied by its rated effort (RPE), otherwise
+    /// estimated, otherwise 6; capped at 5 for cycling (`TrainingLoad.loadSession`).
     static var formula: String {
         String(localized: "Charge = minutes × effort ressenti (de 1 à 10, estimé s'il n'est pas noté).", bundle: .module)
     }
@@ -38,12 +37,12 @@ struct LoadBarsCard: View {
         let startLabel = String(localized: "Début", bundle: .module)
         let loadLabel = String(localized: "Charge", bundle: .module)
         return Chart(bars) { bar in
-            // Toutes les tranches, même à zéro : l'axe garde son étendue. Une tranche à zéro est tue à VoiceOver.
+            // All the slices, even at zero: the axis keeps its extent. A slice at zero is silent for VoiceOver.
             ForEach(LoadBarLayers.marks(of: bar)) { layer in
                 let spoken = StatsText.loadBarSpoken(start: bar.start, discipline: layer.discipline.name,
                                                      value: layer.end - layer.start, bucket: bucket, calendar: window.calendar)
-                // La marque ne se voit pas : elle porte l'échelle, la lecture au doigt et VoiceOver. Les motifs sont dessinés
-                // par-dessus, d'un seul tracé (`LoadBarPatterns`), comme les barres de sommeil.
+                // The mark is not visible: it carries the scale, touch reading and VoiceOver. The patterns are drawn
+                // on top, in a single pass (`LoadBarPatterns`), like the sleep bars.
                 BarMark(x: .value(startLabel, bar.start, unit: unit), yStart: .value(loadLabel, layer.start),
                         yEnd: .value(loadLabel, layer.end), width: .ratio(LoadBarPatterns.widthRatio))
                     .foregroundStyle(.clear)
@@ -69,10 +68,10 @@ struct LoadBarsCard: View {
     }
 }
 
-/// Les barres de charge, dessinées d'un seul `Canvas` sur la zone de tracé : chaque tranche au motif de sa discipline, à la
-/// place exacte de sa marque (même unité de date, même part de la largeur).
+/// The load bars, drawn in a single `Canvas` over the plot area: each slice with the pattern of its discipline, at the
+/// exact place of its mark (same date unit, same share of the width).
 private struct LoadBarPatterns: View {
-    /// La part de l'unité de date que la barre occupe ; la marque invisible prend la même.
+    /// The share of the date unit that the bar occupies; the invisible mark takes the same.
     static let widthRatio = 0.7
 
     let bars: [LoadBar]

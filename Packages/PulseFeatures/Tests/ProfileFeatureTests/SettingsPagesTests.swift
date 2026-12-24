@@ -1,9 +1,9 @@
 @testable import ProfileFeature
 import Testing
 
-/// Le rangement des Paramètres en pages : aucun réglage de l'ancienne page unique ne se perd, aucun n'est en double.
+/// The arrangement of Settings into pages: no setting of the old single page is lost, none is duplicated.
 struct SettingsPagesTests {
-    /// Les onze sections de l'ancien écran, dans leur ordre, avec leurs réglages.
+    /// The eleven sections of the old screen, in their order, with their settings.
     static let formerSections: [(title: String, settings: [SettingID])] = [
         ("Mon profil", [.firstName, .birthDate, .sex, .trainingAge, .height]),
         ("Apple Santé", [.healthConnect, .healthKinds, .healthRefresh, .noWatch, .considerCycle]),
@@ -23,14 +23,14 @@ struct SettingsPagesTests {
 
     @Test func everyFormerSettingIsOnExactlyOnePage() {
         let former = Self.formerSections.flatMap(\.settings)
-        #expect(Set(former).count == former.count, "L'ancienne liste ne cite aucun réglage deux fois")
-        #expect(Set(former) == Set(SettingID.allCases), "Aucun réglage ajouté ni retiré")
+        #expect(Set(former).count == former.count, "The old list names no setting twice")
+        #expect(Set(former) == Set(SettingID.allCases), "No setting added or removed")
         for setting in former {
             let pages = SettingsPage.allCases.filter { $0.settings.contains(setting) }
             #expect(pages.count == 1, "\(setting.rawValue) : \(pages.map(\.rawValue))")
         }
         let onPages = SettingsPage.allCases.flatMap(\.settings)
-        #expect(onPages.count == former.count, "Aucune page ne cite un réglage deux fois")
+        #expect(onPages.count == former.count, "No page names a setting twice")
         #expect(Set(onPages) == Set(former))
     }
 
@@ -42,8 +42,8 @@ struct SettingsPagesTests {
                                                        "Sommeil", "Notifications", "Affichage", "À propos"])
     }
 
-    /// Les réglages qui ont changé de section : barres, disques et incréments sur « Matériel », les règles anti-interférence
-    /// avec l'ajustement, les astuces dans « Affichage ».
+    /// The settings that changed section: bars, plates and increments under « Matériel », the anti-interference rules
+    /// with the adjustment, the tips in « Affichage ».
     @Test func movedSettingsAreWhereTheSummarySaysTheyAre() {
         #expect(SettingsPage.equipment.settings == [.barWeights, .availablePlates, .upperIncrement, .lowerIncrement])
         #expect(SettingsPage.adaptation.settings == [.adaptationEnabled, .antiInterferenceRules])
@@ -55,7 +55,7 @@ struct SettingsPagesTests {
         #expect(SettingsPage.page(of: .diagnostics) == .about)
     }
 
-    /// Les pages qui n'ont pas bougé reprennent leur ancienne section telle quelle, dans le même ordre.
+    /// The pages that did not move take their old section as is, in the same order.
     @Test func untouchedSectionsKeepTheirSettingsInOrder() {
         let former = Dictionary(uniqueKeysWithValues: Self.formerSections.map { ($0.title, $0.settings) })
         #expect(SettingsPage.profile.settings == former["Mon profil"])

@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Un rapport de diagnostic gardé sur l'iPhone : son fichier JSON, tel que MetricKit l'a livré, et ce qu'il raconte.
+/// A diagnostic report kept on the iPhone: its JSON file, as MetricKit delivered it, and what it says.
 public struct DiagnosticReport: Sendable, Equatable, Identifiable {
-    /// Le nom du fichier, unique.
+    /// The file name, unique.
     public var id: String { fileURL.lastPathComponent }
-    /// Le JSON du rapport, partagé tel quel par la feuille de partage.
+    /// The report JSON, shared as is by the share sheet.
     public let fileURL: URL
-    /// L'heure où l'app a reçu le rapport, lue dans le nom du fichier.
+    /// The time the app received the report, read from the file name.
     public let receivedAt: Date
     public let summary: DiagnosticReportSummary
 
@@ -18,14 +18,13 @@ public struct DiagnosticReport: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Les derniers rapports de diagnostic MetricKit (plantages, blocages, lancements lents), gardés dans un dossier de l'iPhone :
-/// jamais dans SwiftData ni dans iCloud, exclus de la sauvegarde, et jamais envoyés. L'utilisateur les lit dans l'écran
-/// Diagnostic et décide de les partager. Au-delà de `limit`, les plus anciens sont supprimés, ceux sans plantage d'abord : un
-/// plantage est le plus utile à l'assistance. Avant l'écriture, les textes libres du rapport sont retirés
-/// (`DiagnosticReportSanitizer`).
+/// The latest MetricKit diagnostic reports (crashes, hangs, slow launches), kept in a folder on the iPhone: never in SwiftData
+/// or iCloud, excluded from backup, and never sent. The user reads them in the Diagnostic screen and decides whether to share
+/// them. Beyond `limit`, the oldest are deleted, those without a crash first: a crash is the most useful to support. Before
+/// writing, the free texts of the report are removed (`DiagnosticReportSanitizer`).
 ///
-/// Un fichier par rapport : `pulse-diagnostic-<aaaammjj-hhmmssmmm UTC>-<8 caractères>.json`. Le nom porte l'heure de réception,
-/// et l'ordre des noms est celui des réceptions ; aucune date de fichier n'est lue.
+/// One file per report: `pulse-diagnostic-<aaaammjj-hhmmssmmm UTC>-<8 caractères>.json`. The name carries the reception time,
+/// and the order of the names is the order of reception; no file date is read.
 public actor DiagnosticReportStore {
     public static let defaultLimit = 10
     static let prefix = "pulse-diagnostic-"
@@ -41,8 +40,8 @@ public actor DiagnosticReportStore {
         self.now = now
     }
 
-    /// Garde le JSON d'un rapport et supprime les plus anciens au-delà de la limite. `nil` pour un JSON illisible ou un rapport
-    /// sans aucun diagnostic : rien n'est écrit.
+    /// Keeps a report's JSON and deletes the oldest beyond the limit. `nil` for unreadable JSON or a report with no diagnostic at
+    /// all: nothing is written.
     @discardableResult
     public func save(_ json: Data) throws -> DiagnosticReport? {
         guard let cleaned = DiagnosticReportSanitizer.sanitized(json), let summary = DiagnosticReportSummary(json: cleaned),
@@ -56,7 +55,7 @@ public actor DiagnosticReportStore {
         return DiagnosticReport(fileURL: url, receivedAt: Self.receivedAt(of: url) ?? receivedAt, summary: summary)
     }
 
-    /// Les rapports gardés, du plus récent au plus ancien. Un fichier illisible est passé.
+    /// The kept reports, from most recent to oldest. An unreadable file is skipped.
     public func reports() -> [DiagnosticReport] {
         reportFiles().prefix(limit).compactMap { url in
             // swiftlint:disable:next silent_try - un fichier illisible est passé (documenté)
@@ -66,21 +65,21 @@ public actor DiagnosticReportStore {
         }
     }
 
-    /// Supprime tous les rapports gardés ; les autres fichiers du dossier ne sont pas touchés.
+    /// Deletes all the kept reports; the other files in the folder are not touched.
     public func removeAll() throws {
         for url in reportFiles() {
             try FileManager.default.removeItem(at: url)
         }
     }
 
-    // MARK: - Fichiers
+    // MARK: - Files
 
-    /// Au-delà de la limite, garde les plus récents des rapports avec plantage, puis les plus récents des autres ; un fichier
-    /// illisible part en premier.
+    /// Beyond the limit, keeps the most recent reports with a crash, then the most recent of the others; an unreadable file goes
+    /// first.
     private func prune() {
         let files = reportFiles()
         guard files.count > limit else { return }
-        // `files` va du plus récent au plus ancien : un tri stable par rang garde cet ordre dans chaque rang.
+        // `files` goes from most recent to oldest: a stable sort by rank keeps this order within each rank.
         let ranked = files.map { url -> (url: URL, rank: Int) in
             // swiftlint:disable:next silent_try - un fichier illisible part en premier (documenté)
             let summary = (try? Data(contentsOf: url)).flatMap(DiagnosticReportSummary.init(json:))
@@ -91,12 +90,12 @@ public actor DiagnosticReportStore {
             do {
                 try FileManager.default.removeItem(at: url)
             } catch {
-                logger.failure("Rapport de diagnostic non supprimé", error)
+                logger.failure("Diagnostic report not deleted", error)
             }
         }
     }
 
-    /// Les fichiers de rapport du dossier, du plus récent au plus ancien (ordre inverse des noms).
+    /// The report files in the folder, from most recent to oldest (reverse order of the names).
     private func reportFiles() -> [URL] {
         // swiftlint:disable:next silent_try - dossier absent tant qu'aucun rapport n'est arrivé
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
@@ -106,7 +105,7 @@ public actor DiagnosticReportStore {
             .map { directory.appendingPathComponent($0) }
     }
 
-    /// Crée le dossier s'il manque et pose l'exclusion des sauvegardes à chaque écriture : les rapports restent sur cet iPhone.
+    /// Creates the folder if missing and sets the backup exclusion on every write: the reports stay on this iPhone.
     private func prepareDirectory() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var values = URLResourceValues()
@@ -127,7 +126,7 @@ public actor DiagnosticReportStore {
         formatter().string(from: date)
     }
 
-    /// L'heure lue dans le nom du fichier ; `nil` pour un nom qui ne suit pas le format.
+    /// The time read from the file name; `nil` for a name that does not follow the format.
     static func receivedAt(of url: URL) -> Date? {
         let name = url.lastPathComponent
         guard name.hasPrefix(prefix) else { return nil }

@@ -1,18 +1,18 @@
 import Foundation
 import PulseServices
 
-// MARK: - Rappel de photos
+// MARK: - Photo reminder
 
 extension BodyPhotosModel {
-    /// Le rappel se règle quand la section est lisible : les dates des photos donnent la prochaine échéance.
+    /// The reminder can be set when the section is readable: the photo dates give the next due date.
     public var offersReminder: Bool { reminders != nil }
 
-    /// La date de la photo la plus récente, d'où part le rappel suivant.
+    /// The date of the most recent photo, from which the next reminder starts.
     var lastPhotoDate: Date? {
         photos.map(\.takenAt).max()
     }
 
-    /// Change le rythme du rappel et le replanifie depuis la dernière photo. Rien ne change tant que la section est verrouillée.
+    /// Changes the reminder rhythm and reschedules it from the last photo. Nothing changes while the section is locked.
     public func setReminderInterval(_ interval: BodyPhotoReminderInterval) async {
         guard let reminders, canReadFiles, interval != reminderInterval else { return }
         reminderInterval = interval
@@ -20,12 +20,12 @@ extension BodyPhotosModel {
         await refreshNotificationStatus()
     }
 
-    /// Relit l'état des notifications dans les réglages d'iOS (à l'apparition du réglage, au retour au premier plan).
+    /// Rereads the notification state in the iOS settings (when the setting appears, on return to the foreground).
     public func refreshNotificationStatus() async {
         notificationsDenied = await reminders?.notificationsDenied() ?? false
     }
 
-    /// Une photo ajoutée ou supprimée déplace la dernière date : le rappel repart d'elle.
+    /// A photo added or deleted moves the last date: the reminder starts again from it.
     func rescheduleReminder() async {
         guard let reminders, reminderInterval != .off, canReadFiles else { return }
         await reminders.reschedule(lastPhoto: lastPhotoDate, now: today)

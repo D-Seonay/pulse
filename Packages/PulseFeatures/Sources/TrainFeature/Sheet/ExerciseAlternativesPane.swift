@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les alternatives du contenu, chacune avec ce qu'elle fait travailler autrement que l'exercice de la fiche ; toucher l'une
-/// d'elles ouvre sa fiche.
+/// The content's alternatives, each with what it works differently from the exercise on the detail screen; tapping one
+/// opens its detail screen.
 struct AlternativesPane: View {
     let base: ExerciseInfo?
     let alternatives: [ExerciseInfo]
@@ -77,8 +77,8 @@ struct AlternativesPane: View {
         return "\(summary). \(change)"
     }
 
-    /// « Plus : Triceps · Moins : Pectoraux · Un côté à la fois », ou « Mêmes muscles principaux · Trajectoire guidée » quand
-    /// seul le matériel change.
+    /// « Plus : Triceps · Moins : Pectoraux · Un côté à la fois », or « Mêmes muscles principaux · Trajectoire guidée » when
+    /// only the equipment changes.
     private func change(_ alternative: ExerciseInfo) -> String? {
         guard let base else { return nil }
         let difference = ExerciseDifference(from: base, to: alternative)

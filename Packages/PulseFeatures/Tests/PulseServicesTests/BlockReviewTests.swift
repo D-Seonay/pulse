@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le bilan d'un bloc fini (#247) et sa relance.
+/// The recap of a finished block (#247) and its restart.
 struct BlockReviewTests {
     private let calendar = TestClock.calendar
     private let programID = UUID()
@@ -24,7 +24,7 @@ struct BlockReviewTests {
     }
 
     @Test func theReviewCountsTheSessionsAndRecordsOfTheBlock() throws {
-        // Bloc de 4 semaines : 2 au 29 novembre ; on est le mercredi 2 décembre.
+        // 4-week block: November 2 to 29; today is Wednesday, December 2.
         let now = TestClock.date("2026-12-02T08:00")
         let window = try #require(BlockReviewer.window(program: program(), now: now, calendar: calendar))
         #expect(window.start == TestClock.date("2026-11-02T00:00") && window.end == TestClock.date("2026-11-30T00:00"))
@@ -34,8 +34,8 @@ struct BlockReviewTests {
                         session("2026-11-14T18:00", program: programID, status: .abandoned),
                         session("2026-11-30T18:00", program: programID, records: 1)]
         let review = try #require(BlockReviewer.review(program: program(), sessions: sessions, now: now, calendar: calendar))
-        #expect(review.sessionsDone == 2, "Les séances terminées du programme, pendant le bloc")
-        #expect(review.records == 3, "Les records des séances terminées pendant le bloc, tous programmes confondus")
+        #expect(review.sessionsDone == 2, "The program's finished sessions, during the block")
+        #expect(review.records == 3, "The records of the sessions finished during the block, all programs combined")
     }
 
     @Test func noReviewBeforeTheEndNorThreeWeeksAfter() {
@@ -59,7 +59,7 @@ struct BlockReviewTests {
     }
 
     @Test func theRefresherRelaunchesTheBlockFromTheNextMonday() async throws {
-        // Le mercredi 2 décembre : le bloc relancé commence le lundi 7.
+        // Wednesday, December 2: the restarted block begins on Monday the 7th.
         let fixture = RefresherFixture(scenario: .goodNight, at: "2026-12-02T08:00")
         try await fixture.programs.save(program())
         let saved = try await fixture.refresher.relaunchBlock(programID: programID)
@@ -73,7 +73,7 @@ struct BlockReviewTests {
         try await fixture.adopt()
         let programID = try #require(try await fixture.profiles.load()?.activeProgramID)
         var adopted = try #require(try await fixture.programs.program(id: programID))
-        // Le 2 novembre est un lundi : un bloc de 4 semaines commencé le 19 octobre est en semaine 3, l'intensification.
+        // November 2 is a Monday: a 4-week block started on October 19 is in week 3, the intensification.
         adopted.block = TrainingBlock(weeks: 4, startDayKey: "2026-10-19")
         try await fixture.programs.save(adopted)
         let refresh = await fixture.refresher.refresh(origin: .foreground)

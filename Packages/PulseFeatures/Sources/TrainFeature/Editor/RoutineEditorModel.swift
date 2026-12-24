@@ -3,17 +3,17 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Ce qui empêche d'enregistrer une routine.
+/// What prevents a routine from being saved.
 public enum RoutineEditorError: Error, Equatable, Sendable {
-    /// Un exercice sort des limites, ou la routine n'a pas de nom.
+    /// An exercise is out of bounds, or the routine has no name.
     case invalid
-    /// Le programme ou la routine n'existe plus.
+    /// The program or the routine no longer exists.
     case missing
 }
 
-/// L'éditeur d'une routine de musculation (spec M4 §11.2). Les modifications se font sur un brouillon : rien n'est enregistré
-/// avant `save()`, qui refuse tant qu'un exercice sort de ses limites. L'incrément, lui, est un réglage de l'exercice : il est
-/// écrit tout de suite dans `ExerciseSettings`.
+/// The editor of a strength routine (spec M4 §11.2). Changes are made on a draft: nothing is saved
+/// before `save()`, which refuses while an exercise is out of bounds. The increment, however, is a setting of the exercise: it is
+/// written right away in `ExerciseSettings`.
 @MainActor
 @Observable
 public final class RoutineEditorModel {
@@ -21,9 +21,9 @@ public final class RoutineEditorModel {
 
     public private(set) var day: RoutineDay
     public private(set) var directory: ExerciseDirectory
-    /// Vrai une fois la routine lue, qu'elle ait été trouvée ou non.
+    /// True once the routine has been read, whether it was found or not.
     public private(set) var hasLoaded = false
-    /// Vrai si le programme ou la routine est introuvable, ou si la routine n'est pas de musculation (modifiable en M6).
+    /// True if the program or the routine cannot be found, or if the routine is not a strength one (editable in M6).
     public private(set) var isMissing = false
     public private(set) var errorMessage: String?
 
@@ -42,8 +42,8 @@ public final class RoutineEditorModel {
         directory = ExerciseDirectory(library: environment.library, userExercises: [])
     }
 
-    /// Lit la routine, les exercices de l'utilisateur, le profil et les réglages. Sans effet une fois la routine lue : revenir de
-    /// la bibliothèque ne doit pas défaire le brouillon. Si une lecture échoue, l'écran affiche une erreur.
+    /// Reads the routine, the user's exercises, the profile and the settings. No effect once the routine has been read: coming back from
+    /// the library must not undo the draft. If a read fails, the screen shows an error.
     public func load() async {
         guard !hasLoaded else { return }
         do {
@@ -63,28 +63,28 @@ public final class RoutineEditorModel {
         }
     }
 
-    /// Relit les exercices de l'utilisateur (archivés compris), le profil et les réglages : un exercice perso créé depuis la
-    /// bibliothèque est alors connu avant d'être ajouté.
+    /// Reloads the user's exercises (archived ones included), the profile and the settings: a custom exercise created from the
+    /// library is then known before being added.
     public func refreshReferences() async throws {
         let userExercises = try await environment.userExercises.all(includeArchived: true)
         directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
         profile = try await environment.profiles.load()
-        // Deux réglages du même exercice (restauration iCloud) : le plus récent, comme `settings(for:)`.
+        // Two settings for the same exercise (iCloud restore): the most recent one, like `settings(for:)`.
         settings = try await environment.exerciseSettings.all().latestByExercise
     }
 
-    /// La bibliothèque en choix multiple, sur le même environnement que l'éditeur.
+    /// The library in multiple-choice mode, on the same environment as the editor.
     public func libraryModel() -> LibraryModel {
         LibraryModel(environment: environment, mode: .pick(multiple: true))
     }
 
-    // MARK: - Lecture
+    // MARK: - Reading
 
     public var estimatedMinutes: Int {
         SessionSummary.make(day: day, directory: directory).estimatedMinutes
     }
 
-    /// Les problèmes de chaque exercice qui en a, par position dans la routine.
+    /// The problems of each exercise that has some, by position in the routine.
     public var issues: [Int: [RoutineIssue]] {
         var result: [Int: [RoutineIssue]] = [:]
         for (index, exercise) in day.exercises.enumerated() {
@@ -94,7 +94,7 @@ public final class RoutineEditorModel {
         return result
     }
 
-    /// Vrai si le brouillon diffère de ce qui est enregistré.
+    /// True if the draft differs from what is saved.
     public var hasChanges: Bool {
         day != saved
     }
@@ -103,47 +103,47 @@ public final class RoutineEditorModel {
         hasChanges && issues.isEmpty && !trimmedName.isEmpty
     }
 
-    /// Le nom de l'exercice, ou « Exercice inconnu » si l'annuaire ne le connaît plus.
+    /// The name of the exercise, or « Exercice inconnu » if the directory no longer knows it.
     public func name(of reference: ExerciseReference) -> String {
         directory.info(reference)?.name ?? String(localized: "Exercice inconnu", bundle: .module)
     }
 
-    /// Un exercice tenu se compte en secondes plutôt qu'en répétitions.
+    /// A held exercise is counted in seconds rather than in reps.
     public func tracksDuration(_ reference: ExerciseReference) -> Bool {
         directory.info(reference)?.tracksDuration ?? false
     }
 
-    /// Une machine de cardio se règle à la minute.
+    /// A cardio machine is set by the minute.
     public func isCardio(_ reference: ExerciseReference) -> Bool {
         directory.info(reference)?.pattern.isCardio ?? false
     }
 
-    /// Vrai si l'exercice `index` est en super set avec le suivant.
+    /// True if the exercise `index` is in a superset with the next one.
     public func isSuperset(at index: Int) -> Bool {
         guard day.exercises.indices.contains(index), day.exercises.indices.contains(index + 1),
               let group = day.exercises[index].supersetGroup else { return false }
         return day.exercises[index + 1].supersetGroup == group
     }
 
-    /// Le lien avec le suivant se défait toujours ; il se fait tant que le groupe obtenu ne dépasse pas cinq exercices.
+    /// The link with the next one can always be undone; it can be made as long as the resulting group does not exceed five exercises.
     public func canToggleSuperset(at index: Int) -> Bool {
         isSuperset(at: index) || RoutineEditor.canLink(at: index, in: day)
     }
 
-    /// « A1 », « A2 », « A3 » : le repère de l'exercice `index` dans son super set, `nil` hors groupe.
+    /// « A1 », « A2 », « A3 »: the marker of the exercise `index` in its superset, `nil` outside a group.
     public func supersetLabel(at index: Int) -> String? {
         let labels = SupersetLabel.labels(for: day.exercises.map(\.supersetGroup))
         return labels.indices.contains(index) ? labels[index] : nil
     }
 
-    /// L'incrément de l'exercice : son réglage, sinon le défaut de l'exercice borné par celui du profil.
+    /// The increment of the exercise: its setting, otherwise the default of the exercise bounded by the one of the profile.
     public func increment(for reference: ExerciseReference) -> Double {
         let chosen = settings[reference]
         guard let info = directory.info(reference) else { return chosen?.incrementKg ?? Self.fallbackIncrementKg }
         return IncrementResolver.increment(for: info, settings: chosen, profile: profile)
     }
 
-    // MARK: - Brouillon
+    // MARK: - Draft
 
     public func rename(_ name: String) {
         day.name = name
@@ -169,7 +169,7 @@ public final class RoutineEditorModel {
         day = RoutineEditor.setSets(count, at: index, in: day)
     }
 
-    /// Fixe la fourchette de l'exercice. Sans effet avec une fourchette par série : celle de l'exercice en découle alors.
+    /// Sets the range of the exercise. No effect with a range per set: the range of the exercise then follows from it.
     public func setRange(_ range: SetTarget, at index: Int) {
         guard day.exercises.indices.contains(index), day.exercises[index].setTargets == nil else { return }
         day.exercises[index].repsMin = range.repsMin
@@ -194,9 +194,9 @@ public final class RoutineEditorModel {
         day.exercises[index].restSeconds = seconds
     }
 
-    // MARK: - Enregistrement
+    // MARK: - Saving
 
-    /// Enregistre la routine dans son programme. Refusé (`invalid`) tant qu'un exercice sort de ses limites ou que le nom est vide.
+    /// Saves the routine in its program. Refused (`invalid`) while an exercise is out of bounds or the name is empty.
     public func save() async throws {
         guard !isMissing else { throw RoutineEditorError.missing }
         let name = trimmedName
@@ -213,7 +213,7 @@ public final class RoutineEditorModel {
         }
     }
 
-    /// Écrit l'incrément de l'exercice, arrondi au quart de kilo entre 0,25 et 20 kg. Les autres réglages sont gardés.
+    /// Writes the increment of the exercise, rounded to the quarter kilo between 0.25 and 20 kg. The other settings are kept.
     public func setIncrement(_ kg: Double, for reference: ExerciseReference) async {
         do {
             let written = try await IncrementStore(settings: environment.exerciseSettings)

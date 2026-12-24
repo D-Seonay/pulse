@@ -5,52 +5,52 @@ import PulseDomain
 import PulseServices
 import TrainFeature
 
-/// L'état de l'écran de séance : la séance en cours, le champ que le clavier édite, et les gestes qui deviennent des
-/// `LiveSessionChange` (spec M4 §14.3 à §14.5, §15.1). Chaque geste passe par `ActiveSessionService.apply` et prend la séance
-/// qu'il rend ; une erreur laisse la séance telle qu'elle était et s'affiche dans `errorMessage`.
+/// The state of the live session screen: the session in progress, the field the keypad edits, and the gestures that become
+/// `LiveSessionChange` (spec M4 §14.3 to §14.5, §15.1). Each gesture goes through `ActiveSessionService.apply` and takes
+/// the session it returns; an error leaves the session as it was and shows in `errorMessage`.
 @MainActor
 @Observable
 public final class LiveSessionModel {
     public private(set) var session: LiveSession
-    /// Le champ édité par le clavier ; `nil` clavier fermé.
+    /// The field the keypad edits; `nil` when the keypad is closed.
     public private(set) var focus: KeypadField?
     public private(set) var keypad = KeypadInput(field: .weight, increment: 2.5)
     public internal(set) var errorMessage: String?
-    /// Vrai pendant un remplacement d'exercice : un second appui dans « Remplacer » est ignoré (issue #204).
+    /// True during an exercise replacement: a second tap in « Remplacer » is ignored (issue #204).
     public internal(set) var isReplacing = false
-    /// La série validée dont la suppression attend une confirmation (`requestDeleteSet(_:)`), que la carte de son exercice
-    /// présente ; `nil` sans demande (`LiveSessionModel+DeleteSet.swift`).
+    /// The validated set whose deletion awaits a confirmation (`requestDeleteSet(_:)`), which its exercise card presents;
+    /// `nil` without a request (`LiveSessionModel+DeleteSet.swift`).
     public internal(set) var setAwaitingDeletion: UUID?
-    /// La demande d'ouverture du minuteur de repos en plein écran (issue #184), que la vue présente. Ouvert et fermé par
-    /// `openRestFullScreen()` et `closeRestFullScreen()` (`LiveSessionModel+RestFullScreen.swift`).
+    /// The request to open the rest timer full screen (issue #184), which the view presents. Opened and closed by
+    /// `openRestFullScreen()` and `closeRestFullScreen()` (`LiveSessionModel+RestFullScreen.swift`).
     public internal(set) var isRestFullScreen = false
-    /// Vrai entre l'apparition et la disparition du plein écran à l'écran : la veille et l'orientation suivent ce drapeau, pas
-    /// la demande.
+    /// True between the appearance and the disappearance of the full screen on screen: the screen sleep and the orientation
+    /// follow this flag, not the request.
     @ObservationIgnored var isRestScreenShown = false
-    /// L'heure de la demande d'ouverture : restée une seconde sans affichage, elle est tenue pour perdue.
+    /// The time of the open request: left a second without being shown, it is considered lost.
     @ObservationIgnored var restFullScreenRequestedAt: Date?
-    /// La demande refaite au tour suivant quand l'anneau trouve une demande perdue.
+    /// The request made again on the next turn when the ring finds a lost request.
     @ObservationIgnored var restFullScreenReopen: Task<Void, Never>?
     public var isSaving: Bool { pendingChanges > 0 }
-    /// Les photos de la séance, prises sous l'identifiant de la séance enregistrée (`ActiveSessionService.finish` le garde). Le
-    /// récap reprend ce modèle. `nil` sans service des photos et pour une saisie après coup : la fabrique des séances passées ne
-    /// reçoit pas le dépôt des photos, qui ne serait pas nettoyé si la saisie était annulée. Les photos s'ajoutent alors depuis
-    /// le détail de la séance enregistrée.
+    /// The session photos, taken under the identifier of the saved session (`ActiveSessionService.finish` keeps it). The recap
+    /// reuses this model. `nil` without a photos service and for an after-the-fact entry: the factory for past sessions does
+    /// not receive the photos repository, which would not be cleaned up if the entry were canceled. Photos are then added
+    /// from the detail screen of the saved session.
     public let photos: SessionPhotosModel?
 
     @ObservationIgnored let environment: LiveSessionEnvironment
     @ObservationIgnored let haptics: LiveSessionHaptics
     @ObservationIgnored private var pendingChanges = 0
-    /// Le début du repos dont la fin a déjà fait vibrer : +30 s ne la fait pas vibrer deux fois. L'écran s'en sert aussi pour
-    /// annoncer la fin du repos à VoiceOver.
+    /// The start of the rest whose end already triggered a vibration: +30 s does not make it vibrate twice. The screen also
+    /// uses it to announce the end of the rest to VoiceOver.
     private(set) var reachedRestEnd: Date?
-    /// La dernière seconde du compte à rebours qui a fait vibrer : la `TimelineView` peut redessiner deux fois la même seconde.
+    /// The last countdown second that triggered a vibration: the `TimelineView` can redraw the same second twice.
     @ObservationIgnored private var lastCountdown: RestCountdownMark?
-    /// Le son de fin de repos et les bips 3-2-1 (#186).
+    /// The rest end sound and the 3-2-1 beeps (#186).
     @ObservationIgnored private var restSound: RestSoundCue
-    /// Les sons de la séance ; le son des records part d'ici (`LiveSessionModel+Record.swift`).
+    /// The session sounds; the record sound starts from here (`LiveSessionModel+Record.swift`).
     @ObservationIgnored let sounds: LiveSessionSounds
-    /// Les séries qui ont déjà sonné leur record : dévalider puis revalider ne le rejoue pas.
+    /// The sets that already rang their record: unvalidating then revalidating does not replay it.
     @ObservationIgnored var recordSetsRung: Set<UUID> = []
 
     private struct RestCountdownMark: Equatable {
@@ -70,22 +70,22 @@ public final class LiveSessionModel {
         }
     }
 
-    /// L'environnement de l'onglet Séance, pour la bibliothèque en mode choix et la fiche d'un exercice.
+    /// The environment of the Session tab, for the library in picker mode and the exercise detail screen.
     public var train: TrainEnvironment { environment.train }
 
-    /// Reprend une séance relue du service (retour au premier plan, bouton de la Live Activity), sauf pendant un geste.
+    /// Takes a session reread from the service (return to the foreground, Live Activity button), except during a gesture.
     func sync(with session: LiveSession) {
         guard pendingChanges == 0, session.id == self.session.id else { return }
         self.session = session
         closeRestFullScreenIfRestStopped()
     }
 
-    // MARK: Série
+    // MARK: Set
 
-    /// La coche : valide la série, avec une double vibration, ou la dévalide si elle l'est déjà. Sans répétitions (ou secondes)
-    /// ni proposition, ou sans charge pour un exercice à charge externe, elle ouvre le clavier sur le champ manquant
-    /// **(choix du constructeur)**. Valider la série que le clavier édite le fait passer au même champ de la série suivante
-    /// non validée de l'exercice, ou le ferme s'il n'y en a plus.
+    /// The checkmark: validates the set, with a double vibration, or unvalidates it if it already is. Without reps (or
+    /// seconds) or suggestion, or without a load for an external-load exercise, it opens the keypad on the missing field
+    /// **(builder's choice)**. Validating the set the keypad is editing moves it to the same field of the next unvalidated
+    /// set of the exercise, or closes it if there are none left.
     public func tap(set id: UUID) async {
         guard let exercise = session.exercises.first(where: { $0.sets.contains { $0.id == id } }),
               let set = exercise.sets.first(where: { $0.id == id }) else { return }
@@ -99,7 +99,7 @@ public final class LiveSessionModel {
             haptics.validation()
             celebrateCompletion(of: exercise.id)
             if let focus, focus.set == id { moveFocus(afterValidating: focus) }
-            // Le réglage « Repos en plein écran automatiquement » : un repos qui vient de partir s'ouvre en grand.
+            // The « Repos en plein écran automatiquement » setting: a rest that just started opens full screen.
             if let rest = session.rest, rest != restBefore, environment.restScreen.opensAutomatically() {
                 openRestFullScreen()
             }
@@ -107,7 +107,7 @@ public final class LiveSessionModel {
         }
     }
 
-    /// Une validation qui termine la séance la fête (`sessionDone`) ; une qui termine seulement l'exercice, `exerciseDone`.
+    /// A validation that finishes the session celebrates it (`sessionDone`); one that only finishes the exercise, `exerciseDone`.
     private func celebrateCompletion(of exercise: UUID) {
         if session.isDone {
             haptics.sessionDone()
@@ -116,7 +116,7 @@ public final class LiveSessionModel {
         }
     }
 
-    /// Lie le clavier à ce champ, sur sa valeur actuelle ; `nil` ferme le clavier.
+    /// Binds the keypad to this field, on its current value; `nil` closes the keypad.
     public func focus(_ field: KeypadField?) {
         focus = field
         guard let field, let exercise = session.exercises.first(where: { $0.id == field.exercise }),
@@ -125,9 +125,9 @@ public final class LiveSessionModel {
         keypad.start(with: Self.value(of: field.kind, in: set))
     }
 
-    /// Une touche du clavier. « Suivant » passe de la charge aux répétitions (ou secondes), puis à la série suivante de
-    /// l'exercice, puis ferme le clavier ; les autres touches modifient la valeur. `onInput` reçoit le tampon avant et après la
-    /// touche, avant l'enregistrement : l'écran le dit à VoiceOver sans attendre la sauvegarde.
+    /// A keypad key. « Suivant » goes from load to reps (or seconds), then to the next set of the exercise, then closes the
+    /// keypad; the other keys edit the value. `onInput` receives the buffer before and after the key, before saving: the
+    /// screen tells VoiceOver without waiting for the save.
     public func keypadKey(_ key: KeypadInput.Key, onInput: ((_ before: String, _ after: String) -> Void)? = nil) async {
         guard let focus else { return }
         if key == .next {
@@ -136,14 +136,14 @@ public final class LiveSessionModel {
         }
         let before = keypad.text
         let value = keypad.apply(key)
-        // Une touche sans effet (virgule sur des répétitions, effacement d'un champ vide) ne modifie pas la série.
+        // A key with no effect (comma on reps, erasing an empty field) does not modify the set.
         guard keypad.text != before else { return }
         onInput?(before, keypad.text)
         haptics.light()
         await save(value, to: focus)
     }
 
-    /// Enregistre la valeur d'un champ de série : une charge en kilos, une distance en mètres, une durée en secondes.
+    /// Saves the value of a set field: a load in kilograms, a distance in meters, a duration in seconds.
     func save(_ value: Double?, to field: KeypadField) async {
         switch field.kind {
         case .weight:
@@ -157,7 +157,7 @@ public final class LiveSessionModel {
         }
     }
 
-    /// Le RPE d'une série, de 6 à 10 par pas de 0,5 ; `nil` l'efface. Une autre valeur est ignorée.
+    /// The RPE of a set, from 6 to 10 in steps of 0.5; `nil` clears it. Any other value is ignored.
     public func setRPE(_ rpe: Double?, set: UUID) async {
         if let rpe, !RoutineRules.rpe.contains(rpe) || (rpe * 2).rounded() != rpe * 2 { return }
         guard let exercise = exerciseID(containing: set) else { return }
@@ -180,9 +180,9 @@ public final class LiveSessionModel {
         if await perform(.deleteSet(exercise: exercise, set: set)) { haptics.soft() }
     }
 
-    // MARK: Exercices
+    // MARK: Exercises
 
-    /// Planifie les exercices (historique et charges proposées) puis les ajoute à la séance.
+    /// Plans the exercises (history and suggested loads) then adds them to the session.
     public func addExercises(_ references: [ExerciseReference]) async {
         guard !references.isEmpty else { return }
         pendingChanges += 1
@@ -209,16 +209,16 @@ public final class LiveSessionModel {
         await perform(.setNote(exercise: exercise, note))
     }
 
-    /// Remet les charges d'avant la baisse du jour (reprise, échecs répétés) sur les séries qui restent.
+    /// Puts back the loads from before today's reduction (comeback, repeated failures) on the sets that remain.
     public func restoreLoads(exercise: UUID) async {
         await perform(.restoreLoads(exercise: exercise))
     }
 
-    /// L'incrément de charge de l'exercice : la séance le prend tout de suite, ses réglages pour la suite, comme l'échauffement.
+    /// The load increment of the exercise: the session takes it right away, its settings for later, like the warm-up.
     public func setIncrement(_ incrementKg: Double, exercise: UUID) async {
         guard let reference = session.exercises.first(where: { $0.id == exercise })?.exercise,
               await perform(.setIncrement(exercise: exercise, incrementKg)) else { return }
-        // Le tampon vaut la valeur enregistrée : rouvrir le champ lui donne le nouvel incrément.
+        // The buffer holds the saved value: reopening the field gives it the new increment.
         if let focus, focus.exercise == exercise { self.focus(focus) }
         do {
             try await environment.service.saveIncrement(incrementKg, for: reference)
@@ -227,7 +227,7 @@ public final class LiveSessionModel {
         }
     }
 
-    /// Le nombre de séries d'échauffement de l'exercice : la séance le prend tout de suite, ses réglages pour la suite.
+    /// The number of warm-up sets of the exercise: the session takes it right away, its settings for later.
     public func setWarmupCount(_ count: Int?, exercise: UUID) async {
         guard let reference = session.exercises.first(where: { $0.id == exercise })?.exercise,
               await perform(.setWarmupCount(exercise: exercise, count)) else { return }
@@ -238,20 +238,20 @@ public final class LiveSessionModel {
         }
     }
 
-    /// À la fermeture de la fiche ouverte en séance : la séance reprend les objectifs à long terme fixés, modifiés ou retirés
-    /// sur la fiche. Le drapeau n'est pas essentiel : un échec garde la séance telle quelle, sans message.
+    /// When the detail screen opened during a session closes: the session picks up the long-term goals set, changed or removed
+    /// on the detail screen. The flag is not essential: a failure keeps the session as is, without a message.
     public func refreshLongTermGoals() async {
         pendingChanges += 1
         defer { pendingChanges -= 1 }
         if let refreshed = try? await environment.service.refreshLongTermGoals() { session = refreshed }
     }
 
-    /// La charge des séries de travail restantes de l'exercice (calculateur de disques).
+    /// The load of the exercise's remaining work sets (plate calculator).
     public func setRemainingLoad(_ weightKg: Double, exercise: UUID) async {
         await perform(.setRemainingLoad(exercise: exercise, weightKg: weightKg))
     }
 
-    // MARK: Interne
+    // MARK: Internal
 
     @discardableResult
     func perform(_ change: LiveSessionChange) async -> Bool {
@@ -282,7 +282,7 @@ public final class LiveSessionModel {
         if field.kind == .weight {
             self.focus(KeypadField(exercise: exercise.id, set: field.set, kind: valueKind))
         } else if field.kind == .duration, !exercise.showsLoad {
-            // Machine de cardio : la durée, puis la distance de la même série.
+            // Cardio machine: the duration, then the distance of the same set.
             self.focus(KeypadField(exercise: exercise.id, set: field.set, kind: .distance))
         } else if index + 1 < exercise.sets.count {
             self.focus(KeypadField(exercise: exercise.id, set: exercise.sets[index + 1].id,
@@ -292,8 +292,8 @@ public final class LiveSessionModel {
         }
     }
 
-    /// La série du clavier vient d'être validée : le même champ de la série suivante non validée de l'exercice, sinon le clavier
-    /// se ferme.
+    /// The keypad set was just validated: the same field of the next unvalidated set of the exercise, otherwise the keypad
+    /// closes.
     private func moveFocus(afterValidating field: KeypadField) {
         guard let exercise = session.exercises.first(where: { $0.id == field.exercise }),
               let index = exercise.sets.firstIndex(where: { $0.id == field.set }),
@@ -309,23 +309,23 @@ public final class LiveSessionModel {
     }
 }
 
-// MARK: - Fin du repos vue en direct
+// MARK: - Rest end seen live
 
 extension LiveSessionModel {
-    /// Vrai quand l'écran voit le repos en cours finir en direct, et joue donc lui-même le son de fin (`RestSoundCue`) : la
-    /// notification de fin de repos arrivée au premier plan se tait. Faux sans repos, ou quand l'écran ne l'affichait plus.
+    /// True when the screen sees the current rest end live, and so plays the end sound itself (`RestSoundCue`): the rest end
+    /// notification arriving in the foreground stays silent. False without a rest, or when the screen no longer showed it.
     public func isWatchingRestEnd(at now: Date) -> Bool {
         guard let rest = session.rest else { return false }
         return restSound.isWatchingEnd(of: rest, at: now)
     }
 }
 
-// MARK: - Valeurs de la validation
+// MARK: - Validation values
 
-// Hors du corps de la classe, qui touche la limite de longueur de SwiftLint.
+// Outside the class body, which hits the SwiftLint length limit.
 extension LiveSessionModel {
-    /// Le champ à remplir avant de valider : la charge d'un exercice à charge externe, puis les répétitions ou les secondes.
-    /// Les valeurs sont celles que la validation prendrait (la proposition tant que la série n'est pas modifiée).
+    /// The field to fill before validating: the load of an external-load exercise, then the reps or the seconds. The values
+    /// are those the validation would take (the suggestion as long as the set is not modified).
     private static func missingField(of set: LiveSet, in exercise: LiveExercise) -> KeypadField.Kind? {
         let source = set.isEdited ? (set.weightKg, set.reps, set.durationSeconds)
             : (set.proposed.weightKg, set.proposed.reps, set.proposed.durationSeconds)
@@ -344,7 +344,7 @@ extension LiveSessionModel {
     }
 }
 
-// MARK: - Repos
+// MARK: - Rest
 
 extension LiveSessionModel {
     public func restMinus30() async {
@@ -359,15 +359,15 @@ extension LiveSessionModel {
         await perform(.skipRest)
     }
 
-    /// Le temps de repos restant à `now`, ou `nil` sans repos ou une fois fini.
+    /// The rest time left at `now`, or `nil` without a rest or once it is over.
     public func restRemaining(at now: Date) -> TimeInterval? {
         guard let rest = session.rest, rest.endsAt > now else { return nil }
         return rest.endsAt.timeIntervalSince(now)
     }
 
-    /// L'écran appelle cette méthode à chaque seconde du repos : un tic sec pour chacune des trois dernières (3, 2, 1), une seule
-    /// fois par seconde et par repos, pour lever la tête du téléphone avant la vibration longue (et un bip avec « Bips 3-2-1 »).
-    /// Un écran qui affiche le repos doit l'appeler : le son de fin en dépend (`RestSoundCue`).
+    /// The screen calls this method every second of the rest: a dry tick for each of the last three (3, 2, 1), only once per
+    /// second and per rest, to make the user look up from the phone before the long vibration (and a beep with « Bips 3-2-1 »).
+    /// A screen that shows the rest must call it: the end sound depends on it (`RestSoundCue`).
     public func restCountdown(secondsLeft: Int) {
         guard let rest = session.rest, (1...Self.countdownSeconds).contains(secondsLeft),
               reachedRestEnd != rest.startedAt else { return }
@@ -380,8 +380,8 @@ extension LiveSessionModel {
 
     static let countdownSeconds = 3
 
-    /// L'écran appelle cette méthode quand le repos arrive à sa fin : une vibration longue et le son de fin, une seule fois par
-    /// repos, puis le plein écran se ferme. Après +30 s, la nouvelle fin le ferme aussi, sans vibrer ni sonner une deuxième fois.
+    /// The screen calls this method when the rest reaches its end: a long vibration and the end sound, only once per rest,
+    /// then the full screen closes. After +30 s, the new end closes it too, without vibrating or ringing a second time.
     public func didReachRestEnd() {
         guard let rest = session.rest else { return }
         if reachedRestEnd != rest.startedAt {

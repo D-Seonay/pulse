@@ -4,8 +4,8 @@ import PulseServices
 import SwiftUI
 
 extension LivePreviewSupport {
-    /// Une séance de pectoraux et triceps dont les séries du développé couché sont validées, pour un vrai récap : le service en
-    /// mémoire calcule le bilan. `model` est celui de la séance, `recap` celui du récap.
+    /// A chest and triceps session whose bench press sets are validated, for a real recap: the in-memory service computes the
+    /// recap. `model` is the session's, `recap` the recap's.
     static func finishing() async -> (model: LiveSessionModel, recap: RecapModel)? {
         let environment = await environment()
         guard let session = try? await environment.service.start(launch) else { return nil }
@@ -52,20 +52,20 @@ private struct FinishFlowPreviewHost: View {
     }
 }
 
-#Preview("Récap") {
+#Preview("Recap") {
     RecapPreviewHost()
 }
 
-#Preview("Récap, accessibilité XL") {
+#Preview("Recap, accessibility XL") {
     RecapPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Terminer") {
+#Preview("Finish") {
     FinishFlowPreviewHost()
 }
 
-#Preview("Terminer, accessibilité XL") {
+#Preview("Finish, accessibility XL") {
     FinishFlowPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

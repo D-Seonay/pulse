@@ -2,10 +2,10 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// L'écriture des prises de compléments (spec M5 §6) : un échantillon de vitamine D, magnésium, caféine ou protéines par prise,
-/// avec l'identifiant de la prise en métadonnée.
+/// Writing supplement intakes (spec M5 §6): one vitamin D, magnesium, caffeine or protein sample per intake,
+/// with the intake identifier as metadata.
 extension HealthKitWorkoutWriter: SupplementHealthWriting {
-    /// Les types de compléments que Pulse écrit.
+    /// The supplement types that Pulse writes.
     static var supplementTypes: Set<HKQuantityType> {
         Set(SupplementHealthType.allCases.map(quantityType))
     }
@@ -40,13 +40,13 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         do {
             try await store.requestAuthorization(toShare: Self.supplementTypes, read: [])
         } catch {
-            logger.failure("Demande d'écriture des compléments en échec", error)
+            logger.failure("Write request for the supplements failed", error)
         }
         return await supplementWriteAccess()
     }
 
-    /// Un échantillon déjà écrit pour la même prise est rendu au lieu d'en écrire un second (#216) : l'app tuée entre
-    /// l'écriture et la marque « écrite » de la prise ne double plus la dose au nouvel essai.
+    /// A sample already written for the same intake is returned instead of writing a second one (#216): the app killed between
+    /// the write and the intake's « écrite » mark no longer doubles the dose on the next try.
     public func save(_ entry: SupplementHealthEntry) async throws -> UUID {
         if let existing = await savedSupplementSample(for: entry) { return existing }
         let sample = HKQuantitySample(type: Self.quantityType(entry.type),
@@ -57,8 +57,8 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         return sample.uuid
     }
 
-    /// L'échantillon que Pulse a déjà écrit pour la prise, repéré par son identifiant externe ; `nil` si la lecture échoue ou
-    /// ne trouve rien.
+    /// The sample Pulse already wrote for the intake, found by its external identifier; `nil` if the read fails or
+    /// finds nothing.
     private func savedSupplementSample(for entry: SupplementHealthEntry) async -> UUID? {
         let ownSample = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [entry.intakeID.uuidString]),
@@ -69,7 +69,7 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         do {
             return try await descriptor.result(for: store).first?.uuid
         } catch {
-            logger.failure("Lecture de la prise déjà écrite en échec", error)
+            logger.failure("Reading the intake already written failed", error)
             return nil
         }
     }
@@ -83,7 +83,7 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         }
     }
 
-    /// Les échantillons de compléments écrits par Pulse, pour la suppression totale.
+    /// The supplement samples written by Pulse, for the full deletion.
     func deleteAllSupplementSamples() async throws {
         let fromPulse = HKQuery.predicateForObjects(from: HKSource.default())
         for type in Self.supplementTypes where store.authorizationStatus(for: type) == .sharingAuthorized {

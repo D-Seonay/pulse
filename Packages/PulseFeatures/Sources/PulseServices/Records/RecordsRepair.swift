@@ -1,14 +1,14 @@
 import Foundation
 import Synchronization
 
-/// La version de l'app dont le recalcul complet des records a réussi.
+/// The app version whose full records recompute succeeded.
 public protocol RecordsRepairStore: Sendable {
     var repairedVersion: String? { get }
     func setRepairedVersion(_ version: String)
 }
 
-/// Version gardée dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`. Une
-/// suppression totale vide la suite : le recalcul repart une fois, sur un historique vide.
+/// Version kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`. A full deletion
+/// clears the suite: the recompute restarts once, on an empty history.
 public final class UserDefaultsRecordsRepairStore: RecordsRepairStore {
     static let repairedVersionKey = "pulse.records.repairedVersion"
 
@@ -29,7 +29,7 @@ public final class UserDefaultsRecordsRepairStore: RecordsRepairStore {
     }
 }
 
-/// Version en mémoire, pour les tests et les aperçus.
+/// Version in memory, for tests and previews.
 public final class InMemoryRecordsRepairStore: RecordsRepairStore {
     private let version: Mutex<String?>
 
@@ -44,16 +44,16 @@ public final class InMemoryRecordsRepairStore: RecordsRepairStore {
     }
 }
 
-/// Le recalcul complet des records qui répare ce que la fin de séance ne refait plus (#214) : elle ne recalcule que les
-/// exercices de la séance, là où elle recalculait tout. Les records d'un exercice qu'on ne refait pas restaient donc tels
-/// quels après une mise à jour qui change le calcul (charges au centième de kilo, #196), un recalcul raté ou un import iCloud
-/// venu d'un autre appareil. Ce recalcul tourne une fois par version de l'app, et une fois après un changement venu de
-/// l'extérieur, au premier plan et hors de l'écran ; la version n'est retenue que s'il réussit.
+/// The full records recompute that repairs what the end of a session no longer redoes (#214): it recomputes only the
+/// session's exercises, where it used to recompute everything. The records of an exercise that is not redone thus stayed
+/// as they were after an update that changes the calculation (loads to the hundredth of a kilo, #196), a failed recompute
+/// or an iCloud import from another device. This recompute runs once per app version, and once after a change from
+/// outside, in the foreground and off screen; the version is kept only if it succeeds.
 public actor RecordsRepair {
     private let store: any RecordsRepairStore
     private let appVersion: String
     private let recompute: @Sendable () async throws -> Void
-    /// Un changement venu de l'extérieur attend son recalcul.
+    /// A change from outside is waiting for its recompute.
     private var hasExternalChange = false
     private var isRunning = false
 
@@ -63,31 +63,30 @@ public actor RecordsRepair {
         self.recompute = recompute
     }
 
-    /// Un import iCloud a apporté des séances, des séries, des exercices perso ou des records : le prochain passage recalcule.
-    /// La racine ne l'appelle pas pour un import qui n'y touche pas ni pour un changement de fuseau (#275) : chaque recalcul
-    /// complet passe par la file de `RecordsService`, où la fin de séance attendrait derrière lui. Un recalcul fait sur un
-    /// historique encore partiel réussit en laissant de côté les exercices qui l'attendent (`RecordsService`) : la demande
-    /// n'est pas gardée, elle relirait tout l'historique à chaque retour dans l'app ; l'import qui apporte les séries manquantes
-    /// en refait une.
+    /// An iCloud import brought sessions, sets, custom exercises or records: the next run recomputes.
+    /// The root does not call it for an import that touches none of these nor for a time zone change (#275): each full
+    /// recompute goes through the `RecordsService` queue, where the end of a session would wait behind it. A recompute done on
+    /// a still partial history succeeds by leaving out the exercises that are waiting (`RecordsService`): the request is not
+    /// kept, it would reread the whole history at each return to the app; the import that brings the missing sets does one.
     public func noteExternalChange() {
         hasExternalChange = true
     }
 
-    /// Recalcule si cette version ne l'a pas encore fait ou si un changement extérieur l'attend. Rend vrai quand un recalcul
-    /// a réussi. Un passage arrivé pendant un recalcul ne fait rien ; un échec laisse tout à refaire au passage suivant.
+    /// Recomputes if this version has not done it yet or if an outside change is waiting. Returns true when a recompute
+    /// succeeded. A run that arrives during a recompute does nothing; a failure leaves everything to redo at the next run.
     @discardableResult
     public func runIfNeeded() async -> Bool {
         guard !isRunning, hasExternalChange || store.repairedVersion != appVersion else { return false }
         isRunning = true
         defer { isRunning = false }
-        // Un changement arrivé pendant le recalcul demandera le sien.
+        // A change that arrived during the recompute will ask for its own.
         let hadExternalChange = hasExternalChange
         hasExternalChange = false
         do {
             try await recompute()
         } catch {
             hasExternalChange = hasExternalChange || hadExternalChange
-            logger.failure("Recalcul complet des records non fait", error)
+            logger.failure("Full recomputation of the records not done", error)
             return false
         }
         store.setRepairedVersion(appVersion)

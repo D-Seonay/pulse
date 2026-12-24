@@ -3,14 +3,14 @@ import PulseDomain
 import PulseRecoveryEngine
 import Synchronization
 
-/// Le réglage « Tenir compte de mon cycle » (#243), gardé par appareil, hors du profil synchronisé : coupé par défaut.
+/// The « Tenir compte de mon cycle » setting (#243), kept per device, outside the synced profile: off by default.
 public protocol CyclePreferenceStore: Sendable {
     var considersCycle: Bool { get }
     func setConsidersCycle(_ on: Bool)
 }
 
-/// Réglage gardé dans `UserDefaults`, dans la suite que la suppression totale vide. Seul le nom de la suite est retenu :
-/// `UserDefaults` n'est pas `Sendable`.
+/// Setting kept in `UserDefaults`, in the suite that the full deletion empties. Only the suite name is kept:
+/// `UserDefaults` is not `Sendable`.
 public final class UserDefaultsCyclePreferenceStore: CyclePreferenceStore {
     static let considersCycleKey = "pulse.cycle.considersCycle"
 
@@ -33,7 +33,7 @@ public final class UserDefaultsCyclePreferenceStore: CyclePreferenceStore {
     }
 }
 
-/// Réglage en mémoire, pour les tests et les aperçus.
+/// Setting in memory, for tests and previews.
 public final class InMemoryCyclePreferenceStore: CyclePreferenceStore {
     private let stored: Mutex<Bool>
 
@@ -48,15 +48,15 @@ public final class InMemoryCyclePreferenceStore: CyclePreferenceStore {
     }
 }
 
-/// Ce que les Paramètres disent des règles lues, réglage allumé. Jamais la phase : Pulse n'est pas un outil de suivi du cycle.
+/// What Settings says about the periods read, setting on. Never the phase: Pulse is not a cycle tracking tool.
 public enum CycleReading: Sendable, Equatable {
-    /// Aucun jour de règles sur les 300 derniers jours : rien de noté dans Apple Santé, ou lecture refusée (HealthKit ne le dit
-    /// pas). Le score se calcule comme d'habitude.
+    /// No period day in the last 300 days: nothing noted in Apple Health, or read denied (HealthKit does not say
+    /// which). The score is computed as usual.
     case noData
-    /// Apple Santé n'a pas pu être lu.
+    /// Apple Health could not be read.
     case unreadable
-    /// Les dernières règles notées commencent ce jour-là ; `estimatesPhase` est faux quand elles sont trop anciennes pour situer
-    /// le jour dans le cycle.
+    /// The latest periods noted start on that day; `estimatesPhase` is false when they are too old to place
+    /// the day in the cycle.
     case lastPeriod(start: Date, estimatesPhase: Bool)
 }
 
@@ -76,17 +76,17 @@ public enum CycleRead: Sendable, Equatable {
     }
 }
 
-/// Lit les règles notées dans Apple Santé, à la demande, et en tire la phase du jour (`CycleEstimator`) quand le réglage est
-/// allumé. Rien n'est écrit : ni cache sur disque, ni champ du profil, rien ne quitte l'iPhone. La dernière lecture réussie est
-/// seulement gardée en mémoire, le temps que l'app vit : une passe d'arrière-plan, iPhone verrouillé, ne peut pas lire Apple
-/// Santé et garderait sinon le score sans le cycle jusqu'au prochain retour dans l'app.
+/// Reads the periods noted in Apple Health, on demand, and derives the day's phase from them (`CycleEstimator`) when the setting is
+/// on. Nothing is written: no cache on disk, no profile field, nothing leaves the iPhone. The last successful read is
+/// only kept in memory, for as long as the app lives: a background run, iPhone locked, cannot read Apple
+/// Health and would otherwise keep the score without the cycle until the next return to the app.
 public struct CycleTracking: Sendable {
     private let store: any CyclePreferenceStore
     private let source: any HealthCycleSource
     private let calendar: Calendar
     private let lastRead = LastFlowRead()
 
-    /// Les jours de règles de la dernière lecture réussie, en mémoire seulement.
+    /// The period days of the last successful read, in memory only.
     private final class LastFlowRead: Sendable {
         let days = Mutex<[Date]?>(nil)
     }
@@ -99,9 +99,9 @@ public struct CycleTracking: Sendable {
 
     public var isEnabled: Bool { store.considersCycle }
 
-    /// Allume le réglage : demande d'abord la lecture du flux menstruel (la feuille d'iOS, la première fois). Une demande qui
-    /// échoue (Apple Santé indisponible) laisse le réglage coupé et remonte l'erreur. Une lecture refusée ne se voit pas : les
-    /// Paramètres diront alors qu'aucune règle n'est lue.
+    /// Turns the setting on: first asks to read menstrual flow (the iOS sheet, the first time). A request that
+    /// fails (Apple Health unavailable) leaves the setting off and throws the error. A denied read is not visible: Settings
+    /// will then say that no period is read.
     public func enable() async throws {
         try await source.requestMenstrualFlowAuthorization()
         store.setConsidersCycle(true)
@@ -112,7 +112,7 @@ public struct CycleTracking: Sendable {
         lastRead.days.withLock { $0 = nil }
     }
 
-    /// Ce que le moteur reçoit pour le jour de `now` ; `nil` réglage coupé, Apple Santé illisible, ou sans phase estimée.
+    /// What the engine receives for the day of `now`; `nil` with the setting off, Apple Health unreadable, or no estimated phase.
     public func context(at now: Date) async -> CycleContext? {
         await read(at: now).context
     }
@@ -127,7 +127,7 @@ public struct CycleTracking: Sendable {
         }
     }
 
-    /// Ce que les Paramètres affichent ; `nil` réglage coupé.
+    /// What Settings displays; `nil` with the setting off.
     public func reading(at now: Date) async -> CycleReading? {
         guard isEnabled else { return nil }
         switch await estimate(at: now) {

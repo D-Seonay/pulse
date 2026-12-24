@@ -2,9 +2,9 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Une photo de séance, synchronisée avec iCloud : l'image (JPEG, grand côté 2 048 px) et sa vignette (400 px).
-/// Tout est optionnel ou a une valeur par défaut et rien n'est unique, comme l'exige CloudKit.
-/// Les deux images, volumineuses, sont rangées hors de la base (`externalStorage`).
+/// A session photo, synced with iCloud: the image (JPEG, long side 2,048 px) and its thumbnail (400 px).
+/// Everything is optional or has a default value and nothing is unique, as CloudKit requires.
+/// The two images, being large, are stored outside the database (`externalStorage`).
 @Model
 public final class StoredSessionPhoto {
     public var id: UUID = UUID()
@@ -26,7 +26,7 @@ public final class StoredSessionPhoto {
         updatedAt = photo.updatedAt
     }
 
-    /// Suppression logique : ne garde que la marque, jamais l'image ni la vignette.
+    /// Soft deletion: keeps only the mark, never the image or the thumbnail.
     public func markDeleted(at date: Date) {
         imageData = nil
         thumbnailData = nil

@@ -2,27 +2,27 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Une pastille d'un record récent : un autre critère battu dans la même séance, ou des paliers de répétitions qui se suivent et
-/// sont battus avec la même charge (« à 1, 3 et 5 reps 65 kg »).
+/// A pill of a recent record: another criterion beaten in the same session, or consecutive rep tiers beaten with the same load
+/// (« à 1, 3 et 5 reps 65 kg »).
 public enum RecordPill: Sendable, Equatable {
     case criterion(BeatenCriterion)
     case tiers([Int], weightKg: Double)
 
-    /// Le critère d'une pastille simple ; `nil` pour des paliers regroupés.
+    /// The criterion of a simple pill; `nil` for grouped tiers.
     public var criterion: BeatenCriterion? {
         if case .criterion(let beaten) = self { return beaten }
         return nil
     }
 }
 
-/// Un record récent : un exercice dans une séance, son critère principal battu (le premier dans l'ordre de `RecordCriterion`)
-/// avec son gain, et les autres critères battus en pastilles.
+/// A recent record: an exercise in a session, its main criterion beaten (the first in the order of `RecordCriterion`) with its
+/// gain, and the other beaten criteria as pills.
 public struct RecentRecordLine: Sendable, Equatable, Identifiable {
     public var exercise: ExerciseReference
     public var name: String
     public var sessionID: UUID
     public var date: Date
-    /// Le genre de charge de l'exercice, pour écrire le lest (« +10 kg ») ou l'assistance (« −20 kg »).
+    /// The exercise's load kind, to write the added weight (« +10 kg ») or the assistance (« −20 kg »).
     public var loadKind: LoadKind
     public var main: BeatenCriterion
     public var pills: [RecordPill]
@@ -41,7 +41,7 @@ public struct RecentRecordLine: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Les records récents d'un jour (le début du jour de leur séance).
+/// The recent records of a day (the start of the day of their session).
 public struct RecentRecordDay: Sendable, Equatable, Identifiable {
     public var date: Date
     public var lines: [RecentRecordLine]
@@ -54,13 +54,13 @@ public struct RecentRecordDay: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Les records battus récemment (Overload, `SPEC.md` §7.6), du plus récent au plus ancien, depuis les records séance par séance
-/// de `RecordBook`. Ils ignorent la période, comme les autres records.
+/// The recently beaten records (Overload, `SPEC.md` §7.6), from the most recent to the oldest, from the session-by-session
+/// records of `RecordBook`. They ignore the period, like the other records.
 public enum RecentRecords {
     public static let maximumLines = 10
 
-    /// Les `maximumLines` lignes les plus récentes, groupées par jour ; dans un jour, la séance la plus récente d'abord, et dans
-    /// une séance l'ordre des exercices.
+    /// The `maximumLines` most recent lines, grouped by day; within a day, the most recent session first, and within a session the
+    /// order of the exercises.
     static func days(from entries: [SessionRecords], directory: ExerciseDirectory, calendar: Calendar) -> [RecentRecordDay] {
         let ordered = entries.enumerated()
             .sorted { $0.element.date != $1.element.date ? $0.element.date > $1.element.date : $0.offset < $1.offset }
@@ -82,8 +82,8 @@ public enum RecentRecords {
         return days
     }
 
-    /// Les critères en pastilles, dans leur ordre ; les paliers voisins dans `RecordBook.repTiers` battus avec la même charge
-    /// n'en font qu'une.
+    /// The criteria as pills, in their order; the neighboring tiers in `RecordBook.repTiers` beaten with the same load make only
+    /// one.
     public static func pills(of beaten: [BeatenCriterion]) -> [RecordPill] {
         var pills: [RecordPill] = []
         var lastTier: Int?

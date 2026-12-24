@@ -4,11 +4,11 @@ import { FAQ, FAQ_EN } from "@/components/sections/faq-data";
 import { FEATURES, FEATURES_EN } from "@/components/sections/features-data";
 import { HomePage } from "./HomePage";
 
-/** Le HTML servi d'un accueil, lu comme un document : ce que voit un visiteur sans JavaScript, ou un moteur. */
+/** The served HTML of a home page, read as a document: what a visitor without JavaScript, or a search engine, sees. */
 const serve = (locale: "fr" | "en") =>
   new DOMParser().parseFromString(renderToStaticMarkup(<HomePage locale={locale} />), "text/html");
 
-/** Des mots que seule la version française emploie : aucun ne doit rester sur la page anglaise. */
+/** Words only the French version uses: none may remain on the English page. */
 const FRENCH_ONLY =
   /\b(séance|séances|récupération|sommeil|nuit|données|gratuit|compléments|fonctionnalités|confidentialité|télécharger|chaque|ton|tes|avec|dans)\b/i;
 
@@ -91,7 +91,7 @@ describe("HomePage, English version", () => {
       expect(text, text).not.toMatch(FRENCH_ONLY);
     }
     for (const element of en.querySelectorAll("[aria-label]")) {
-      // Les écrans dessinés gardent leurs libellés français, mais leur description est en anglais.
+      // The drawn screens keep their French labels, but their description is in English.
       expect(element.getAttribute("aria-label")!, element.outerHTML.slice(0, 80)).not.toMatch(FRENCH_ONLY);
     }
   });
@@ -104,17 +104,17 @@ describe("HomePage, English version", () => {
     expect(fr.body.textContent).not.toContain("shown in French");
   });
 
-  it("puts the English badge on every App Store link, toward the listing shown in English", () => {
+  it("puts the English badge on every App Store link, toward the visitor's own store", () => {
     const links = [...en.querySelectorAll('a[href^="https://apps.apple.com"]')];
     expect(links.length).toBeGreaterThanOrEqual(3);
     for (const link of links) {
-      expect(link.getAttribute("href")).toContain("l=en-GB");
+      expect(link.getAttribute("href")).toContain("https://apps.apple.com/app/id6829265826");
       expect(link.getAttribute("href")).toContain("pt=129703446&ct=site&mt=8");
       expect(link.getAttribute("aria-label")).toBe("Download Pulse on the App Store");
       expect(link.querySelector("img")?.getAttribute("src")).toBe("/badges/app-store-en.svg");
     }
     for (const link of fr.querySelectorAll('a[href^="https://apps.apple.com"]')) {
-      expect(link.getAttribute("href")).not.toContain("l=en-GB");
+      expect(link.getAttribute("href")).toContain("https://apps.apple.com/fr/");
       expect(link.querySelector("img")?.getAttribute("src")).toBe("/badges/app-store-fr.svg");
     }
   });
@@ -144,19 +144,18 @@ describe("HomePage, English version", () => {
     expect(faq.inLanguage).toBe("en");
   });
 
-  it("says « Available on iPhone » in the hero, with the caveat on countries next to the badge (#193)", () => {
+  it("says « Available on iPhone » in the hero, without a caveat on countries next to the badge (#193)", () => {
     const hero = en.querySelector("#top")!;
     expect(hero.textContent).toContain("Available on iPhone");
     expect(hero.textContent).not.toContain("·");
-    expect(hero.querySelector(".dev-badge")?.textContent).toContain("Not yet on the App Store in every country.");
-    expect(fr.querySelector("#top .dev-badge p")).toBeNull();
+    for (const doc of [en, fr]) expect(doc.querySelector("#top .dev-badge p")).toBeNull();
   });
 
   it("shows the App Store badge before the title, and the badge only fades in", () => {
     for (const doc of [en, fr]) {
       const badge = doc.querySelector("#top .dev-badge")!;
       expect(badge.querySelector('a[href^="https://apps.apple.com"]')).not.toBeNull();
-      // Ni flou ni retard propre : le badge suit l'horloge du fondu de globals.css (0,6 s), pas celle du titre.
+      // No blur and no delay of its own: the badge follows the fade's clock in globals.css (0.6 s), not the title's.
       expect(badge.closest(".dev-emerge")).toBeNull();
       expect(badge.getAttribute("style")).toBeNull();
     }

@@ -37,7 +37,7 @@ public final class StoredPersonalRecord {
         updatedAt = record.updatedAt
     }
 
-    /// Vrai si le record n'apporte aucune valeur nouvelle : `updatedAt` n'entre pas en compte.
+    /// True if the record brings no new value: `updatedAt` does not count.
     func holds(_ record: PersonalRecord) -> Bool {
         var comparable = record
         comparable.id = id

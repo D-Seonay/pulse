@@ -1,10 +1,10 @@
 import PulseDomain
 import SwiftUI
 
-/// L'illustration d'un exercice (#183) : une silhouette en trame de points qui fait le mouvement en boucle, du départ à
-/// l'arrivée et retour. Avec « Réduire les animations », les deux positions côte à côte, fixes. En vignette, la pose de départ
-/// en silhouette pleine, que VoiceOver ignore (la ligne qui la porte se lit déjà). La boucle se met en pause hors de l'écran
-/// (défilement compris) et, avec `loops`, s'arrête sur la pose de départ après ce nombre d'allers-retours.
+/// The illustration of an exercise (#183): a halftone dot figure that does the movement in a loop, from start to end and
+/// back. With « Réduire les animations », the two positions side by side, still. As a thumbnail, the start pose as a
+/// solid figure, which VoiceOver ignores (the line that holds it is already read). The loop pauses off screen (scrolling
+/// included) and, with `loops`, stops on the start pose after that number of round trips.
 public struct ExerciseIllustrationView: View {
     public enum Style: Sendable {
         case animated
@@ -12,7 +12,7 @@ public struct ExerciseIllustrationView: View {
         case thumbnail
     }
 
-    /// Un aller-retour complet, pauses comprises.
+    /// One full round trip, pauses included.
     nonisolated static let period = 2.8
 
     private let scene: IllustrationScene
@@ -20,7 +20,7 @@ public struct ExerciseIllustrationView: View {
     private let loops: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// `loops` : le nombre d'allers-retours avant l'arrêt (en séance) ; `nil` pour boucler tant que la vue est visible.
+    /// `loops`: the number of round trips before stopping (in a session); `nil` to loop as long as the view is visible.
     public init(illustration: ExerciseIllustration, equipment: Equipment, highlighted: [Muscle] = [], style: Style = .animated,
                 loops: Int? = nil) {
         scene = IllustrationScene(illustration: illustration, equipment: equipment, highlighted: Set(highlighted))
@@ -68,13 +68,13 @@ public struct ExerciseIllustrationView: View {
         IllustrationCanvas(scene: scene, progress: progress, fill: fill)
     }
 
-    /// Vrai quand `loops` allers-retours sont joués depuis l'apparition ; jamais sans limite.
+    /// True when `loops` round trips have been played since appearing; never without a limit.
     nonisolated static func isFinished(elapsed: Double, loops: Int?) -> Bool {
         guard let loops else { return false }
         return elapsed >= period * Double(loops)
     }
 
-    /// Où en est la boucle à `seconds` : une pause au départ, l'aller en douceur, une pause à l'arrivée, le retour.
+    /// Where the loop is at `seconds`: a pause at the start, the smooth way out, a pause at the end, the way back.
     nonisolated static func phase(at seconds: Double) -> Double {
         guard seconds.isFinite else { return 0 }
         let cycle = seconds.truncatingRemainder(dividingBy: period) / period
@@ -122,7 +122,7 @@ private struct IllustrationCanvas: View {
     }
 }
 
-/// La boucle animée : l'horloge ne tourne que si la vue est à l'écran et que ses allers-retours ne sont pas épuisés.
+/// The animated loop: the clock only runs if the view is on screen and its round trips are not used up.
 private struct IllustrationLoop: View {
     let scene: IllustrationScene
     let loops: Int?

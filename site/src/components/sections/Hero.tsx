@@ -112,10 +112,9 @@ export function Hero({ locale = "fr" }: { locale?: Locale } = {}) {
         </p>
 
         <div className="mt-7 flex flex-col items-center justify-center gap-x-9 gap-y-5 sm:mt-8 sm:flex-row">
-          {/* Le badge n'attend pas le développement : un fondu seul, entièrement visible à 0,6 s (globals.css). */}
-          <div className="dev-badge flex flex-col items-center gap-4">
+          {/* The badge does not wait for the print to develop: a fade alone, fully visible at 0.6 s (globals.css). */}
+          <div className="dev-badge">
             <AppStoreBadge locale={locale} height={48} placement="hero" />
-            {copy.storeNote && <p className="max-w-[32ch] text-[13px] leading-snug text-muted">{copy.storeNote}</p>}
           </div>
           <a
             href="#score"

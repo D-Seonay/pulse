@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les doublures des aperçus : un accueil en mémoire, sur un scénario Apple Santé et une horloge fixes (lundi 2 novembre).
+/// The preview fakes: an in-memory Today tab, on a fixed Apple Health scenario and clock (Monday, November 2).
 @MainActor
 enum TodayPreviewSupport {
     static let calendar: Calendar = {
@@ -20,16 +20,16 @@ enum TodayPreviewSupport {
         return components.date ?? Date(timeIntervalSinceReferenceDate: 0)
     }
 
-    /// La charge d'entraînement d'un aperçu : cachée (onboarding du jour), ou 40 jours d'historique et quatre séances par semaine,
-    /// la dernière un peu plus longue pour donner le ratio voulu.
+    /// A preview's training load: hidden (today's onboarding), or 40 days of history and four sessions per week,
+    /// the last one a bit longer to give the wanted ratio.
     enum Load {
         case hidden
-        /// Ratio aigu / chronique de 1,12.
+        /// Acute / chronic ratio of 1.12.
         case optimal
-        /// Ratio aigu / chronique de 1,7.
+        /// Acute / chronic ratio of 1.7.
         case risk
 
-        /// La durée des séances de la dernière semaine, en minutes ; les trois semaines d'avant font quatre séances de 60 minutes.
+        /// The duration of the last week's sessions, in minutes; the three weeks before make four 60-minute sessions.
         var acuteMinutes: Double {
             switch self {
             case .hidden: 60
@@ -39,7 +39,7 @@ enum TodayPreviewSupport {
         }
     }
 
-    /// Quatre semaines de séances à RPE 7, finissant à `now`.
+    /// Four weeks of RPE 7 sessions, ending at `now`.
     private static func sessions(for load: Load, now: Date) -> [WorkoutSession] {
         (0..<4).flatMap { week in
             [0, 1, 3, 5].compactMap { offset -> WorkoutSession? in
@@ -52,8 +52,8 @@ enum TodayPreviewSupport {
         }
     }
 
-    /// Un modèle prêt à rafraîchir : profil et programme `templateID` déjà enregistrés (`nil` : « Je construis le mien »),
-    /// et `seeded` comme score du jour déjà enregistré (un score estimé reste tant que les nuits ne suffisent pas).
+    /// A model ready to refresh: profile and program `templateID` already saved (`nil`: « Je construis le mien »),
+    /// and `seeded` as the day's score already saved (an estimated score stays while the nights are not enough).
     static func model(scenario: HealthScenario, now: Date, templateID: String? = "ppl-3",
                       seeded: DailyRecovery? = nil, load: Load = .hidden) async -> TodayModel {
         let calendar = calendar
@@ -99,7 +99,7 @@ enum TodayPreviewSupport {
             nights: NightDetailService(cache: healthCache, calendar: calendar, now: { now })))
     }
 
-    /// Un score estimé de surmenage (check-in très bas), lundi 2 novembre.
+    /// An estimated overreaching score (very low check-in), Monday, November 2.
     static var overreached: DailyRecovery {
         let now = date(day: 2, hour: 8)
         return DailyRecovery(day: calendar.startOfDay(for: now), score: 25, category: .overreached, isEstimated: true,
@@ -107,7 +107,7 @@ enum TodayPreviewSupport {
     }
 }
 
-/// Prépare le modèle de l'aperçu puis affiche l'accueil, qui se rafraîchit à son apparition.
+/// Prepares the preview model then shows the Today tab, which refreshes when it appears.
 struct TodayPreviewHost: View {
     let scenario: HealthScenario
     let now: Date
@@ -131,70 +131,70 @@ struct TodayPreviewHost: View {
     }
 }
 
-#Preview("Bonne nuit, lundi Push") {
+#Preview("Good night, Monday Push") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Bonne nuit, accessibilité 3") {
+#Preview("Good night, accessibility 3") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .optimal)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Charge 1,12, zone optimale") {
+#Preview("Load 1.12, optimal zone") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .optimal)
 }
 
-#Preview("Charge 1,7, risque de blessure") {
+#Preview("Load 1.7, injury risk") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .risk)
 }
 
-#Preview("Mauvaise nuit, Push allégé") {
+#Preview("Bad night, lightened Push") {
     TodayPreviewHost(scenario: .badNight, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Surmenage, mobilité ou repos") {
+#Preview("Overreaching, mobility or rest") {
     TodayPreviewHost(scenario: .threeNights, now: TodayPreviewSupport.date(day: 2, hour: 8), seeded: TodayPreviewSupport.overreached)
 }
 
-#Preview("Repos sous 65") {
+#Preview("Rest below 65") {
     TodayPreviewHost(scenario: .badNight, now: TodayPreviewSupport.date(day: 3, hour: 8))
 }
 
-#Preview("Fractionné en fatigue") {
+#Preview("Intervals under fatigue") {
     TodayPreviewHost(scenario: .badNight, now: TodayPreviewSupport.date(day: 5, hour: 8), templateID: "runner-strength")
 }
 
-#Preview("Sans VFC") {
+#Preview("No HRV") {
     TodayPreviewHost(scenario: .missingHRV, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Check-in (trois nuits)") {
+#Preview("Check-in (three nights)") {
     TodayPreviewHost(scenario: .threeNights, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Check-in, accessibilité 3") {
+#Preview("Check-in, accessibility 3") {
     TodayPreviewHost(scenario: .threeNights, now: TodayPreviewSupport.date(day: 2, hour: 8))
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Charge 1,7, accessibilité 3") {
+#Preview("Load 1.7, accessibility 3") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .risk)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Jour de repos") {
+#Preview("Rest day") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 3, hour: 8))
 }
 
-#Preview("Jour de course") {
+#Preview("Run day") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), templateID: "runner-strength")
 }
 
-#Preview("Sans programme") {
+#Preview("No program") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), templateID: nil)
 }
 
-#Preview("Avant 4 h") {
+#Preview("Before 4 a.m.") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 3))
 }
 #endif

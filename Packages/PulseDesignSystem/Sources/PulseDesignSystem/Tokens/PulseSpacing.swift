@@ -1,18 +1,18 @@
 import CoreGraphics
 
-/// L'échelle d'espacement : 2, 4, 8, 12, 16, 24. Un `spacing:` ou un `.padding(` prend une de ces valeurs plutôt qu'un nombre
-/// choisi à l'œil (6, 10, 14…), pour que deux écrans voisins respirent pareil. À migrer au fil des écrans touchés.
+/// The spacing scale: 2, 4, 8, 12, 16, 24. A `spacing:` or a `.padding(` takes one of these values rather than a number
+/// picked by eye (6, 10, 14…), so that two neighboring screens breathe the same. To migrate as screens are touched.
 public enum PulseSpacing {
-    /// 2 : entre un chiffre et son unité, entre deux lignes d'un même bloc.
+    /// 2: between a figure and its unit, between two lines of the same block.
     public static let xxs: CGFloat = 2
-    /// 4 : entre un titre et son sous-titre.
+    /// 4: between a title and its subtitle.
     public static let xs: CGFloat = 4
-    /// 8 : entre deux éléments d'une ligne, entre deux pastilles.
+    /// 8: between two elements of a row, between two badges.
     public static let sm: CGFloat = 8
-    /// 12 : entre les blocs d'une carte.
+    /// 12: between the blocks of a card.
     public static let md: CGFloat = 12
-    /// 16 : la marge d'une carte et l'écart entre deux cartes (`PulseMetrics.spacing`).
+    /// 16: the margin of a card and the gap between two cards (`PulseMetrics.spacing`).
     public static let lg: CGFloat = 16
-    /// 24 : entre deux sections d'un écran.
+    /// 24: between two sections of a screen.
     public static let xl: CGFloat = 24
 }

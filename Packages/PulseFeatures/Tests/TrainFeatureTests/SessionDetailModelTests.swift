@@ -10,7 +10,7 @@ import Testing
 private let bench = ExerciseReference.content(id: "bench-press-barbell")
 private let fly = ExerciseReference.content(id: "dumbbell-fly")
 
-/// Une séance Hevy « Push » : développé couché (échauffement, deux séries de travail), puis des écartés ; avec une note.
+/// A Hevy « Push » session: bench press (warm-up, two work sets), then flies; with a note.
 @MainActor
 func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async throws -> WorkoutSession {
     let date = TrainClock.date(month: 10, day: 12, hour: 18)
@@ -31,7 +31,7 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
 
 @MainActor @Test func detailGroupsSetsByExerciseInOrder() async throws {
     let fixture = TrainFixture()
-    // Une séance plus ancienne : un record n'existe qu'au-dessus d'un passé.
+    // An older session: a record only exists above a past.
     try await fixture.log(on: TrainClock.date(month: 10, day: 5, hour: 18), sets: [LoggedSet(weightKg: 60, reps: 5)])
     let session = try await hevyPush(fixture)
     _ = try await fixture.environment.records.recomputeAll()
@@ -49,8 +49,8 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
     #expect(model.blocks[1].sets.map(\.text) == ["15 × 12"])
 }
 
-/// RPE coupé sur la fiche d'un exercice (Overload, `SPEC.md` §7.8) : ses RPE sont masqués du détail, pas effacés de la séance,
-/// et reviennent quand on le réactive.
+/// RPE off on an exercise's detail screen (Overload, `SPEC.md` §7.8): its RPEs are hidden from the detail, not erased from the session,
+/// and come back when it is turned on again.
 @MainActor @Test func detailHidesTheRPEOfAnExerciseWhoseRPEIsTurnedOff() async throws {
     let fixture = TrainFixture()
     let session = try await hevyPush(fixture)
@@ -70,7 +70,7 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
     #expect(model.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
 }
 
-/// Deux lignes de réglages pour le développé couché (restauration iCloud) : la plus récente l'emporte, comme sur la fiche.
+/// Two settings rows for the bench press (iCloud restore): the most recent wins, like on the detail screen.
 @MainActor @Test func detailFollowsTheLatestSettingsRow() async throws {
     let date = TrainClock.date(month: 10, day: 13, hour: 8)
     let off = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date.addingTimeInterval(60))
@@ -88,7 +88,7 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
     #expect(shownModel.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
 }
 
-/// Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+/// Hiding is not essential: unreadable settings let the detail show, RPE included.
 @MainActor @Test func unreadableSettingsDoNotFailTheDetail() async throws {
     let fixture = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(isFailing: true))
     let model = SessionDetailModel(environment: fixture.environment, sessionID: try await hevyPush(fixture).id)
@@ -101,7 +101,7 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
     let fixture = TrainFixture()
     let date = TrainClock.date(month: 10, day: 12, hour: 18)
     let references: [ExerciseReference] = [bench, fly, .content(id: "plank"), .content(id: "pull-up")]
-    // Deux tours du tri-set A1, A2, A3, puis les tractions seules.
+    // Two rounds of the tri-set A1, A2, A3, then the pull-ups alone.
     let rounds = (0..<2).flatMap { _ in references.prefix(3) } + [references[3]]
     let sets = rounds.enumerated().map { order, reference in
         WorkoutSet(order: order, exercise: reference, exerciseName: "Exercice", setType: .working,
@@ -288,7 +288,7 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
     for session in [pulse, hevy] {
         let model = SessionDetailModel(environment: fixture.environment, sessionID: session.id)
         #expect(model.photos == nil)
-        // Une photo déjà prise sous l'identifiant de la séance se relit par le modèle de la section.
+        // A photo already taken under the session identifier is read back by the section's model.
         _ = try await fixture.photos.add(TestImages.jpeg(), to: session.id)
         await model.load()
         let photos = try #require(model.photos)

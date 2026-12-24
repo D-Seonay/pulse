@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// iOS garde au plus 64 notifications en attente et ignore les suivantes sans erreur (#280) : chaque type de notification a un
-/// budget, et la somme des pires cas reste sous le plafond de Pulse, avec une marge.
+/// iOS keeps at most 64 pending notifications and ignores the following ones without an error (#280): each notification
+/// type has a budget, and the sum of the worst cases stays under Pulse's ceiling, with a margin.
 struct NotificationBudgetTests {
     private let calendar = TestClock.calendar
 
@@ -12,19 +12,19 @@ struct NotificationBudgetTests {
         #expect(NotificationBudget.ceiling < NotificationBudget.systemLimit)
         #expect(NotificationBudget.total <= NotificationBudget.ceiling)
         #expect(NotificationBudget.Kind.allCases.allSatisfy { NotificationBudget.budget(for: $0) > 0 })
-        // Un nouveau type pris sur les compléments ne doit pas leur laisser moins de deux rappels par jour sur leur horizon.
+        // A new type taken from the supplements must not leave them fewer than two reminders per day over their horizon.
         #expect(NotificationBudget.budget(for: .supplements) >= 2 * SupplementReminderPlanner.horizonDays)
     }
 
-    /// Les compléments passent en dernier : leur budget est ce qui reste sous le plafond une fois servis les autres types.
+    /// Supplements come last: their budget is what remains under the ceiling once the other types are served.
     @Test func supplementsTakeWhatTheOtherKindsLeave() {
         let others = NotificationBudget.Kind.allCases.filter { $0 != .supplements }.map { NotificationBudget.budget(for: $0) }
         #expect(NotificationBudget.budget(for: .supplements) == NotificationBudget.ceiling - others.reduce(0, +))
         #expect(NotificationBudget.Kind.allCases.last == .supplements)
     }
 
-    /// Le pire cas réel, planificateurs compris : beaucoup de compléments, rappel de coucher planifié juste après minuit (le
-    /// rappel de la veille attend encore), check-in sans montre, photos de corps, plus les notifications à identifiant unique.
+    /// The real worst case, planners included: many supplements, bedtime reminder planned just after midnight (the previous
+    /// day's reminder is still waiting), no-watch check-in, body photos, plus the notifications with a unique identifier.
     @Test func theWorstCaseFitsUnderTheCeiling() {
         let afterMidnight = TestClock.date("2026-11-21T00:05")
         let supplements = (0..<10).map { SupplementFixtures.supplement("S\($0)", minutes: 10 * 60 + $0, order: $0) }
@@ -41,7 +41,7 @@ struct NotificationBudgetTests {
         let singles: [NotificationBudget.Kind] = [.storageRefusal, .restEnd, .morningScore, .runForgotten, .weekReview]
         let singleCount = singles.map { NotificationBudget.budget(for: $0) }.reduce(0, +)
 
-        #expect(bedtimeCount == NotificationBudget.budget(for: .bedtime), "La veille et sept soirs à venir")
+        #expect(bedtimeCount == NotificationBudget.budget(for: .bedtime), "The evening before and seven evenings to come")
         #expect(supplementCount == NotificationBudget.budget(for: .supplements))
         #expect(checkInCount <= NotificationBudget.budget(for: .checkIn))
         #expect(photoCount <= NotificationBudget.budget(for: .bodyPhoto))
@@ -49,7 +49,7 @@ struct NotificationBudgetTests {
         #expect(worstCase <= NotificationBudget.ceiling)
     }
 
-    /// Au-delà du budget, les plus proches restent : les rappels du jour passent avant ceux des jours suivants.
+    /// Over the budget, the soonest are kept: today's reminders come before those of the following days.
     @Test func overTheBudgetTheSoonestAreKept() {
         let base = TestClock.date("2026-11-20T09:00")
         let dates = (0..<20).map { base.addingTimeInterval(TimeInterval(3_600 * (19 - $0))) }

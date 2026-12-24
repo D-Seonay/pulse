@@ -24,8 +24,8 @@ import { vfc } from "./vfc-variabilite-cardiaque";
 export type { Guide, GuideKey } from "./types";
 
 /**
- * Les guides de chaque langue, dans l'ordre de leur page : la récupération d'abord, puis l'entraînement. Chaque guide
- * français a sa version anglaise, de même clé : un test le vérifie.
+ * The guides of each language, in the order of their page: recovery first, then training. Each French guide
+ * has its English version, with the same key: a test checks it.
  */
 export const GUIDES_BY_LOCALE: Record<Locale, readonly Guide[]> = {
   fr: [
@@ -54,10 +54,10 @@ export const GUIDES_BY_LOCALE: Record<Locale, readonly Guide[]> = {
   ],
 };
 
-/** Les guides français, ceux de la racine du site. */
+/** The French guides, the ones at the site's root. */
 export const GUIDES = GUIDES_BY_LOCALE.fr;
 
-/** L'adresse de la page des guides dans chaque langue, et celle d'un guide. */
+/** The URL of the guides page in each language, and that of a guide. */
 export const GUIDES_PATHS: Record<Locale, string> = { fr: "/guides", en: "/en/guides" };
 export const GUIDES_PATH = GUIDES_PATHS.fr;
 export const guidePath = (slug: string, locale: Locale = "fr") => `${GUIDES_PATHS[locale]}/${slug}`;
@@ -70,12 +70,12 @@ export function guideByKey(key: GuideKey, locale: Locale): Guide | undefined {
   return GUIDES_BY_LOCALE[locale].find((guide) => guide.key === key);
 }
 
-/** Le même guide dans l'autre langue. */
+/** The same guide in the other language. */
 export function translationOf(guide: Guide): Guide | undefined {
   return guideByKey(guide.key, guide.locale === "fr" ? "en" : "fr");
 }
 
-/** « 11 décembre 2026 » ou « 11 December 2026 » pour une date AAAA-MM-JJ, sans dépendre du fuseau du serveur. */
+/** « 11 décembre 2026 » or « 11 December 2026 » for a YYYY-MM-DD date, whatever the server's time zone. */
 export function formatGuideDate(day: string, locale: Locale = "fr"): string {
   const [year, month, date] = day.split("-").map(Number);
   return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
@@ -86,5 +86,5 @@ export function formatGuideDate(day: string, locale: Locale = "fr"): string {
   }).format(new Date(Date.UTC(year, month - 1, date)));
 }
 
-/** La date en français, pour les guides français. */
+/** The date in French, for the French guides. */
 export const frenchDate = (day: string) => formatGuideDate(day, "fr");

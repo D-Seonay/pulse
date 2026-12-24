@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// La phrase des valeurs prévues, partagée par la notification de fin de repos et le bandeau de repos de l'écran.
+/// The sentence of the planned values, shared by the end-of-rest notification and the rest banner of the screen.
 struct LiveSessionPlannedTextTests {
     private func exercise(_ loadKind: LoadKind, tracksDuration: Bool = false) -> LiveExercise {
         LiveExercise(exercise: .content(id: "bench-press-barbell"), name: "Test", loadKind: loadKind, tracksDuration: tracksDuration,

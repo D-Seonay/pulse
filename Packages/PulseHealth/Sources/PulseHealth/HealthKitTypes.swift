@@ -1,10 +1,10 @@
 import HealthKit
 import PulseDomain
 
-/// La liste unique des types Apple Santé que Pulse lit, et la correspondance avec les signaux de la nuit.
+/// The single list of Apple Health types that Pulse reads, and the mapping with the night signals.
 public enum HealthKitTypes {
-    /// Tout ce que Pulse lit : nuits, VFC, fréquences cardiaques, VO2 max (pour l'âge de forme), entraînements (avec la distance
-    /// et le tracé des courses, pour leur meilleur segment), mensurations et caractéristiques du profil.
+    /// Everything Pulse reads: nights, HRV, heart rates, VO2 max (for the fitness age), workouts (with the distance
+    /// and route of runs, for their best segment), body measurements and profile characteristics.
     public static var read: Set<HKObjectType> {
         [
             HKCategoryType(.sleepAnalysis),
@@ -32,8 +32,8 @@ public enum HealthKitTypes {
         }
     }
 
-    /// Les types dont un nouvel échantillon doit déclencher une lecture : VFC, FC au repos et sommeil. Pas la fréquence cardiaque
-    /// brute, écrite plusieurs fois par heure : elle est lue avec les autres signaux.
+    /// The types whose new sample must trigger a read: HRV, resting heart rate and sleep. Not the raw heart rate,
+    /// written several times an hour: it is read with the other signals.
     public static var observed: [HKSampleType] {
         NightSignal.observed.map(sampleType(for:))
     }

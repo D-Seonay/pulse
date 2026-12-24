@@ -1,7 +1,7 @@
 import Foundation
 
-/// Un bras : angles absolus du bras, de l'avant-bras et de la main (par défaut dans l'axe de l'avant-bras). Les échelles
-/// raccourcissent un segment qui part vers le spectateur (raccourci de perspective), 1 par défaut.
+/// An arm: absolute angles of the arm, the forearm and the hand (by default in line with the forearm). The scales shorten a
+/// segment that points toward the viewer (perspective foreshortening), 1 by default.
 public struct PoseArm: Sendable, Equatable, Codable {
     public var upper: Double
     public var fore: Double
@@ -22,7 +22,7 @@ public struct PoseArm: Sendable, Equatable, Codable {
     }
 }
 
-/// Une jambe : angles absolus de la cuisse, du tibia et du pied (par défaut à angle droit du tibia, pointe en avant).
+/// A leg: absolute angles of the thigh, the shin and the foot (by default at a right angle to the shin, toes forward).
 public struct PoseLeg: Sendable, Equatable, Codable {
     public var thigh: Double
     public var shin: Double
@@ -39,8 +39,8 @@ public struct PoseLeg: Sendable, Equatable, Codable {
     }
 }
 
-/// Une pose : l'articulation d'ancrage de l'illustration posée en `at`, l'angle du tronc (de la hanche vers les épaules), la
-/// tête (en écart au tronc), puis un ou deux bras et une ou deux jambes (le second reprend le premier s'il manque).
+/// A pose: the illustration's anchor joint placed at `at`, the torso angle (from the hip to the shoulders), the head (relative
+/// to the torso), then one or two arms and one or two legs (the second copies the first if missing).
 public struct PoseKeyframe: Sendable, Equatable, Codable {
     public var at: PosePoint
     public var torso: Double
@@ -58,7 +58,7 @@ public struct PoseKeyframe: Sendable, Equatable, Codable {
         self.legs = legs
     }
 
-    /// La pose sans rien d'implicite : deux bras, deux jambes, mains, pieds, cou et échelles remplis.
+    /// The pose with nothing implicit: two arms, two legs, hands, feet, neck and scales filled in.
     public func resolved(view: PoseView) -> PoseKeyframe {
         func arm(_ arm: PoseArm) -> PoseArm {
             PoseArm(upper: arm.upper, fore: arm.fore, hand: arm.hand ?? arm.fore, upperScale: arm.upperScale ?? 1,
@@ -73,9 +73,9 @@ public struct PoseKeyframe: Sendable, Equatable, Codable {
         return PoseKeyframe(at: at, torso: torso, neck: neck ?? 0, torsoScale: torsoScale ?? 1, arms: arms, legs: legs)
     }
 
-    /// La pose à `progress` entre `start` (0) et `end` (1) : chaque angle va de sa valeur de départ à sa valeur d'arrivée telles
-    /// qu'écrites, l'ancrage glisse en ligne droite. C'est le JSON qui fixe le sens : un bras de −88 à 100 passe devant (par 6),
-    /// de −88 à −260 il passerait derrière la tête. `progress` est borné à 0…1.
+    /// The pose at `progress` between `start` (0) and `end` (1): each angle goes from its start value to its end value as written,
+    /// the anchor slides in a straight line. The JSON sets the direction: an arm from −88 to 100 passes in front (by 6), from −88
+    /// to −260 it would pass behind the head. `progress` is clamped to 0…1.
     public static func interpolate(_ start: PoseKeyframe, _ end: PoseKeyframe, progress: Double, view: PoseView) -> PoseKeyframe {
         let from = start.resolved(view: view)
         let to = end.resolved(view: view)
@@ -98,9 +98,9 @@ public struct PoseKeyframe: Sendable, Equatable, Codable {
     }
 }
 
-/// Les angles en degrés.
+/// Angles in degrees.
 public enum PoseAngle {
-    /// L'angle ramené dans −180…180.
+    /// The angle brought into −180…180.
     public static func signed(_ degrees: Double) -> Double {
         var value = degrees.truncatingRemainder(dividingBy: 360)
         if value > 180 { value -= 360 }
@@ -108,14 +108,14 @@ public enum PoseAngle {
         return value
     }
 
-    /// L'angle ramené dans `lower`…`lower + 360`.
+    /// The angle brought into `lower`…`lower + 360`.
     public static func wrapped(_ degrees: Double, from lower: Double) -> Double {
         var value = (degrees - lower).truncatingRemainder(dividingBy: 360)
         if value < 0 { value += 360 }
         return value + lower
     }
 
-    /// Le vecteur unitaire d'un angle (y vers le bas).
+    /// The unit vector of an angle (y pointing down).
     public static func direction(_ degrees: Double) -> PosePoint {
         let radians = degrees * .pi / 180
         return PosePoint(x: cos(radians), y: sin(radians))

@@ -8,33 +8,33 @@ import PulseServices
 import UIKit
 import UserNotifications
 
-/// Assemble l'app au lancement, avant toute scène : Apple Santé peut la réveiller en arrière-plan, sans interface,
-/// pour calculer le score du matin et l'annoncer.
+/// Assembles the app at launch, before any scene: Apple Health can wake it in the background, with no interface,
+/// to compute the morning score and announce it.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     let dependencies = AppDependencies.live()
     let router = AppRouter()
-    /// Les boutons de la Live Activity, branchés avant toute scène : un bouton peut réveiller l'app en arrière-plan.
+    /// The Live Activity buttons, wired before any scene: a button can wake the app in the background.
     private(set) lazy var sessionIntents = SessionIntentWiring(service: dependencies.liveSession,
                                                                runService: dependencies.run.service)
-    /// Le centre de notifications ne retient pas son délégué : c'est l'app qui le garde.
+    /// The notification center does not retain its delegate: the app keeps it.
     private var notificationRouter: NotificationRouter?
-    /// Les rapports de plantage et de lenteur de MetricKit, gardés sur l'iPhone pour l'écran Diagnostic.
+    /// MetricKit crash and hang reports, kept on the iPhone for the Diagnostic screen.
     private let metricKitReports = MetricKitReportCollector()
-    /// Le passage du jour en arrière-plan, partagé (#214) : les trois rappels d'une livraison Apple Santé (VFC, FC de repos,
-    /// sommeil) et le déverrouillage n'en lancent qu'un, au lieu d'en empiler trois.
+    /// The shared background pass of the day (#214): the three callbacks of an Apple Health delivery (HRV, resting heart rate,
+    /// sleep) and the unlock start only one, instead of stacking three.
     private lazy var backgroundPass: SharedPass = { [dependencies] in
-        // L'arrière-plan est retesté quand le passage commence : resté en attente derrière un autre, il ne tourne pas si
-        // l'app est revenue au premier plan entre-temps, où elle lit elle-même.
-        // Sans magasin ouvert, le passage lirait et écrirait un magasin de secours vide (#216) : il ne tourne pas.
+        // The background state is checked again when the pass starts: if it waited behind another, it does not run if
+        // the app came back to the foreground in the meantime, where it reads by itself.
+        // Without an open store, the pass would read and write an empty fallback store (#216): it does not run.
         SharedPass(shouldRun: { await Self.runsBackgroundPass(dependencies) }, operation: { await Self.refreshInBackground(dependencies) })
     }()
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        // Avant tout texte : l'unité de poids partagée, en attendant la lecture du profil.
+        // Before any text: the shared weight unit, while waiting for the profile to be read.
         SharedWeightUnit.restore()
         let now = dependencies.now
-        // La séance des onglets, posée sur `sessionIntents` par la racine : sans elle, aucun écran de séance ne voit le repos.
+        // The tabs' session, set on `sessionIntents` by the root: without it, no session screen sees the rest.
         let notificationRouter = NotificationRouter(
             router: router, supplements: dependencies.supplementService, checkIns: dependencies.checkInReminders,
             storageUnavailable: dependencies.isStorageUnavailable,
@@ -49,13 +49,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         installShortcuts()
         let backgroundPass = backgroundPass
         dependencies.backgroundDelivery?.start {
-            // L'app ouverte lit elle-même au premier plan : une lecture d'arrière-plan l'annoncerait pendant qu'on la regarde.
+            // The open app reads by itself in the foreground: a background read would announce it while the user is looking at it.
             guard await Self.isInBackground() else { return }
-            // Chaque rappel attend la fin du passage qu'il partage : HealthKit est prévenu pour chacun.
+            // Each callback waits for the end of the pass it shares: HealthKit is notified for each one.
             await backgroundPass.run()
         }
-        // Les exports d'une session précédente ne restent pas sur l'iPhone jusqu'à l'export suivant (#216), ni les archives de
-        // photos de corps et les GPX (#288). Seulement ceux d'avant ce lancement : un export lancé tout de suite reste intact.
+        // Exports from a previous session do not stay on the iPhone until the next export (#216), nor do the body photo
+        // archives and the GPX files (#288). Only those from before this launch: an export started right away stays intact.
         let launchedAt = Date()
         Task.detached(priority: .utility) {
             SwiftDataExporter.removeLeftoverExports(in: [SwiftDataExporter.exportsDirectory, BodyPhotoService.exportDirectory,
@@ -64,9 +64,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
-    /// Après un crash pendant une course, le système relance l'app pour qu'elle reprenne la séance HealthKit encore active : la
-    /// séance de course la reprend, par le même chemin que l'offre de reprise de la racine, qui la rattache ensuite au brouillon
-    /// (spec V2a §5.4). La scène reste celle de SwiftUI.
+    /// After a crash during a run, the system relaunches the app so it resumes the HealthKit workout still active: the
+    /// run session takes it back, by the same path as the root's resume offer, which then attaches it to the draft
+    /// (spec V2a §5.4). The scene stays SwiftUI's.
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         if options.shouldHandleActiveWorkoutRecovery, let runHealthSession = dependencies.run.healthSession {
@@ -75,23 +75,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
 
-    /// L'app reste en portrait ; seul le minuteur de repos en plein écran permet le paysage, pour le lire téléphone posé à
-    /// l'horizontale (issue #184). L'Info.plist liste le paysage pour que ce réglage puisse l'ouvrir.
+    /// The app stays in portrait; only the full-screen rest timer allows landscape, to read it with the phone lying
+    /// flat (issue #184). The Info.plist lists landscape so that this setting can open it.
     func application(_ application: UIApplication,
                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         LiveSessionOrientation.supported
     }
 
-    /// Une livraison reçue iPhone verrouillé n'a rien pu lire : la lecture est refaite au déverrouillage.
+    /// A delivery received with the iPhone locked could not read anything: the read is redone at unlock.
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
         guard Self.isInBackground() else { return }
         let backgroundPass = backgroundPass
         Task { await backgroundPass.run() }
     }
 
-    /// Le passage du jour en arrière-plan, puis les rappels de compléments et du coucher : les règles anti-interférence du passage
-    /// ont pu déplacer une séance, et avec elle les rappels des jours d'entraînement. Le rappel de check-in suit les mesures de
-    /// montre que le passage vient de lire. Un passage qui n'a pas tourné (onboarding pas terminé) ne touche pas aux rappels.
+    /// The day's background pass, then the supplement and bedtime reminders: the pass's anti-interference rules may have
+    /// moved a session, and with it the reminders of training days. The check-in reminder follows the watch measurements
+    /// the pass just read. A pass that did not run (onboarding not finished) does not touch the reminders.
     private static func refreshInBackground(_ dependencies: AppDependencies) async {
         let refresh = await dependencies.refresher.refresh(origin: .background)
         guard refresh.profile?.onboardingCompletedAt != nil else { return }
@@ -100,8 +100,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         await dependencies.checkInReminders.reschedule()
     }
 
-    /// Les raccourcis Siri lisent les dépendances et le routeur de l'app, posés avant qu'une intention ne s'exécute ; les noms
-    /// des compléments sont donnés à Siri pour les phrases « J'ai pris ma créatine ».
+    /// The Siri shortcuts read the app's dependencies and router, set before an intent runs; the supplement names
+    /// are given to Siri for phrases like « J'ai pris ma créatine ».
     private func installShortcuts() {
         let dependencies = dependencies
         let router = router
@@ -110,7 +110,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         PulseShortcuts.updateAppShortcutParameters()
     }
 
-    /// Les tests d'interface (`-PulseStore`) et les tests hébergés par l'app ne voient aucune astuce TipKit (issue #100).
+    /// UI tests (`-PulseStore`) and app-hosted tests see no TipKit tip (issue #100).
     private static var hidesTips: Bool {
         #if DEBUG
         let processInfo = ProcessInfo.processInfo
@@ -120,7 +120,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         #endif
     }
 
-    /// Le passage d'arrière-plan tourne en arrière-plan, et seulement sur le vrai magasin.
+    /// The background pass runs in the background, and only on the real store.
     private static func runsBackgroundPass(_ dependencies: AppDependencies) async -> Bool {
         guard !dependencies.isStorageUnavailable else { return false }
         return await isInBackground()

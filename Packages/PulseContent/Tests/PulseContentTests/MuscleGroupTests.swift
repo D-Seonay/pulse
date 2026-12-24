@@ -34,6 +34,6 @@ import Testing
         #expect(!guide.anatomy.fr.isEmpty && guide.anatomy.en?.isEmpty == false, "\(muscle)")
         #expect(!guide.function.fr.isEmpty && guide.function.en?.isEmpty == false, "\(muscle)")
         #expect(guide.tips.fr.count == 2 && guide.tips.en?.count == 2, "\(muscle)")
-        #expect(guide.function.fr.count <= 100, "\(muscle) : fonction trop longue pour la ligne de la fiche")
+        #expect(guide.function.fr.count <= 100, "\(muscle): function too long for the row of the sheet")
     }
 }

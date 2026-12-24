@@ -1,6 +1,6 @@
 import Foundation
 
-/// Désigne un exercice du contenu (identifiant stable) ou un exercice créé par l'utilisateur (UUID). Spec M2 §5.2.
+/// Designates a content exercise (stable identifier) or an exercise created by the user (UUID). M2 spec §5.2.
 public enum ExerciseReference: Sendable, Equatable, Hashable {
     case content(id: String)
     case user(id: UUID)
@@ -15,7 +15,7 @@ public enum ExerciseReference: Sendable, Equatable, Hashable {
         return nil
     }
 
-    /// Reconstruit la référence depuis deux colonnes ; nil si aucune ou les deux sont renseignées.
+    /// Rebuilds the reference from two columns; nil if none or both are set.
     public init?(contentID: String?, userID: UUID?) {
         switch (contentID, userID) {
         case (let content?, nil): self = .content(id: content)
@@ -39,7 +39,7 @@ extension ExerciseReference: Codable {
             self = .user(id: user)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                                                    debugDescription: "Référence d'exercice attendue : {\"content\": …} ou {\"user\": …}"))
+                                                    debugDescription: "Exercise reference expected: {\"content\": …} or {\"user\": …}"))
         }
     }
 

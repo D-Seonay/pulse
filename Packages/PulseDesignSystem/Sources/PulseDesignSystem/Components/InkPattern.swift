@@ -1,23 +1,23 @@
 import SwiftUI
 
-/// Les motifs à l'encre, dans le langage de la trame : ce qui distinguerait des couleurs se distingue par la matière. Plein,
-/// trame de points, hachures diagonales, contour vide, et une encre pâle pour ce qui n'a pas de catégorie. Chaque motif se
-/// lit en clair comme en sombre (l'encre suit l'apparence) et ne dépend d'aucune teinte : un daltonisme n'y change rien.
+/// The ink patterns, in the halftone language: what colors would tell apart is told apart by texture. Solid, halftone of
+/// dots, diagonal hatching, empty outline, and a pale ink for what has no category. Each pattern reads in light as in dark
+/// mode (the ink follows the appearance) and depends on no tint: color blindness changes nothing.
 public enum InkPattern: Sendable, Hashable, CaseIterable {
-    /// Une surface pleine, à l'encre.
+    /// A solid surface, in ink.
     case solid
-    /// Une trame de points réguliers.
+    /// A halftone of regular dots.
     case dots
-    /// Des hachures diagonales.
+    /// Diagonal hatching.
     case hatch
-    /// Un contour, l'intérieur vide.
+    /// An outline, the inside empty.
     case outline
-    /// Une surface pleine à l'encre pâle : ce qui n'entre dans aucune des catégories à motif.
+    /// A solid surface in pale ink: what falls in none of the patterned categories.
     case faded
 
-    /// L'opacité de l'encre pâle ; elle garde 3:1 sur le papier comme sur le noir (`InkPatternTests`).
+    /// The opacity of the pale ink; it keeps 3:1 on paper as on black (`InkPatternTests`).
     public static let fadedOpacity = 0.5
-    /// L'opacité du filet qui borde la trame et les hachures : il donne le bord exact de la surface.
+    /// The opacity of the hairline that borders the halftone and the hatching: it gives the exact edge of the surface.
     static let edgeOpacity = 0.45
     static let dotSpacing: CGFloat = 4.5
     static let dotRadius: CGFloat = 1.15
@@ -25,9 +25,9 @@ public enum InkPattern: Sendable, Hashable, CaseIterable {
     static let hatchWidth: CGFloat = 1.3
     static let outlineWidth: CGFloat = 1.5
 
-    /// Dessine le motif dans `rect`. La trame et les hachures partent du coin du rectangle : deux surfaces de même taille
-    /// portent exactement le même dessin, qui ne glisse pas quand la vue se redessine. Un rectangle trop mince pour son motif
-    /// (un réveil d'une minute) se réduit à un trait d'encre.
+    /// Draws the pattern in `rect`. The halftone and the hatching start from the corner of the rectangle: two surfaces of the
+    /// same size carry exactly the same drawing, which does not slide when the view redraws. A rectangle too thin for its
+    /// pattern (a one-minute wake-up) shrinks to a stroke of ink.
     public func fill(_ rect: CGRect, in context: inout GraphicsContext, color: Color = PulsePalette.ink, cornerRadius: CGFloat = 2) {
         guard rect.width > 0, rect.height > 0 else { return }
         let radius = min(cornerRadius, min(rect.width, rect.height) / 2)
@@ -63,13 +63,13 @@ public enum InkPattern: Sendable, Hashable, CaseIterable {
         }
     }
 
-    /// Les points de la trame, en rangées décalées (`Halftone.dots`), à partir du coin de `rect`.
+    /// The dots of the halftone, in offset rows (`Halftone.dots`), starting from the corner of `rect`.
     static func dotsPath(in rect: CGRect) -> Path {
         Halftone.dots(in: rect.size, spacing: dotSpacing, maxRadius: dotRadius) { _ in 1 }
             .offsetBy(dx: rect.minX, dy: rect.minY)
     }
 
-    /// Les hachures montantes à 45°, espacées de `hatchSpacing`, qui couvrent tout `rect` (elles débordent : on les rogne).
+    /// The rising hatching at 45°, spaced by `hatchSpacing`, that covers all of `rect` (it overflows: it gets clipped).
     static func hatchPath(in rect: CGRect) -> Path {
         var path = Path()
         guard rect.width > 0, rect.height > 0 else { return path }
@@ -83,7 +83,7 @@ public enum InkPattern: Sendable, Hashable, CaseIterable {
     }
 }
 
-/// Une surface remplie d'un motif à l'encre : la pastille d'une légende, une barre. Décorative : le nom est écrit à côté.
+/// A surface filled with an ink pattern: a legend swatch, a bar. Decorative: the name is written next to it.
 public struct InkPatternFill: View {
     private let pattern: InkPattern
     private let color: Color
@@ -104,7 +104,7 @@ public struct InkPatternFill: View {
     }
 }
 
-/// Une part d'une `InkPatternBar` : son motif et son poids (des minutes, une part ; seul le rapport entre les poids compte).
+/// A share of an `InkPatternBar`: its pattern and its weight (minutes, a share; only the ratio between weights counts).
 public struct InkPatternSlice: Sendable, Equatable {
     public let pattern: InkPattern
     public let weight: Double
@@ -115,8 +115,8 @@ public struct InkPatternSlice: Sendable, Equatable {
     }
 }
 
-/// Une seule barre partagée entre plusieurs motifs, dans l'ordre donné, un mince intervalle entre deux parts. Décorative : la
-/// légende posée à côté écrit les valeurs.
+/// A single bar shared between several patterns, in the given order, a thin gap between two shares. Decorative: the legend
+/// placed next to it writes the values.
 public struct InkPatternBar: View {
     private let slices: [InkPatternSlice]
     private let color: Color
@@ -139,12 +139,12 @@ public struct InkPatternBar: View {
     }
 }
 
-/// La géométrie de `InkPatternBar`, hors de la vue : des fonctions pures, testées.
+/// The geometry of `InkPatternBar`, outside the view: pure functions, tested.
 enum InkPatternBarGeometry {
     static let gap: CGFloat = 2
 
-    /// Le début et la largeur de chaque part dans `width` points. Une part sans poids n'a pas de largeur et ne prend pas
-    /// d'intervalle ; une part présente garde au moins `minimum` points, pris sur les autres, pour rester visible.
+    /// The start and the width of each share within `width` points. A share without weight has no width and takes no gap; a
+    /// present share keeps at least `minimum` points, taken from the others, to stay visible.
     static func frames(weights: [Double], width: CGFloat, minimum: CGFloat = 4) -> [(minX: CGFloat, width: CGFloat)] {
         let present = weights.map { $0.isFinite && $0 > 0 ? $0 : 0 }
         let count = present.filter { $0 > 0 }.count
@@ -152,7 +152,7 @@ enum InkPatternBarGeometry {
         let available = width - gap * CGFloat(max(count - 1, 0))
         guard count > 0, total > 0, available > 0 else { return weights.map { _ in (0, 0) } }
         var widths = present.map { available * CGFloat($0 / total) }
-        // Les parts trop minces sont remontées au minimum ; les autres rendent la place au prorata de leur largeur.
+        // Shares that are too thin are raised to the minimum; the others give the room back in proportion to their width.
         let floorWidth = min(minimum, available / CGFloat(count))
         let thin = widths.indices.filter { present[$0] > 0 && widths[$0] < floorWidth }
         if !thin.isEmpty {

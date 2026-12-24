@@ -1,17 +1,17 @@
 import Foundation
 
-/// Décide si un retour au premier plan relit tout (accueil, séance, planning, compléments, rappels, stats, profil) : au premier
-/// retour, quand le jour civil a changé, quand une écriture SwiftData, un import iCloud ou un changement de fuseau a été noté, ou
-/// quand la dernière relecture a plus de `maxAge`. Deux retours rapprochés (centre de notifications, widget) ne relisent qu'une fois.
+/// Decides whether a return to the foreground reloads everything (Today, session, Planning, supplements, reminders, stats,
+/// Profile): on the first return, when the civil day changed, when a SwiftData write, an iCloud import or a time zone change
+/// was noted, or when the last reload is older than `maxAge`. Two close returns (notification center, widget) reload once.
 public struct ActivationReloadGate: Sendable {
     public static let defaultMaxAge: TimeInterval = 10 * 60
 
     public let maxAge: TimeInterval
-    /// Le début de la dernière relecture terminée.
+    /// The start of the last completed reload.
     public private(set) var lastReload: Date?
-    /// Un enregistrement SwiftData noté depuis la dernière relecture.
+    /// A SwiftData save noted since the last reload.
     public private(set) var hasPendingSave = false
-    /// Un import iCloud ou un changement de fuseau noté depuis le début de la dernière relecture.
+    /// An iCloud import or a time zone change noted since the start of the last reload.
     public private(set) var hasPendingExternalChange = false
     public private(set) var isReloading = false
 
@@ -19,19 +19,19 @@ public struct ActivationReloadGate: Sendable {
         self.maxAge = maxAge
     }
 
-    /// Un enregistrement SwiftData : le prochain retour relit tout, sauf s'il vient de la relecture en cours.
+    /// A SwiftData save: the next return reloads everything, unless it comes from the reload in progress.
     public mutating func noteSave() {
         hasPendingSave = true
     }
 
-    /// Un import iCloud (un autre appareil a écrit) ou un changement de fuseau : le prochain retour relit tout, même s'il arrive
-    /// pendant une relecture, qui a pu lire avant lui.
+    /// An iCloud import (another device wrote) or a time zone change: the next return reloads everything, even if it arrives
+    /// during a reload, which may have read before it.
     public mutating func noteExternalChange() {
         hasPendingExternalChange = true
     }
 
-    /// Vrai si le retour à `now` doit relire ; la relecture commence alors, et un second retour pendant qu'elle tourne est ignoré.
-    /// Une dernière relecture « dans le futur » (horloge reculée) compte comme trop vieille.
+    /// True if the return at `now` must reload; the reload then starts, and a second return while it runs is ignored. A last
+    /// reload « dans le futur » (clock set back) counts as too old.
     public mutating func beginReload(at now: Date, calendar: Calendar) -> Bool {
         guard !isReloading else { return false }
         let due: Bool
@@ -44,16 +44,16 @@ public struct ActivationReloadGate: Sendable {
         }
         if due {
             isReloading = true
-            // La relecture lit ce qui est arrivé jusqu'ici ; ce qui arrivera pendant qu'elle tourne restera à lire.
+            // The reload reads what has arrived so far; what arrives while it runs will remain to be read.
             hasPendingExternalChange = false
         }
         return due
     }
 
-    /// La relecture demandée par un écran qui vient d'écrire (une séance supprimée, un check-in) : elle part toujours, sans
-    /// attendre d'échéance. Faux quand une relecture tourne déjà : celle-là garde la porte, et l'appelant relit sans elle.
-    /// Finie par `endReload`, elle vaut une relecture du retour au premier plan : l'enregistrement qui l'a causée ne fait pas
-    /// tout relire une seconde fois au retour suivant.
+    /// The reload requested by a screen that just wrote (a deleted session, a check-in): it always goes ahead, without waiting
+    /// for a deadline. False when a reload is already running: that one holds the gate, and the caller reloads without it.
+    /// Once finished by `endReload`, it counts as a foreground reload: the save that caused it does not make the next return
+    /// reload everything a second time.
     public mutating func beginRequestedReload() -> Bool {
         guard !isReloading else { return false }
         isReloading = true
@@ -61,9 +61,8 @@ public struct ActivationReloadGate: Sendable {
         return true
     }
 
-    /// La relecture commencée à `start` est finie. Les enregistrements notés pendant qu'elle tournait sont les siens (le score du
-    /// jour qu'elle vient d'enregistrer) : ils sont oubliés. Un import iCloud ou un changement de fuseau arrivé entre-temps reste
-    /// noté : le prochain retour relit.
+    /// The reload started at `start` is finished. The saves noted while it ran are its own (the day's score it just saved): they
+    /// are forgotten. An iCloud import or a time zone change that arrived meanwhile stays noted: the next return reloads.
     public mutating func endReload(at start: Date) {
         lastReload = start
         hasPendingSave = false

@@ -4,11 +4,11 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-// MARK: - Records récents
+// MARK: - Recent records
 
-/// Les 10 derniers records battus, une ligne par exercice et par séance, groupées sous « Aujourd'hui », « Hier », « Il y a N j »
-/// ou la date. Chaque ligne donne le critère principal, sa valeur et le gain sur le meilleur résultat d'avant la séance (ou
-/// « 🏆 premier »), puis les autres critères battus en pastilles ; elle ouvre la fiche de l'exercice.
+/// The last 10 records beaten, one row per exercise and per session, grouped under « Aujourd'hui », « Hier », « Il y a N j »
+/// or the date. Each row gives the main criterion, its value and the gain over the best result from before the session (or
+/// « 🏆 premier »), then the other beaten criteria as pills; it opens the exercise detail screen.
 struct RecentRecordsCard: View {
     let days: [RecentRecordDay]
     let window: StatsWindow
@@ -43,8 +43,8 @@ struct RecentRecordsCard: View {
     }
 }
 
-/// Un record récent : le nom (2 lignes au plus) et le critère principal à gauche, la valeur et le gain à droite, les pastilles
-/// dessous.
+/// A recent record: the name (2 lines at most) and the main criterion on the left, the value and the gain on the right, the pills
+/// below.
 private struct RecentRecordRow: View {
     let line: RecentRecordLine
     let open: (ExerciseReference) -> Void
@@ -93,7 +93,7 @@ private struct RecentRecordRow: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// « +2,5 kg » ; « 🏆 premier » sans résultat d'avant sur ce critère.
+    /// « +2,5 kg »; « 🏆 premier » with no earlier result on this criterion.
     @ViewBuilder private var gain: some View {
         if let gain = StatsText.gainText(line.main) {
             Text(gain)
@@ -108,7 +108,7 @@ private struct RecentRecordRow: View {
     }
 }
 
-/// Les pastilles d'une ligne, qui passent à la ligne quand elles ne tiennent pas.
+/// The pills of a row, which wrap to the next line when they do not fit.
 private struct PillsFlow: View {
     let texts: [String]
 
@@ -126,8 +126,8 @@ private struct PillsFlow: View {
     }
 }
 
-/// Une disposition en lignes : les éléments se suivent et passent à la ligne au bord. Un élément plus large que la ligne
-/// (grandes tailles de texte) est remesuré à sa largeur : son texte passe à la ligne au lieu d'être tronqué.
+/// A layout in rows: elements follow one another and wrap at the edge. An element wider than the row (large text sizes)
+/// is measured again at its width: its text wraps instead of being truncated.
 private struct PillsLayout: Layout {
     let spacing: CGFloat
 
@@ -176,7 +176,7 @@ private struct PillsLayout: Layout {
         return rows
     }
 
-    /// La taille idéale de l'élément ; s'il dépasse `width`, celle qu'il prend à cette largeur, plus haute.
+    /// The ideal size of the element; if it exceeds `width`, the size it takes at that width, taller.
     private func size(of subview: LayoutSubview, width: CGFloat) -> CGSize {
         let ideal = subview.sizeThatFits(.unspecified)
         guard ideal.width > width, width.isFinite else { return ideal }

@@ -2,15 +2,15 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'écran Mes données (spec M7 §16), poussé depuis la page Profil : ce que le téléphone stocke et l'état d'iCloud, les exports
-/// par la feuille de partage, la suppression totale (la confirmation vient de l'app), les liens et, en DEBUG, les outils.
+/// The My Data screen (spec M7 §16), pushed from the Profile page: what the phone stores and the iCloud state, exports
+/// through the share sheet, full deletion (the app provides the confirmation), the links and, in DEBUG, the tools.
 struct MyDataScreen: View {
     @State private var model: MyDataModel
     @State private var showsErase = false
     @State private var exporting: ExportFormat?
     let environment: ProfileEnvironment
     let screens: ProfileAppScreens
-    /// Part une fois tout supprimé : l'app revient à l'onboarding.
+    /// Fires once everything is deleted: the app returns to onboarding.
     let onErased: () async -> Void
 
     init(environment: ProfileEnvironment, screens: ProfileAppScreens, onErased: @escaping () async -> Void) {
@@ -47,7 +47,7 @@ struct MyDataScreen: View {
         .sheet(isPresented: $showsErase) { screens.eraseConfirmation(onErased) }
         .task { await model.refresh() }
         .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
-        // Un export tourne puis son bouton de partage surgit : début et fin sont annoncés.
+        // An export runs, then its share button pops up: start and end are announced.
         .onChange(of: model.isBusy) { _, isBusy in
             if isBusy { PulseAnnouncement.post(ProfileText.exportStarted) }
         }
@@ -56,7 +56,7 @@ struct MyDataScreen: View {
         }
     }
 
-    // MARK: Sur ce téléphone
+    // MARK: On this phone
 
     private var phoneSection: some View {
         Section {
@@ -70,7 +70,7 @@ struct MyDataScreen: View {
                 .foregroundStyle(PulsePalette.text2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44, alignment: .leading)
-            // La dernière synchronisation réussie, ou ce qui la bloque et quoi faire.
+            // The last successful sync, or what blocks it and what to do.
             if let sync = model.syncText(now: environment.now()) {
                 Text(sync)
                     .font(.footnote)
@@ -84,7 +84,7 @@ struct MyDataScreen: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Avant la première lecture « Pas encore lu » ; une table qui n'a pas pu être comptée « — », jamais un zéro inventé.
+    /// Before the first read « Pas encore lu »; a table that could not be counted « — », never an invented zero.
     private func countRow(_ title: String, _ table: StoreTable) -> some View {
         LabeledContent(title, value: MyDataModel.countText(model.counts[table], hasRefreshed: model.hasRefreshed))
             .foregroundStyle(PulsePalette.text)
@@ -94,10 +94,10 @@ struct MyDataScreen: View {
             .accessibilityValue(MyDataModel.countSpoken(model.counts[table], hasRefreshed: model.hasRefreshed))
     }
 
-    // MARK: Exporter
+    // MARK: Export
 
-    /// Le format de l'export lancé : seul son bouton tourne. ShareLink ne se déclenche pas tout seul : « Partager l'export »
-    /// apparaît sous les boutons une fois le fichier prêt.
+    /// The format of the export started: only its button spins. ShareLink does not fire by itself: « Partager l'export » appears
+    /// under the buttons once the file is ready.
     private enum ExportFormat {
         case json
         case csv
@@ -147,7 +147,7 @@ struct MyDataScreen: View {
         .frame(minHeight: 44)
     }
 
-    // MARK: Supprimer
+    // MARK: Delete
 
     private var eraseSection: some View {
         Section {
@@ -164,7 +164,7 @@ struct MyDataScreen: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    // MARK: Liens
+    // MARK: Links
 
     private var linksSection: some View {
         Section {
@@ -195,7 +195,7 @@ struct MyDataScreen: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    // MARK: Outils de développement
+    // MARK: Development tools
 
     private func developmentSection(_ dataDebug: @escaping () -> AnyView) -> some View {
         Section {
@@ -214,7 +214,7 @@ struct MyDataScreen: View {
 }
 
 #if DEBUG
-/// Prépare l'environnement de l'aperçu puis pousse l'écran ; `privacyPolicyURL` montre la ligne de la politique.
+/// Prepares the preview environment then pushes the screen; `privacyPolicyURL` shows the policy row.
 private struct MyDataPreviewHost: View {
     var privacyPolicyURL: URL?
     var withDebug = true
@@ -243,16 +243,16 @@ private struct MyDataPreviewHost: View {
     }
 }
 
-#Preview("Mes données") {
+#Preview("My data") {
     MyDataPreviewHost(privacyPolicyURL: URL(string: "https://example.com/confidentialite"))
 }
 
-#Preview("Mes données, très grand texte") {
+#Preview("My data, very large text") {
     MyDataPreviewHost(privacyPolicyURL: URL(string: "https://example.com/confidentialite"))
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Mes données, Release") {
+#Preview("My data, Release") {
     MyDataPreviewHost(withDebug: false)
 }
 #endif

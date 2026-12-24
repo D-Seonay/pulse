@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La semaine des fixtures : lun. Push, mar. Pull, mer. Legs (aujourd'hui), jeu. Endurance, ven. Push, sam. repos, dim. repos
-/// imposé.
+/// The fixtures week: Mon. Push, Tue. Pull, Wed. Legs (today), Thu. Endurance, Fri. Push, Sat. rest, Sun. forced
+/// rest.
 struct CatchUpTests {
     private typealias Fixture = PlanningFixtures
     private let calendar = TestClock.calendar
@@ -26,7 +26,7 @@ struct CatchUpTests {
     @Test func targetsAreTheComingDaysRestDaysFirst() {
         let days = week()
         let targets = CatchUp.targets(for: days[1], in: days)
-        #expect(targets.map(\.day.weekday) == [.saturday, .wednesday, .thursday, .friday], "Le repos imposé du dimanche n'est pas proposé")
+        #expect(targets.map(\.day.weekday) == [.saturday, .wednesday, .thursday, .friday], "Sunday's mandatory rest day is not offered")
         #expect(targets.map(\.replaces?.name) == [nil, "Legs", "Endurance", "Push"])
         #expect(targets.map(\.isRecommended) == [true, false, false, false])
     }
@@ -67,7 +67,7 @@ struct CatchUpTests {
         let days = week(overrides: [swapped])
         #expect(CatchUp.canCatchUp(days[1]) && days[1].movedFrom == monday)
         let lines = CatchUp.lines(source: days[1], target: days[5], programID: Fixture.programID, now: now)
-        #expect(lines.source.id == swapped.id && lines.source.movedFromDate == nil, "La ligne « Rattrapée » ne dit plus d'où elle venait")
+        #expect(lines.source.id == swapped.id && lines.source.movedFromDate == nil, "The « Rattrapée » row no longer says its origin")
         #expect(lines.target.movedFromDate == tuesday && lines.target.routineDayID == Fixture.push.id)
         let after = week(overrides: [lines.source, lines.target])
         #expect(after[1].state == .caughtUp && after[1].movedFrom == nil && after[1].routine?.name == "Push")
@@ -78,7 +78,7 @@ struct CatchUpTests {
         let days = week(overrides: [lines.source, lines.target])
         #expect(days[1].state == .caughtUp && days[1].routine?.name == "Pull")
         #expect(days[5].state == .planned && days[5].routine?.name == "Pull" && days[5].movedFrom == days[1].date)
-        #expect(!CatchUp.canCatchUp(days[1]), "Une séance ne se rattrape qu'une fois")
+        #expect(!CatchUp.canCatchUp(days[1]), "A session is caught up only once")
     }
 
     @Test func aSessionDoneOnTheSourceDayStillValidatesIt() {
@@ -98,7 +98,7 @@ struct CatchUpTests {
                                        overrides: overrides)
         #expect(sunday == .rest(next: NextSession(day: Fixture.push, weekday: .monday)))
         let today = TodayPlanner.plan(program: program, on: wednesdayNoon, calendar: calendar, overrides: overrides)
-        #expect(today == .strength(Fixture.legs), "Les autres jours de la semaine ne bougent pas")
+        #expect(today == .strength(Fixture.legs), "The other days of the week do not move")
     }
 
     @Test func catchingUpOnALoadedDayReplacesItsSession() {

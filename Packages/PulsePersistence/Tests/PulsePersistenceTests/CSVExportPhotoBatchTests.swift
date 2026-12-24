@@ -3,9 +3,9 @@ import PulseDomain
 @testable import PulsePersistence
 import Testing
 
-/// Les images de séance sont lues par lots, chacun dans son contexte (issue #57) : l'archive ne dépend pas de la taille des lots.
+/// Session images are read in batches, each in its own context (issue #57): the archive does not depend on the batch size.
 struct CSVExportPhotoBatchTests {
-    /// Sept photos vivantes sur deux séances, dont deux de même rang le même jour, et une photo supprimée.
+    /// Seven live photos across two sessions, two of them with the same rank on the same day, and one deleted photo.
     private func seededBox() async throws -> ModelContainerBox {
         let box = try ModelContainerBox()
         let repo = SwiftDataSessionPhotoRepository(modelContainer: box.container)
@@ -28,14 +28,14 @@ struct CSVExportPhotoBatchTests {
         return box
     }
 
-    /// Chaque fichier de l'archive (chemin relatif -> octets), README compris.
+    /// Every file of the archive (relative path -> bytes), README included.
     private func exportedFiles(_ box: ModelContainerBox, batchSize: Int) async throws -> [String: Data] {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         var exporter = SwiftDataExporter(container: box.container, appVersion: "1.0 (1)", contentVersion: "1.0.0",
                                          exerciseNames: { _ in nil }, directory: directory, timeZone: Fixed.calendar.timeZone)
         exporter.photoBatchSize = batchSize
-        // L'heure d'export est écrite dans le README : figée, deux exports à des secondes différentes restent identiques.
+        // The export time is written in the README: frozen, two exports at different seconds stay identical.
         exporter.now = { Fixed.t0 }
         _ = try await exporter.exportCSVArchive()
         let folder = try #require(exporter.lastCSVDirectory(in: directory))
@@ -54,9 +54,9 @@ struct CSVExportPhotoBatchTests {
         #expect(reference.keys.filter { $0.hasPrefix("photos/") }.count == 7)
         for size in [1, 2, 3, 8] {
             let files = try await exportedFiles(box, batchSize: size)
-            #expect(Set(files.keys) == Set(reference.keys), "lots de \(size)")
+            #expect(Set(files.keys) == Set(reference.keys), "batches of \(size)")
             for (path, data) in reference {
-                #expect(files[path] == data, "lots de \(size) : \(path)")
+                #expect(files[path] == data, "batches of \(size): \(path)")
             }
         }
     }

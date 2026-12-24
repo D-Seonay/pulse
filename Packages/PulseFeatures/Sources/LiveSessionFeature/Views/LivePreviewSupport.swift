@@ -8,20 +8,20 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Les doublures des aperçus : une vraie séance en mémoire (développé couché, dips et pec deck en super set, gainage) sur un
-/// historique de développé couché, pour que les valeurs proposées, « Dernière fois » et le repos soient ceux de l'app.
+/// The preview fakes: a real in-memory session (bench press, dips and pec deck in a superset, plank) on a bench press
+/// history, so that the proposed values, « Dernière fois » and the rest are those of the app.
 @MainActor
 enum LivePreviewSupport {
     enum Scenario {
-        /// Rien de validé.
+        /// Nothing validated.
         case fresh
-        /// Deux séries validées : le repos court.
+        /// Two sets validated: the rest is running.
         case resting
-        /// Le clavier sur la charge de la deuxième série.
+        /// The keypad on the load of the second set.
         case keypad
-        /// Deux séries validées, le minuteur de repos en plein écran.
+        /// Two sets validated, the rest timer full screen.
         case restFullScreen
-        /// Une séance d'hier saisie après coup, première série cochée : la date et la durée saisie, sans repos.
+        /// A session from yesterday entered after the fact, first set checked: the date and the entered duration, no rest.
         case past
     }
 
@@ -47,7 +47,7 @@ enum LivePreviewSupport {
         ]),
         policy: ProgressionPolicy(allowsIncrease: true))
 
-    /// Le modèle d'une séance démarrée. L'horloge est celle du mur : le repos de l'aperçu doit courir pour de bon.
+    /// The model of a started session. The clock is the wall clock: the preview's rest must really run.
     static func model(_ scenario: Scenario) async -> LiveSessionModel? {
         let environment = await environment()
         var started = launch
@@ -61,7 +61,7 @@ enum LivePreviewSupport {
         return model
     }
 
-    /// Un service sur des dépôts en mémoire, avec l'historique de développé couché.
+    /// A service on in-memory repositories, with the bench press history.
     static func environment() async -> LiveSessionEnvironment {
         let clock: @Sendable () -> Date = { Date() }
         let library = ContentLibrary.bundled
@@ -106,7 +106,7 @@ enum LivePreviewSupport {
         }
     }
 
-    /// Le développé couché de la semaine dernière : 60 × 12, 70 × 5, 70 × 5.
+    /// Last week's bench press: 60 × 12, 70 × 5, 70 × 5.
     private static func seedBenchHistory(into workouts: InMemoryWorkoutRepository) async {
         let day = Date(timeIntervalSinceNow: -7 * 86_400)
         let sets = [(60.0, 12), (70.0, 5), (70.0, 5)].enumerated().map { index, entry in
@@ -118,7 +118,7 @@ enum LivePreviewSupport {
     }
 }
 
-/// Prépare la séance de l'aperçu puis affiche l'écran dessus.
+/// Prepares the preview session then shows the screen on it.
 private struct LivePreviewHost: View {
     let scenario: LivePreviewSupport.Scenario
     @State private var model: LiveSessionModel?
@@ -136,38 +136,38 @@ private struct LivePreviewHost: View {
     }
 }
 
-#Preview("Séance neuve") {
+#Preview("New session") {
     LivePreviewHost(scenario: .fresh)
 }
 
-#Preview("Repos en cours") {
+#Preview("Rest in progress") {
     LivePreviewHost(scenario: .resting)
 }
 
-#Preview("Clavier sur la charge") {
+#Preview("Keyboard on the load") {
     LivePreviewHost(scenario: .keypad)
 }
 
-#Preview("Séance passée") {
+#Preview("Past session") {
     LivePreviewHost(scenario: .past)
 }
 
-#Preview("Repos en plein écran") {
+#Preview("Full-screen rest") {
     LivePreviewHost(scenario: .restFullScreen)
 }
 
 #if os(iOS)
-#Preview("Repos en plein écran, paysage", traits: .landscapeLeft) {
+#Preview("Full-screen rest, landscape", traits: .landscapeLeft) {
     LivePreviewHost(scenario: .restFullScreen)
 }
 #endif
 
-#Preview("Repos en plein écran, accessibilité XL") {
+#Preview("Full-screen rest, accessibility XL") {
     LivePreviewHost(scenario: .restFullScreen)
         .dynamicTypeSize(.accessibility3)
 }
 
-/// Prépare une séance neuve puis affiche une feuille ou un panneau de l'écran dessus.
+/// Prepares a fresh session then shows a sheet or a panel of the screen on it.
 private struct LiveSheetPreviewHost<Content: View>: View {
     @ViewBuilder let content: (LiveSessionModel) -> Content
     @State private var model: LiveSessionModel?
@@ -185,18 +185,18 @@ private struct LiveSheetPreviewHost<Content: View>: View {
     }
 }
 
-#Preview("Accessibilité XL") {
+#Preview("Accessibility XL") {
     LivePreviewHost(scenario: .keypad)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Repos en cours, accessibilité XL") {
+#Preview("Rest in progress, accessibility XL") {
     LivePreviewHost(scenario: .resting)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("RPE, accessibilité XL") {
-    // Comme dans l'écran : les pilules s'arrêtent à `accessibility1`.
+#Preview("RPE, accessibility XL") {
+    // As in the screen: the pills stop at `accessibility1`.
     VStack {
         Spacer()
         RPEPicker(title: RPEPicker.title(exercise: "Développé couché", setIndex: 1),
@@ -209,14 +209,14 @@ private struct LiveSheetPreviewHost<Content: View>: View {
     .preferredColorScheme(.dark)
 }
 
-#Preview("Disques, accessibilité XL") {
+#Preview("Plates, accessibility XL") {
     LiveSheetPreviewHost { model in
         PlateCalculatorSheet(model: model, exerciseID: model.session.exercises[0].id)
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Remplacer, accessibilité XL") {
+#Preview("Replace, accessibility XL") {
     LiveSheetPreviewHost { model in
         ReplaceExerciseSheet(model: model, exercise: model.session.exercises[0])
     }

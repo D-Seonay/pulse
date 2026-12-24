@@ -1,9 +1,9 @@
 import PulseDomain
 import SwiftUI
 
-/// Le bouton « Partager » d'un récap ou d'un détail : il ouvre la feuille de la carte. Le libellé est un `Label` : une icône
-/// seule dans une barre d'outils, l'icône et le texte ailleurs (avec `.labelStyle(.titleAndIcon)`). Rien tant que `content`
-/// est `nil` (le bilan n'est pas encore lu). `photos` : les photos de la séance, proposées en fond de carte.
+/// The « Partager » button of a recap or a detail screen: it opens the card sheet. The label is a `Label`: an icon alone in
+/// a toolbar, the icon and the text elsewhere (with `.labelStyle(.titleAndIcon)`). Nothing while `content` is `nil` (the
+/// recap is not read yet). `photos`: the photos of the session, offered as a card background.
 public struct ShareCardButton: View {
     private let content: ShareCardContent?
     private let photos: [ShareCardPhoto]
@@ -32,8 +32,8 @@ public struct ShareCardButton: View {
 }
 
 public extension View {
-    /// Ouvre la feuille de partage de `content` dès qu'il n'est plus `nil`, et le remet à `nil` à la fermeture : pour un partage
-    /// lancé d'un menu contextuel (un record de la liste).
+    /// Opens the share sheet for `content` as soon as it is no longer `nil`, and sets it back to `nil` on close: for a share
+    /// started from a context menu (a record in the list).
     func shareCardSheet(content: Binding<ShareCardContent?>) -> some View {
         sheet(isPresented: Binding(get: { content.wrappedValue != nil }, set: { if !$0 { content.wrappedValue = nil } })) {
             if let card = content.wrappedValue {
@@ -43,9 +43,9 @@ public extension View {
     }
 }
 
-/// La feuille de partage : l'aperçu de l'image telle qu'elle partira, le format (story ou publication), le fond (la trame, une
-/// photo de la séance, ou rien) et « Partager », qui ouvre la feuille du système avec l'image et le texte (Instagram, WhatsApp,
-/// Snapchat, Messages, Photos…). Sans fond, « Copier » met l'image dans le presse-papiers, à coller en sticker dans une story.
+/// The share sheet: the image preview as it will leave, the format (story or post), the background (halftone, a session
+/// photo, or none) and « Partager », which opens the system sheet with the image and text (Instagram, WhatsApp, Snapchat,
+/// Messages, Photos…). No background: « Copier » puts the image on the pasteboard, to paste as a sticker in a story.
 public struct ShareCardSheet: View {
     private let content: ShareCardContent
     private let photos: [ShareCardPhoto]
@@ -70,7 +70,7 @@ public struct ShareCardSheet: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                // Sans fond, l'image prend la hauteur de son contenu : le format n'a plus de sens.
+                // Without a background, the image takes the height of its content: the format no longer makes sense.
                 if !isSticker {
                     Picker(String(localized: "Format", bundle: .module), selection: $format) {
                         ForEach(ShareCardFormat.allCases) { format in
@@ -187,8 +187,8 @@ public struct ShareCardSheet: View {
         }
     }
 
-    /// Tire l'image du format et du fond la première fois qu'ils s'affichent, puis la garde. Une photo est lue et décodée hors de
-    /// l'acteur principal.
+    /// Renders the image of the format and background the first time they are shown, then keeps it. A photo is read and decoded
+    /// off the main actor.
     private func render(_ key: RenderKey) async {
         guard rendered[key] == nil else { return }
         failed = false
@@ -230,15 +230,15 @@ public struct ShareCardSheet: View {
     }
 }
 
-/// Le fond de la carte : la trame Pulse, une photo de la séance, ou rien (l'image sans fond, un sticker).
+/// The card background: the Pulse halftone, a photo of the session, or nothing (the image without a background, a sticker).
 enum ShareCardBackground: Hashable {
     case pattern
     case photo(UUID)
     case transparent
 }
 
-/// Une image tirée : son format et son fond. Sans fond, le format ne compte pas (l'image prend la hauteur de son contenu) :
-/// passer de Story à Publication ne la tire pas une seconde fois.
+/// A rendered image: its format and its background. Without a background, the format does not matter (the image takes the
+/// height of its content): going from Story to Publication does not render it a second time.
 struct RenderKey: Hashable {
     let format: ShareCardFormat
     let background: ShareCardBackground
@@ -249,8 +249,8 @@ struct RenderKey: Hashable {
     }
 }
 
-/// Le damier derrière l'aperçu de l'image sans fond : ce qui est transparent se voit. Deux gris moyens fixes, pour que l'encre
-/// blanche ressorte dans les deux apparences.
+/// The checkerboard behind the preview of the image without a background: what is transparent shows. Two fixed mid grays,
+/// so that the white ink stands out in both appearances.
 struct ShareCheckerboard: View {
     var side: CGFloat = 10
 
@@ -275,7 +275,7 @@ private struct RenderedCard {
     let image: ShareCardImage
 }
 
-/// La rangée des fonds : la trame, puis une vignette par photo. Le fond choisi est cerné d'encre.
+/// The row of backgrounds: the halftone, then one thumbnail per photo. The chosen background is outlined in ink.
 private struct ShareBackgroundPicker: View {
     let photos: [ShareCardPhoto]
     @Binding var selection: ShareCardBackground
@@ -335,7 +335,7 @@ private struct ShareBackgroundPicker: View {
     }
 }
 
-/// Les identifiants d'accessibilité du partage, pour les tests d'interface.
+/// The accessibility identifiers of the share, for UI tests.
 public enum ShareCardIdentifiers {
     public static let button = "share.card.button"
     public static let format = "share.card.format"
@@ -344,7 +344,7 @@ public enum ShareCardIdentifiers {
 }
 
 #if DEBUG
-#Preview("Feuille, séance") {
+#Preview("Sheet, session") {
     ShareCardSheet(content: .previewSession)
 }
 #endif

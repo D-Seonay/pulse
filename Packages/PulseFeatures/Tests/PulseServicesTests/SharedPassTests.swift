@@ -2,9 +2,9 @@ import Foundation
 import PulseServices
 import Testing
 
-/// Le passage d'arrière-plan partagé (#214).
+/// The shared background run (#214).
 struct SharedPassTests {
-    /// Compte les passages ; chacun peut être retenu jusqu'à `release`.
+    /// Counts the runs; each one can be held until `release`.
     private actor Passes {
         private(set) var started = 0
         private(set) var finished = 0
@@ -26,8 +26,8 @@ struct SharedPassTests {
         }
     }
 
-    /// Les trois rappels d'une livraison Apple Santé (VFC, FC de repos, sommeil) ne lancent qu'un passage, et chacun revient
-    /// une fois ce passage fini : son `completion` est tout de même appelé.
+    /// The three callbacks of an Apple Health delivery (HRV, resting heart rate, sleep) start only one run, and each returns
+    /// once that run is done: its `completion` is still called.
     @Test func threeCloseRequestsShareOnePass() async {
         let passes = Passes()
         let shared = SharedPass(delay: .milliseconds(50)) { await passes.run() }
@@ -39,8 +39,8 @@ struct SharedPassTests {
         #expect(finishedAtReturn == [1, 1, 1])
     }
 
-    /// Une demande arrivée pendant un passage en attend un autre : le passage en cours a pu lire avant sa nouveauté. Les
-    /// demandes arrivées entre-temps partagent ce second passage.
+    /// A request that arrives during a run waits for another: the current run may have read before its news. The
+    /// requests that arrived in the meantime share this second run.
     @Test func requestsDuringAPassShareTheNextOne() async {
         let passes = Passes()
         let shared = SharedPass(delay: .zero) { await passes.run() }
@@ -56,8 +56,8 @@ struct SharedPassTests {
         #expect(await passes.started == 2)
     }
 
-    /// Un passage mis en attente pendant qu'un autre tourne ne démarre pas si, à son tour, la condition n'est plus vraie
-    /// (l'app revenue au premier plan lit elle-même) ; ses appelants reviennent tout de même.
+    /// A run queued while another is running does not start if, in its turn, the condition no longer holds
+    /// (the app back in the foreground reads by itself); its callers still return.
     @Test func aWaitingPassIsSkippedWhenItsConditionNoLongerHolds() async {
         let passes = Passes()
         let allowed = Allowed()
@@ -72,7 +72,7 @@ struct SharedPassTests {
         await first.value
         await second.value
         #expect(await passes.started == 1)
-        // La condition redevenue vraie, le passage suivant tourne.
+        // With the condition true again, the next run goes.
         await allowed.set(true)
         await shared.run()
         #expect(await passes.started == 2)
@@ -83,7 +83,7 @@ struct SharedPassTests {
         func set(_ value: Bool) { self.value = value }
     }
 
-    /// Deux demandes éloignées font deux passages.
+    /// Two requests far apart make two runs.
     @Test func separateRequestsEachRun() async {
         let passes = Passes()
         let shared = SharedPass(delay: .zero) { await passes.run() }

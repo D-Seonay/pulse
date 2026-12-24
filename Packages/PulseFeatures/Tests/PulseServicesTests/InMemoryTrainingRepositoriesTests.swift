@@ -132,8 +132,8 @@ struct InMemoryTrainingRepositoriesTests {
         #expect(try await repository.lastSets(for: bench, startedBefore: older.startedAt).isEmpty)
     }
 
-    /// Une séance faite en décharge appliquée n'est pas « la dernière fois » ; refusée, elle a été faite aux charges
-    /// habituelles et compte.
+    /// A session done under an applied deload is not « la dernière fois »; if refused, it was done at the usual loads
+    /// and counts.
     @Test func lastSetsSkipASessionDoneUnderAnAppliedDeload() async throws {
         let repository = InMemoryWorkoutRepository()
         let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
@@ -150,6 +150,6 @@ struct InMemoryTrainingRepositoriesTests {
         #expect(try await repository.lastSets(for: bench).map(\.actualReps) == [6])
         try await repository.delete(id: before.id)
         try await repository.delete(id: refused.id)
-        #expect(try await repository.lastSets(for: bench).isEmpty, "Sans séance hors décharge, pas de référence")
+        #expect(try await repository.lastSets(for: bench).isEmpty, "Without a session outside a deload, no reference")
     }
 }

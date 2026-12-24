@@ -3,16 +3,16 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Ce qu'une tranche de barre de sommeil représente : une phase, ou l'ancien découpage des barres sans phases. Aucune couleur :
-/// chaque tranche a un motif à l'encre, celui de l'écran Nuit (`SleepStage.inkPattern`).
+/// What a sleep bar slice represents: a stage, or the old slicing of bars without stages. No color:
+/// each slice has an ink pattern, that of the Night screen (`SleepStage.inkPattern`).
 enum SleepLayerKind: Hashable {
     case stage(SleepStage)
-    /// Le profond d'une barre sans phases, plein comme le profond d'une barre à phases.
+    /// The deep of a bar without stages, filled like the deep of a bar with stages.
     case deepInk
-    /// Le reste d'une barre sans phases, à l'encre pâle comme le temps sans phase.
+    /// The rest of a bar without stages, in pale ink like time without a stage.
     case otherInk
 
-    /// L'ordre des tranches de bas en haut, et celui de la légende.
+    /// The order of the slices from bottom to top, and that of the legend.
     static let order: [SleepLayerKind] = [.stage(.deep), .stage(.core), .stage(.rem), .stage(.asleepUnspecified), .deepInk,
                                           .otherInk]
 
@@ -25,7 +25,7 @@ enum SleepLayerKind: Hashable {
     }
 }
 
-/// Une tranche d'une barre de sommeil : ce qu'elle représente et ses bornes en heures.
+/// A slice of a sleep bar: what it represents and its bounds in hours.
 struct SleepLayer: Identifiable, Equatable {
     let kind: SleepLayerKind
     let start: Double
@@ -35,12 +35,12 @@ struct SleepLayer: Identifiable, Equatable {
     var pattern: InkPattern { kind.pattern }
 }
 
-/// Le découpage des barres de sommeil de Stats et la légende qui va avec.
+/// The slicing of the Stats sleep bars and the legend that goes with it.
 enum SleepChartLayers {
-    /// Les tranches d'une barre, de bas en haut, en heures. Une barre à phases s'empile profond, léger, paradoxal, sans phase ;
-    /// une barre d'avant les phases garde l'ancien découpage à l'encre : le profond en bas, le reste au-dessus. Une tranche
-    /// n'existe que si elle dure au moins une minute une fois arrondie, le seuil des phrases dites de chaque barre : quelques
-    /// secondes sans phase ne se dessinent pas et n'entrent pas dans la légende.
+    /// The slices of a bar, from bottom to top, in hours. A bar with stages stacks deep, light, REM, no stage;
+    /// a bar from before the stages keeps the old ink slicing: deep at the bottom, the rest above. A slice
+    /// exists only if it lasts at least one minute once rounded, the threshold of the sentences spoken for each bar: a few
+    /// seconds without a stage are not drawn and do not enter the legend.
     static func layers(of point: SleepPoint) -> [SleepLayer] {
         let total = point.asleepMinutes / 60
         guard point.hasStages else {
@@ -60,23 +60,23 @@ enum SleepChartLayers {
         }
     }
 
-    /// Les tranches à poser dans le graphique : celles de `layers(of:)`, ou une tranche vide quand la barre n'en a aucune (une
-    /// nuit à 0 min). Elle ne se voit pas et n'entre pas dans la légende, mais garde à VoiceOver un élément pour ce point, que
-    /// le résumé peut citer (« nuit la plus courte 0 minute »).
+    /// The slices to put in the chart: those of `layers(of:)`, or an empty slice when the bar has none (a
+    /// night at 0 min). It is not visible and does not enter the legend, but keeps one element for this point in VoiceOver, which
+    /// the summary can cite (« nuit la plus courte 0 minute »).
     static func marks(of point: SleepPoint) -> [SleepLayer] {
         let layers = layers(of: point)
         return layers.isEmpty ? [SleepLayer(kind: .otherInk, start: 0, end: 0)] : layers
     }
 
-    /// Vrai si la tranche dure au moins une minute une fois arrondie.
+    /// True if the slice lasts at least one minute once rounded.
     private static func lastsAMinute(_ layer: SleepLayer) -> Bool {
         ((layer.end - layer.start) * 60).rounded() > 0
     }
 
-    /// La légende nomme exactement les tranches dessinées sur la période affichée : une entrée n'y figure que si au moins une
-    /// barre en dessine une tranche non vide, dans l'ordre d'empilement. Une barre à phases qui n'a pas de paradoxal n'ajoute
-    /// donc pas « Paradoxal ». Un motif n'y figure qu'une fois : le profond d'une barre sans phases, plein lui aussi, se range
-    /// sous « Profond », et son reste à l'encre pâle sous « Sans phase » quand cette entrée existe déjà.
+    /// The legend names exactly the slices drawn over the displayed period: an entry appears only if at least one
+    /// bar draws a non-empty slice of it, in stacking order. A bar with stages that has no REM therefore does not add
+    /// « Paradoxal ». A pattern appears only once: the deep of a bar without stages, filled too, goes
+    /// under « Profond », and its rest in pale ink under « Sans phase » when that entry already exists.
     static func legend(of points: [SleepPoint]) -> [(label: String, pattern: InkPattern)] {
         let drawn = Set(points.flatMap { layers(of: $0).map(\.kind) })
         var patterns: Set<InkPattern> = []

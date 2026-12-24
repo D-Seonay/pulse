@@ -4,9 +4,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La carte d'une séance de musculation : titre, badge « Ajustée » ou « Prévue », mini-carte musculaire et résumé,
-/// « Pourquoi ? » et « Rétablir la séance d'origine » côte à côte. « Démarrer » n'est pas dans la carte : l'accueil l'ancre en bas de
-/// l'écran, sous le pouce (`TodayView`).
+/// The card of a strength session: title, « Ajustée » or « Prévue » badge, mini muscle map and summary,
+/// « Pourquoi ? » and « Rétablir la séance d'origine » side by side. « Démarrer » is not in the card: the Today tab docks it at the
+/// bottom of the screen, under the thumb (`TodayView`).
 struct StrengthSessionCard: View {
     let card: StrengthCard
     let onWhy: () -> Void
@@ -28,7 +28,7 @@ struct StrengthSessionCard: View {
         }
     }
 
-    /// Côte à côte, empilés aux tailles d'accessibilité.
+    /// Side by side, stacked at accessibility sizes.
     private var secondaryButtons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 8))
@@ -48,14 +48,14 @@ struct StrengthSessionCard: View {
     }
 }
 
-/// « Séance du jour », le titre de la séance (précédé d'un coureur un jour de course) et, s'il y a lieu, le badge.
+/// « Séance du jour », the session title (preceded by a runner on a run day) and, if any, the badge.
 struct SessionCardHeader: View {
     let title: String
     var badge: StrengthCard.Badge?
     var runIcon = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Le titre et le badge côte à côte, empilés aux tailles d'accessibilité.
+    /// The title and the badge side by side, stacked at accessibility sizes.
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
@@ -86,7 +86,7 @@ struct SessionCardHeader: View {
     }
 }
 
-/// « Ajustée » et « Décharge » en couleur d'accent, « Prévue » en neutre ; le mot est toujours écrit.
+/// « Ajustée » and « Décharge » in the accent color, « Prévue » in neutral; the word is always written.
 private struct SessionBadge: View {
     let badge: StrengthCard.Badge
     @Environment(\.pulseTheme) private var theme
@@ -123,8 +123,8 @@ private struct SessionBadge: View {
     }
 }
 
-/// Mini-carte musculaire, séries, durée, RPE maximum et trois muscles principaux ; empilés aux tailles d'accessibilité.
-/// VoiceOver lit une seule phrase (`SessionSummary.spokenText`) : la carte et les listes visibles sont muettes.
+/// Mini muscle map, sets, duration, maximum RPE and three main muscles; stacked at accessibility sizes.
+/// VoiceOver reads a single sentence (`SessionSummary.spokenText`): the map and the visible lists are mute.
 private struct SessionOverview: View {
     let summary: SessionSummary
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -150,7 +150,7 @@ private struct SessionOverview: View {
         .accessibilityLabel(summary.spokenText)
     }
 
-    /// La carte musculaire dit chaque muscle et son intensité ; la phrase du conteneur la masque, elle reste juste si on la sort.
+    /// The muscle map says each muscle and its intensity; the container's sentence hides it, it stays correct if it is taken out.
     private var musclesLabel: String {
         MuscleMapSummary.text(levels: MuscleIntensity.byMuscle(weights: summary.muscleWeights))
     }
@@ -158,7 +158,7 @@ private struct SessionOverview: View {
 }
 
 #if DEBUG
-#Preview("Séance, accessibilité 3") {
+#Preview("Session, accessibility 3") {
     ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             StrengthSessionCard(card: StrengthCard(

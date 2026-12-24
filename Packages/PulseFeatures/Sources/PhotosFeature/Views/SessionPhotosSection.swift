@@ -1,10 +1,10 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// La section « Photos » d'une séance : l'en-tête et « 4 photos sur 6 », la grille de vignettes (3 colonnes, 2 aux tailles
-/// d'accessibilité) et la case « Ajouter », qui disparaît à 6. Without any photo it shrinks to one « Ajouter une photo »
-/// row. Un appui sur une vignette ouvre la visionneuse. À poser dans le
-/// récap, le détail d'une séance ou d'une course ; elle charge ses photos à l'apparition et poste les annonces VoiceOver.
+/// The « Photos » section of a session: the header and « 4 photos sur 6 », the thumbnail grid (3 columns, 2 at
+/// accessibility sizes) and the « Ajouter » cell, which disappears at 6. Without any photo it shrinks to one « Ajouter une photo »
+/// row. A tap on a thumbnail opens the viewer. To put in the
+/// recap, the detail of a session or of a run; it loads its photos on appearing and posts the VoiceOver announcements.
 public struct SessionPhotosSection: View {
     private let model: SessionPhotosModel
     @State private var viewed: ViewedPhoto?
@@ -101,7 +101,7 @@ public struct SessionPhotosSection: View {
         }
     }
 
-    /// La case « Ajouter » : un cadre en pointillés, un plus et le mot.
+    /// The « Ajouter » cell: a dashed frame, a plus and the word.
     private var addCell: some View {
         let shape = RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous)
         return Color.clear
@@ -117,7 +117,7 @@ public struct SessionPhotosSection: View {
             .contentShape(shape)
     }
 
-    /// La case d'une photo en cours de traitement : elle ne bloque rien, on peut continuer la séance.
+    /// The cell of a photo being processed: it blocks nothing, the session can continue.
     private var pendingCell: some View {
         PhotoSquare(data: nil)
             .overlay { ProgressView() }
@@ -126,22 +126,22 @@ public struct SessionPhotosSection: View {
     }
 }
 
-/// La photo ouverte dans la visionneuse.
+/// The photo opened in the viewer.
 struct ViewedPhoto: Identifiable {
     let id: UUID
 }
 
 #if DEBUG
-#Preview("Photos de séance") {
+#Preview("Session photos") {
     PhotosPreviewHost(count: 4) { SessionPhotosSection(model: $0).padding() }
 }
 
-#Preview("Photos, accessibilité 3") {
+#Preview("Photos, accessibility 3") {
     PhotosPreviewHost(count: 3) { SessionPhotosSection(model: $0).padding() }
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Aucune photo") {
+#Preview("No photo") {
     PhotosPreviewHost(count: 0) { SessionPhotosSection(model: $0).padding() }
 }
 

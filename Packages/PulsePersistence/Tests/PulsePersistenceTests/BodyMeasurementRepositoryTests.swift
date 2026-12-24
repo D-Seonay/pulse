@@ -19,7 +19,7 @@ import Testing
     #expect(all.map(\.id) == [earlier.id, outside.id] && all[0].weightKg == 77)
 }
 
-// MARK: - Mesures importées d'Apple Health : magasin local
+// MARK: - Measurements imported from Apple Health: local store
 
 private func counts(_ container: ModelContainer) throws -> (synced: Int, local: Int) {
     let context = ModelContext(container)
@@ -80,7 +80,7 @@ private func manualCopy(of measurement: BodyMeasurement) -> BodyMeasurement {
     #expect(stored.synced == 0 && stored.local == 1)
 }
 
-/// Avec la clé unique, réimporter une pesée supprimée réécrit la même ligne au lieu d'en créer une seconde.
+/// With the unique key, reimporting a deleted weigh-in rewrites the same row instead of creating a second one.
 @Test func reimportingADeletedWeighInReusesItsRow() async throws {
     let repo = SwiftDataBodyMeasurementRepository(modelContainer: try TestContainer.make())
     let weighIn = Sample.measurement()

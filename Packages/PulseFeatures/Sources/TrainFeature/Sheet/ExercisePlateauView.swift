@@ -2,12 +2,12 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le signal discret d'un plateau, sans carte autour : un titre, le calcul dit en clair pour chaque exercice concerné, puis les
-/// trois pistes une seule fois. La fiche de l'exercice et le récap de séance le posent chacun dans leur carte. `onVariant`, s'il
-/// est donné, ajoute « Voir une variante ».
+/// The discreet signal of a plateau, with no card around it: a title, the computation stated plainly for each exercise
+/// concerned, then the three leads once. The exercise detail screen and the session recap each put it in their own card.
+/// `onVariant`, if given, adds « Voir une variante ».
 public struct ExercisePlateauView: View {
-    /// Un exercice sur un plateau : son nom (aucun dans sa propre fiche), le calcul et, quand plusieurs exercices se partagent
-    /// les pistes, sa variante.
+    /// An exercise on a plateau: its name (none in its own detail screen), the computation and, when several exercises share
+    /// the leads, its variant.
     public struct Item {
         let name: String?
         let explanation: String
@@ -28,7 +28,7 @@ public struct ExercisePlateauView: View {
     private let variantName: String?
     private let onVariant: (() -> Void)?
 
-    /// `variantName` nourrit la piste de la variante ; avec plusieurs exercices, chaque `Item` porte la sienne.
+    /// `variantName` feeds the variant lead; with several exercises, each `Item` carries its own.
     public init(title: String, items: [Item], variantName: String?, onVariant: (() -> Void)? = nil) {
         self.title = title
         self.items = items
@@ -37,7 +37,7 @@ public struct ExercisePlateauView: View {
         self.onVariant = onVariant
     }
 
-    /// Le plateau d'un seul exercice, dans sa fiche.
+    /// The plateau of a single exercise, in its detail screen.
     public init(title: String, plateau: ExercisePlateau, variantName: String?, calendar: Calendar,
                 onVariant: (() -> Void)? = nil) {
         self.init(title: title, items: [Item(name: nil, plateau: plateau, calendar: calendar)], variantName: variantName,
@@ -91,7 +91,7 @@ public struct ExercisePlateauView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Le nom de l'exercice (s'il y en a un), le calcul, puis sa variante quand les pistes sont partagées.
+    /// The exercise name (if there is one), the computation, then its variant when the leads are shared.
     private func item(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if let name = item.name {

@@ -2,46 +2,45 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Un geste sur la séance en cours (spec M4 §14.3 à §14.5, §15.1). `ActiveSessionService.apply(_:)` l'applique, l'enregistre,
-/// puis règle le repos, sa notification et la Live Activity. Un identifiant inconnu (série déjà supprimée…) ne change aucune
-/// série ni aucun exercice.
+/// A gesture on the session in progress (spec M4 §14.3 to §14.5, §15.1). `ActiveSessionService.apply(_:)` applies it,
+/// saves it, then sets the rest, its notification and the Live Activity. An unknown identifier (a set already deleted…)
+/// changes no set and no exercise.
 public enum LiveSessionChange: Sendable, Equatable {
-    /// Valide la série : les valeurs non modifiées prennent la proposition. Pour un exercice sans historique, la première série
-    /// validée devient la proposition des séries suivantes non modifiées (spec M4 §14.5).
+    /// Validates the set: unedited values take the proposal. For an exercise without history, the first validated set becomes
+    /// the proposal of the following unedited sets (spec M4 §14.5).
     case validate(exercise: UUID, set: UUID)
     case unvalidate(exercise: UUID, set: UUID)
-    /// `nil` laisse une valeur telle quelle, `.some(nil)` l'efface. Changer la charge, les répétitions ou la durée marque la
-    /// série modifiée ; le RPE, qui n'est jamais proposé, non. La charge d'une série de travail devient aussi la proposition
-    /// des séries de travail suivantes qui portaient la même charge qu'elle, tant qu'elles ne sont ni validées ni modifiées ;
-    /// les répétitions et la durée ne se reportent jamais.
+    /// `nil` leaves a value as it is, `.some(nil)` clears it. Changing the load, reps or duration marks the set as edited; the
+    /// RPE, which is never proposed, does not. The load of a working set also becomes the proposal of the following working
+    /// sets that had the same load, as long as they are neither validated nor edited; reps and duration are never carried over.
     case edit(exercise: UUID, set: UUID, weightKg: Double?? = nil, reps: Int?? = nil, durationSeconds: Int?? = nil,
               rpe: Double?? = nil)
-    /// La distance d'une série de cardio, en mètres ; `nil` l'efface, une distance négative est ignorée. Jamais proposée, elle
-    /// ne marque pas la série modifiée.
+    /// The distance of a cardio set, in meters; `nil` clears it, a negative distance is ignored. Never proposed, it does not
+    /// mark the set as edited.
     case setDistance(exercise: UUID, set: UUID, meters: Double?)
     case setType(exercise: UUID, set: UUID, SetType)
-    /// Ajoute une série qui reprend les valeurs de la dernière, sans objectif du jour.
+    /// Adds a set that takes the values of the last one, with no goal of the day.
     case addSet(exercise: UUID)
     case deleteSet(exercise: UUID, set: UUID)
     case addExercises([LiveExercise])
     case removeExercise(UUID)
-    /// Déplace l'exercice de `by` places, dans les limites de la séance.
+    /// Moves the exercise by `by` places, within the limits of the session.
     case moveExercise(UUID, by: Int)
-    /// Une note vide efface la note.
+    /// An empty note clears the note.
     case setNote(exercise: UUID, String?)
-    /// Un incrément nul ou négatif est ignoré.
+    /// A zero or negative increment is ignored.
     case setIncrement(exercise: UUID, Double)
-    /// Le nombre de séries d'échauffement de l'exercice ; `nil` revient à l'automatique (spec M4 §19.1).
+    /// The exercise's warm-up set count; `nil` goes back to automatic (spec M4 §19.1).
     case setWarmupCount(exercise: UUID, Int?)
-    /// La charge de toutes les séries de travail pas encore validées de l'exercice, marquées modifiées (le ±2,5 kg du
-    /// calculateur de disques, spec M4 §19.2). Une charge négative est ignorée.
+    /// The load of all the exercise's working sets not yet validated, marked as edited (the ±2.5 kg of the plate calculator,
+    /// spec M4 §19.2). A negative load is ignored.
     case setRemainingLoad(exercise: UUID, weightKg: Double)
-    /// Remet les charges d'avant la baisse du jour (`LiveExercise.loadDrop`) sur les séries de travail ni validées ni
-    /// modifiées, recalcule l'échauffement, et retire la ligne de la baisse.
+    /// Puts back the loads from before the day's drop (`LiveExercise.loadDrop`) on the working sets neither validated nor
+    /// edited, recomputes the warm-up, and removes the drop line.
     case restoreLoads(exercise: UUID)
-    /// Remplace l'exercice (spec M4 §19.3) : ses séries validées restent, les autres disparaissent, et `replacement` se place
-    /// juste après lui. Un exercice sans série validée laisse toute sa place au remplaçant. Sans effet si le remplaçant est
-    /// déjà dans la séance ou si l'exercice n'a plus de série de travail à faire.
+    /// Replaces the exercise (spec M4 §19.3): its validated sets stay, the others disappear, and `replacement` goes right
+    /// after it. An exercise with no validated set leaves its whole place to the replacement. No effect if the replacement is
+    /// already in the session or if the exercise has no working set left to do.
     case replaceExercise(UUID, with: LiveExercise)
     case restMinus30
     case restPlus30
@@ -49,7 +48,7 @@ public enum LiveSessionChange: Sendable, Equatable {
 }
 
 extension LiveSession {
-    /// Applique les changements de séries et d'exercices. Le repos est réglé à part (`ActiveSessionService+Rest`).
+    /// Applies the set and exercise changes. The rest is set separately (`ActiveSessionService+Rest`).
     mutating func applyStructure(_ change: LiveSessionChange, now: Date) {
         switch change {
         case .validate, .unvalidate, .edit, .setDistance, .setType, .addSet, .deleteSet:
@@ -106,7 +105,7 @@ extension LiveSession {
         }
     }
 
-    /// La note, l'incrément, l'échauffement ou la charge restante d'un exercice.
+    /// The note, increment, warm-up or remaining load of an exercise.
     private mutating func applyExerciseSetting(_ change: LiveSessionChange) {
         switch change {
         case let .setNote(exercise, note):
@@ -127,7 +126,7 @@ extension LiveSession {
         }
     }
 
-    /// La série, si l'exercice et la série existent encore.
+    /// The set, if the exercise and the set still exist.
     func set(_ set: UUID, of exercise: UUID) -> LiveSet? {
         exercises.first { $0.id == exercise }?.sets.first { $0.id == set }
     }
@@ -144,7 +143,7 @@ extension LiveSession {
             set.durationSeconds = set.proposed.durationSeconds
         }
         set.completedAt = now
-        // Sans historique, la première série de travail validée sert de référence aux suivantes (spec M4 §14.5).
+        // Without history, the first validated working set is the reference for the following ones (spec M4 §14.5).
         let seeds = exercise.lastTimeText == nil && set.setType != .warmup
             && !exercise.sets.contains { $0.completedAt != nil && $0.setType != .warmup }
         exercise.sets[setIndex] = set
@@ -155,8 +154,8 @@ extension LiveSession {
         exercises[exerciseIndex] = exercise
     }
 
-    /// Une nouvelle série aux valeurs de `last`, proposées et non modifiées. Elle n'a pas d'objectif : il se fige au lancement
-    /// (Overload, `SPEC.md` §7.10), et une série en bonus ne fait pas manquer l'exercice.
+    /// A new set with the values of `last`, proposed and unedited. It has no goal: it is frozen at launch (Overload,
+    /// `SPEC.md` §7.10), and a bonus set does not make the exercise miss.
     private static func copy(of last: LiveSet?) -> LiveSet {
         guard let last else { return LiveSet(proposed: ProposedSet(), previous: nil) }
         let proposal = ProposedSet(weightKg: last.weightKg, reps: last.reps, durationSeconds: last.durationSeconds)
@@ -165,16 +164,16 @@ extension LiveSession {
         return set
     }
 
-    /// Un remplacement ne s'applique qu'une fois (issue #204) : un remplaçant déjà dans la séance est ignoré (double appui), de
-    /// même qu'un remplaçant arrivé quand l'exercice n'a plus de série de travail à faire (un autre l'a déjà remplacé).
-    /// Le remplaçant reçoit les tours de super set déjà faits par l'exercice (`LiveExercise.roundOffset`).
+    /// A replacement applies only once (issue #204): a replacement already in the session is ignored (double tap), as is one
+    /// that arrives when the exercise has no working set left to do (another already replaced it).
+    /// The replacement receives the superset rounds the exercise already did (`LiveExercise.roundOffset`).
     private mutating func replace(_ exercise: UUID, with replacement: LiveExercise) {
         guard !exercises.contains(where: { $0.id == replacement.id }),
               let index = exercises.firstIndex(where: { $0.id == exercise }),
               exercises[index].sets.contains(where: { $0.setType != .warmup && $0.completedAt == nil }) else { return }
         exercises[index].sets.removeAll { $0.completedAt == nil }
-        // Dans un super set, le remplaçant reprend le rang de l'exercice : ses tours déjà faits comptent, et la série suivante,
-        // le repos et la Live Activity suivent le tour en cours.
+        // In a superset, the replacement takes the exercise's rank: its rounds already done count, and the next set, the rest and
+        // the Live Activity follow the current round.
         var replacement = replacement
         let doneRounds = (exercises[index].roundOffset ?? 0) + exercises[index].sets.count(where: { $0.setType != .warmup })
         replacement.roundOffset = doneRounds > 0 ? doneRounds : nil
@@ -206,15 +205,15 @@ extension LiveSession {
 }
 
 private extension LiveExercise {
-    /// Les séries de travail après `index` dont Pulse peut encore changer la proposition : ni validées, ni modifiées à la main.
+    /// The working sets after `index` whose proposal Pulse can still change: neither validated nor edited by hand.
     func proposableSets(after index: Int) -> [Int] {
         sets.indices.dropFirst(index + 1).filter {
             !sets[$0].isEdited && sets[$0].completedAt == nil && sets[$0].setType != .warmup
         }
     }
 
-    /// Remplace la proposition d'une série non modifiée : ses valeurs la suivent, elle reste non modifiée. Son objectif, figé
-    /// au lancement, ne change pas.
+    /// Replaces the proposal of an unedited set: its values follow it, it stays unedited. Its goal, frozen at launch, does not
+    /// change.
     mutating func propose(_ proposal: ProposedSet, at index: Int) {
         let set = sets[index]
         sets[index] = LiveSet(id: set.id, setType: set.setType, previous: set.previous, previousSpoken: set.previousSpoken,
@@ -222,10 +221,9 @@ private extension LiveExercise {
                               durationSeconds: proposal.durationSeconds, rpe: set.rpe, goal: set.goal)
     }
 
-    /// Reporte la charge saisie sur la série de travail `setID` (« la machine est légère aujourd'hui, +5 kg ») : les séries de
-    /// travail suivantes qui portaient `previous`, sa charge d'avant, la prennent pour proposition. Une série validée, modifiée
-    /// à la main ou d'échauffement n'est jamais touchée, ni une série qui portait une autre charge (une montée en charge garde
-    /// ses paliers). Les répétitions et la durée restent celles de chaque série.
+    /// Carries the load typed on working set `setID` (« la machine est légère aujourd'hui, +5 kg »): the following working sets that
+    /// had `previous`, its load before, take it as their proposal. A validated, hand-edited or warm-up set is never touched,
+    /// nor is a set that had another load (a ramp keeps its tiers). Reps and duration stay those of each set.
     mutating func carryLoad(_ weightKg: Double?, from setID: UUID, replacing previous: Double?) {
         guard weightKg != previous, let index = sets.firstIndex(where: { $0.id == setID }),
               sets[index].setType != .warmup else { return }
@@ -236,10 +234,9 @@ private extension LiveExercise {
         }
     }
 
-    /// Change le nombre de séries d'échauffement et les recalcule, tant qu'aucune n'est validée et que la première série de
-    /// travail ne l'est pas non plus. Sans plan d'échauffement (exercice que Pulse n'échauffe pas aujourd'hui), le réglage
-    /// vaudra pour les prochaines séances.
-    /// Pose la charge sur les séries de travail restantes, puis recalcule l'échauffement s'il suit encore la première.
+    /// Changes the warm-up set count and recomputes them, as long as none is validated and the first working set is not
+    /// either. Without a warm-up plan (an exercise Pulse does not warm up today), the setting will apply to the next sessions.
+    /// Puts the load on the remaining working sets, then recomputes the warm-up if it still follows the first one.
     mutating func setRemainingLoad(_ weightKg: Double) {
         let remaining = sets.indices.filter { sets[$0].setType != .warmup && sets[$0].completedAt == nil }
         guard let first = remaining.first else { return }
@@ -250,8 +247,8 @@ private extension LiveExercise {
         refreshWarmups(afterEditing: sets[first].id)
     }
 
-    /// Chaque série de travail planifiée reprend sa charge d'avant la baisse, retrouvée par son identité, tant qu'elle n'est
-    /// ni validée ni modifiée ; une série ajoutée en séance garde la sienne. L'échauffement suit la nouvelle charge.
+    /// Each planned working set takes its load from before the drop, found by its identity, as long as it is neither
+    /// validated nor edited; a set added during the session keeps its own. The warm-up follows the new load.
     mutating func restoreLoads() {
         guard let drop = loadDrop else { return }
         let working = sets.indices.filter { sets[$0].setType != .warmup }
@@ -263,9 +260,9 @@ private extension LiveExercise {
         restoreWarmups(loweredFirstKg: loweredFirstKg)
     }
 
-    /// Après « Remettre », l'échauffement est refait pour la charge remise, comme au lancement : une charge plus haute peut en
-    /// demander une série de plus. Seulement si les séries d'échauffement sont celles que la charge baissée proposait (ni
-    /// validées, ni modifiées, ni supprimées) ; sinon, recalcul habituel sans en ajouter.
+    /// After « Remettre », the warm-up is redone for the restored load, like at launch: a higher load may need one more set.
+    /// Only if the warm-up sets are those the lowered load proposed (neither validated, edited nor deleted); otherwise the
+    /// usual recompute, without adding any.
     private mutating func restoreWarmups(loweredFirstKg: Double?) {
         guard let first = sets.firstIndex(where: { $0.setType != .warmup }) else { return }
         let warmups = sets[..<first]
@@ -291,9 +288,9 @@ private extension LiveExercise {
                                                                            incrementKg: incrementKg))
     }
 
-    /// Recalcule l'échauffement quand la charge de la première série de travail change (spec M4 §8.3), tant que cette série
-    /// n'est pas validée et que les séries d'échauffement n'ont été ni validées ni modifiées. Le nombre de séries ne grandit
-    /// jamais : une série d'échauffement supprimée à la main ne revient pas.
+    /// Recomputes the warm-up when the load of the first working set changes (spec M4 §8.3), as long as that set is not
+    /// validated and the warm-up sets were neither validated nor edited. The set count never grows: a warm-up set deleted by
+    /// hand does not come back.
     mutating func refreshWarmups(afterEditing setID: UUID) {
         guard let plan = warmupPlan,
               let first = sets.firstIndex(where: { $0.setType != .warmup }), sets[first].id == setID,

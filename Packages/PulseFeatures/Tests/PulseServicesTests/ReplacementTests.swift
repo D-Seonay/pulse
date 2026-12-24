@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 @testable import PulseServices
 import Testing
 
-/// Remplacer un exercice en séance (spec M4 §8.3, §19.3).
+/// Replace an exercise in a session (spec M4 §8.3, §19.3).
 struct ReplacementTests {
     private typealias Fix = LiveFixtures
     private let dumbbellBench = ExerciseReference.content(id: "bench-press-dumbbell")
@@ -18,7 +18,7 @@ struct ReplacementTests {
         return profile
     }
 
-    /// Le développé couché : 60 kg × 11, 10, 9, la première série validée.
+    /// The bench press: 60 kg × 11, 10, 9, the first set validated.
     private func benchSession() -> LiveSession {
         var session = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench, rpe: 7.5, rest: 150)]), nil),
                                   history: [Fix.bench: flatBench])
@@ -47,7 +47,7 @@ struct ReplacementTests {
         let replacement = try #require(ReplacementPlanner.replacement(
             of: session.exercises[0], with: dumbbellBench, reason: .machineBusy, directory: Fix.directory, history: [],
             settings: nil, profile: Fix.profile(), policy: session.policy))
-        // Deux séries restaient, de 10 et 9 répétitions : même nombre, même repos, même plafond de RPE.
+        // Two sets remained, of 10 and 9 reps: same count, same rest, same RPE cap.
         let working = replacement.sets.filter { $0.setType == .working }
         #expect(working.count == 2)
         let load = try #require(working.first?.proposed.weightKg)
@@ -59,7 +59,7 @@ struct ReplacementTests {
         #expect(replacement.dayNote == "Remplace Développé couché à la barre · charge estimée, à ajuster")
     }
 
-    /// La charge équivalente s'arrondit sur la barre retenue pour l'exercice remplaçant, pas sur la barre devinée (issue #153).
+    /// The equivalent load rounds on the bar chosen for the replacement exercise, not on the guessed bar (issue #153).
     @Test func theEquivalentLoadRoundsOnTheChosenBarOfTheReplacement() throws {
         let press = ExerciseReference.content(id: "overhead-press-barbell")
         let session = benchSession()
@@ -70,11 +70,11 @@ struct ReplacementTests {
             of: session.exercises[0], with: press, reason: .other, directory: Fix.directory, history: [],
             settings: chosen, profile: profile, policy: session.policy))
         let load = try #require(replacement.sets.first { $0.setType == .working }?.proposed.weightKg)
-        // Barre de 16 kg et disques de 1,25 kg : 16 + 2,5 × n, ce que la barre olympique de 20 kg ne donne jamais.
+        // 16 kg bar and 1.25 kg plates: 16 + 2.5 × n, which the 20 kg Olympic bar never gives.
         #expect((load - 16).truncatingRemainder(dividingBy: 2.5) == 0)
     }
 
-    /// Un remplaçant dont le RPE est coupé ne reprend pas le plafond de RPE de l'exercice remplacé.
+    /// A replacement whose RPE is turned off does not take the RPE cap of the replaced exercise.
     @Test func aReplacementWithoutRPEHasNoRPECap() throws {
         let day = Fix.day([Fix.exercise(Fix.bench, rpe: 8, rest: 120)])
         let session = Fix.session(Fix.launch(day, .moderateFatigue), history: [Fix.bench: flatBench])
@@ -118,7 +118,7 @@ struct ReplacementTests {
         #expect(session.exercises[0].sets.count == 1 && session.exercises[0].sets[0].completedAt != nil)
     }
 
-    /// Issue #204 : un double appui applique deux fois le même remplacement. Le remplaçant déjà dans la séance est ignoré.
+    /// Issue #204: a double tap applies the same replacement twice. The replacement already in the session is ignored.
     @Test func replacingTwiceWithTheSameReplacementInsertsItOnce() throws {
         var session = benchSession()
         let bench = session.exercises[0].id
@@ -132,8 +132,8 @@ struct ReplacementTests {
         #expect(session.exercises.map(\.exercise) == [Fix.bench, dumbbellBench])
     }
 
-    /// Deux remplaçants planifiés avant le premier remplacement (deux choix dans la bibliothèque) : le second n'a plus rien à
-    /// remplacer, l'exercice d'origine ne garde que ses séries validées.
+    /// Two replacements planned before the first replacement (two choices in the library): the second has nothing left to
+    /// replace, the original exercise keeps only its validated sets.
     @Test func aSecondReplacementOfAnExerciseWithNothingLeftIsIgnored() throws {
         var session = benchSession()
         let bench = session.exercises[0]
@@ -197,7 +197,7 @@ struct ReplacementTests {
     }
 }
 
-/// Un exercice tenu se compte en secondes : le remplaçant garde l'unité, ou repart de la fourchette d'un exercice ajouté.
+/// A held exercise is counted in seconds: the replacement keeps the unit, or starts from the range of an added exercise.
 extension ReplacementTests {
     private var skiErg: ExerciseReference { .content(id: "ski-erg") }
     private var rowing: ExerciseReference { .content(id: "rowing-machine") }
@@ -218,7 +218,7 @@ extension ReplacementTests {
     }
 
     @Test func aTimedReplacementKeepsTheSeconds() throws {
-        // 4 × 60 s de SkiErg font 4 × 60 s de rameur, pas 4 × 8 s.
+        // 4 × 60 s of SkiErg make 4 × 60 s of rowing, not 4 × 8 s.
         let sets = try workingSets(replacing: skiErg, reps: 60...60, with: rowing)
         #expect(sets.map(\.proposed.durationSeconds) == [60, 60, 60, 60])
         #expect(sets.allSatisfy { $0.proposed.reps == nil && $0.proposed.weightKg == nil })
@@ -227,13 +227,13 @@ extension ReplacementTests {
     }
 
     @Test func repsReplacedByATimedExerciseStartFromTheAddedSeconds() throws {
-        // 4 × 15–20 wall balls ne font pas 4 × 15–20 s de traîneau : 30 à 60 s, comme un exercice ajouté.
+        // 4 × 15–20 wall balls do not make 4 × 15–20 s of sled: 30 to 60 s, like an added exercise.
         let sets = try workingSets(replacing: wallBall, reps: 15...20, with: sledPush)
         #expect(sets.map(\.proposed.durationSeconds) == [30, 30, 30, 30])
         #expect(sets.allSatisfy { $0.proposed.reps == nil && $0.proposed.weightKg == nil })
         let wallBalls = liveSession(wallBall, reps: 15...20)
         #expect(ReplacementPlanner.targetRange(of: wallBalls.exercises[0].sets, from: wallBalls.exercises[0], to: true) == 30...60)
-        // Le SkiErg est une machine de cardio : il prend sa cible par défaut, une série de 10 min.
+        // The SkiErg is a cardio machine: it takes its default target, one 10 min set.
         #expect(try workingSets(replacing: wallBall, reps: 15...20, with: skiErg).map(\.proposed.durationSeconds) == [600])
     }
 

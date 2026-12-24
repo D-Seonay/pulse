@@ -1,8 +1,8 @@
 #if DEBUG
 import SwiftUI
 
-/// Prépare l'onglet en mémoire (programme `templateID`, lundi 2 novembre 2026) puis affiche l'éditeur de programme dans une pile
-/// où toucher une routine ouvre son éditeur.
+/// Prepares the tab in memory (program `templateID`, Monday 2 November 2026) then shows the program editor in a stack
+/// where tapping a routine opens its editor.
 struct ProgramEditorPreviewHost: View {
     var templateID: String? = "ppl-3"
     @State private var train: TrainModel?
@@ -31,10 +31,10 @@ struct ProgramEditorPreviewHost: View {
     }
 }
 
-/// Affiche l'éditeur de la première routine du programme en mémoire.
+/// Shows the editor of the first routine of the in-memory program.
 struct RoutineEditorPreviewHost: View {
     var templateID: String? = "ppl-3"
-    /// Vrai pour montrer le premier exercice déplié, avec ses réglages.
+    /// True to show the first exercise expanded, with its settings.
     var expandsFirstExercise = false
     @State private var editor: RoutineEditorModel?
 
@@ -58,7 +58,7 @@ struct RoutineEditorPreviewHost: View {
     }
 }
 
-/// Affiche l'éditeur de la première course du programme « Renforcement coureur » en mémoire.
+/// Shows the editor of the first run of the « Renforcement coureur » program in memory.
 struct RunDayEditorPreviewHost: View {
     @State private var editor: RunDayEditorModel?
 
@@ -81,28 +81,28 @@ struct RunDayEditorPreviewHost: View {
     }
 }
 
-#Preview("Programme : PPL en 3 jours") {
+#Preview("Program: PPL in 3 days") {
     ProgramEditorPreviewHost()
 }
 
-#Preview("Programme : course et musculation") {
+#Preview("Program: running and strength") {
     ProgramEditorPreviewHost(templateID: "runner-strength")
 }
 
-#Preview("Programme : aucun") {
+#Preview("Program: none") {
     ProgramEditorPreviewHost(templateID: nil)
 }
 
-#Preview("Routine : Push") {
+#Preview("Routine: Push") {
     RoutineEditorPreviewHost()
 }
 
-#Preview("Routine : Push, exercice déplié, accessibilité XL") {
+#Preview("Routine: Push, exercise expanded, accessibility XL") {
     RoutineEditorPreviewHost(expandsFirstExercise: true)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Programme : PPL en 3 jours, accessibilité XL") {
+#Preview("Program: PPL in 3 days, accessibility XL") {
     ProgramEditorPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

@@ -5,10 +5,10 @@ import SwiftUI
 import WidgetFeature
 import WidgetKit
 
-/// Le widget « Séance du jour » : moyen sur l'accueil, rectangulaire et en ligne sur l'écran verrouillé.
-/// Sur le moyen, « Démarrer » est un vrai bouton : il lance l'intention du contrôle du Centre de contrôle
-/// (`LaunchTodaySessionIntent`), qui ouvre Pulse sur `start-session` et lance la séance (ou rouvre celle en cours). Le reste du
-/// widget ouvre l'accueil.
+/// The « Séance du jour » widget: medium on the Home Screen, rectangular and inline on the Lock Screen.
+/// On the medium one, « Démarrer » is a real button: it runs the Control Center control intent
+/// (`LaunchTodaySessionIntent`), which opens Pulse on `start-session` and starts the session (or reopens the one in progress). The rest
+/// of the widget opens the Today tab.
 struct TodaySessionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: TodaySessionWidgetContent.kind, provider: TodaySessionTimelineProvider()) { entry in
@@ -51,7 +51,7 @@ private struct TodaySessionWidgetEntryView: View {
         }
     }
 
-    /// Une flèche de rechargement tant que la séance n'est pas chargée, puis le lit ou l'haltère.
+    /// A reload arrow while the session is not loaded, then the bed or the dumbbell.
     private var inlineIcon: String {
         guard entry.content.isReady else { return "arrow.clockwise" }
         return entry.content.isRest ? "bed.double.fill" : "dumbbell.fill"
@@ -70,21 +70,21 @@ private struct TodaySessionWidgetEntryView: View {
     }
 }
 
-#Preview("Moyen Séance", as: .systemMedium) {
+#Preview("Medium Session", as: .systemMedium) {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))
-    // Sans séance prête : une ligne « Ouvrir Pulse » à la place du bouton.
+    // With no session ready: an « Ouvrir Pulse » line in place of the button.
     TodaySessionEntry(date: .now, content: .make(snapshot: nil, at: .now, calendar: .current))
 }
 
-#Preview("Rectangulaire Séance", as: .accessoryRectangular) {
+#Preview("Rectangular Session", as: .accessoryRectangular) {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("En ligne Séance", as: .accessoryInline) {
+#Preview("Inline Session", as: .accessoryInline) {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))

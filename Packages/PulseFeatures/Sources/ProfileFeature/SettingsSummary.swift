@@ -3,7 +3,7 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// La ligne sous une entrée du sommaire : le réglage en cours, affiché (« Barre 20 kg · 7 disques ») et dit par VoiceOver
+/// The line under an index entry: the current setting, displayed (« Barre 20 kg · 7 disques ») and spoken by VoiceOver
 /// (« Barre 20 kilos, 7 disques »).
 struct SettingsSummaryLine: Equatable, Sendable {
     let text: String
@@ -14,23 +14,23 @@ struct SettingsSummaryLine: Equatable, Sendable {
         self.spoken = spoken
     }
 
-    /// Le même texte affiché et dit.
+    /// The same text displayed and spoken.
     init(_ text: String) {
         self.init(text: text, spoken: text)
     }
 
-    /// Des morceaux affichés séparés par un point médian, dits séparés par une virgule.
+    /// Pieces displayed separated by a middle dot, spoken separated by a comma.
     init(parts: [SettingsSummaryLine]) {
         self.init(text: parts.map(\.text).joined(separator: " · "), spoken: parts.map(\.spoken).joined(separator: ", "))
     }
 }
 
-/// Les résumés du sommaire des Paramètres. Des fonctions pures : elles suivent la langue (`PulseLocale`) et les unités
-/// (`PulseUnits`) de l'app.
+/// The summaries of the Settings index. Pure functions: they follow the app's language (`PulseLocale`) and units
+/// (`PulseUnits`).
 enum SettingsSummary {
-    // MARK: Mon profil
+    // MARK: My profile
 
-    /// « Mathéo · 28 ans · 1,80 m », selon ce qui est renseigné ; « À renseigner » sans rien.
+    /// « Mathéo · 28 ans · 1,80 m », depending on what is filled in; « À renseigner » with nothing.
     static func profile(_ profile: UserProfile, units: PulseUnits = .current, calendar: Calendar, today: Date) -> SettingsSummaryLine {
         var parts: [SettingsSummaryLine] = []
         if let name = profile.firstName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
@@ -46,7 +46,7 @@ enum SettingsSummary {
         return SettingsSummaryLine(parts: parts)
     }
 
-    /// « 1,80 m », dit « 180 centimètres » ; en pieds et pouces, « 5 pi 11 po », dit « 5 pieds, 11 pouces ».
+    /// « 1,80 m », spoken « 180 centimètres »; in feet and inches, « 5 pi 11 po », spoken « 5 pieds, 11 pouces ».
     static func height(_ centimeters: Double, units: PulseUnits) -> SettingsSummaryLine {
         switch units.heightUnit {
         case .feetAndInches:
@@ -67,10 +67,10 @@ enum SettingsSummary {
         }
     }
 
-    // MARK: Apple Santé
+    // MARK: Apple Health
 
-    /// « Non connecté » tant que l'accès n'a jamais été demandé ; « Jamais de donnée reçue » ; sinon « Dernière donnée reçue il y
-    /// a 2 h ».
+    /// « Non connecté » as long as access has never been requested; « Jamais de donnée reçue »; otherwise « Dernière donnée reçue il
+    /// y a 2 h ».
     static func health(accessRequested: Bool, lastRead: Date?, now: Date) -> SettingsSummaryLine {
         guard accessRequested else { return SettingsSummaryLine(String(localized: "Non connecté", bundle: .module)) }
         guard let lastRead else { return SettingsSummaryLine(String(localized: "Jamais de donnée reçue", bundle: .module)) }
@@ -79,7 +79,7 @@ enum SettingsSummary {
                                    spoken: String(localized: "Dernière donnée reçue \(ago.spoken)", bundle: .module))
     }
 
-    /// « à l'instant » sous une minute, puis « il y a 12 min », « il y a 2 h » jusqu'à deux jours, « il y a 3 j » au-delà.
+    /// « à l'instant » under a minute, then « il y a 12 min », « il y a 2 h » up to two days, « il y a 3 j » beyond.
     static func ago(from date: Date, to now: Date) -> SettingsSummaryLine {
         let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
         guard minutes >= 1 else { return SettingsSummaryLine(String(localized: "à l'instant", bundle: .module)) }
@@ -103,9 +103,9 @@ enum SettingsSummary {
                                    spoken: String(localized: "il y a \(spoken)", bundle: .module))
     }
 
-    // MARK: Entraînement
+    // MARK: Training
 
-    /// « Séances ajustées · 3 règles actives », « Séances ajustées · aucune règle active », ou « Ajustement désactivé ».
+    /// « Séances ajustées · 3 règles actives », « Séances ajustées · aucune règle active », or « Ajustement désactivé ».
     static func adaptation(_ profile: UserProfile) -> SettingsSummaryLine {
         guard profile.adaptationEnabled else { return SettingsSummaryLine(String(localized: "Ajustement désactivé", bundle: .module)) }
         let active = AntiInterferenceRule.allCases.count { !profile.antiInterferenceRulesDisabled.contains($0) }
@@ -130,7 +130,7 @@ enum SettingsSummary {
         return SettingsSummaryLine(parts: [rest, warmup])
     }
 
-    /// « Barre 20 kg · 7 disques » (la barre olympique), « Barre 45 lb · aucun disque ».
+    /// « Barre 20 kg · 7 disques » (the Olympic bar), « Barre 45 lb · aucun disque ».
     static func equipment(_ profile: UserProfile, units: PulseUnits = .current) -> SettingsSummaryLine {
         let kilograms = profile.barWeightKg(for: .olympic)
         let bar = SettingsSummaryLine(
@@ -144,7 +144,7 @@ enum SettingsSummary {
         return SettingsSummaryLine(parts: [bar, SettingsSummaryLine(plates)])
     }
 
-    /// « Annonces vocales activées » ou « Annonces vocales désactivées ».
+    /// « Annonces vocales activées » or « Annonces vocales désactivées ».
     static func run(announcesKilometres: Bool) -> SettingsSummaryLine {
         SettingsSummaryLine(announcesKilometres
             ? String(localized: "Annonces vocales activées", bundle: .module)
@@ -153,7 +153,7 @@ enum SettingsSummary {
 
     // MARK: App
 
-    /// « Objectif 8 h · coucher conseillé 22:45 » (le coucher de semaine) ; « Objectif 8 h » sans réveil connu.
+    /// « Objectif 8 h · coucher conseillé 22:45 » (the weekday bedtime); « Objectif 8 h » with no known wake-up.
     static func sleep(_ profile: UserProfile, weekdayBedtimeMinutes: Int?) -> SettingsSummaryLine {
         let minutes = SettingsModel.shownSleepGoal(profile)
         var parts = [SettingsSummaryLine(
@@ -167,8 +167,8 @@ enum SettingsSummary {
         return SettingsSummaryLine(parts: parts)
     }
 
-    /// Les notifications allumées de la page, dans son ordre : « Score du matin, check-in, compléments, fin de repos, bilan de la
-    /// semaine » ; « Aucune » quand tout est éteint. Le rappel de check-in et celui du bilan ne comptent que si l'app les offre.
+    /// The notifications turned on for the page, in its order: « Score du matin, check-in, compléments, fin de repos, bilan de
+    /// la semaine »; « Aucune » when all are off. The check-in and recap reminders count only if the app offers them.
     static func notifications(_ profile: UserProfile, checkInReminder: CheckInReminderSettings?,
                               weekReviewReminder: WeekReviewReminderSettings? = nil) -> SettingsSummaryLine {
         var active: [String] = []
@@ -182,7 +182,7 @@ enum SettingsSummary {
         return SettingsSummaryLine(list.prefix(1).uppercased(with: PulseLocale.current) + list.dropFirst())
     }
 
-    /// « Clair · Ivoire · kg · Français » ; l'unité est dite « kilos » ou « livres ».
+    /// « Clair · Ivoire · kg · Français »; the unit is spoken « kilos » or « livres ».
     static func display(_ profile: UserProfile, languageName: String) -> SettingsSummaryLine {
         let unit = SettingsSummaryLine(text: profile.weightUnit.rawValue,
                                        spoken: PulseSpoken.weightUnitName(units: PulseUnits(weightUnit: profile.weightUnit)))
@@ -197,7 +197,7 @@ enum SettingsSummary {
 }
 
 extension SettingsModel {
-    /// Le résumé d'une entrée du sommaire, d'après l'état chargé.
+    /// The summary of an index entry, from the loaded state.
     func summary(of page: SettingsPage, profile: UserProfile) -> SettingsSummaryLine {
         switch page {
         case .profile: SettingsSummary.profile(profile, calendar: environment.calendar, today: environment.now())

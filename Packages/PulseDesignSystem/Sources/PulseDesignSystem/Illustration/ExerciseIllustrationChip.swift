@@ -1,8 +1,8 @@
 import PulseDomain
 import SwiftUI
 
-/// La vignette d'un exercice dans une liste : sa silhouette au départ du mouvement, dans le rond cerclé d'`IconChip`, ou le
-/// symbole du mouvement (#177) quand l'exercice n'a pas d'illustration. Décorative : la ligne qui la porte se lit déjà.
+/// The thumbnail of an exercise in a list: its figure at the start of the movement, in the ringed circle of `IconChip`, or
+/// the movement symbol (#177) when the exercise has no illustration. Decorative: the line that holds it is already read.
 public struct ExerciseIllustrationChip: View {
     private let illustration: ExerciseIllustration?
     private let equipment: Equipment
@@ -18,7 +18,7 @@ public struct ExerciseIllustrationChip: View {
         _scaledSize = ScaledMetric(wrappedValue: size, relativeTo: .body)
     }
 
-    /// Comme `IconChip` : suit Dynamic Type sans dépasser le double de sa taille de base.
+    /// Like `IconChip`: follows Dynamic Type without exceeding twice its base size.
     private var size: CGFloat {
         min(scaledSize, baseSize * 2)
     }

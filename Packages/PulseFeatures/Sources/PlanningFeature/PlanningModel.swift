@@ -4,32 +4,32 @@ import PulseDomain
 import PulseServices
 import TrainFeature
 
-/// L'état de l'onglet Planning (spec M6 §7) : la semaine datée, la série, les déplacements.
+/// The state of the Planning tab (spec M6 §7): the dated week, the streak, the moves.
 @MainActor
 @Observable
 public final class PlanningModel {
     public private(set) var overview: PlanningOverview?
     public internal(set) var errorMessage: String?
     public private(set) var hasLoaded = false
-    /// Le jour dont on choisit la nouvelle place (« Déplacer à… »).
+    /// The day whose new place is being chosen (« Déplacer à… »).
     public var moving: PlanningDay?
-    /// Le jour manqué dont on choisit le jour de rattrapage (« Rattraper… »).
+    /// The missed day whose catch-up day is being chosen (« Rattraper… »).
     public var catchingUp: PlanningDay?
     /// The break being chosen or changed in the « Faire une pause » sheet; `nil` when the sheet is closed.
     public var breakDraft: TrainingBreakDraft?
 
     @ObservationIgnored let environment: PlanningEnvironment
     @ObservationIgnored private var isLoading = false
-    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    /// A request that arrived during a read: the read in progress does another one at the end.
     @ObservationIgnored private var needsReload = false
 
     public init(environment: PlanningEnvironment) {
         self.environment = environment
     }
 
-    /// Relit la semaine et la série. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours en refait
-    /// une à la fin (une séance supprimée ou importée entre-temps est vue) ; si la lecture échoue, l'écran garde son dernier
-    /// état et affiche une erreur.
+    /// Reads the week and the streak again. A call during a read returns right away, and the read in progress does
+    /// another one at the end (a session deleted or imported in the meantime is seen); if the read fails, the screen keeps its last
+    /// state and shows an error.
     public func load() async {
         guard !isLoading else {
             needsReload = true
@@ -55,13 +55,13 @@ public final class PlanningModel {
 
     public var streak: StreakSummary? { overview?.streak }
 
-    /// Les jours où `day` peut aller : les autres jours déplaçables de la semaine, pourvu qu'un des deux ait une séance.
+    /// The days `day` can go to: the other movable days of the week, as long as one of the two has a session.
     public func targets(for day: PlanningDay) -> [PlanningDay] {
         guard day.isMovable else { return [] }
         return days.filter { $0.id != day.id && $0.isMovable && ($0.routine != nil || day.routine != nil) }
     }
 
-    /// Échange les séances de deux jours, puis relit la semaine.
+    /// Swaps the sessions of two days, then reads the week again.
     public func swap(_ day: PlanningDay, with target: PlanningDay) async {
         do {
             try await environment.service.swap(day.date, target.date)
@@ -73,12 +73,12 @@ public final class PlanningModel {
         await load()
     }
 
-    /// Vrai pour un jour à venir qu'une règle anti-interférence a changé : « Garder le jour prévu » le rend à la semaine type.
+    /// True for an upcoming day that an anti-interference rule changed: « Garder le jour prévu » gives it back to the template week.
     public func canKeepPlanned(_ day: PlanningDay) -> Bool {
         day.isMovable && day.scheduled.map(AntiInterference.isRule) == true
     }
 
-    /// Refuse ce qu'une règle a placé ce jour-là (spec M6 §9), puis relit la semaine.
+    /// Refuses what a rule placed on that day (spec M6 §9), then reads the week again.
     public func keepPlanned(_ day: PlanningDay) async {
         do {
             try await environment.service.keepPlanned(day.date)
@@ -89,14 +89,14 @@ public final class PlanningModel {
         await load()
     }
 
-    /// Le rappel de la règle « même jour » (spec M6 §9), si elle n'est pas désactivée ; `nil` sinon.
+    /// The reminder of the « même jour » rule (spec M6 §9), if it is not disabled; `nil` otherwise.
     public func spacingReminder(for day: PlanningDay) -> String? {
         let disabled = overview?.profile?.antiInterferenceRulesDisabled.contains(.sameDayOrdering) == true
         guard !disabled, AntiInterference.needsSpacing(day) else { return nil }
         return String(localized: "Au moins 6 h entre les deux, la plus technique le matin.", bundle: .module)
     }
 
-    /// Remet la semaine type, puis relit la semaine.
+    /// Restores the template week, then reads the week again.
     public func restoreWeek() async {
         do {
             try await environment.service.restoreWeek()
@@ -107,7 +107,7 @@ public final class PlanningModel {
         await load()
     }
 
-    /// L'écran qu'ouvre un jour : la séance de musculation faite, sinon la course ou le vélo ; `nil` sans séance faite.
+    /// The screen a day opens: the strength session done, otherwise the run or the ride; `nil` without a session done.
     public func destination(for day: PlanningDay) -> PlanningDestination? {
         PlanningDestination.detail(of: day.sessions.map { ($0.id, $0.kind) })
     }
@@ -124,7 +124,7 @@ public final class PlanningModel {
         MonthModel(environment: environment, streak: streak, historyStart: overview?.historyStart)
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     /// « Semaine du 16 novembre ».
     public var weekTitle: String {
@@ -143,7 +143,7 @@ public final class PlanningModel {
         environment.text(of: day.date) { $0.day() }
     }
 
-    /// La séance prévue, sinon la séance faite, sinon « Repos ».
+    /// The planned session, otherwise the session done, otherwise « Repos ».
     public func title(of day: PlanningDay) -> String {
         if let routine = day.routine { return routine.name }
         if let session = day.sessions.first { return session.title }
@@ -153,26 +153,26 @@ public final class PlanningModel {
     }
 
     /// « Validée · 11 240 kg », « Manquée », « Sortie facile · 45 min », « Déplacée de mardi », « Legs déplacée à samedi »,
-    /// « Choisi à l'inscription », ou la raison d'une règle anti-interférence (« Déplacée : 36 h après les jambes »).
+    /// « Choisi à l'inscription », or the reason for an anti-interference rule (« Déplacée : 36 h après les jambes »).
     public func detail(of day: PlanningDay) -> String {
         detail(of: day, spoken: false)
     }
 
-    /// Le détail d'un jour tel que VoiceOver le lit : « Validée, 11 240 kilos », « Sortie facile, 45 minutes », sans point
-    /// médian ni abréviation.
+    /// The detail of a day as VoiceOver reads it: « Validée, 11 240 kilos », « Sortie facile, 45 minutes », without
+    /// middle dot or abbreviation.
     public func spokenDetail(of day: PlanningDay) -> String {
         detail(of: day, spoken: true)
     }
 
-    /// Ce qu'une séance faite a donné, à droite de sa ligne : « 11 240 kg », « 8,2 km + 5 400 kg » ; `nil` sans séance faite.
+    /// What a session done gave, on the right of its row: « 11 240 kg », « 8,2 km + 5 400 kg »; `nil` without a session done.
     public func resultText(of day: PlanningDay) -> String? {
         guard day.state == .done, !day.sessions.isEmpty else { return nil }
         return day.sessions.map { PlanningText.result(of: $0) }.joined(separator: " + ")
     }
 
-    /// Sous le nom, dans la ligne de la semaine : ce que le jour a de particulier (« Manquée », « Sortie facile · 45 min »,
-    /// « Déplacée de mardi », « En plus », la raison d'une règle). `nil` quand il n'y a rien à dire de plus que l'état de droite :
-    /// une séance validée ou simplement prévue, un repos ordinaire.
+    /// Under the name, in the week row: what is particular about the day (« Manquée », « Sortie facile · 45 min »,
+    /// « Déplacée de mardi », « En plus », the reason for a rule). `nil` when there is nothing to say beyond the state on the right:
+    /// a validated or simply planned session, an ordinary rest day.
     public func rowSubtitle(of day: PlanningDay) -> String? {
         if day.state == .done, resultText(of: day) != nil {
             return day.routine == nil ? String(localized: "En plus", bundle: .module) : nil
@@ -183,7 +183,7 @@ public final class PlanningModel {
         return ordinary.contains(text) ? nil : text
     }
 
-    /// « mercredi 18, aujourd'hui, Legs, Prévue » : ce que VoiceOver lit d'un jour de la bande ou de la liste.
+    /// « mercredi 18, aujourd'hui, Legs, Prévue »: what VoiceOver reads for a day of the strip or the list.
     func accessibilityText(of day: PlanningDay) -> String {
         PlanningText.dayAccessibility(
             weekday: weekdayName(day.date), number: dayNumber(day), isToday: day.isToday, title: title(of: day),
@@ -232,7 +232,7 @@ public final class PlanningModel {
         return String(localized: "Récupération", bundle: .module)
     }
 
-    /// « Rattrapage de mardi », « Déplacée de mardi », « Sortie facile · 45 min » ou « Prévue ».
+    /// « Rattrapage de mardi », « Déplacée de mardi », « Sortie facile · 45 min » or « Prévue ».
     private func plannedDetail(of day: PlanningDay, spoken: Bool) -> String {
         if let origin = day.movedFrom {
             return isCaughtUp(origin)
@@ -243,7 +243,7 @@ public final class PlanningModel {
         return routine.kind == .run ? PlanningText.run(routine, spoken: spoken) : String(localized: "Prévue", bundle: .module)
     }
 
-    /// L'icône d'un jour : la discipline faite, sinon celle prévue, sinon un repos. A paused day shows its break's reason.
+    /// The icon of a day: the discipline done, otherwise the planned one, otherwise a rest. A paused day shows its break's reason.
     public func icon(of day: PlanningDay) -> String {
         if let session = day.sessions.first { return PlanningText.icon(of: session.kind) }
         if day.state == .paused, let reason = day.pause?.reason { return TrainingBreakText.icon(of: reason) }

@@ -4,14 +4,14 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// La FC de repos lue pendant la nuit (#118) : la fréquence cardiaque brute n'est lue que sur quelques jours, et la nuit du jour
-/// prend la plus basse de son sommeil.
+/// The resting heart rate read during the night (#118): the raw heart rate is read over only a few days, and the day's
+/// night takes the lowest value of its sleep.
 struct NightHistoryHeartRateTests {
     private let now = TestClock.date("2026-11-02T08:00")
     private var calendar: Calendar { TestClock.calendar }
 
-    /// Le scénario « bonne nuit » (sommeil 23 h → 7 h, FC au repos Apple à 7 h 30), plus une fréquence cardiaque brute toutes les
-    /// 10 minutes de 1 h à 5 h la nuit du jour, à 44 bpm.
+    /// The « bonne nuit » scenario (sleep 23:00 to 07:00, Apple resting heart rate at 07:30), plus a raw heart rate every
+    /// 10 minutes from 01:00 to 05:00 on the day's night, at 44 bpm.
     private final class HeartRateSource: HealthSampleSource, Sendable {
         let scenario: ScenarioHealthSource
         let heartRate: [CachedHealthSample]
@@ -58,6 +58,6 @@ struct NightHistoryHeartRateTests {
         #expect(tonight?.restingHeartRate == 44)
         #expect(tonight?.restingHeartRateSource == .overnightLowest)
         let yesterday = snapshot.nights.dropLast().last
-        #expect(yesterday?.restingHeartRateSource == .appleNearWake, "Sans fréquence cardiaque brute, l'échantillon Apple")
+        #expect(yesterday?.restingHeartRateSource == .appleNearWake, "Without raw heart rate, the Apple sample")
     }
 }

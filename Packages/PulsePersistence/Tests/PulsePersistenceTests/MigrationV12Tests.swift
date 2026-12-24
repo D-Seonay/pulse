@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V11 avec un programme (un fractionné d'avant le guidage) et le tracé d'une course : à l'ouverture en V12, tout
-/// reste, sans fractionné guidé ni efforts, puis le jour accepte un fractionné et le tracé ses efforts.
+/// A V11 store with a program (an intervals day from before guidance) and a run track: on opening in V12, everything
+/// stays, with no guided intervals or efforts, then the day accepts intervals and the track its efforts.
 @Test func v11StoreOpensAsV12KeepingDataAndAcceptsGuidedIntervals() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -63,7 +63,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

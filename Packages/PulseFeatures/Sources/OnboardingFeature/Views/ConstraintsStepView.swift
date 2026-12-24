@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran 5, `contraintes` : jours de repos obligatoires, matériel accessible et douleurs. Rien n'est obligatoire.
+/// Screen 5, `contraintes`: mandatory rest days, available equipment and pains. Nothing is required.
 struct ConstraintsStepView: View {
     @Bindable var model: OnboardingModel
 
@@ -22,7 +22,7 @@ struct ConstraintsStepView: View {
         }
     }
 
-    /// Les jours de repos, et un avertissement quand ils ne laissent pas assez de jours pour les séances demandées.
+    /// The rest days, and a warning when they leave too few days for the requested sessions.
     private var restDaysSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             OnboardingSectionTitle(String(localized: "Jours de repos obligatoires", bundle: .module))
@@ -40,7 +40,7 @@ struct ConstraintsStepView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
-        // L'avertissement apparaît sous le doigt qui vient de cocher un jour : on le dit.
+        // The warning appears under the finger that just checked a day: say it aloud.
         .pulseAnnounce(model.sessionsExceedFreeDays ? Self.tooManySessionsAnnouncement : nil)
     }
 
@@ -84,9 +84,9 @@ struct ConstraintsStepView: View {
         }
     }
 
-    // MARK: - Liens
+    // MARK: - Bindings
 
-    /// La rangée travaille sur un ensemble ; le profil garde les jours dans l'ordre de la semaine.
+    /// The row works on a set; the profile keeps the days in week order.
     private var restDaysBinding: Binding<Set<Weekday>> {
         Binding(
             get: { Set(model.profile.restWeekdays) },
@@ -109,7 +109,7 @@ struct ConstraintsStepView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .constraints))
 }
 
-#Preview("Contraintes, accessibilité XL") {
+#Preview("Constraints, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .constraints))
         .dynamicTypeSize(.accessibility3)
 }

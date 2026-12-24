@@ -3,18 +3,18 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// L'historique que demande la ligne de base lutéale (#278) : les phases lutéales des deux derniers cycles. Avec 60 nuits, la
-/// plus ancienne sort de l'historique en cours de phase (dès le jour 21 pour des cycles de 28 jours, entièrement au jour 33) et
-/// la référence change sans raison physiologique ; il faut alors donner au calcul les nuits plus anciennes de ces deux phases.
+/// The history the luteal baseline asks for (#278): the luteal phases of the last two cycles. With 60 nights, the oldest
+/// one leaves the history during the phase (from day 21 for 28-day cycles, entirely on day 33) and the reference changes for
+/// no physiological reason; the calculation must then be given the older nights of these two phases.
 @Suite struct LutealBaselineHistoryTests {
     let calculator = RecoveryCalculator(calendar: TestCalendar.paris)
-    /// Le jour tardif de la phase ; le jour précoce est dans le même cycle, quelques jours avant.
+    /// The late day of the phase; the early day is in the same cycle, a few days before.
     let lateDay = TestCalendar.day(2026, 12, 8)
 
     struct Unexpected: Error {}
 
-    /// Quatre règles de 5 jours tous les `length` jours, les dernières commencées au jour 1 du cycle de `lateDay`, qui est au
-    /// jour `lateCycleDay` : trois cycles complets avant le cycle en cours.
+    /// Four 5-day periods every `length` days, the last started on day 1 of the cycle of `lateDay`, which is on day
+    /// `lateCycleDay`: three complete cycles before the current cycle.
     func flowDays(length: Int, lateCycleDay: Int) -> [Date] {
         (0..<4).flatMap { cycle in
             (0..<5).map { TestCalendar.shift(lateDay, by: -(lateCycleDay - 1 + cycle * length) + $0) }
@@ -29,8 +29,8 @@ import Testing
         return context
     }
 
-    /// `count` nuits avant `day` : dans la phase lutéale du plus ancien cycle, SDNN 30 ms et FC 62 ; dans celles des deux
-    /// derniers, 45 ms et 56 ; ailleurs, 60 ms et 50.
+    /// `count` nights before `day`: in the luteal phase of the oldest cycle, SDNN 30 ms and heart rate 62; in those of the last
+    /// two, 45 ms and 56; elsewhere, 60 ms and 50.
     func history(_ count: Int, before day: Date, cycle: CycleContext) -> [NightSample] {
         (1...count).map { age in
             let night = TestCalendar.shift(day, by: -age)
@@ -57,9 +57,9 @@ import Testing
         result.factors.first { $0.factor == .restingHeartRate }?.baselineValue
     }
 
-    /// Cycles de 28 jours, 60 nuits (le défaut de #278) : au jour 17, les deux dernières phases lutéales sont entières ; au jour
-    /// 30, il ne reste que 3 nuits de l'avant-dernière, et la référence a déjà changé ; au jour 34, elle n'en a plus aucune et le
-    /// calcul repasse sur les 14 derniers jours.
+    /// 28-day cycles, 60 nights (the default of #278): on day 17, the last two luteal phases are whole; on day 30, only 3
+    /// nights of the second-to-last remain, and the reference has already changed; on day 34, it has none left and the
+    /// calculation falls back on the last 14 days.
     @Test func sixtyNightsLoseTheOlderLutealPhaseDuringThePhase() throws {
         let flow = flowDays(length: 28, lateCycleDay: 34)
         let atDay17 = TestCalendar.shift(lateDay, by: -17)
@@ -73,19 +73,19 @@ import Testing
         #expect(day34.insight?.cycle?.restingHeartRateComparedToCycles == false)
     }
 
-    /// Cycles de 28 jours, 100 nuits : la même référence aux jours 17, 30 et 34, faite des deux derniers cycles.
+    /// 28-day cycles, 100 nights: the same reference on days 17, 30 and 34, made of the last two cycles.
     @Test func aHundredNightsKeepTheSameBaselineThroughThePhase() throws {
         let flow = flowDays(length: 28, lateCycleDay: 34)
         for day in [TestCalendar.shift(lateDay, by: -17), TestCalendar.shift(lateDay, by: -4), lateDay] {
             let result = try result(on: day, nights: 100, cycle: context(flow, on: day))
             #expect(result.insight?.cycle == CycleInsight(phase: .luteal, hrvComparedToCycles: true,
                                                           restingHeartRateComparedToCycles: true))
-            #expect(result.insight?.hrvBaselineNights == 26, "Les deux dernières phases lutéales, 13 nuits chacune")
+            #expect(result.insight?.hrvBaselineNights == 26, "The last two luteal phases, 13 nights each")
             #expect(restingBaseline(result) == 56)
         }
     }
 
-    /// Cycles de 32 jours : au jour 34, la plus ancienne phase est déjà sortie de 60 nuits ; 100 nuits la gardent.
+    /// 32-day cycles: on day 34, the oldest phase has already left the 60 nights; 100 nights keep it.
     @Test func thirtyTwoDayCyclesNeedMoreThanSixtyNights() throws {
         let flow = flowDays(length: 32, lateCycleDay: 34)
         let early = TestCalendar.shift(lateDay, by: -12)
@@ -99,7 +99,7 @@ import Testing
         }
     }
 
-    /// Un historique plus long ne fait pas entrer un troisième cycle : la référence reste celle des deux derniers.
+    /// A longer history does not bring in a third cycle: the reference stays that of the last two.
     @Test func olderCyclesStayOutOfTheBaseline() throws {
         let flow = flowDays(length: 28, lateCycleDay: 34)
         let result = try result(on: lateDay, nights: 120, cycle: context(flow, on: lateDay))
@@ -108,23 +108,23 @@ import Testing
         #expect(try RecoveryCalculator.lutealBaselinePhases(of: context(flow, on: lateDay), calendar: TestCalendar.paris).count == 2)
     }
 
-    /// Des règles non notées il y a environ trois mois : un « cycle » de 56 jours, écarté de la moyenne. La phase lutéale
-    /// d'avant l'oubli n'est pas celle de l'avant-dernier cycle : elle ne fait jamais la ligne de base. Sans cette règle, avec les
-    /// 110 jours lus, elle en faisait partie au jour 16 (11 nuits) et plus du tout au jour 27, et le score sautait en pleine phase.
+    /// Unlogged periods about three months ago: a 56-day « cycle », left out of the mean. The luteal phase from before the gap
+    /// is not that of the second-to-last cycle: it never makes the baseline. Without this rule, with the 110 days read, it was
+    /// part of it on day 16 (11 nights) and not at all on day 27, and the score jumped in the middle of the phase.
     @Test func aForgottenPeriodKeepsTheSameBaselineThroughThePhase() throws {
-        // Le cycle en cours a commencé 34 jours avant `lateDay` ; les règles d'il y a 56 jours n'ont pas été notées.
+        // The current cycle started 34 days before `lateDay`; the periods from 56 days ago were not logged.
         let currentStart = TestCalendar.shift(lateDay, by: -34)
         let flow = [0, 28, 84, 112].flatMap { ago in (0..<5).map { TestCalendar.shift(currentStart, by: -ago + $0) } }
         for cycleDay in 16...35 {
             let day = TestCalendar.shift(currentStart, by: cycleDay - 1)
             let estimate = try #require(CycleEstimator.estimate(flowDays: flow, on: day, calendar: TestCalendar.paris))
             let cycle = try #require(estimate.context)
-            #expect(cycle.phase == .luteal, "Jour \(cycleDay)")
+            #expect(cycle.phase == .luteal, "Day \(cycleDay)")
             #expect(cycle.previousLutealPhases.count == 2)
-            #expect(RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: TestCalendar.paris).count == 1, "Jour \(cycleDay)")
+            #expect(RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: TestCalendar.paris).count == 1, "Day \(cycleDay)")
             let result = try result(on: day, nights: 110, cycle: cycle)
-            #expect(result.insight?.cycle?.hrvComparedToCycles == false, "Jour \(cycleDay)")
-            #expect(result.insight?.cycle?.restingHeartRateComparedToCycles == false, "Jour \(cycleDay)")
+            #expect(result.insight?.cycle?.hrvComparedToCycles == false, "Day \(cycleDay)")
+            #expect(result.insight?.cycle?.restingHeartRateComparedToCycles == false, "Day \(cycleDay)")
         }
     }
 }

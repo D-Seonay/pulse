@@ -1,6 +1,6 @@
 import Foundation
 
-/// Zippe un dossier avec l'API système (`NSFileCoordinator`, option `forUploading`), sans dépendance.
+/// Zips a folder with the system API (`NSFileCoordinator`, option `forUploading`), with no dependency.
 enum ZipArchiver {
     enum ZipError: Error {
         case failed(String)

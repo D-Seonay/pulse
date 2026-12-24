@@ -2,10 +2,10 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Une douleur signalée en cours d'année (V17, #245), synchronisée. Zone et intensité gardées en texte brut : une zone inconnue,
-/// écrite par une version plus récente, fait ignorer l'épisode à la lecture plutôt que de le rattacher à une autre zone ; une
-/// intensité inconnue se lit « douleur ». Tous les champs sont optionnels ou ont une valeur par défaut, sans contrainte
-/// d'unicité (CloudKit).
+/// A pain reported during the year (V17, #245), synced. Area and intensity kept as raw text: an unknown area,
+/// written by a newer version, makes the episode ignored on read rather than attached to another area; an
+/// unknown intensity reads as « douleur ». All fields are optional or have a default value, with no uniqueness
+/// constraint (CloudKit).
 @Model
 public final class StoredPainEpisode {
     public var id: UUID = UUID()
@@ -33,7 +33,7 @@ public final class StoredPainEpisode {
         updatedAt = episode.updatedAt
     }
 
-    /// L'épisode, ou `nil` pour une zone que cette version ne connaît pas.
+    /// The episode, or `nil` for an area this version does not know.
     public func toDomain() -> PainEpisode? {
         guard let area = PainArea(rawValue: area) else { return nil }
         return PainEpisode(id: id, area: area, intensity: .stored(intensity, default: .pain), startedAt: startedAt,

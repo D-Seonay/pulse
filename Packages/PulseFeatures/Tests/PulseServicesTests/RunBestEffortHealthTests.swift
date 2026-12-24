@@ -5,7 +5,7 @@ import Testing
 
 @testable import PulseServices
 
-@Suite("Meilleurs segments des courses Apple Santé")
+@Suite("Best segments of Apple Health runs")
 struct RunBestEffortHealthTests {
     private let start = TestClock.date("2026-11-24T07:00")
 
@@ -17,7 +17,7 @@ struct RunBestEffortHealthTests {
         return session
     }
 
-    /// Les échantillons de distance d'une sortie, un toutes les 10 s : `legs` donne la distance et la vitesse de chaque morceau.
+    /// The distance samples of a run, one every 10 s: `legs` gives the distance and speed of each piece.
     private func distances(_ legs: [(meters: Double, speed: Double)], start: Date) -> [RunDistanceSample] {
         var samples: [RunDistanceSample] = []
         var time = start
@@ -30,11 +30,11 @@ struct RunBestEffortHealthTests {
         return samples
     }
 
-    @Test("le passage calcule les courses d'Apple Santé depuis leurs échantillons, sinon leur tracé, une seule fois")
+    @Test("the pass computes Apple Health runs from their samples, otherwise their track, only once")
     func refreshReadsHealthRuns() async throws {
         let workouts = InMemoryWorkoutRepository()
         let store = InMemoryRunBestEffortStore()
-        // 12 km : 3 km à 2,5 m/s, 5 km à 4 m/s, 4 km à 2,5 m/s. L'allure moyenne donnerait 5 km en 30:25, le segment en 20:50.
+        // 12 km: 3 km at 2.5 m/s, 5 km at 4 m/s, 4 km at 2.5 m/s. The average pace would give 5 km in 30:25, the segment in 20:50.
         let long = run(meters: 12_000, minutes: 73)
         let routed = run(meters: 6_000, minutes: 30)
         let bare = run(meters: 8_000, minutes: 40)
@@ -56,22 +56,22 @@ struct RunBestEffortHealthTests {
         #expect(abs(fiveK - 1_250) < 1e-3)
         #expect(cached[long.id]?.seconds(for: 10_000) != nil)
         #expect(cached[long.id]?.seconds(for: RunDistance.half.rawValue) == nil)
-        // Le tracé, raccourci à la distance de la séance : 5 km à 3 m/s.
+        // The route, shortened to the session distance: 5 km at 3 m/s.
         let routedFiveK = try #require(cached[routed.id]?.seconds(for: 5_000))
         #expect(abs(routedFiveK - 5_000.0 / 3) < 25)
-        // Sans échantillons ni tracé, ou disparue d'Apple Santé : retenue, les records restent à l'allure moyenne.
+        // With no samples and no route, or gone from Apple Health: held back, the records stay at the average pace.
         #expect(cached[bare.id]?.efforts == [] && cached[gone.id]?.efforts == [])
-        // Une lecture en échec est retentée ; trop courte ou sans identifiant, rien n'est lu.
+        // A failed read is retried; too short or with no identifier, nothing is read.
         #expect(cached[failing.id] == nil && cached[short.id] == nil && cached[unknown.id] == nil)
         #expect(await health.reads.contains(failing.healthKitUUID ?? ""))
         #expect(await health.reads.contains(short.healthKitUUID ?? "") == false)
 
-        // Un second passage ne relit que la course en échec.
+        // A second run only rereads the failed run.
         await health.resetReads()
         #expect(await index.refresh(now: start) == 0)
         #expect(await health.reads == [failing.healthKitUUID ?? ""])
 
-        // Les Stats prennent le segment, plus rapide que l'allure moyenne.
+        // Stats take the segment, faster than the average pace.
         let directory = ExerciseDirectory(
             library: ContentLibrary(catalog: ExerciseCatalog(schemaVersion: 1, contentVersion: "test", exercises: []), templates: []),
             userExercises: [])
@@ -81,19 +81,19 @@ struct RunBestEffortHealthTests {
         #expect(abs((stats.runs.first?.seconds ?? 0) - 1_250) < 1e-3)
     }
 
-    @Test("un seul échantillon sur toute la sortie ne fait pas un segment : le tracé est pris, sinon l'allure moyenne reste")
+    @Test("a single sample over the whole outing does not make a segment: the track is used, otherwise the average pace stays")
     func singleDistanceSampleIsNotASegment() throws {
         let session = run(meters: 6_000, minutes: 30)
         let whole = [RunDistanceSample(start: session.startedAt, end: session.startedAt.addingTimeInterval(1_800), meters: 6_000)]
         #expect(RunBestEffortIndex.efforts(of: HealthRunPath(distances: whole), session: session).efforts == [])
-        // 2 km à 2,5 m/s puis 4 km à 4 m/s : le tracé donne un 5 km plus rapide que l'allure moyenne.
+        // 2 km at 2.5 m/s then 4 km at 4 m/s: the route gives a 5 km faster than the average pace.
         let route = RunTraceFactory.legs([(2_000, 2.5), (4_000, 4)], start: session.startedAt)
         let efforts = RunBestEffortIndex.efforts(of: HealthRunPath(distances: whole, route: route), session: session)
         let fiveK = try #require(efforts.seconds(for: 5_000))
         #expect(abs(fiveK - (1_000 / 2.5 + 4_000 / 4)) < 25)
     }
 
-    @Test("un premier passage sur beaucoup de courses se répartit sur les suivants, des plus récentes aux plus anciennes")
+    @Test("a first pass over many runs is spread over the next ones, from the most recent to the oldest")
     func healthReadsAreCappedPerPass() async throws {
         let workouts = InMemoryWorkoutRepository()
         let store = InMemoryRunBestEffortStore()
@@ -109,7 +109,7 @@ struct RunBestEffortHealthTests {
         #expect(await store.all()[oldest.id] != nil)
     }
 
-    @Test("sans source Apple Santé, les courses importées ne sont pas lues et leur entrée est oubliée")
+    @Test("without an Apple Health source, imported runs are not read and their entry is forgotten")
     func withoutHealthSourceImportedRunsAreSkipped() async throws {
         let workouts = InMemoryWorkoutRepository()
         let session = run(meters: 6_000, minutes: 30)
@@ -121,7 +121,7 @@ struct RunBestEffortHealthTests {
     }
 }
 
-/// Une source de parcours en mémoire : un identifiant absent de `paths` n'est plus dans Apple Santé, un de `failing` échoue.
+/// An in-memory route source: an identifier missing from `paths` is no longer in Apple Health, one in `failing` fails.
 private actor StubRunPathSource: HealthRunPathSource {
     struct ReadFailure: Error {}
 

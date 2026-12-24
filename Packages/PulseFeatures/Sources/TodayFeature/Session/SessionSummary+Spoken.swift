@@ -4,7 +4,7 @@ import PulseDesignSystem
 import PulseServices
 
 extension SessionSummary {
-    /// « 19 séries · ~ 55 min · RPE max 8 » : la ligne visible de la carte de séance, « 1 série » au singulier.
+    /// « 19 séries · ~ 55 min · RPE max 8 »: the visible line of the session card, « 1 série » in the singular.
     var statsText: String {
         let sets = PulseSpoken.count(setCount, singular: String(localized: "série", bundle: .module),
                                      plural: String(localized: "séries", bundle: .module))
@@ -13,8 +13,8 @@ extension SessionSummary {
         return [sets, duration, String(localized: "RPE max \(rpe)", bundle: .module)].joined(separator: " · ")
     }
 
-    /// « 19 séries, environ 55 minutes, effort perçu maximal 8 sur 10, muscles principaux : pectoraux, triceps, épaules » :
-    /// ce que VoiceOver lit de la séance du jour, d'un seul tenant. Ce qu'on ne sait pas (effort, muscles) se tait.
+    /// « 19 séries, environ 55 minutes, effort perçu maximal 8 sur 10, muscles principaux : pectoraux, triceps, épaules »:
+    /// what VoiceOver reads of today's session, in one piece. What is unknown (effort, muscles) is left out.
     var spokenText: String {
         var parts = [
             PulseSpoken.count(setCount, singular: String(localized: "série", bundle: .module),

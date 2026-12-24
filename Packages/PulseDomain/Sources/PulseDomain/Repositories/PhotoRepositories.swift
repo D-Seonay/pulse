@@ -1,8 +1,8 @@
 import Foundation
 
-/// Les photos des séances, synchronisées par iCloud avec les séances.
+/// Session photos, synced by iCloud with the sessions.
 public protocol SessionPhotoRepository: Sendable {
-    /// Les photos vivantes de la séance, triées par `order` puis `createdAt`.
+    /// The live photos of the session, sorted by `order` then `createdAt`.
     func photos(for sessionID: UUID) async throws -> [SessionPhoto]
     func image(of photoID: UUID) async throws -> PhotoImage?
     func add(_ photo: SessionPhoto, image: PhotoImage) async throws
@@ -10,31 +10,31 @@ public protocol SessionPhotoRepository: Sendable {
     func deleteAll(sessionID: UUID) async throws
 }
 
-/// Les photos de corps, gardées sur l'iPhone seulement, en fichiers protégés hors des sauvegardes.
+/// Body photos, kept on the iPhone only, in protected files excluded from backups.
 public protocol BodyPhotoStore: Sendable {
-    /// Les photos dont le fichier existe, sans ordre garanti.
+    /// The photos whose file exists, in no guaranteed order.
     func photos() async throws -> [BodyPhoto]
     func image(of photoID: UUID) async throws -> PhotoImage?
-    /// La vignette seule (JPEG), sans lire l'image entière : une liste de photos n'a besoin que d'elle.
+    /// The thumbnail alone (JPEG), without reading the whole image: a list of photos only needs it.
     func thumbnail(of photoID: UUID) async throws -> Data?
-    /// Crée ou remplace la photo de même identifiant.
+    /// Creates or replaces the photo with the same identifier.
     func save(_ photo: BodyPhoto, image: PhotoImage) async throws
     func delete(photoID: UUID) async throws
     func deleteAll() async throws
-    /// Écrit une archive zip des images dans `directory` et rend son URL.
+    /// Writes a zip archive of the images in `directory` and returns its URL.
     func exportArchive(to directory: URL) async throws -> URL
 }
 
 extension BodyPhotoStore {
-    /// Par défaut, la vignette de l'image lue en entier : un dépôt sur fichiers lit le seul fichier de la vignette.
+    /// By default, the thumbnail of the fully read image: a file-based repository reads only the thumbnail file.
     public func thumbnail(of photoID: UUID) async throws -> Data? {
         try await image(of: photoID)?.thumbnail
     }
 }
 
-/// Le code de l'iPhone, qui verrouille les photos de corps.
+/// The iPhone passcode, which locks body photos.
 public protocol DeviceOwnerAuthenticating: Sendable {
-    /// Vrai si l'iPhone a un code : sans code, ni verrou ni chiffrement.
+    /// True if the iPhone has a passcode: without one, no lock and no encryption.
     func isAvailable() async -> Bool
     func authenticate(reason: String) async -> Bool
 }

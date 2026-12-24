@@ -4,10 +4,10 @@ import SwiftUI
 import UIKit
 
 extension View {
-    /// Impose l'apparence du profil à la fenêtre : clair, sombre, ou celle du système. `preferredColorScheme` la donne à SwiftUI ;
-    /// la fenêtre reçoit la même valeur, pour que le retour à « Système » après Clair ou Sombre s'applique sans relancer l'app
-    /// (`preferredColorScheme(nil)` seul peut laisser l'apparence précédente en place). Les écrans qui imposent la leur (séance
-    /// en direct, récap) la gardent : leur présentation passe avant la fenêtre.
+    /// Imposes the profile appearance on the window: light, dark, or the system one. `preferredColorScheme` gives it to
+    /// SwiftUI; the window gets the same value, so that going back to « Système » after Clair or Sombre applies without
+    /// relaunching the app (`preferredColorScheme(nil)` alone may leave the previous appearance in place). Screens that
+    /// impose their own (live session, recap) keep it: their presentation comes before the window.
     func windowAppearance(_ appearance: Appearance) -> some View {
         preferredColorScheme(appearance.colorScheme)
             .background(WindowAppearanceSetter(style: appearance.interfaceStyle).allowsHitTesting(false))
@@ -15,7 +15,7 @@ extension View {
 }
 
 extension Appearance {
-    /// Le style d'interface UIKit de l'apparence : `.unspecified` suit le système.
+    /// The UIKit interface style of the appearance: `.unspecified` follows the system.
     var interfaceStyle: UIUserInterfaceStyle {
         switch self {
         case .system: .unspecified
@@ -25,7 +25,7 @@ extension Appearance {
     }
 }
 
-/// Une vue vide qui règle `overrideUserInterfaceStyle` de sa fenêtre, dès qu'elle y entre et à chaque changement.
+/// An empty view that sets `overrideUserInterfaceStyle` of its window, as soon as it enters it and on each change.
 private struct WindowAppearanceSetter: UIViewRepresentable {
     let style: UIUserInterfaceStyle
 

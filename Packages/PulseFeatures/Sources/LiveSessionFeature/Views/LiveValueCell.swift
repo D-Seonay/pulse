@@ -1,12 +1,12 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Une valeur touchable. Proposée par Pulse : grise dans un cadre pointillé, comme une suggestion ; saisie : à l'encre pleine
-/// dans un cadre net ; vide : estompée. En noir et blanc, c'est le cadre et le gris qui font la différence, pas la couleur.
+/// A tappable value. Proposed by Pulse: gray in a dashed frame, like a suggestion; entered: in solid ink in a clean frame;
+/// empty: faded. In black and white, the frame and the gray make the difference, not the color.
 struct ValueCell: View {
     let text: String
     let isEmpty: Bool
-    /// Ce que VoiceOver dit à la place du texte : « 1 minute 30 » pour « 1:30 ».
+    /// What VoiceOver says in place of the text: « 1 minute 30 » for « 1:30 ».
     var spokenText: String?
     let isProposed: Bool
     let isFocused: Bool
@@ -14,7 +14,7 @@ struct ValueCell: View {
     let label: String
     let hint: String
     let identifier: String
-    /// Le pas −/+ du clavier pour le geste « ajuster » de VoiceOver (`true` vers le haut) ; `nil` : pas de geste.
+    /// The keypad's −/+ step for VoiceOver's « ajuster » gesture (`true` for up); `nil`: no gesture.
     var adjust: ((Bool) -> Void)?
     let action: () -> Void
     @Environment(\.pulseTheme) private var theme
@@ -32,7 +32,7 @@ struct ValueCell: View {
                 .frame(width: width)
                 .frame(maxWidth: width == nil ? .infinity : nil, minHeight: LiveSetRow.targetHeight)
                 .background(isFocused ? PulsePalette.surface2 : PulsePalette.surface, in: shape)
-                // Le filet à 40 % d'encre passe 3:1 sur la carte ; c'est le pointillé, pas la couleur, qui dit « proposé ».
+                // The hairline at 40% ink passes 3:1 on the card; it is the dashes, not the color, that say « proposé ».
                 .overlay(shape.strokeBorder(isFocused ? accent : PulsePalette.ink.opacity(0.4),
                                             style: StrokeStyle(lineWidth: isFocused ? 2 : 1, dash: isProposed && !isFocused ? [3, 3] : [])))
                 .contentShape(shape)
@@ -52,7 +52,7 @@ struct ValueCell: View {
     }
 }
 
-/// Le geste « ajuster » de VoiceOver, seulement quand la valeur a un pas : sinon, l'élément annoncerait un geste sans effet.
+/// VoiceOver's « ajuster » gesture, only when the value has a step: otherwise, the element would announce a gesture with no effect.
 struct AdjustableValue: ViewModifier {
     let adjust: ((Bool) -> Void)?
 

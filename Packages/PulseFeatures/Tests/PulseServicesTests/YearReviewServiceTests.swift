@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Le service du bilan de l'année : la lecture des dépôts, les annonces de Stats et du Profil, et l'âge de forme aux deux bouts.
+/// The year review service: reading the repositories, the Stats and Profile announcements, and the fitness age at both ends.
 struct YearReviewServiceTests {
     private let calendar = TestClock.calendar
 
@@ -14,7 +14,7 @@ struct YearReviewServiceTests {
                           calendar: calendar, now: { now }, fitnessAge: fitnessAge)
     }
 
-    /// Une séance de musculation chaque lundi et jeudi de 2026 jusqu'au `last` exclu.
+    /// A strength session every Monday and Thursday of 2026 up to `last`, excluded.
     private func saveTwiceWeekly(in repositories: StatsRepositories, until last: Date) async throws {
         var monday = TestClock.date("2026-01-05T18:00")
         var week = 1
@@ -35,13 +35,13 @@ struct YearReviewServiceTests {
         try await saveTwiceWeekly(in: repositories, until: TestClock.date("2026-11-30T00:00"))
         #expect(try await service(repositories, now: TestClock.date("2026-11-30T12:00")).statsSummary() == nil)
         let december = try await service(repositories, now: TestClock.date("2026-12-01T12:00")).statsSummary()
-        // La première séance est le lundi 5 janvier : l'année commence en cours de route.
+        // The first session is on Monday, January 5: the year starts partway through.
         #expect(december?.year == 2026 && december?.isComplete == false && december?.startsMidYear == true)
         #expect(december?.start == TestClock.date("2026-01-05T00:00"))
         let january = try await service(repositories, now: TestClock.date("2027-01-31T12:00")).statsSummary()
         #expect(january?.year == 2026 && january?.isComplete == true)
         #expect(try await service(repositories, now: TestClock.date("2027-02-01T12:00")).statsSummary() == nil)
-        // Le Profil garde l'année finie après janvier.
+        // The Profile keeps the finished year after January.
         #expect(try await service(repositories, now: TestClock.date("2027-06-01T12:00")).profileSummary()?.year == 2026)
     }
 
@@ -50,7 +50,7 @@ struct YearReviewServiceTests {
         try await saveTwiceWeekly(in: repositories, until: TestClock.date("2026-04-01T00:00"))
         let summary = try await service(repositories, now: TestClock.date("2026-06-15T12:00")).profileSummary()
         #expect(summary?.year == 2026 && summary?.isComplete == false)
-        // Sous le seuil, rien n'est annoncé.
+        // Under the threshold, nothing is announced.
         let empty = StatsRepositories()
         #expect(try await service(empty, now: TestClock.date("2026-12-15T12:00")).profileSummary() == nil)
     }
@@ -60,7 +60,7 @@ struct YearReviewServiceTests {
         let now = TestClock.date("2026-12-09T12:00")
         try await saveTwiceWeekly(in: repositories, until: now)
         var source = ScenarioHealthSource(scenario: .noData, now: now, calendar: calendar)
-        // Hommes : 43,0 est la moyenne à 35 ans, 38,8 à 45 ans ; sexe non précisé, la moyenne des deux courbes.
+        // Men: 43.0 is the average at 35, 38.8 at 45; sex unspecified, the average of the two curves.
         source.vo2Max = [TimedSample(date: TestClock.date("2026-03-10T08:00"), value: 36.95),
                          TimedSample(date: TestClock.date("2026-11-20T08:00"), value: 40)]
         let fitnessAge = FitnessAgeService(profiles: repositories.profiles, source: source, healthWasRequested: { true },
@@ -70,7 +70,7 @@ struct YearReviewServiceTests {
         #expect(change.then == FitnessAge(years: 35))
         #expect(change.now.years < change.then.years)
 
-        // La VO2 max jamais demandée : rien n'est lu, la ligne manque (et sans autre mesure, la page Corps aussi).
+        // VO2 max never requested: nothing is read, the row is missing (and with no other measure, the Body page too).
         source.needsVO2MaxRequest = true
         let unauthorized = FitnessAgeService(profiles: repositories.profiles, source: source, healthWasRequested: { true },
                                              requestAccess: {}, calendar: calendar, now: { now })
@@ -96,7 +96,7 @@ struct YearReviewServiceTests {
         let elapsed = try await clock.measure { review = try await service.review(year: 2026) }
 
         #expect(review?.sessions == 250)
-        // Garde-fou en debug, comme `aYearOfSessionsIsFast` : relancer seul quand le Mac est chargé.
+        // Debug safeguard, like `aYearOfSessionsIsFast`: rerun alone when the Mac is under load.
         #expect(elapsed < .seconds(1))
     }
 }

@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les courses entre l'écran et le modèle : une seule calibration à la fois, aucun résultat périmé, aucune action avant `start()`.
+/// The races between the screen and the model: a single calibration at a time, no stale result, no action before `start()`.
 @MainActor
 struct OnboardingConcurrencyTests {
     private func countingFixture(
@@ -17,7 +17,7 @@ struct OnboardingConcurrencyTests {
         return (OnboardingFixture(health: source), source)
     }
 
-    /// Ce que fait la vue : demander la reprise à chaque occasion pendant que le modèle travaille.
+    /// What the view does: ask to resume at every chance while the model is working.
     private func pollResume(_ model: OnboardingModel) -> Task<Void, Never> {
         Task { @MainActor in
             for _ in 0..<200 {
@@ -27,7 +27,7 @@ struct OnboardingConcurrencyTests {
         }
     }
 
-    // MARK: - Une seule calibration
+    // MARK: - A single calibration
 
     @Test func readoptingAProgramReadsTheNightsOnlyOnce() async throws {
         let (fixture, source) = countingFixture()
@@ -109,7 +109,7 @@ struct OnboardingConcurrencyTests {
         #expect(source.reads.count == 1)
     }
 
-    // MARK: - Lecture périmée et retour
+    // MARK: - Stale read and going back
 
     @Test func aStaleReadCannotWriteAfterGoingBack() async throws {
         let (fixture, source) = countingFixture(gateOpen: false)
@@ -151,7 +151,7 @@ struct OnboardingConcurrencyTests {
         #expect(resumed.canGoBack)
     }
 
-    // MARK: - Avant start()
+    // MARK: - Before start()
 
     @Test func nothingIsSavedBeforeStartHasFinished() async throws {
         let fixture = OnboardingFixture()

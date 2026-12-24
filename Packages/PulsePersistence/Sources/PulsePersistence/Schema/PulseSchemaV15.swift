@@ -2,18 +2,18 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Quinzième version (semaine datée par jour civil, #210) : `StoredScheduledDay`, synchronisé, gagne `dayKey` et
-/// `movedFromDayKey` (« 2026-11-27 »), optionnelles : la séance placée, déplacée ou validée reste sur son jour après un
-/// changement de fuseau, comme les scores et les check-ins depuis la V9. Sans contrainte d'unicité (migration légère, CloudKit).
-/// Les clés des lignes existantes sont remplies, et les doublons d'un même jour et d'un même programme retirés, par
-/// `DayKeyRepair` à l'ouverture du magasin. Avant de modifier un modèle partagé, figer sa copie dans la version précédente et
-/// ajouter une version : le test d'empreinte échoue sinon.
+/// Fifteenth version (week dated by civil day, #210): `StoredScheduledDay`, synced, gains `dayKey` and `movedFromDayKey`
+/// (« 2026-11-27 »), optional: a session that is placed, moved or validated stays on its day after a time zone change,
+/// like scores and check-ins since V9. No uniqueness constraint (lightweight migration, CloudKit). The keys of existing
+/// rows are filled in, and duplicates for the same day and the same program are removed, by `DayKeyRepair` when the store
+/// opens. Before changing a shared model, freeze its copy in the previous version and add a version: the fingerprint test
+/// fails otherwise.
 public enum PulseSchemaV15: VersionedSchema {
     public static let versionIdentifier = Schema.Version(15, 0, 0)
 
-    /// Les 18 modèles synchronisés, figés en V16 : `StoredProfile`, qui gagne l'objectif de poids en V16, par sa copie figée.
-    /// `StoredProgram`, qui gagne le bloc en V18, et ses jours et exercices par leur copie figée en V17.
-    /// `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée en V18.
+    /// The 18 synced models, frozen in V16: `StoredProfile`, which gains the weight goal in V16, by its frozen copy.
+    /// `StoredProgram`, which gains the block in V18, and its days and exercises by their frozen copy in V17.
+    /// `StoredExerciseSettings`, which gains the favorite in V19, by its frozen copy in V18.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV15.StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
         PulseSchemaV17.StoredRoutineExercise.self,
@@ -23,7 +23,7 @@ public enum PulseSchemaV15: VersionedSchema {
         StoredSessionPhoto.self, StoredJournalEntry.self
     ]
 
-    /// Les 9 modèles locaux, figés en V16.
+    /// The 9 local models, frozen in V16.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -36,7 +36,7 @@ public enum PulseSchemaV15: VersionedSchema {
 }
 
 extension PulseSchemaV15 {
-    /// Copie figée de `StoredProfile` en V15 (inchangée depuis la V13) : ne pas modifier.
+    /// Frozen copy of `StoredProfile` in V15 (unchanged since V13): do not modify.
     @Model
     public final class StoredProfile {
         public var id: UUID = UUID()

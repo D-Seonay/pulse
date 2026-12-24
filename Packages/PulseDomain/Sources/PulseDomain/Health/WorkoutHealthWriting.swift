@@ -1,21 +1,21 @@
 import Foundation
 
-/// Ce que Pulse a le droit d'écrire dans Apple Santé. Contrairement à la lecture, l'état de l'écriture est connu.
+/// What Pulse is allowed to write to Apple Health. Unlike reading, the write state is known.
 public enum HealthWriteAccess: Sendable, Equatable {
-    /// Jamais demandé : la première séance enregistrée montre l'écran d'explication (spec M4 §19.5).
+    /// Never asked: the first recorded session shows the explanation screen (spec M4 §19.5).
     case notDetermined
     case authorized
     case denied
-    /// Pas d'Apple Santé sur l'appareil, ou pas d'écriture branchée (tests, aperçus).
+    /// No Apple Health on the device, or no writer plugged in (tests, previews).
     case unavailable
 }
 
-/// Un entraînement de musculation à écrire dans Apple Santé : la séance, son début, sa fin et son énergie estimée.
+/// A strength workout to write to Apple Health: the session, its start, its end and its estimated energy.
 public struct StrengthWorkoutEntry: Sendable, Equatable {
     public var sessionID: UUID
     public var start: Date
     public var end: Date
-    /// En kilocalories ; `nil` sans poids connu, l'énergie est alors omise.
+    /// In kilocalories; `nil` without a known weight, the energy is then omitted.
     public var energyKcal: Double?
 
     public init(sessionID: UUID, start: Date, end: Date, energyKcal: Double?) {
@@ -26,21 +26,21 @@ public struct StrengthWorkoutEntry: Sendable, Equatable {
     }
 }
 
-/// L'écriture des séances dans Apple Santé (spec M4 §19.5), derrière un protocole pour les tests.
+/// Writing sessions to Apple Health (spec M4 §19.5), behind a protocol for tests.
 public protocol WorkoutHealthWriting: Sendable {
     func writeAccess() async -> HealthWriteAccess
-    /// Montre la demande système si elle n'a jamais été faite, puis rend l'état.
+    /// Shows the system prompt if it was never shown, then returns the state.
     func requestWriteAccess() async -> HealthWriteAccess
-    /// Écrit l'entraînement et rend son identifiant Apple Santé.
+    /// Writes the workout and returns its Apple Health identifier.
     func save(_ entry: StrengthWorkoutEntry) async throws -> UUID
-    /// Supprime l'entraînement écrit par Pulse, et son énergie ; sans effet s'il n'existe plus.
+    /// Deletes the workout written by Pulse, and its energy; does nothing if it no longer exists.
     func deleteWorkout(id: UUID) async throws
 }
 
-/// Doublure en mémoire : l'accès se règle, les entraînements écrits et supprimés sont gardés.
+/// In-memory fake: access can be set, written and deleted workouts are kept.
 public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     public private(set) var access: HealthWriteAccess
-    /// L'accès que donne la demande système.
+    /// The access that the system prompt grants.
     private let grantedOnRequest: HealthWriteAccess
     public private(set) var requestCount = 0
     public private(set) var saved: [UUID: StrengthWorkoutEntry] = [:]

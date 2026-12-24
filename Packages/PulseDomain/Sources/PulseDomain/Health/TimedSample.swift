@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une valeur numérique datée, telle que lue dans Apple Santé (SDNN en ms, FC repos en bpm).
+/// A dated numeric value, as read from Apple Health (SDNN in ms, resting heart rate in bpm).
 public struct TimedSample: Sendable, Equatable, Codable {
     public var date: Date
     public var value: Double

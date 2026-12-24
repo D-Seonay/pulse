@@ -61,8 +61,8 @@ struct MonthCalendarTests {
     @Test func plannedShowsFromTodayOnlyAndFollowsOverrides() {
         let result = grid(sessions: [Fixture.session("2026-11-18T08:00")],
                           overrides: [Fixture.moved(nil, on: "2026-11-20", from: nil)])
-        #expect(day(result, "2026-11-17")?.planned == nil, "Pas de prévu dans le passé")
-        #expect(day(result, "2026-11-18")?.planned == nil, "Aujourd'hui est déjà fait")
+        #expect(day(result, "2026-11-17")?.planned == nil, "Nothing planned in the past")
+        #expect(day(result, "2026-11-18")?.planned == nil, "Today is already done")
         #expect(day(result, "2026-11-19")?.planned == .run)
         #expect(day(result, "2026-11-20")?.planned == nil)
         #expect(day(result, "2026-11-23")?.planned == .strength)

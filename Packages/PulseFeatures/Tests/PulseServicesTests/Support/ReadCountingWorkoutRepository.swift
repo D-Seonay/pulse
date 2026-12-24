@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Un dépôt de séances qui retient chaque lecture : entière (avec les séries), « en-têtes » ou limitée à des exercices, et sa
-/// fenêtre.
+/// A session repository that remembers each read: full (with sets), « en-têtes » or limited to exercises, and its
+/// window.
 actor ReadCountingWorkoutRepository: WorkoutRepository {
     struct Read: Equatable {
         var from: Date
@@ -13,7 +13,7 @@ actor ReadCountingWorkoutRepository: WorkoutRepository {
     private let inner: InMemoryWorkoutRepository
     private(set) var fullReads: [Read] = []
     private(set) var headerReads: [Read] = []
-    /// Les lectures limitées aux séances de certains exercices (#214).
+    /// The reads limited to the sessions of certain exercises (#214).
     private(set) var exerciseReads: [Set<ExerciseReference>] = []
 
     init(inner: InMemoryWorkoutRepository = InMemoryWorkoutRepository()) {
@@ -26,7 +26,7 @@ actor ReadCountingWorkoutRepository: WorkoutRepository {
         exerciseReads = []
     }
 
-    /// Vrai si une lecture entière a remonté tout l'historique, avec ses séries.
+    /// True if a full read went back over the whole history, with its sets.
     var readTheWholeHistory: Bool { fullReads.contains { $0.from == .distantPast } }
 
     func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {

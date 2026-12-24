@@ -10,7 +10,7 @@ struct RunSessionServiceTests {
         RunTraceFactory.clean(meters: meters, speed: 3, start: RunSessionFixture.start)
     }
 
-    // MARK: Départ
+    // MARK: Start
 
     @Test func startWritesADraftAndStartsEverything() async throws {
         let fixture = RunSessionFixture()
@@ -32,7 +32,7 @@ struct RunSessionServiceTests {
         _ = try await fixture.service.start(.free())
         await #expect(throws: RunSessionError.alreadyRunning) { try await fixture.service.start(.free()) }
 
-        // Un brouillon laissé par un lancement précédent bloque aussi le départ.
+        // A draft left by a previous launch also blocks the start.
         let relaunched = RunSessionFixture(draft: RunSessionFixture.interruptedDraft(meters: 500))
         await #expect(throws: RunSessionError.alreadyRunning) { try await relaunched.service.start(.free()) }
         #expect(await relaunched.recorder.started.isEmpty)
@@ -77,8 +77,8 @@ struct RunSessionServiceTests {
         #expect(await fixture.location.startCount == 0)
     }
 
-    /// Une course partie pendant que l'aperçu attendait l'autorisation : l'aperçu se termine sans relancer la localisation, et le
-    /// flux de points de la course reste le sien.
+    /// A run started while the preview waited for authorization: the preview ends without restarting location, and the
+    /// run's stream of points stays its own.
     @Test func previewDoesNotReplaceARunStartedMeanwhile() async throws {
         let tracker = GatedRunLocationTracker()
         let service = RunSessionService(
@@ -100,9 +100,9 @@ struct RunSessionServiceTests {
         #expect(await service.current()?.gps == .ready)
     }
 
-    // MARK: Localisation laissée allumée (flèche de localisation hors course)
+    // MARK: Location left on (location arrow outside a run)
 
-    /// L'aperçu du départ ne garde pas la localisation en arrière-plan ; la course, si.
+    /// The start preview does not keep location in the background; the run does.
     @Test func onlyTheRunKeepsLocationInTheBackground() async throws {
         let fixture = RunSessionFixture()
         _ = await fixture.service.gpsPreview()
@@ -112,7 +112,7 @@ struct RunSessionServiceTests {
         #expect(await fixture.location.stopCount == 2)
     }
 
-    /// L'écran de départ fermé pendant que l'aperçu attendait l'autorisation : la localisation ne démarre pas après coup.
+    /// The start screen closed while the preview waited for authorization: location does not start afterwards.
     @Test func previewCancelledWhileAuthorizingNeverStartsLocation() async throws {
         let tracker = GatedRunLocationTracker()
         let service = RunSessionService(
@@ -131,8 +131,8 @@ struct RunSessionServiceTests {
         #expect(await tracker.inner.startCount == 0)
     }
 
-    /// Une course rattachée pendant que l'écran de départ suivait le signal : l'aperçu lâche la localisation, et sa fermeture
-    /// n'arrête pas celle de la course.
+    /// A run reattached while the start screen was following the signal: the preview releases location, and closing it
+    /// does not stop the run's location.
     @Test func reattachTakesOverThePreviewLocation() async throws {
         let draft = RunSessionFixture.interruptedDraft(meters: 500)
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(recoverable: true), draft: draft)
@@ -146,7 +146,7 @@ struct RunSessionServiceTests {
         #expect(await fixture.location.stopCount == stops + 1)
     }
 
-    // MARK: Annonces, brouillon et Live Activity
+    // MARK: Announcements, draft and Live Activity
 
     @Test func kilometreIsAnnouncedOnce() async throws {
         let fixture = RunSessionFixture()
@@ -237,13 +237,13 @@ struct RunSessionServiceTests {
         fixture.advance(minutes: 20)
         let recap = try await fixture.service.finish()
         #expect(recap.session.averageHeartRate == 150)
-        // 150 / 190 = 79 % de la FC max par défaut : RPE 7.
+        // 150 / 190 = 79% of the default max HR: RPE 7.
         #expect(recap.session.estimatedRPE == 7)
         let stored = try #require(try await fixture.workouts.session(id: recap.session.id))
         #expect(stored.averageHeartRate == 150)
     }
 
-    // MARK: Oubli
+    // MARK: Forgotten
 
     @Test func pausedRunNeverSchedulesForgottenReminder() async throws {
         let fixture = RunSessionFixture()
@@ -293,7 +293,7 @@ struct RunSessionServiceTests {
     }
 }
 
-/// Une localisation dont la première lecture de l'autorisation attend devant une porte, pour rejouer un départ pendant l'aperçu.
+/// A location tracker whose first authorization read waits at a gate, to replay a start during the preview.
 private actor GatedRunLocationTracker: RunLocationTracking {
     let inner = StubRunLocationTracker()
     let gate = Gate()

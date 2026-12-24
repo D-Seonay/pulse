@@ -2,8 +2,8 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Le seul chemin vers les douleurs en cours d'année (#245) : l'accueil (« J'ai une douleur », la question de suivi), le
-/// Profil (historique, corrections) et les calculs de la séance du jour et de la séance en direct.
+/// The only path to pains during the year (#245): the home screen (« J'ai une douleur », the follow-up question), the
+/// Profile (history, corrections) and the calculations of the day's session and the live session.
 public final class PainService: Sendable {
     private let repository: any PainEpisodeRepository
     private let library: ContentLibrary
@@ -18,20 +18,20 @@ public final class PainService: Sendable {
         self.now = now
     }
 
-    /// Tous les épisodes, du plus récent au plus ancien, les doublons d'une même zone réunis en un seul (`PainRules.merged`,
-    /// #277) : les épisodes actifs, et les épisodes guéris dont les périodes se chevauchent.
+    /// All the episodes, from the most recent to the oldest, duplicates of the same area merged into one
+    /// (`PainRules.merged`, #277): the active episodes, and the healed episodes whose periods overlap.
     public func episodes() async throws -> [PainEpisode] {
         PainRules.merged(try await repository.episodes())
     }
 
-    /// Les épisodes, ou aucun si la lecture échoue : un calcul de séance ne s'arrête pas pour autant.
+    /// The episodes, or none if the read fails: a session calculation does not stop for that.
     public func episodesOrNone() async -> [PainEpisode] {
         (try? await episodes()) ?? []
     }
 
-    /// Signale une douleur. Une zone déjà douloureuse garde son épisode, avec la nouvelle intensité : deux signalements de la même
-    /// épaule ne font pas deux épisodes. Deux épisodes actifs de la zone venus d'un autre appareil prennent tous deux la nouvelle
-    /// intensité ; l'épisode rendu est celui que Pulse montre.
+    /// Reports a pain. An already painful area keeps its episode, with the new intensity: two reports of the same shoulder do
+    /// not make two episodes. Two active episodes of the area coming from another device both take the new intensity; the
+    /// returned episode is the one Pulse shows.
     @discardableResult
     public func report(area: PainArea, intensity: PainIntensity) async throws -> PainEpisode {
         let now = now()
@@ -51,8 +51,8 @@ public final class PainService: Sendable {
         return episode
     }
 
-    /// Répond à « ça va mieux ? » pour l'épisode `id` et les autres épisodes actifs de sa zone (#277) ; « Guéri » les ferme tous.
-    /// Un épisode disparu entre-temps ne fait rien.
+    /// Answers « ça va mieux ? » for episode `id` and the other active episodes of its area (#277); « Guéri » closes them all.
+    /// An episode that disappeared meanwhile does nothing.
     public func answer(_ answer: PainFollowUpAnswer, for id: UUID) async throws {
         let stored = try await repository.episodes()
         let now = now()
@@ -61,9 +61,9 @@ public final class PainService: Sendable {
         }
     }
 
-    /// Enregistre un épisode corrigé à la main (zone, intensité, début, guérison). Une guérison avant le début est ramenée au
-    /// début, un début dans le futur à maintenant. L'épisode corrigé est celui que Pulse montre : ses doublons, réunis avec lui
-    /// à la lecture, sont supprimés (#277), une fois la correction enregistrée (un échec ne supprime rien).
+    /// Saves an episode corrected by hand (area, intensity, start, healing). A healing before the start is brought back to
+    /// the start, a start in the future to now. The corrected episode is the one Pulse shows: its duplicates, merged with it
+    /// at read time, are deleted (#277), once the correction is saved (a failure deletes nothing).
     public func correct(_ episode: PainEpisode) async throws {
         var corrected = episode
         let now = now()
@@ -77,7 +77,7 @@ public final class PainService: Sendable {
         }
     }
 
-    /// Supprime l'épisode `id` et ses doublons : Pulse les montrait comme un seul (#277).
+    /// Deletes episode `id` and its duplicates: Pulse showed them as one (#277).
     public func delete(id: UUID) async throws {
         let zone = Self.zone(of: id, in: try await repository.episodes())
         for episode in zone where episode.id != id {
@@ -86,27 +86,27 @@ public final class PainService: Sendable {
         try await repository.delete(id: id)
     }
 
-    /// L'épisode `id` et ses doublons (`PainRules.groups`) : les autres épisodes actifs de sa zone, ou les épisodes guéris de sa
-    /// zone qui chevauchent sa période ; aucun pour un identifiant inconnu.
+    /// Episode `id` and its duplicates (`PainRules.groups`): the other active episodes of its area, or the healed episodes of
+    /// its area that overlap its period; none for an unknown identifier.
     private static func zone(of id: UUID, in episodes: [PainEpisode]) -> [PainEpisode] {
         PainRules.groups(episodes).first { $0.contains { $0.id == id } } ?? []
     }
 
-    /// Le jour de routine sans les exercices qui sollicitent une zone d'un épisode actif, et ce qui a changé ; le programme
-    /// enregistré ne bouge pas.
+    /// The routine day without the exercises that load an area of an active episode, and what changed; the saved program does
+    /// not move.
     public func adjust(_ day: RoutineDay, profile: UserProfile?, episodes: [PainEpisode]) -> (day: RoutineDay, changes: [PainChange]) {
         PainAdjuster.adjust(day, activeAreas: PainRules.activeAreas(episodes),
                             avoiding: PainRules.effectiveAreas(profile: profile, episodes: episodes),
                             equipment: profile?.equipmentAccess ?? .fullGym, library: library)
     }
 
-    /// Les zones de risque d'un exercice du contenu ; aucune pour un exercice perso.
+    /// The risk areas of a content exercise; none for a custom exercise.
     public func riskAreas(of reference: ExerciseReference) -> [PainArea] {
         reference.contentID.flatMap(library.exercise(id:))?.riskAreas ?? []
     }
 
-    /// Les exercices de `recent` (leurs dernières séances, de la plus récente à la plus ancienne) qui reviennent après une
-    /// douleur guérie et pas encore refaits depuis : leur reprise est allégée (`LoadDropRule`).
+    /// The exercises of `recent` (their last sessions, from the most recent to the oldest) that return after a healed pain
+    /// and have not been redone since: their comeback is lightened (`LoadDropRule`).
     public func returningExercises(_ recent: [ExerciseReference: [RecentExerciseSession]], episodes: [PainEpisode],
                                    now: Date) -> Set<ExerciseReference> {
         guard episodes.contains(where: { !$0.isActive }) else { return [] }

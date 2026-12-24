@@ -4,9 +4,9 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// « Connecter Apple Santé » dans la section Apple Santé des Paramètres.
+/// « Connecter Apple Santé » in the Apple Health section of Settings.
 extension SettingsModelTests {
-    /// Une source Apple Santé qui compte les demandes d'accès.
+    /// An Apple Health source that counts the access requests.
     private actor CountingHealthSource: HealthSampleSource {
         private(set) var requests = 0
 
@@ -32,7 +32,7 @@ extension SettingsModelTests {
         let access = HealthAccess(source: source, cache: cache, once: once)
         let model = SettingsModel(environment: environment(refreshHealth: { try? await cache.insert([night]) },
                                                            healthAccess: access)) { _ in }
-        // Avant la lecture, l'écran ne propose rien à tort.
+        // Before the read, the screen wrongly offers nothing.
         #expect(model.healthAccessRequested)
         await model.load()
         #expect(!model.healthAccessRequested)
@@ -42,7 +42,7 @@ extension SettingsModelTests {
         #expect(await source.requests == 1)
         #expect(once.hasHappened(.healthAccessRequest))
         #expect(model.healthAccessRequested && !model.isConnectingHealth && model.errorMessage == nil)
-        // Le passage du jour a couru, comme au retour au premier plan : l'état relu montre la nuit qu'il vient de lire.
+        // The day's run happened, as on returning to the foreground: the reread state shows the night it just read.
         #expect(model.health?.lastRead == ran)
     }
 
@@ -60,8 +60,8 @@ extension SettingsModelTests {
         #expect(!once.hasHappened(.healthAccessRequest))
     }
 
-    /// La demande déjà faite (à l'onboarding, ou prouvée par une donnée lue), ou aucun service d'accès : le pied de section
-    /// renvoie à Santé → Partage, sans bouton.
+    /// The request already made (at onboarding, or proven by data read), or no access service: the section footer
+    /// points to Health → Sharing, without a button.
     @Test func noOfferOnceTheRequestWasMade() async throws {
         _ = try await storeProfile()
         let remembered = InMemoryOnceLog([.healthAccessRequest])

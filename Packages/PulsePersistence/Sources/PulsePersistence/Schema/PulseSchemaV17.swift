@@ -2,16 +2,16 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Dix-septième version (douleurs en cours d'année, #245) : le modèle synchronisé `StoredPainEpisode` (zone, intensité, début,
-/// dernière question, guérison) ; aucun modèle existant ne change (migration légère). Champs optionnels ou pourvus d'une valeur
-/// par défaut, sans contrainte d'unicité (CloudKit). Avant de modifier un modèle partagé, figer sa copie dans la version
-/// précédente et ajouter une version : le test d'empreinte échoue sinon.
+/// Seventeenth version (pain during the year, #245): the synced model `StoredPainEpisode` (area, intensity, start, last
+/// question, healing); no existing model changes (lightweight migration). Fields are optional or have a default value, no
+/// uniqueness constraint (CloudKit). Before changing a shared model, freeze its copy in the previous version and add a
+/// version: the fingerprint test fails otherwise.
 public enum PulseSchemaV17: VersionedSchema {
     public static let versionIdentifier = Schema.Version(17, 0, 0)
 
-    /// Les 19 modèles synchronisés, figés en V18 : `StoredProgram`, qui gagne le bloc en V18, par sa copie figée ;
-    /// `StoredRoutineDay` et `StoredRoutineExercise`, liés au programme par leurs relations, avec lui.
-    /// `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée en V18.
+    /// The 19 synced models, frozen in V18: `StoredProgram`, which gains the block in V18, by its frozen copy;
+    /// `StoredRoutineDay` and `StoredRoutineExercise`, tied to the program by their relationships, with it.
+    /// `StoredExerciseSettings`, which gains the favorite in V19, by its frozen copy in V18.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV20.StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
         PulseSchemaV17.StoredRoutineExercise.self, StoredUserExercise.self,
@@ -21,7 +21,7 @@ public enum PulseSchemaV17: VersionedSchema {
         StoredSessionPhoto.self, StoredJournalEntry.self, StoredPainEpisode.self
     ]
 
-    /// Les 9 modèles locaux, figés en V18.
+    /// The 9 local models, frozen in V18.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -34,7 +34,7 @@ public enum PulseSchemaV17: VersionedSchema {
 }
 
 extension PulseSchemaV17 {
-    /// Copie figée de `StoredProgram` en V17 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredProgram` in V17 (unchanged since V3): do not modify.
     @Model
     public final class StoredProgram {
         public var id: UUID = UUID()
@@ -51,7 +51,7 @@ extension PulseSchemaV17 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRoutineDay` en V17 (inchangée depuis la V12) : ne pas modifier.
+    /// Frozen copy of `StoredRoutineDay` in V17 (unchanged since V12): do not modify.
     @Model
     public final class StoredRoutineDay {
         public var id: UUID = UUID()
@@ -71,7 +71,7 @@ extension PulseSchemaV17 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRoutineExercise` en V17 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredRoutineExercise` in V17 (unchanged since V3): do not modify.
     @Model
     public final class StoredRoutineExercise {
         public var id: UUID = UUID()

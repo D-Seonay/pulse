@@ -1,8 +1,8 @@
 import PulseDomain
 
-/// Tonnage d'une séance : somme de `charge × répétitions` des séries hors échauffement (spec M4 §8.2).
+/// Tonnage of a session: sum of `charge × répétitions` of the non-warmup sets (spec M4 §8.2).
 public enum SessionTonnage {
-    /// Charge externe : la charge saisie. Poids du corps : le lest éventuel. Assisté : zéro.
+    /// External load: the entered load. Bodyweight: the added weight, if any. Assisted: zero.
     public static func kilograms(of sets: [WorkoutSet], loadKind: (ExerciseReference) -> LoadKind) -> Double {
         sets.reduce(0) { total, set in
             guard set.setType != .warmup, let reps = set.actualReps else { return total }

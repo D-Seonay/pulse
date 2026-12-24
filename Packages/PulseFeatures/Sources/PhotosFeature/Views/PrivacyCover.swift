@@ -1,12 +1,12 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le cache des photos de corps : le papier, opaque sur tout l'écran, et au centre un cadenas cerné d'un halo de trame qui
-/// s'éteint vers les bords. Verrouillé, il dit « Photos de corps verrouillées » et propose « Déverrouiller » ; quand l'app n'est
-/// simplement plus active (sélecteur d'apps, Face ID en cours), il ne montre que le cadenas, si bien que l'aperçu du sélecteur
-/// d'apps ne montre jamais une photo.
+/// The body photo cover: the paper, opaque over the whole screen, and in the center a padlock ringed by a halftone halo that
+/// fades toward the edges. Locked, it says « Photos de corps verrouillées » and offers « Déverrouiller »; when the app is
+/// simply no longer active (app switcher, Face ID in progress), it only shows the padlock, so the app switcher
+/// preview never shows a photo.
 struct PrivacyCover: View {
-    /// `nil` : pas de bouton (scène inactive, ou écran poussé qui sera fermé).
+    /// `nil`: no button (inactive scene, or a pushed screen that will be closed).
     var onUnlock: (() -> Void)?
     var isLocked = true
     var isAuthenticating = false
@@ -32,7 +32,7 @@ struct PrivacyCover: View {
             }
         }
         .padding(.horizontal, PulseMetrics.spacing * 2)
-        // Un peu au-dessus du centre, là où le regard tombe.
+        // A bit above the center, where the eye lands.
         .padding(.bottom, 60)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .backgroundPreferenceValue(CoverMarksKey.self) { marks in
@@ -47,7 +47,7 @@ struct PrivacyCover: View {
     }
 }
 
-/// Un cadre du contenu du cache, repéré pour le halo : le cadenas (son centre) ou un texte à dégager.
+/// A frame of the cover content, tracked for the halo: the padlock (its center) or a text to clear.
 private struct CoverMark {
     let anchor: Anchor<CGRect>
     let isLock: Bool
@@ -67,10 +67,10 @@ private extension View {
     }
 }
 
-/// Le halo du cache : une lumière ronde centrée sur le cadenas. Les points naissent à distance du rond, grossissent puis
-/// s'éteignent en cloche vers le papier, et rapetissent jusqu'à disparaître autour du titre et du bouton.
+/// The cover halo: a round light centered on the padlock. The dots start at a distance from the circle, grow, then
+/// fade out in a bell shape toward the paper, and shrink until they disappear around the title and the button.
 private struct CoverHalo: View {
-    /// Le cadenas et les textes à dégager, en points dans l'écran.
+    /// The padlock and the texts to clear, in points on the screen.
     let lock: CGRect
     let clearings: [CGRect]
 
@@ -84,7 +84,7 @@ private struct CoverHalo: View {
                 let dx = Double(position.x - center.x)
                 let dy = Double(position.y - center.y)
                 let radius = (dx * dx + dy * dy).squareRoot()
-                // Rien contre le cadenas, puis une montée douce sur 40 pt.
+                // Nothing against the padlock, then a soft ramp over 40 pt.
                 let ramp = min(max((radius - inner - 14) / 40, 0), 1)
                 let rise = ramp * ramp * (3 - 2 * ramp)
                 let peak = inner + 44
@@ -98,13 +98,13 @@ private struct CoverHalo: View {
 
 private struct BodyPhotoPrivacy: ViewModifier {
     let model: BodyPhotosModel
-    /// Seul l'écran principal propose « Déverrouiller » ; les autres se ferment au reverrouillage.
+    /// Only the main screen offers « Déverrouiller »; the others close on relock.
     let offersUnlock: Bool
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
-            // Sous le cache, rien n'est lu par VoiceOver.
+            // Under the cover, VoiceOver reads nothing.
             .accessibilityHidden(model.showsCover)
             .overlay {
                 if model.showsCover {
@@ -112,7 +112,7 @@ private struct BodyPhotoPrivacy: ViewModifier {
                                  isAuthenticating: model.isAuthenticating)
                 }
             }
-            // Chaque couche (écran, feuille, plein écran) relaie la phase : le modèle ignore les doublons.
+            // Each layer (screen, sheet, full screen) relays the phase: the model ignores duplicates.
             .onChange(of: scenePhase, initial: true) { _, phase in model.scenePhaseChanged(phase) }
     }
 
@@ -123,28 +123,28 @@ private struct BodyPhotoPrivacy: ViewModifier {
 }
 
 extension View {
-    /// Pose le cache des photos de corps sur cet écran (ou cette feuille) quand la scène n'est plus active ou que la section est
-    /// verrouillée, et relaie la phase de la scène au modèle. À poser sur chaque écran et chaque présentation de la section.
+    /// Puts the body photo cover on this screen (or this sheet) when the scene is no longer active or the section is
+    /// locked, and relays the scene phase to the model. To set on every screen and every presentation of the section.
     func bodyPhotoPrivacy(_ model: BodyPhotosModel, offersUnlock: Bool = false) -> some View {
         modifier(BodyPhotoPrivacy(model: model, offersUnlock: offersUnlock))
     }
 }
 
 #if DEBUG
-#Preview("Cache, verrouillé") {
+#Preview("Cover, locked") {
     PrivacyCover(onUnlock: {})
 }
 
-#Preview("Cache, verrouillé, accessibilité 3") {
+#Preview("Cover, locked, accessibility 3") {
     PrivacyCover(onUnlock: {})
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Cache, app inactive") {
+#Preview("Cover, inactive app") {
     PrivacyCover(isLocked: false)
 }
 
-#Preview("Cache, verrouillé, sombre") {
+#Preview("Cover, locked, dark") {
     PrivacyCover(onUnlock: {})
         .preferredColorScheme(.dark)
 }

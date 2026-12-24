@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// L'écran plein de la course, que l'app présente : le départ, la course, puis le récap, selon l'étape du modèle. La précision
-/// de la localisation est relue à l'ouverture et au retour dans l'app, après un passage dans les réglages.
+/// The full screen of the run, which the app presents: the start, the run, then the recap, depending on the model's step. The location
+/// accuracy is read again on opening and on return to the app, after a visit to the settings.
 public struct RunFlowView: View {
     private let model: RunModel
     @Environment(\.scenePhase) private var scenePhase

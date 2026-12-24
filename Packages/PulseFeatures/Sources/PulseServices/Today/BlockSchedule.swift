@@ -1,11 +1,11 @@
 import Foundation
 import PulseDomain
 
-/// Le bloc du programme actif vu un jour de l'une de ses semaines (#247).
+/// The active program's block seen on a day of one of its weeks (#247).
 public struct BlockToday: Sendable, Equatable {
     public var week: BlockWeek
-    /// Vrai pendant la semaine de décharge prévue rendue normale : une décharge anticipée (ACWR) d'au moins 5 jours a commencé
-    /// dans les 10 jours qui la précèdent, on ne décharge pas deux fois (`BlockSchedule.earlyDeloadDone`).
+    /// True during the planned deload week made normal: an early deload (ACWR) of at least 5 days started in the 10 days before
+    /// it, so we do not deload twice (`BlockSchedule.earlyDeloadDone`).
     public var plannedDeloadSkipped: Bool
 
     public init(week: BlockWeek, plannedDeloadSkipped: Bool = false) {
@@ -13,39 +13,39 @@ public struct BlockToday: Sendable, Equatable {
         self.plannedDeloadSkipped = plannedDeloadSkipped
     }
 
-    /// Vrai pendant la semaine de décharge prévue, qui s'applique.
+    /// True during the planned deload week, which applies.
     public var isPlannedDeload: Bool { week.phase == .deload && !plannedDeloadSkipped }
 
     public var isIntensification: Bool { week.phase == .intensification }
 }
 
-/// Les semaines d'un bloc face à la décharge anticipée (#247). L'ordre des consignes d'une séance est fixe :
-/// 1. les douleurs en cours écartent ou remplacent des exercices (`PainAdjuster`) ;
-/// 2. une décharge en cours, anticipée (ACWR) ou prévue, retire 40 % des séries (`DeloadAdjuster`) ; sinon la semaine
-///    d'intensification relève le RPE visé (`BlockAdjuster`) ; l'accumulation n'ajoute rien ;
-/// 3. le score du jour ajuste ce qui reste (`SessionAdjuster`) : une fatigue modérée plafonne aussi un RPE relevé.
+/// The weeks of a block against the early deload (#247). The order of a session's instructions is fixed:
+/// 1. current pains remove or replace exercises (`PainAdjuster`);
+/// 2. a deload in progress, early (ACWR) or planned, removes 40% of the sets (`DeloadAdjuster`); otherwise the
+///    intensification week raises the target RPE (`BlockAdjuster`); accumulation adds nothing;
+/// 3. the day's score adjusts what remains (`SessionAdjuster`): moderate fatigue also caps a raised RPE.
 public enum BlockSchedule {
-    /// Une décharge anticipée commencée moins de 10 jours avant la semaine de décharge prévue la remplace, si elle a assez duré.
+    /// An early deload started less than 10 days before the planned deload week replaces it, if it lasted long enough.
     public static let earlyDeloadWindowDays = 10
 
-    /// Les jours de calendrier qu'une décharge anticipée doit durer, du jour d'acceptation à la fin de sa fenêtre
-    /// (`Deload.windowEnd`), pour remplacer la semaine de décharge prévue (#274). Une décharge anticipée court jusqu'au dimanche :
-    /// acceptée du lundi au mercredi, elle dure 7 à 5 jours et vaut une semaine de décharge ; acceptée le jeudi ou plus tard (4
-    /// jours ou moins), elle n'allège que la fin de semaine et la semaine prévue reste une décharge **(choix du constructeur)**.
+    /// The calendar days an early deload must last, from the day of acceptance to the end of its window (`Deload.windowEnd`), to
+    /// replace the planned deload week (#274). An early deload runs until Sunday: accepted Monday to Wednesday, it lasts 7 to 5
+    /// days and counts as a deload week; accepted Thursday or later (4 days or fewer), it only lightens the end of the week and
+    /// the planned week stays a deload **(builder's choice)**.
     public static let minimumEarlyDeloadDays = 5
 
-    /// La semaine du bloc de `now` ; `nil` sans bloc, avant son début, après sa fin ou pour un bloc illisible.
+    /// The block week of `now`; `nil` with no block, before its start, after its end or for an unreadable block.
     public static func today(block: TrainingBlock?, profile: UserProfile?, now: Date, calendar: Calendar) -> BlockToday? {
         guard case .running(let week)? = block?.position(on: now, calendar: calendar) else { return nil }
         let skipped = week.phase == .deload && earlyDeloadDone(before: week, profile: profile, calendar: calendar)
         return BlockToday(week: week, plannedDeloadSkipped: skipped)
     }
 
-    /// Vrai si la décharge anticipée acceptée la plus récente a commencé dans les 10 jours qui précèdent `week`, dure au moins
-    /// `minimumEarlyDeloadDays` jours et s'est finie avant le lundi de `week`. Acceptée pendant la semaine prévue, elle la double
-    /// et ne la remplace pas ; acceptée le dimanche d'avant, elle court jusqu'au dimanche de la semaine prévue et la couvre : la
-    /// semaine reste une décharge, pas une semaine normale (les charges suivent la décharge anticipée, `Deload.status`). Tout se
-    /// lit sur la date d'acceptation : l'annonce de la semaine rendue normale (`upcomingDeload`) est juste dès l'acceptation.
+    /// True if the most recent accepted early deload started in the 10 days before `week`, lasts at least
+    /// `minimumEarlyDeloadDays` days and ended before the Monday of `week`. Accepted during the planned week, it doubles it and
+    /// does not replace it; accepted the Sunday before, it runs until the Sunday of the planned week and covers it: the week
+    /// stays a deload, not a normal week (loads follow the early deload, `Deload.status`). Everything is read from the
+    /// acceptance date: the announcement of the week made normal (`upcomingDeload`) is right from the acceptance.
     public static func earlyDeloadDone(before week: BlockWeek, profile: UserProfile?, calendar: Calendar) -> Bool {
         guard let accepted = profile?.deloadWeekStartedAt,
               let windowStart = calendar.date(byAdding: .day, value: -earlyDeloadWindowDays, to: week.start) else { return false }
@@ -54,15 +54,15 @@ public enum BlockSchedule {
             && earlyDeloadDays(acceptedAt: accepted, calendar: calendar) >= minimumEarlyDeloadDays
     }
 
-    /// Les jours de calendrier d'une décharge anticipée acceptée à `accepted`, jour d'acceptation compris, jusqu'à la fin de sa
-    /// fenêtre : 6 un mardi, 3 un vendredi, 8 un dimanche (la fenêtre court jusqu'au dimanche d'après).
+    /// The calendar days of an early deload accepted at `accepted`, acceptance day included, until the end of its window: 6 on a
+    /// Tuesday, 3 on a Friday, 8 on a Sunday (the window runs until the following Sunday).
     public static func earlyDeloadDays(acceptedAt accepted: Date, calendar: Calendar) -> Int {
         let start = calendar.startOfDay(for: accepted)
         return calendar.dateComponents([.day], from: start, to: Deload.windowEnd(from: accepted, calendar: calendar)).day ?? 0
     }
 
-    /// La semaine de décharge prévue à annoncer, à venir ou en cours, et si elle sera rendue normale ; `nil` sans bloc en cours
-    /// ou à venir.
+    /// The planned deload week to announce, upcoming or in progress, and whether it will be made normal; `nil` with no block in
+    /// progress or upcoming.
     public static func upcomingDeload(block: TrainingBlock?, profile: UserProfile?, now: Date,
                                       calendar: Calendar) -> BlockToday? {
         guard let block, let position = block.position(on: now, calendar: calendar), let week = block.deloadWeek(calendar: calendar)
@@ -73,9 +73,9 @@ public enum BlockSchedule {
 }
 
 extension Deload {
-    /// La décharge du jour avec le bloc du programme actif : une décharge anticipée acceptée l'emporte tant que sa fenêtre court ;
-    /// sinon la semaine de décharge prévue s'applique d'elle-même, sans proposition (un refus de la proposition n'y change rien),
-    /// sauf si une décharge anticipée d'au moins 5 jours l'a précédée de moins de 10 jours ; sinon le refus en cours, ou rien.
+    /// The day's deload with the active program's block: an accepted early deload wins while its window runs; otherwise the
+    /// planned deload week applies by itself, with no offer (declining the offer changes nothing), unless an early deload of at
+    /// least 5 days preceded it by less than 10 days; otherwise the current decline, or nothing.
     public static func status(profile: UserProfile?, block: TrainingBlock?, now: Date, calendar: Calendar) -> DeloadStatus {
         let anticipated = status(profile: profile, now: now, calendar: calendar)
         if case .active = anticipated { return anticipated }

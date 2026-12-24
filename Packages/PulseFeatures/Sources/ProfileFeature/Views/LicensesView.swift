@@ -1,7 +1,7 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Les licences et les sources (spec M7 §15) : les silhouettes de la carte musculaire, les deux formules de Pulse et les polices.
+/// The licenses and sources (spec M7 §15): the muscle map figures, the two Pulse formulas and the fonts.
 struct LicensesView: View {
     var body: some View {
         List {
@@ -40,7 +40,7 @@ struct LicensesView: View {
 }
 
 #if DEBUG
-#Preview("Licences") {
+#Preview("Licenses") {
     NavigationStack {
         LicensesView()
     }

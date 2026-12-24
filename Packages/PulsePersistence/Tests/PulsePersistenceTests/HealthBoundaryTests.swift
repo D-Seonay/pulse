@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-// `UserProfile.weightKg` est couvert par WeightTrendTests (PulseFeatures) : PulsePersistence n'atteint pas `ProfileWeightSync`.
-/// Frontière de confidentialité (M8a) : aucune valeur Apple Health ne reste dans le magasin synchronisé avec iCloud.
+// `UserProfile.weightKg` is covered by WeightTrendTests (PulseFeatures): PulsePersistence cannot reach `ProfileWeightSync`.
+/// Privacy boundary (M8a): no Apple Health value stays in the store synced with iCloud.
 @Test func syncedStoreHoldsNoHealthValue() async throws {
     let box = try ModelContainerBox()
     try await SwiftDataRecoveryRepository(modelContainer: box.container, calendar: Fixed.calendar).save(Sample.recovery())
@@ -20,7 +20,7 @@ import Testing
         && $0.restingHeartRateBaseline == nil && $0.asleepMinutes == nil && $0.deepMinutes == nil })
     let health = SessionSource.appleHealth.rawValue
     #expect(try context.fetchCount(FetchDescriptor<StoredWorkoutSession>(predicate: #Predicate { $0.source == health })) == 0)
-    // Une course Pulse reste synchronisée, mais sans sa FC ni son RPE estimé (frontière M8).
+    // A Pulse run stays synced, but without its heart rate or estimated RPE (M8 boundary).
     let pulse = SessionSource.pulse.rawValue
     let run = SessionKind.run.rawValue
     #expect(try context.fetchCount(FetchDescriptor<StoredWorkoutSession>(
@@ -32,7 +32,7 @@ import Testing
     #expect(try context.fetchCount(FetchDescriptor<StoredBodyMeasurement>(predicate: #Predicate { $0.source == healthMeasure })) == 0)
 }
 
-/// Clés uniques des modèles locaux (Review M8a, point 2) : deux lignes de même clé enregistrées ensemble n'en font qu'une.
+/// Unique keys of the local models (Review M8a, point 2): two rows with the same key saved together make only one.
 @Test func localHealthModelsKeepOneRowPerKey() throws {
     let box = try ModelContainerBox()
     let context = ModelContext(box.container)
@@ -52,7 +52,7 @@ import Testing
     #expect(try check.fetchCount(FetchDescriptor<StoredImportedBodyMeasurement>()) == 1)
 }
 
-/// Le tracé part dans iCloud ; le brouillon (FC comprises) et le résumé cardio restent dans le magasin local.
+/// The track goes to iCloud; the draft (heart rate included) and the cardio summary stay in the local store.
 @Test func runModelsLiveInTheirStore() throws {
     let container = try TestContainer.make()
     func entities(_ name: String) -> Set<String> {
@@ -65,7 +65,7 @@ import Testing
     #expect(local.contains("StoredRunHealthSummary") && !synced.contains("StoredRunHealthSummary"))
 }
 
-/// Les photos de séance suivent les séances dans iCloud ; rien d'elles n'entre dans le magasin local.
+/// Session photos follow the sessions to iCloud; nothing from them enters the local store.
 @Test func sessionPhotosLiveInTheSyncedStore() throws {
     let container = try TestContainer.make()
     func entities(_ name: String) -> Set<String> {

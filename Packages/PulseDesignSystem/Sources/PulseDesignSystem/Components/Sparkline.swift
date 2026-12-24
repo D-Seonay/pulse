@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// Une tendance sans axe, en pointillé d'instrument : un point par valeur, reliés par un filet fin, un trou coupe le filet ;
-/// une trame de points, plus dense en haut, descend sous chaque série ; un anneau marque la dernière valeur présente.
-/// Masquée à VoiceOver : la tuile qui la porte a l'étiquette.
+/// A trend without an axis, as an instrument dotted line: one dot per value, joined by a fine hairline, a gap cuts the
+/// hairline; a halftone of dots, denser at the top, descends under each series; a ring marks the last present value.
+/// Hidden from VoiceOver: the tile that carries it has the label.
 public struct Sparkline: View {
     private let values: [Double?]
     private let color: Color
     private let lineWidth: CGFloat
     private let cardColor: Color
 
-    /// `cardColor` est le fond sur lequel la courbe est posée : il évide l'anneau de la dernière valeur.
+    /// `cardColor` is the background the curve sits on: it hollows out the ring of the last value.
     public init(values: [Double?], color: Color, lineWidth: CGFloat = 2, cardColor: Color = PulsePalette.surface) {
         self.values = values
         self.color = color
@@ -21,7 +21,7 @@ public struct Sparkline: View {
         Canvas { context, size in
             let rect = CGRect(origin: .zero, size: size)
             let points = SparklineGeometry.points(values: values, in: rect, inset: lineWidth * 2)
-            // La trame sous la courbe : découpée par l'aire, elle s'éteint vers le bas.
+            // The halftone under the curve: clipped by the area, it fades out toward the bottom.
             context.drawLayer { layer in
                 layer.clip(to: Self.area(through: points, bottom: rect.maxY))
                 layer.fill(
@@ -52,7 +52,7 @@ public struct Sparkline: View {
         .accessibilityHidden(true)
     }
 
-    /// Un segment entre deux valeurs consécutives présentes ; une valeur isolée ne trace rien (le point la montre).
+    /// A segment between two consecutive present values; an isolated value draws nothing (the dot shows it).
     static func path(through points: [CGPoint?]) -> Path {
         var path = Path()
         for (previous, next) in zip(points, points.dropFirst()) {
@@ -63,7 +63,7 @@ public struct Sparkline: View {
         return path
     }
 
-    /// L'aire sous la ligne, où va la trame : un polygone fermé jusqu'à `bottom` par série d'au moins deux valeurs consécutives.
+    /// The area under the line, for the halftone: a polygon closed down to `bottom` per run of two or more values.
     nonisolated static func area(through points: [CGPoint?], bottom: CGFloat) -> Path {
         var path = Path()
         var run: [CGPoint] = []
@@ -84,7 +84,7 @@ public struct Sparkline: View {
     }
 }
 
-#Preview("Sparkline, avec trous") {
+#Preview("Sparkline, with gaps") {
     VStack(alignment: .leading, spacing: 20) {
         Sparkline(values: [42, 44, 41, 47, 49, 46, 52], color: PulsePalette.ok)
         Sparkline(values: [60, 58, nil, nil, 55, 57, 52], color: PulsePalette.warn)

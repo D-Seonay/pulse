@@ -2,9 +2,9 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Vingtième version (distance du cardio) : `StoredWorkoutSet` gagne `distanceMeters`, un réel optionnel : les séries
-/// existantes se relisent sans distance. Sans contrainte d'unicité (migration légère, CloudKit). Avant de modifier un modèle
-/// partagé, figer sa copie dans la version précédente et ajouter une version : le test d'empreinte échoue sinon.
+/// Twentieth version (cardio distance): `StoredWorkoutSet` gains `distanceMeters`, an optional real number: existing sets
+/// read back without a distance. No uniqueness constraint (lightweight migration, CloudKit). Before changing a shared
+/// model, freeze its copy in the previous version and add a version: the fingerprint test fails otherwise.
 public enum PulseSchemaV20: VersionedSchema {
     public static let versionIdentifier = Schema.Version(20, 0, 0)
 

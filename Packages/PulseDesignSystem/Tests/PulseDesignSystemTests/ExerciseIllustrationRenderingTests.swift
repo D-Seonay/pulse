@@ -6,8 +6,8 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// Le dessin des illustrations (#183) : la boucle, le cadrage, la trame et les muscles soulignés.
-@Suite("Dessin des illustrations")
+/// The drawing of the illustrations (#183): the loop, the framing, the halftone and the underlined muscles.
+@Suite("Illustration drawing")
 struct ExerciseIllustrationRenderingTests {
     private let pose = PoseKeyframe(at: PosePoint(x: 50, y: 76.4), torso: -90, arms: [PoseArm(upper: 90, fore: 90)],
                                     legs: [PoseLeg(thigh: 90, shin: 90)])
@@ -20,7 +20,7 @@ struct ExerciseIllustrationRenderingTests {
                                     description: LocalizedText(fr: "Monter la charge.", en: "Curl the weight."))
     }
 
-    @Test("la boucle part du départ, marque une pause à l'arrivée et revient, en douceur")
+    @Test("the loop starts at the start pose, pauses at the end pose and comes back, smoothly")
     func loopPhase() {
         let period = ExerciseIllustrationView.period
         #expect(ExerciseIllustrationView.phase(at: 0) == 0)
@@ -35,7 +35,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(samples.allSatisfy { (0...1).contains($0) })
     }
 
-    @Test("en séance, la boucle s'arrête après quelques allers-retours ; sans limite, elle continue")
+    @Test("in a session, the loop stops after a few round trips; without a limit, it keeps going")
     func loopLimit() {
         let period = ExerciseIllustrationView.period
         #expect(!ExerciseIllustrationView.isFinished(elapsed: period * 2.9, loops: 3))
@@ -43,7 +43,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(!ExerciseIllustrationView.isFinished(elapsed: period * 100, loops: nil))
     }
 
-    @Test("la trame tient dans un motif de deux rangées, la seconde décalée d'un demi-pas")
+    @Test("the grid fits in a two-row pattern, the second row offset by half a step")
     func halftoneTile() {
         let tile = IllustrationRenderer.HalftoneTile(spacing: 4, level: 1)
         #expect(tile.size.width == 4 && abs(tile.size.height - 4 * 0.866 * 2) < 1e-9)
@@ -56,7 +56,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(IllustrationRenderer.HalftoneTile(spacing: 4, level: 0).dots.isEmpty)
     }
 
-    @Test("le cadre suit le mouvement, matériel compris, sans le montant de la poulie")
+    @Test("the frame follows the movement, equipment included, without the pulley post")
     func boundsFollowTheMovement() {
         let still = ExerciseIllustration(id: "still", anchor: .ankleNear, start: pose, end: pose,
                                          description: LocalizedText(fr: "Debout.", en: "Standing."))
@@ -71,7 +71,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(fitted.minX >= -0.01 && fitted.maxX <= 300.01 && fitted.minY >= -0.01 && fitted.maxY <= 200.01)
     }
 
-    @Test("chaque muscle souligne un segment, le matériel suit l'exercice")
+    @Test("each muscle highlights one segment, the equipment follows the exercise")
     func highlightsAndEquipment() {
         #expect(IllustrationRenderer.segments(for: Set(Muscle.allCases)).isSubset(of: Set(IllustrationSegment.allCases)))
         #expect(IllustrationRenderer.segments(for: [.biceps, .triceps]) == [.upperArm])
@@ -83,16 +83,16 @@ struct ExerciseIllustrationRenderingTests {
         #expect(bodyweight.count == 1)
         #expect(barbell.count == 4)
         #expect(cable.contains { !$0.framed && $0.style == .line })
-        // Le wall ball : un ballon devant la silhouette, sans câble.
+        // The wall ball: a ball in front of the figure, without a cable.
         let ball = IllustrationEquipment.strokes(for: curl(), joints: joints, equipment: .medicineBall)
         #expect(ball.count == 2 && ball.last?.front == true && ball.last?.style == .line)
     }
 
-    @Test("les morceaux sont tracés dans un seul sens : leur union se remplit sans trou")
+    @Test("the pieces are drawn in one direction: their union fills without a gap")
     func partsShareOneOrientation() {
         let pose = PoseKinematics.joints(for: curl(), progress: 1)
         let parts = IllustrationBody.parts(pose, view: .side, torsoScale: 1, showsLegs: true)
-        // Le bras de devant : l'épaule (cercle) chevauche la capsule du bras, le point commun reste plein.
+        // The front arm: the shoulder (circle) overlaps the arm capsule, the shared point stays solid.
         let upperArm = parts.last { $0.segment == .upperArm }
         #expect(upperArm?.shape.contains(CGPoint(x: pose[.shoulderNear].x, y: pose[.shoulderNear].y)) == true)
         let head = parts.first { $0.segment == .head }
@@ -102,7 +102,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(torso?.shape.contains(middle) == true)
     }
 
-    @Test("une capsule effilée couvre ses deux bouts")
+    @Test("a tapered capsule covers both of its ends")
     func capsule() {
         let shape = IllustrationBody.capsule(PosePoint(x: 0, y: 0), 3, PosePoint(x: 10, y: 0), 1.5)
         #expect(shape.contains(CGPoint(x: -2.5, y: 0)) && shape.contains(CGPoint(x: 11, y: 0)) && shape.contains(CGPoint(x: 5, y: 1.5)))
@@ -111,7 +111,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(abs(degenerate.boundingRect.width - 6) < 0.01)
     }
 
-    @Test("VoiceOver lit la description dans la langue de l'app")
+    @Test("VoiceOver reads the description in the app language")
     func spokenLabel() {
         #expect(ExerciseIllustrationView.spokenLabel(curl()) == "Illustration du mouvement : Monter la charge.")
         AppLanguage.inEnglish {

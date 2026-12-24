@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// Des réglages d'exercice tels que `all()` les rend, doublons compris (deux lignes pour un même exercice après une
-/// restauration iCloud) ; `all()` peut aussi échouer. Partagé par les cibles de test des stats et de l'historique.
+/// Exercise settings as `all()` returns them, duplicates included (two rows for the same exercise after an iCloud
+/// restore); `all()` can also fail. Shared by the stats and history test targets.
 public struct ListedExerciseSettingsRepository: ExerciseSettingsRepository {
     public struct Unreadable: Error {}
 

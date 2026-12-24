@@ -8,7 +8,7 @@ import PulseServices
 import Synchronization
 import TrainFeature
 
-/// Calendrier grégorien Europe/Paris en français, et dates locales de Paris.
+/// Gregorian calendar for Europe/Paris in French, and local Paris dates.
 enum LiveClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -17,7 +17,7 @@ enum LiveClock {
         return calendar
     }()
 
-    /// `"2026-11-02T08:00"` lu en heure de Paris.
+    /// `"2026-11-02T08:00"` read as Paris time.
     static func date(_ text: String) -> Date {
         let formatter = DateFormatter()
         formatter.calendar = calendar
@@ -28,7 +28,7 @@ enum LiveClock {
     }
 }
 
-/// Une horloge que le test peut avancer.
+/// A clock the test can advance.
 final class MutableClock: Sendable {
     private let value: Mutex<Date>
 
@@ -51,7 +51,7 @@ final class MutableClock: Sendable {
     }
 }
 
-/// Compte les retours haptiques demandés par le modèle.
+/// Counts the haptic feedbacks requested by the model.
 @MainActor
 final class HapticLog {
     var light = 0
@@ -70,7 +70,7 @@ final class HapticLog {
     }
 }
 
-/// Compte les sons demandés par le modèle ; `voiceOverRunning` fait comme si VoiceOver était allumé.
+/// Counts the sounds requested by the model; `voiceOverRunning` acts as if VoiceOver were on.
 @MainActor
 final class SoundLog {
     var restEnded = 0
@@ -87,8 +87,8 @@ final class SoundLog {
     }
 }
 
-/// Ce que le minuteur de repos en plein écran a demandé au téléphone (`true` à l'ouverture, `false` à la fermeture), et le
-/// réglage « Repos en plein écran automatiquement » que le test choisit.
+/// What the full-screen rest timer asked of the phone (`true` on open, `false` on close), and the « Repos en plein écran
+/// automatiquement » setting that the test chooses.
 @MainActor
 final class RestScreenLog {
     var presented: [Bool] = []
@@ -99,7 +99,7 @@ final class RestScreenLog {
     }
 }
 
-/// Un vrai `ActiveSessionService` sur des dépôts en mémoire, et l'environnement de la séance en direct construit dessus.
+/// A real `ActiveSessionService` on in-memory repositories, and the live session environment built on it.
 @MainActor
 struct LiveFixture {
     static let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -112,18 +112,18 @@ struct LiveFixture {
     let activity = StubSessionActivityController()
     let authorizer: StubNotificationAuthorizer
     let service: ActiveSessionService
-    /// Les réglages d'exercice, partagés par la séance et l'onglet Séance comme dans l'app.
+    /// The exercise settings, shared by the session and the Session tab as in the app.
     let settings: InMemoryExerciseSettingsRepository
     let environment: LiveSessionEnvironment
     let haptics = HapticLog()
     let sounds = SoundLog()
-    /// Les réglages du son de fin de repos, par défaut : son activé, bips 3-2-1 coupés.
+    /// The rest-end sound settings, by default: sound on, 3-2-1 beeps off.
     let soundPreferences = InMemoryRestSoundPreferencesStore()
     let restScreen: RestScreenLog
-    /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
+    /// The photo service, on an in-memory repository; the environment only gets it with `withPhotos`.
     let photos: SessionPhotoService
 
-    /// `healthWriter` branche l'écriture dans Apple Santé ; sans lui, elle est indisponible.
+    /// `healthWriter` plugs in the write to Apple Health; without it, writing is unavailable.
     init(notificationsGranted: Bool = true, store: any ActiveSessionStore = InMemoryActiveSessionStore(),
          healthWriter: StubWorkoutHealthWriter? = nil, withPhotos: Bool = false) {
         let clock = clock
@@ -163,7 +163,7 @@ struct LiveFixture {
                                              soundPreferences: soundPreferences)
     }
 
-    /// Bench (3 séries de 8 à 12, repos 120 s) puis pec deck (2 séries, repos 60 s).
+    /// Bench (3 sets of 8 to 12, rest 120 s) then pec deck (2 sets, rest 60 s).
     static let pushLaunch = SessionLaunch(
         title: "Push",
         day: RoutineDay(order: 0, name: "Push", kind: .strength, exercises: [
@@ -172,7 +172,7 @@ struct LiveFixture {
         ]),
         policy: ProgressionPolicy(allowsIncrease: true))
 
-    /// Une séance de pompes-gainage : un gainage, mesuré en secondes.
+    /// A push-up and plank session: one plank, measured in seconds.
     static let plankLaunch = SessionLaunch(
         title: "Gainage",
         day: RoutineDay(order: 0, name: "Gainage", kind: .strength, exercises: [
@@ -180,7 +180,7 @@ struct LiveFixture {
         ]),
         policy: ProgressionPolicy(allowsIncrease: true))
 
-    /// Le bench de la semaine dernière : 60 × 12, 70 × 5, 70 × 5.
+    /// Last week's bench: 60 × 12, 70 × 5, 70 × 5.
     func seedBenchHistory() async throws {
         let day = LiveClock.date("2026-10-26T08:00")
         let sets = [(60.0, 12), (70.0, 5), (70.0, 5)].enumerated().map { index, entry in
@@ -191,7 +191,7 @@ struct LiveFixture {
                                                sets: sets, createdAt: day, updatedAt: day))
     }
 
-    /// Un modèle sur une séance déjà démarrée avec `launch`.
+    /// A model on a session already started with `launch`.
     func startedModel(_ launch: SessionLaunch = pushLaunch) async throws -> LiveSessionModel {
         let session = try await service.start(launch)
         return LiveSessionModel(session: session, environment: environment, haptics: haptics.haptics, sounds: sounds.sounds)

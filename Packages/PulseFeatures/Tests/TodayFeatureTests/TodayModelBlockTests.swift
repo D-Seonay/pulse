@@ -5,10 +5,10 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Les blocs de programme vus de l'accueil (#247). Lundi 2 novembre, PPL 3 : Push.
+/// Program blocks as seen from Today (#247). Monday November 2, PPL 3: Push.
 @MainActor
 struct TodayModelBlockTests {
-    /// Adopte PPL 3 avec un bloc de `weeks` semaines commencé le lundi `start`.
+    /// Adopts PPL 3 with a block of `weeks` weeks that started on the Monday `start`.
     @discardableResult
     private func adopt(_ fixture: TodayFixture, weeks: Int, start: String) async throws -> Program {
         var program = try await fixture.adopt("ppl-3")
@@ -64,7 +64,7 @@ struct TodayModelBlockTests {
 
     @Test func theEndOfTheBlockOffersAReviewAndARelaunch() async throws {
         let fixture = TodayFixture()
-        // Bloc de 4 semaines du 5 octobre au 1er novembre : fini ce lundi.
+        // 4-week block from October 5 to November 1: it ends this Monday.
         let program = try await adopt(fixture, weeks: 4, start: "2026-10-05")
         let done = TodayClock.date("2026-10-20T18:00")
         let record = WorkoutSet(order: 0, exercise: .content(id: "bench-press-barbell"), exerciseName: "Développé couché",
@@ -100,7 +100,7 @@ struct TodayModelBlockTests {
     }
 }
 
-/// L'ordre des consignes dans « Pourquoi » (#247) : douleurs, puis bloc, puis score du jour.
+/// The order of the notes in « Pourquoi » (#247): pains, then block, then score of the day.
 struct WhyBlockOrderTests {
     @Test func painsThenBlockThenScore() throws {
         let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -118,12 +118,12 @@ struct WhyBlockOrderTests {
                                       listsLoads: false)
         #expect(changes.map(\.pill) == ["\u{2212}1", "+0,5", "\u{2212}1", "7,5", "+45"])
         #expect(changes[1].title == BlockAdjuster.intensificationAdjustment.reason)
-        // La fatigue s'applique par-dessus l'intensification : le RPE relevé redescend à 7,5.
+        // Fatigue applies on top of the intensification: the raised RPE comes back down to 7.5.
         #expect(session.activeDay?.exercises.map(\.targetRPE) == [SessionAdjuster.fatigueRPECap])
     }
 }
 
-/// Le RPE relevé attendu, recalculé ici pour ne pas dépendre de l'accès interne du moteur.
+/// The expected raised RPE, recomputed here so as not to depend on the engine's internal access.
 private enum BlockAdjusterTesting {
     static func raised(_ rpe: Double) -> Double {
         rpe >= 9 ? rpe : min(rpe + 0.5, 9)

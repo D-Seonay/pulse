@@ -4,9 +4,9 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// La lecture de la nuit, les trois signaux, la formule et la règle de l'écran « Pourquoi ».
+/// The reading of the night, the three signals, the formula and the rule of the « Pourquoi » screen.
 struct WhyContentTests {
-    // MARK: - Lecture
+    // MARK: - Reading
 
     @Test func readingWithThreeFactorsFollowsTheMockup() throws {
         let content = try WhyFixture.content(WhyFixture.recovery())
@@ -40,7 +40,7 @@ struct WhyContentTests {
             + "ta fréquence au repos est stable et tu as dormi 7 h. "))
     }
 
-    /// 6 h 30 reste plus d'une heure sous l'objectif par défaut de 8 h, pas sous un objectif de 7 h.
+    /// 6 h 30 stays more than an hour under the default goal of 8 h, not under a goal of 7 h.
     @Test func shortSleepSentenceFollowsTheGoal() throws {
         let night = WhyFixture.recovery { $0.asleepMinutes = 390 }
         let byDefault = try WhyFixture.content(night)
@@ -51,7 +51,7 @@ struct WhyContentTests {
         #expect(toGoal.spokenReading.contains("tu as dormi"))
     }
 
-    /// L'écart est arrondi avant d'être comparé : −5 % est « sous », −4 % est « proche », +2 bpm est « pris ».
+    /// The difference is rounded before being compared: −5% is « sous », −4% is « proche », +2 bpm is « pris ».
     @Test(arguments: [
         (47.5, "ta variabilité cardiaque est 5 % sous ta moyenne de 14 jours"),
         (47.9, "ta variabilité cardiaque est proche de ta moyenne de 14 jours"),
@@ -117,8 +117,8 @@ struct WhyContentTests {
             "Pas de sommeil enregistré cette nuit : le score repose sur la variabilité et la fréquence au repos."))
     }
 
-    /// 20 minutes enregistrées, facteur sommeil absent : l'écran dit que c'est trop peu pour compter, sans dire que la montre
-    /// était posée (la nuit a pu être vraiment très courte), ni qu'il n'y a pas de sommeil, ni « tu n'as dormi que » (#197).
+    /// 20 minutes recorded, sleep factor absent: the screen says it is too little to count, without saying the watch
+    /// was off (the night may really have been very short), nor that there is no sleep, nor « tu n'as dormi que » (#197).
     @Test func anIncompleteNightIsSaid() throws {
         let night = WhyFixture.recovery {
             $0.sleepScore = nil
@@ -161,7 +161,7 @@ struct WhyContentTests {
         #expect(content.reading.hasSuffix(" " + conclusion))
     }
 
-    /// Hors d'un Push allégé, la conclusion ne parle pas de séance allégée : un jour de repos ou sans programme garde la phrase neutre.
+    /// Outside a lightened Push, the conclusion does not mention a lightened session: a rest or no-program day keeps the neutral line.
     @Test(arguments: [PlannedDay.noProgram, nil])
     func restDayUnderFatigueDoesNotLightenASession(plannedDay: PlannedDay?) throws {
         let day = try plannedDay ?? WhyFixture.plannedDay(on: "2026-11-03T08:00")
@@ -179,14 +179,14 @@ struct WhyContentTests {
     @Test func runDayUnderFatigueDoesNotLightenASession() throws {
         let run = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00")
         guard case .run = run else {
-            Issue.record("runner-strength doit prévoir une course le jeudi")
+            Issue.record("runner-strength must plan a run on Thursday")
             return
         }
         let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: run)
         #expect(content.reading.hasSuffix(". Ton système nerveux est sous tension : vas-y doucement aujourd'hui."))
     }
 
-    // MARK: - Signaux
+    // MARK: - Signals
 
     @Test func signalsFollowTheThreeFactors() throws {
         let content = try WhyFixture.content(WhyFixture.recovery())
@@ -242,7 +242,7 @@ struct WhyContentTests {
         #expect(content.formula == "Score = 58")
     }
 
-    // MARK: - Score estimé
+    // MARK: - Estimated score
 
     @Test func estimatedShowsTheAnswers() throws {
         let checkIn = WhyFixture.checkIn(sleep: 3, pain: 3, motivation: 3, score: 75)
@@ -277,7 +277,7 @@ struct WhyContentTests {
         #expect(content.reading.hasPrefix("Pas de données de nuit : ce score vient de ton check-in. "))
     }
 
-    // MARK: - Règle
+    // MARK: - Rule
 
     @Test(arguments: [
         (95.0, "À 90 et plus, la séance prévue reste telle quelle."),

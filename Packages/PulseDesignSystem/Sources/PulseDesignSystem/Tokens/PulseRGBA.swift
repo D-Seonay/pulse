@@ -5,7 +5,7 @@ import UIKit
 import AppKit
 #endif
 
-/// Une couleur sRGB en composantes, comparable et testable sans passer par `Color`.
+/// An sRGB color as components, comparable and testable without going through `Color`.
 public struct PulseRGBA: Equatable, Sendable {
     public let red: Double
     public let green: Double
@@ -26,7 +26,7 @@ public extension Color {
     }
 }
 
-/// Une couleur à deux tirages : un pour l'apparence claire, un pour la sombre.
+/// A color with two prints: one for the light appearance, one for the dark.
 public struct PulseTone: Equatable, Sendable {
     public let light: PulseRGBA
     public let dark: PulseRGBA
@@ -38,8 +38,8 @@ public struct PulseTone: Equatable, Sendable {
 }
 
 public extension Color {
-    /// Une couleur qui suit l'apparence : `light` en clair, `dark` en sombre. Résolue par SwiftUI, y compris dans un `Canvas`
-    /// et dans les widgets.
+    /// A color that follows the appearance: `light` in light, `dark` in dark. Resolved by SwiftUI, including in a `Canvas`
+    /// and in widgets.
     init(light: PulseRGBA, dark: PulseRGBA) {
         #if canImport(UIKit)
         self.init(uiColor: UIColor { traits in

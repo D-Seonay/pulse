@@ -3,25 +3,25 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// La lecture de la nuit en français : ce que chaque facteur a dit, ce qui manque, la ligne de base, puis la conclusion de la catégorie,
-/// accordée à la séance du jour.
+/// The reading of the night in French: what each factor said, what is missing, the baseline, then the conclusion of the category,
+/// matched to today's session.
 enum WhyReading {
-    /// À partir de cet écart arrondi, la VFC est dite au-dessus ou sous sa moyenne.
+    /// From this rounded gap on, HRV is said to be above or below its average.
     private static let hrvThresholdPercent = 5
-    /// À partir de cet écart arrondi, la FC au repos est dite en hausse ou en baisse.
+    /// From this rounded gap on, resting heart rate is said to be up or down.
     private static let heartRateThresholdBpm = 2
 
-    /// Écrit à l'écran (« 5 bpm », « 5 h 10 ») ou dit par VoiceOver (« 5 battements par minute », « 5 heures 10 minutes »).
+    /// Written on screen (« 5 bpm », « 5 h 10 ») or spoken by VoiceOver (« 5 battements par minute », « 5 heures 10 minutes »).
     enum Style {
         case written, spoken
     }
 
-    /// `sleepGoalMinutes` : l'objectif de sommeil du profil ; plus d'une heure en dessous, la phrase dit « tu n'as dormi que ».
+    /// `sleepGoalMinutes`: the sleep goal of the profile; more than an hour below it, the sentence says « tu n'as dormi que ».
     static func make(recovery: DailyRecovery, session: TodaySession, sleepGoalMinutes: Int = SleepGoal.defaultMinutes) -> String {
         make(recovery: recovery, session: session, sleepGoalMinutes: sleepGoalMinutes, style: .written)
     }
 
-    /// La même lecture, avec les unités dites en toutes lettres : sans « bpm » ni « 5 h 10 ».
+    /// The same reading, with the units spelled out: no « bpm » and no « 5 h 10 ».
     static func spokenText(recovery: DailyRecovery, session: TodaySession,
                            sleepGoalMinutes: Int = SleepGoal.defaultMinutes) -> String {
         make(recovery: recovery, session: session, sleepGoalMinutes: sleepGoalMinutes, style: .spoken)
@@ -38,7 +38,7 @@ enum WhyReading {
         return sentences.joined(separator: " ")
     }
 
-    // MARK: - Nuit mesurée
+    // MARK: - Measured night
 
     private static func measured(_ recovery: DailyRecovery, sleepGoalMinutes: Int, style: Style) -> [String] {
         let present = recovery.presentFactors
@@ -51,14 +51,14 @@ enum WhyReading {
         if let missing = missing(recovery, present, style) {
             sentences.append(missing)
         }
-        // Avec la VFC présente, la ligne de base compte déjà au moins 5 nuits : le pluriel est sûr.
+        // With HRV present, the baseline already has at least 5 nights: the plural is safe.
         if present.contains(.hrv), case .calibrating(let nights) = recovery.calibration {
             sentences.append(String(localized: "Ta ligne de base se construit encore : \(nights) nuits sur 14.", bundle: .module))
         }
         return sentences
     }
 
-    /// « Ta variabilité …, ta fréquence … et tu … » : les propositions jointes, la première lettre en capitale.
+    /// « Ta variabilité …, ta fréquence … et tu … »: the clauses joined, the first letter capitalized.
     private static func sentence(from clauses: [String]) -> String {
         let joined = WhyContent.list(clauses)
         return joined.prefix(1).uppercased() + joined.dropFirst() + "."
@@ -109,9 +109,9 @@ enum WhyReading {
         return String(localized: "tu as dormi \(duration)", bundle: .module)
     }
 
-    /// Quand un seul facteur manque, ou les deux signaux du cœur (score sur le sommeil seul), ce sur quoi le score repose à la
-    /// place. Du sommeil enregistré sans facteur sommeil, c'est une nuit incomplète (moins de 3 h, `SleepGoal.isIncompleteNight`) :
-    /// la phrase dit la durée enregistrée, sans dire pourquoi (montre posée ou vraie nuit très courte, on ne sait pas).
+    /// When a single factor is missing, or both core signals (score on sleep alone), what the score rests on instead. Recorded sleep
+    /// without a sleep factor is an incomplete night (under 3 h, `SleepGoal.isIncompleteNight`): the sentence gives the recorded
+    /// duration without saying why (watch left on a table or a really short night, we cannot tell).
     private static func missing(_ recovery: DailyRecovery, _ present: [Factor], _ style: Style) -> String? {
         let absent = Factor.allCases.filter { !present.contains($0) }
         if present == [.sleep] {
@@ -146,8 +146,8 @@ enum WhyReading {
 
     // MARK: - Conclusion
 
-    /// La conclusion qui parle de la séance ne vaut que pour une séance de musculation allégée, ou prévue telle quelle au score
-    /// optimal ; un jour de repos, de course, sans programme ou après « Séance d'origine » garde la phrase neutre.
+    /// The conclusion that talks about the session only holds for a lightened strength session, or one planned as is at an optimal score;
+    /// a rest day, a run day, no program or after « Séance d'origine » keeps the neutral sentence.
     private static func conclusion(_ category: RecoveryCategory, session: TodaySession) -> [String] {
         let isStrength = if case .strength = session.plannedDay { true } else { false }
         if isStrength, session.status == .adjusted || (session.status == .planned && category == .optimal) {

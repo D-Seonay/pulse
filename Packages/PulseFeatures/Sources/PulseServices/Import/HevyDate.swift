@@ -1,6 +1,6 @@
 import Foundation
 
-/// Lit les dates de l'export Hevy : `d MMM yyyy, HH:mm`, mois en français (`oct.`, `févr.`, `août`…) ou en anglais (`Oct`, `Feb`…).
+/// Reads the dates of the Hevy export: `d MMM yyyy, HH:mm`, month in French (`oct.`, `févr.`, `août`…) or in English (`Oct`, `Feb`…).
 public enum HevyDate {
     private static let months: [String: Int] = [
         "janv": 1, "jan": 1, "févr": 2, "feb": 2, "mars": 3, "mar": 3, "avr": 4, "apr": 4, "mai": 5, "may": 5,
@@ -8,8 +8,8 @@ public enum HevyDate {
         "nov": 11, "déc": 12, "dec": 12
     ]
 
-    /// Assemble les composants avec `calendar.date(from:)` dans le fuseau du calendrier : une heure inexistante (passage à l'heure
-    /// d'été) donne l'heure valide suivante, une heure ambiguë (retour à l'heure d'hiver) sa première occurrence.
+    /// Assembles the components with `calendar.date(from:)` in the calendar's time zone: a nonexistent hour (daylight saving
+    /// change) gives the next valid hour, an ambiguous hour (return to winter time) its first occurrence.
     public static func parse(_ text: String, calendar: Calendar) -> Date? {
         let halves = text.trimmingCharacters(in: .whitespaces).components(separatedBy: ",")
         guard halves.count == 2 else { return nil }
@@ -22,7 +22,7 @@ public enum HevyDate {
         else { return nil }
         let components = DateComponents(year: year, month: month, day: dayNumber, hour: hour, minute: minute)
         guard let date = calendar.date(from: components) else { return nil }
-        // Un 31 février ne se décale pas sur le mois suivant : la date lue doit retomber sur le même jour.
+        // A February 31 does not shift to the next month: the date read must land on the same day.
         let read = calendar.dateComponents([.year, .month, .day], from: date)
         return read.year == year && read.month == month && read.day == dayNumber ? date : nil
     }

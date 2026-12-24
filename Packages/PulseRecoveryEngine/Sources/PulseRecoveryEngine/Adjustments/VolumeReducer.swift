@@ -1,8 +1,8 @@
 import PulseDomain
 
-/// Retire environ 20 % des séries d'une séance de musculation, en gardant l'ordre et l'identité des exercices.
-/// Les membres d'un même super set perdent leurs séries ensemble (spec M3 §9.3).
-/// Chaque série retirée emporte sa cible de répétitions : la dernière d'abord.
+/// Removes about 20% of the sets of a strength session, keeping the order and identity of the exercises.
+/// Members of the same superset lose their sets together (spec M3 §9.3).
+/// Each removed set takes its rep target with it: the last one first.
 enum VolumeReducer {
     struct Result: Equatable {
         var exercises: [RoutineExercise]
@@ -32,7 +32,7 @@ enum VolumeReducer {
         return Result(exercises: remaining, removedSets: removed)
     }
 
-    /// Un exercice seul, ou les membres d'un même super set, dans l'ordre de première apparition.
+    /// A single exercise, or the members of the same superset, in order of first appearance.
     private static func makeUnits(_ exercises: [RoutineExercise]) -> [[Int]] {
         var units: [[Int]] = []
         var unitByGroup: [Int: Int] = [:]
@@ -47,7 +47,7 @@ enum VolumeReducer {
         return units
     }
 
-    /// Séries décroissantes (une unité compte le maximum de ses membres), puis ordre dans la séance.
+    /// Decreasing sets (a unit counts the maximum of its members), then order in the session.
     private static func orderedUnits(_ units: [[Int]], in exercises: [RoutineExercise]) -> [[Int]] {
         let maxSets: [Int] = units.map { unit in unit.map { exercises[$0].sets }.max() ?? 0 }
         let positions: [Int] = units.indices.sorted { lhs, rhs in

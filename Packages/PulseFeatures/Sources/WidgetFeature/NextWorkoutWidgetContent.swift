@@ -2,7 +2,7 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les données affichées par le widget Prochaine séance : horaire, intitulé, zone cible et intensités.
+/// The data shown by the Next Session widget: time, title, target zone and intensities.
 public struct NextWorkoutWidgetContent: Sendable, Equatable {
     public static let kind = "NextWorkoutWidget"
 
@@ -37,15 +37,15 @@ public struct NextWorkoutWidgetContent: Sendable, Equatable {
         self.accessibilityLabel = accessibilityLabel
     }
 
-    /// « Prochaine séance : Samedi, Endurance, Sortie facile, 45 minutes » : seules les parties non vides sont dites, sans virgule
-    /// finale quand le détail manque.
+    /// « Prochaine séance : Samedi, Endurance, Sortie facile, 45 minutes »: only the non-empty parts are spoken, with no trailing
+    /// comma when the detail is missing.
     static func spokenLabel(timing: String, title: String, detail: String) -> String {
         let parts = [timing, title, detail].filter { !$0.isEmpty }.joined(separator: ", ")
         return String(localized: "Prochaine séance : \(parts)", bundle: .module)
     }
 
-    /// La prochaine séance de l'instantané du jour. Sans instantané du jour ou sans semaine, le widget le dit au lieu d'inventer
-    /// une séance.
+    /// The next session from today's snapshot. With no snapshot for today or no week, the widget says so instead of inventing
+    /// a session.
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> NextWorkoutWidgetContent {
         guard let planning = WidgetPlanningText.planning(snapshot, at: date, calendar: calendar) else { return notReady }
         guard let next = planning.snapshot.nextSession else {
@@ -62,7 +62,7 @@ public struct NextWorkoutWidgetContent: Sendable, Equatable {
                                         accessibilityLabel: spoken)
     }
 
-    /// Pas encore d'instantané du jour : une invitation à ouvrir l'app.
+    /// No snapshot for today yet: an invitation to open the app.
     static var notReady: NextWorkoutWidgetContent {
         let title = String(localized: "Pas encore prête", bundle: .module)
         return NextWorkoutWidgetContent(
@@ -71,7 +71,7 @@ public struct NextWorkoutWidgetContent: Sendable, Equatable {
             accessibilityLabel: String(localized: "Prochaine séance pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module))
     }
 
-    /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
+    /// An example, for the widget gallery and the placeholder before the first load.
     public static func sample(at date: Date, calendar: Calendar) -> NextWorkoutWidgetContent {
         let timing = String(localized: "Demain · 8:00", bundle: .module)
         let title = String(localized: "Endurance 45 min", bundle: .module)

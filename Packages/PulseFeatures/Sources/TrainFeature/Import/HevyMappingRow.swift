@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Un nom de Hevy : son nombre de séances et de séries, et ce qu'il devient. Toucher ouvre le menu du choix. Une ligne de
-/// `PulseListCard` : la carte et les filets sont ceux de la section.
+/// A Hevy name: its number of sessions and sets, and what it becomes. Tapping opens the choice menu. A row of
+/// `PulseListCard`: the card and the dividers are those of the section.
 struct HevyMappingRow: View {
     let summary: HevyNameSummary
     let choiceLabel: String
@@ -38,7 +38,7 @@ struct HevyMappingRow: View {
                     .foregroundStyle(PulsePalette.muted)
                     .accessibilityHidden(true)
             }
-            // Une ligne à vérifier n'a plus de carte à cerner : elle prend le fond léger, d'un bord à l'autre de la section.
+            // A row to check has no card to outline: it takes the light background, edge to edge of the section.
             .pulseListRow(tinted: needsReview)
         }
         .buttonStyle(PressableButtonStyle())

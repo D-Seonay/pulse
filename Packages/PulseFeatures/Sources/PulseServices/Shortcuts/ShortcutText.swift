@@ -1,16 +1,16 @@
 import Foundation
 import PulseDomain
 
-/// Ce que Siri et l'app Raccourcis répondent aux raccourcis de Pulse : le score du jour et son état, la prise d'un complément.
+/// What Siri and the Shortcuts app answer to Pulse's shortcuts: the score of the day and its state, the intake of a supplement.
 public enum ShortcutText {
-    /// Le score enregistré pour le jour de `now` ; `nil` tant qu'il n'est pas calculé (avant 4 h, ou nuit pas encore lue).
+    /// The score saved for the day of `now`; `nil` until it is computed (before 04:00, or night not read yet).
     public static func todaysRecovery(_ recoveries: [DailyRecovery], now: Date, calendar: Calendar) -> DailyRecovery? {
         recoveries.filter { calendar.isDate($0.day, inSameDayAs: now) }.max { $0.updatedAt < $1.updatedAt }
     }
 
-    /// « Ton score de récupération est de 72 sur 100 : forme optimale. » ; l'état est toujours dit, et un score estimé
-    /// d'après le check-in le dit aussi. `calibration` est le marqueur parlé de l'accueil (« en calibration, 9 nuits »,
-    /// `FactorFormatter.spokenMarker`) : dit après l'état quand l'accueil l'affiche, jamais pour un score estimé.
+    /// « Ton score de récupération est de 72 sur 100 : forme optimale. »; the state is always said, and a score estimated
+    /// from the check-in says so too. `calibration` is the spoken marker of the Today tab (« en calibration, 9 nuits »,
+    /// `FactorFormatter.spokenMarker`): said after the state when the Today tab shows it, never for an estimated score.
     public static func recoveryScore(_ recovery: DailyRecovery?, calibration: String? = nil) -> String {
         guard let recovery else {
             return String(localized: "Ton score de récupération n'est pas encore prêt. Ouvre Pulse pour le calculer.", bundle: .module)
@@ -26,7 +26,7 @@ public enum ShortcutText {
         return String(localized: "Ton score de récupération est de \(score) sur 100 : \(state).", bundle: .module)
     }
 
-    /// La réponse après « J'ai pris ma créatine ».
+    /// The answer after « J'ai pris ma créatine ».
     public static func supplement(_ outcome: SupplementShortcut.Outcome, name: String) -> String {
         switch outcome {
         case .taken: String(localized: "C'est noté : prise de \(name) cochée pour aujourd'hui.", bundle: .module)
@@ -36,18 +36,18 @@ public enum ShortcutText {
     }
 }
 
-/// Le choix du complément d'un raccourci « J'ai pris… » : l'ordre des propositions, la recherche par nom et le sens d'une prise
-/// refusée.
+/// The choice of supplement for a « J'ai pris… » shortcut: the order of the suggestions, the search by name and the meaning
+/// of a refused intake.
 public enum SupplementShortcut {
     public enum Outcome: Sendable, Equatable {
         case taken
         case alreadyTaken
-        /// Le complément a été supprimé entre la question et la réponse.
+        /// The supplement was deleted between the question and the answer.
         case unknown
     }
 
-    /// Les compléments non archivés, proposés dans cet ordre : ceux du jour encore à prendre (par heure prévue), ceux du jour
-    /// déjà pris, puis les autres (par ordre de la liste).
+    /// The non-archived supplements, offered in this order: those of the day still to take (by planned time), those of the day
+    /// already taken, then the others (in list order).
     public static func suggestions(_ overview: SupplementOverview) -> [Supplement] {
         let due = overview.items.sorted { lhs, rhs in
             if lhs.isTaken != rhs.isTaken { return !lhs.isTaken }
@@ -59,9 +59,9 @@ public enum SupplementShortcut {
         return due + others
     }
 
-    /// Les compléments dont le nom contient la recherche, ou y est contenu (« ma créatine » trouve « Créatine »), sans tenir
-    /// compte des majuscules ni des accents. Un nom de deux lettres ou moins (« D », « B6 ») n'est cherché que dans ce sens-là :
-    /// sinon presque toute phrase le contiendrait. Une recherche vide rend tout.
+    /// The supplements whose name contains the search, or is contained in it (« ma créatine » finds « Créatine »), ignoring
+    /// case and accents. A name of two letters or fewer (« D », « B6 ») is searched only in that direction: otherwise almost
+    /// any sentence would contain it. An empty search returns everything.
     public static func matching(_ query: String, in supplements: [Supplement]) -> [Supplement] {
         let needle = fold(query)
         guard !needle.isEmpty else { return supplements }
@@ -72,20 +72,20 @@ public enum SupplementShortcut {
         }
     }
 
-    /// Les compléments qu'un raccourci désigne par identifiant, archivés compris : un raccourci enregistré avant l'archivage se
-    /// résout, et dit ensuite que le complément n'est plus dans Pulse.
+    /// The supplements a shortcut designates by identifier, archived ones included: a shortcut saved before archiving
+    /// resolves, and then says the supplement is no longer in Pulse.
     public static func entities(for identifiers: [UUID], in overview: SupplementOverview) -> [Supplement] {
         let wanted = Set(identifiers)
         return (overview.supplements + overview.archived).filter { wanted.contains($0.id) }
     }
 
-    /// Avant la prise : `nil` quand le complément est encore dans la liste et peut être coché, `.unknown` s'il est archivé ou
-    /// supprimé (rien n'est coché).
+    /// Before the intake: `nil` when the supplement is still in the list and can be checked, `.unknown` if it is archived or
+    /// deleted (nothing is checked).
     public static func refusal(supplementID: UUID, in overview: SupplementOverview) -> Outcome? {
         overview.supplements.contains { $0.id == supplementID } ? nil : .unknown
     }
 
-    /// `SupplementService.take` rend faux pour une prise déjà cochée comme pour un complément disparu : `known` les distingue.
+    /// `SupplementService.take` returns false for an intake already checked as for a vanished supplement: `known` tells them apart.
     public static func outcome(recorded: Bool, supplementID: UUID, known: [Supplement]) -> Outcome {
         if recorded { return .taken }
         return known.contains { $0.id == supplementID } ? .alreadyTaken : .unknown

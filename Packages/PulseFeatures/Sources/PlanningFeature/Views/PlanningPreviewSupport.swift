@@ -6,8 +6,8 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Les doublures des aperçus : un onglet Planning en mémoire, le mercredi 18 novembre 2026 à midi. Push Pull Legs, une course le
-/// jeudi, Push le vendredi ; le lundi est fait, le mardi manqué, et deux semaines de novembre sont réussies.
+/// The previews' fakes: an in-memory Planning tab, Wednesday November 18, 2026 at noon. Push Pull Legs, a run on Thursday, Push
+/// on Friday; Monday is done, Tuesday missed, and two weeks of November are successful.
 @MainActor
 enum PlanningPreviewSupport {
     static let calendar: Calendar = {
@@ -24,7 +24,7 @@ enum PlanningPreviewSupport {
 
     static let now = date(day: 18, hour: 12)
 
-    /// L'environnement de l'onglet, rempli, et l'identifiant d'une course lue d'Apple Santé pour le détail d'une activité.
+    /// The tab's environment, filled in, and the identifier of a run read from Apple Health for the activity detail screen.
     struct Preview {
         let environment: PlanningEnvironment
         let runID: UUID
@@ -67,7 +67,7 @@ enum PlanningPreviewSupport {
         try? await profiles.save(UserProfile(
             firstName: "Mathéo", restWeekdays: [.sunday], onboardingCompletedAt: created, activeProgramID: program.id))
 
-        // Deux semaines réussies (les 2 et 9 novembre), le lundi 16 fait.
+        // Two successful weeks (November 2 and 9), Monday the 16th done.
         for monday in [2, 9] {
             for offset in [0, 1, 2, 4] { await log(workouts, day: monday + offset, kind: .strength, tonnage: 9_800) }
             await log(workouts, day: monday + 3, kind: .run, meters: 8_200, source: .appleHealth)
@@ -92,7 +92,7 @@ enum PlanningPreviewSupport {
     }
 }
 
-/// Prépare l'environnement de l'aperçu, puis affiche l'onglet Planning.
+/// Prepares the preview environment, then shows the Planning tab.
 private struct PlanningPreviewHost: View {
     @State private var content: (model: PlanningModel, train: TrainModel)?
 
@@ -112,7 +112,7 @@ private struct PlanningPreviewHost: View {
     }
 }
 
-/// Le mois et la série : le modèle du mois se construit sur la semaine déjà lue, comme depuis l'onglet.
+/// The month and the streak: the month model is built on the week already read, as from the tab.
 private struct MonthPreviewHost: View {
     @State private var model: MonthModel?
 
@@ -134,7 +134,7 @@ private struct MonthPreviewHost: View {
     }
 }
 
-/// Le détail d'une course lue d'Apple Santé.
+/// The detail screen of a run read from Apple Health.
 private struct ActivityPreviewHost: View {
     @State private var model: ActivityDetailModel?
 
@@ -158,25 +158,25 @@ private struct ActivityPreviewHost: View {
     PlanningPreviewHost()
 }
 
-#Preview("Planning, accessibilité XL") {
+#Preview("Planning, accessibility XL") {
     PlanningPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Mois et régularité") {
+#Preview("Month and regularity") {
     MonthPreviewHost()
 }
 
-#Preview("Mois et régularité, accessibilité XL") {
+#Preview("Month and regularity, accessibility XL") {
     MonthPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Détail d'une course") {
+#Preview("Run detail") {
     ActivityPreviewHost()
 }
 
-#Preview("Détail d'une course, accessibilité XL") {
+#Preview("Run detail, accessibility XL") {
     ActivityPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

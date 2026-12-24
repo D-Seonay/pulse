@@ -7,7 +7,7 @@ import Testing
     let day = TestCalendar.day(2026, 11, 28)
     let start = TestCalendar.day(2026, 11, 1)
 
-    /// Une séance de 60 min à RPE 7 (charge 420) chaque semaine, offsets 0, 7, 14, 21.
+    /// A 60 min session at RPE 7 (load 420) every week, offsets 0, 7, 14, 21.
     var weeklySessions: [LoadSession] {
         [0, 7, 14, 21].map { LoadSession(date: TestCalendar.shift(day, by: -$0), minutes: 60, rpe: 7) }
     }
@@ -54,32 +54,32 @@ import Testing
         offsets.map { LoadSession(date: TestCalendar.shift(day, by: -$0), minutes: minutes, rpe: 7) }
     }
 
-    /// La base se lit sur les deux semaines d'avant la semaine aiguë, des jours −20 à −7 : il y faut 3 séances.
+    /// The base is read over the two weeks before the acute week, days −20 to −7: it needs 3 sessions.
     @Test func trainingBaseNeedsThreeSessionsBeforeTheAcuteWeek() {
         #expect(LoadCalculator.minimumBaseSessions == 3)
         #expect(calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 14, 20]), asOf: day))
         #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 20]), asOf: day))
-        #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 14, 21]), asOf: day), "Le jour −21 est hors de la base")
+        #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 14, 21]), asOf: day), "Day −21 is outside the baseline")
         #expect(!calculator.hasTrainingBase(sessions: [], asOf: day))
     }
 
-    /// Une pause puis une semaine normale : la semaine aiguë ne fait pas une base, les séances d'avant la pause non plus.
+    /// A break then a normal week: the acute week does not make a base, nor do the sessions from before the break.
     @Test func aComebackWeekIsNotATrainingBase() {
         let comeback = sessions(daysAgo: [0, 1, 3, 5, 6])
         #expect(!calculator.hasTrainingBase(sessions: comeback + sessions(daysAgo: [28, 30, 35, 40]), asOf: day))
-        // Deux semaines de pause après une semaine pleine : le ratio vaut 2, et ce n'est toujours pas une surcharge.
+        // Two weeks of break after a full week: the ratio is 2, and it is still not an overload.
         #expect(!calculator.hasTrainingBase(sessions: comeback + sessions(daysAgo: [21, 23, 25, 27]), asOf: day))
         #expect(!calculator.hasTrainingBase(sessions: comeback + sessions(daysAgo: [8, 28]), asOf: day))
         #expect(calculator.hasTrainingBase(sessions: comeback + sessions(daysAgo: [8, 15, 20]), asOf: day))
     }
 
-    /// Une séance sans charge (durée nulle) ne porte rien : elle ne compte pas dans la base.
+    /// A session without load (zero duration) carries nothing: it does not count in the base.
     @Test func sessionsWithoutLoadDoNotMakeABase() {
         let empty = sessions(daysAgo: [10], minutes: 0)
         #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [8, 20]) + empty, asOf: day))
         let lateInTheDay = [LoadSession(date: TestCalendar.date(2026, 11, 21, 21, 30), minutes: 60, rpe: 7),
                             LoadSession(date: TestCalendar.date(2026, 11, 8, 6, 0), minutes: 60, rpe: 7)]
         #expect(calculator.hasTrainingBase(sessions: sessions(daysAgo: [14]) + lateInTheDay, asOf: day),
-                "Les bornes se comptent en jours calendaires : le 21 au soir est le jour −7, le 8 au matin le jour −20")
+                "The bounds are counted in calendar days: the evening of the 21st is day −7, the morning of the 8th is day −20")
     }
 }

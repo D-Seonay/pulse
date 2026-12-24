@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 @testable import PulseServices
 import Testing
 
-/// L'échauffement automatique en séance (spec M4 §8.3, §19.1).
+/// Automatic warmup in session (spec M4 §8.3, §19.1).
 struct LiveSessionWarmupTests {
     private typealias Fix = LiveFixtures
     private let squat = ExerciseReference.content(id: "back-squat-barbell")
@@ -18,7 +18,7 @@ struct LiveSessionWarmupTests {
 
     @Test func aBarbellCompoundStartsWithTheBarThenSixtyAndEightyPercent() {
         let bench = benchSession().exercises[0]
-        // 60 kg de travail : barre, 60 % = 36 → 35, 80 % = 48 → 47,5 (paires de 1,25 kg).
+        // 60 kg working: bar, 60% = 36 → 35, 80% = 48 → 47.5 (pairs of 1.25 kg).
         #expect(bench.sets.map(\.setType) == [.warmup, .warmup, .warmup, .working, .working, .working])
         #expect(bench.sets.prefix(3).map(\.proposed.weightKg) == [20, 35, 47.5])
         #expect(bench.sets.prefix(3).map(\.proposed.reps) == [10, 5, 3])
@@ -46,7 +46,7 @@ struct LiveSessionWarmupTests {
     @Test func anIsolationExerciseOrAFirstTimeLiftGetsNone() {
         let day = Fix.day([Fix.exercise(Fix.pecDeck, order: 0), Fix.exercise(squat, order: 1)])
         let session = Fix.session(Fix.launch(day, nil), history: [Fix.pecDeck: [Fix.done(Fix.pecDeck, 40, 12)]], warmups: true)
-        // Le pec deck est un isolé ; le squat n'a pas d'historique, donc pas de charge de travail à préparer.
+        // The pec deck is an isolation exercise; the squat has no history, so no working load to prepare for.
         #expect(!session.exercises[0].sets.contains { $0.setType == .warmup })
         #expect(!session.exercises[1].sets.contains { $0.setType == .warmup })
     }
@@ -56,7 +56,7 @@ struct LiveSessionWarmupTests {
         let history = [Fix.bench: flatBench, incline: [Fix.done(incline, 24, 10)], squat: [Fix.done(squat, 100, 5)]]
         let session = Fix.session(Fix.launch(day, nil), history: history, warmups: true)
         #expect(session.exercises[0].sets.contains { $0.setType == .warmup })
-        // Les pectoraux sont déjà chauds après le développé couché ; les cuisses ne le sont pas.
+        // The chest is already warm after the bench press; the thighs are not.
         #expect(!session.exercises[1].sets.contains { $0.setType == .warmup })
         #expect(session.exercises[2].sets.contains { $0.setType == .warmup })
     }

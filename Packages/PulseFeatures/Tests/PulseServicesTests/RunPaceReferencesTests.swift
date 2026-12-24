@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// D'où vient l'allure cible : les segments du cache et les sorties entières des 180 derniers jours.
+/// Where the target pace comes from: the cache's segments and the whole runs of the last 180 days.
 struct RunPaceReferencesTests {
     private let now = TestClock.date("2026-12-08T07:00")
 
@@ -39,10 +39,10 @@ struct RunPaceReferencesTests {
         let tempo = run(daysAgo: 40, meters: 10_000, minutes: 55)
         let old = run(daysAgo: 200, meters: 5_000, minutes: 20)
         for session in [easy, tempo, old] { try await workouts.save(session) }
-        // Sans cache : la sortie de 10 km à 5:30/km ramenée à 5 km (≈ 26:22) bat la sortie facile de 8 km.
+        // Without a cache: the 10 km run at 5:30/km scaled to 5 km (≈ 26:22) beats the 8 km easy run.
         let whole = try #require(await RunPaceReferences.best(workouts: workouts, store: nil, now: now, calendar: TestClock.calendar))
         #expect(whole == RunPaceEffort(meters: 10_000, seconds: 3_300, date: tempo.startedAt))
-        // Le meilleur 5 km de la sortie de 10 km, dans le cache, est plus rapide encore ; le 5 km de 200 jours ne compte pas.
+        // The best 5 km of the 10 km run, in the cache, is faster still; the 200-day-old 5 km does not count.
         let store = InMemoryRunBestEffortStore([RunBestEfforts(id: tempo.id, efforts: [RunBestEffort(meters: 5_000, seconds: 1_530)])])
         let best = await RunPaceReferences.best(workouts: workouts, store: store, now: now, calendar: TestClock.calendar)
         #expect(best == RunPaceEffort(meters: 5_000, seconds: 1_530, date: tempo.startedAt))

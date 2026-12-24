@@ -1,6 +1,6 @@
 import Foundation
 
-/// Ce que le widget et l'écran verrouillé savent du jour : jamais une valeur de santé brute.
+/// What the widget and the Lock Screen know about the day: never a raw health value.
 public struct WidgetSnapshot: Sendable, Equatable, Codable {
     public var day: Date
     public var score: Int
@@ -8,16 +8,16 @@ public struct WidgetSnapshot: Sendable, Equatable, Codable {
     public var isEstimated: Bool
     public var sessionTitle: String?
     public var isLightened: Bool
-    /// « 5 exercices · 12 séries », « Sortie facile · 45 min » : la séance du jour telle qu'elle est à faire.
+    /// « 5 exercices · 12 séries », « Sortie facile · 45 min »: the day's session as it is to be done.
     public var sessionDetail: String?
-    /// La série et la semaine en cours (spec M6 §11) ; nulles dans un instantané d'avant M6b.
+    /// The streak and the current week (spec M6 §11); nil in a snapshot from before M6b.
     public var streak: WidgetStreak?
-    /// Les 7 jours de la semaine en cours, du lundi au dimanche.
+    /// The 7 days of the current week, Monday to Sunday.
     public var week: [WidgetDay]?
     public var nextSession: WidgetNextSession?
-    /// Le ratio de charge aiguë / chronique, quand l'historique couvre 28 jours.
+    /// The acute / chronic load ratio, when the history covers 28 days.
     public var loadRatio: Double?
-    /// La silhouette des cartes musculaires des widgets ; nulle dans un instantané d'avant ce choix (silhouette de femme).
+    /// The figure of the widgets' muscle maps; nil in a snapshot from before this choice (female figure).
     public var muscleMapFigure: MuscleMapFigure?
 
     public init(day: Date, score: Int, category: RecoveryCategory, isEstimated: Bool, sessionTitle: String?, isLightened: Bool,
@@ -38,7 +38,7 @@ public struct WidgetSnapshot: Sendable, Equatable, Codable {
     }
 }
 
-/// La série du widget : semaines réussies d'affilée, séances de la semaine et objectif.
+/// The widget streak: weeks in a row that were met, sessions of the week and target.
 public struct WidgetStreak: Sendable, Equatable, Codable {
     public var weeks: Int
     public var completed: Int
@@ -51,14 +51,14 @@ public struct WidgetStreak: Sendable, Equatable, Codable {
     }
 }
 
-/// La discipline d'un jour pour le widget.
+/// The discipline of a day for the widget.
 public enum WidgetDayKind: String, Sendable, Codable {
     case strength
     case run
     case rest
 }
 
-/// Ce qu'un jour est devenu, pour le widget : le planning ne fait pas de reproche, un jour manqué n'est qu'un jour passé.
+/// What a day became, for the widget: the planning does not blame, a missed day is just a past day.
 public enum WidgetDayState: String, Sendable, Codable {
     case done
     case missed
@@ -66,7 +66,7 @@ public enum WidgetDayState: String, Sendable, Codable {
     case rest
 }
 
-/// Un jour de la semaine en cours pour le widget.
+/// A day of the current week for the widget.
 public struct WidgetDay: Sendable, Equatable, Codable {
     public var date: Date
     public var kind: WidgetDayKind
@@ -81,12 +81,12 @@ public struct WidgetDay: Sendable, Equatable, Codable {
     }
 }
 
-/// La prochaine séance prévue après aujourd'hui : son titre, son jour, sa discipline et sa cible.
+/// The next session planned after today: its title, its day, its discipline and its target.
 public struct WidgetNextSession: Sendable, Equatable, Codable {
     public var title: String
     public var date: Date
     public var kind: WidgetDayKind
-    /// « 5 exercices · 16 séries », « 45 min » ; nul sans cible.
+    /// « 5 exercices · 16 séries », « 45 min »; nil without a target.
     public var detail: String?
 
     public init(title: String, date: Date, kind: WidgetDayKind, detail: String?) {

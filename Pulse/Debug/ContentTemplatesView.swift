@@ -2,7 +2,7 @@
 import PulseDomain
 import SwiftUI
 
-/// Les modèles de programme, jour par jour, exercices résolus par le contenu.
+/// The program templates, day by day, exercises resolved by the content.
 struct ContentTemplatesView: View {
     let model: DataDebugModel
 

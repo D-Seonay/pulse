@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Un dépôt de séances dont la lecture échoue tant que `isFailing` est vrai.
+/// A sessions repository whose read fails as long as `isFailing` is true.
 private actor FlakyWorkoutRepository: WorkoutRepository {
     enum Failure: Error { case unreadable }
 

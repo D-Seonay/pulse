@@ -1,20 +1,20 @@
 import XCTest
 
-/// L'audit d'accessibilité automatique d'Xcode (`performAccessibilityAudit`) sur chaque écran principal : les cinq onglets, la
-/// séance en direct et son récap. Il complète la vérification à la main (`docs/app-store/verification-accessibilite.md`) : il
-/// attrape les libellés manquants, les cibles trop petites, les textes coupés et les contrastes, pas l'ordre de lecture ni
-/// la qualité des phrases dites. C'est Mathéo qui le lance.
+/// Xcode's automatic accessibility audit (`performAccessibilityAudit`) on every main screen: the five tabs, the
+/// live session and its recap. It complements the manual check (`docs/app-store/verification-accessibilite.md`): it
+/// catches missing labels, targets that are too small, clipped texts and contrasts, not the reading order nor
+/// the quality of the spoken sentences. The maintainer runs it.
 final class AccessibilityAuditUITests: XCTestCase {
     private static let maxSwipes = 6
 
     /// The findings still to fix (#356), counted per screen and per kind: one more fails the test. Lower a count with its fix.
     private static let knownFindings = [
-        "Aujourd'hui: Dynamic Type font sizes are unsupported": 1,
-        "Aujourd'hui: Potentially inaccessible text": 1,
-        "Séance: Text clipped": 3,
+        "Today: Dynamic Type font sizes are unsupported": 1,
+        "Today: Potentially inaccessible text": 1,
+        "Train: Text clipped": 3,
         "Stats: Text clipped": 2,
-        "Profil: Text clipped": 1,
-        "Séance en direct: Hit area is too small": 4
+        "Profile: Text clipped": 1,
+        "Live session: Hit area is too small": 4
     ]
 
     /// What the audits found on all screens, one line per finding, grouped by screen and kind (the keys of `knownFindings`).
@@ -27,30 +27,30 @@ final class AccessibilityAuditUITests: XCTestCase {
     @MainActor
     func testEveryMainScreenPassesTheAccessibilityAudit() throws {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
-        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: Paris's keeps the same day, whatever
+        // the time zone of the Mac running the tests (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "Europe/Paris"
-        // Mêmes arguments que `OnboardingFlowUITests` : magasin en mémoire, Santé simulée (nuit « goodNight »), horloge figée
-        // au lundi 2 novembre 2026.
+        // Same arguments as `OnboardingFlowUITests`: in-memory store, simulated Health (« goodNight » night), clock frozen
+        // on Monday, November 2, 2026.
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseHealthScenario", "goodNight",
             "-PulseNow", "2026-11-02T08:00:00+01:00",
-            // Textes en français, quelle que soit la langue du simulateur (les catalogues ont aussi l'anglais, #95).
+            // Texts in French, whatever the simulator's language (the catalogs also have English, #95).
             "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
         ]
         app.launch()
 
         completeOnboarding(in: app)
 
-        // Aujourd'hui : le cadran du score est affiché une fois l'onboarding terminé.
+        // Today: the score dial is shown once onboarding is done.
         XCTAssertTrue(app.staticTexts["today.score"].waitForExistence(timeout: 15))
-        try audit(app, screen: "Aujourd'hui")
+        try audit(app, screen: "Today")
 
-        // Séance (l'onglet qui entraîne) : l'entrée « Séance libre » sert aussi plus bas.
+        // Session (the tab that trains): the « Séance libre » entry is also used further down.
         openTab("Séance", in: app)
         XCTAssertTrue(app.buttons["train.free"].waitForExistence(timeout: 10))
-        try audit(app, screen: "Séance")
+        try audit(app, screen: "Train")
 
         openTab("Planning", in: app)
         XCTAssertTrue(app.buttons["planning.today.start"].waitForExistence(timeout: 10)
@@ -58,26 +58,26 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(app, screen: "Planning")
 
         openTab("Stats", in: app)
-        // Le titre de l'onglet (`stats.screen`) : il n'existe que sur Stats, contrairement à un défilement du Planning encore là.
+        // The tab's title (`stats.screen`): it exists only on Stats, unlike a Planning scroll that is still there.
         XCTAssertTrue(app.descendants(matching: .any)["stats.screen"].waitForExistence(timeout: 10))
         try audit(app, screen: "Stats")
 
         openTab("Profil", in: app)
-        // L'en-tête du profil (`profile.screen`) : propre à l'onglet Profil.
+        // The profile header (`profile.screen`): specific to the Profile tab.
         XCTAssertTrue(app.descendants(matching: .any)["profile.screen"].waitForExistence(timeout: 10))
-        try audit(app, screen: "Profil")
+        try audit(app, screen: "Profile")
 
         // The planned session: the live screen, then the recap. The recap needs a validated set: without one, « Terminer »
         // offers to give the session up instead (#205).
         openTab("Aujourd'hui", in: app)
         tapWhenHittable(app.buttons["today.session.start"], in: app, timeout: 15)
         XCTAssertTrue(app.buttons["live.finish"].waitForExistence(timeout: 15))
-        try audit(app, screen: "Séance en direct")
+        try audit(app, screen: "Live session")
         validateFirstSet(in: app)
         tapWhenHittable(app.buttons["live.finish"], in: app)
         tapWhenHittable(app.buttons["Terminer quand même"], in: app)
         XCTAssertTrue(app.buttons["recap.later"].waitForExistence(timeout: 15))
-        try audit(app, screen: "Récap de séance")
+        try audit(app, screen: "Session recap")
         continueAfterFailure = true
 
         for (kind, lines) in findings.sorted(by: { $0.key < $1.key }) {
@@ -86,11 +86,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
-    // MARK: Parcours
+    // MARK: Flow
 
     @MainActor
     private func completeOnboarding(in app: XCUIApplication) {
-        // Le contenu de bienvenue n'apparaît qu'une fois le modèle démarré : on attend le bouton.
+        // The welcome content appears only once the model has started: we wait for the button.
         tapWhenHittable(app.buttons["onboarding.welcome.start"], in: app, timeout: 10)
         tapWhenHittable(app.buttons["onboarding.health.allow"], in: app)
         tapWhenHittable(app.buttons["onboarding.profile.continue"], in: app)
@@ -106,7 +106,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)
     }
 
-    /// Touche l'onglet par son nom (la barre d'onglets se replie au défilement : `tapWhenHittable` la fait réapparaître).
+    /// Taps the tab by its name (the tab bar collapses on scroll: `tapWhenHittable` makes it reappear).
     @MainActor
     private func openTab(_ name: String, in app: XCUIApplication) {
         tapWhenHittable(app.tabBars.buttons[name], in: app, timeout: 10)
@@ -150,19 +150,19 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
-    // MARK: Aide
+    // MARK: Helpers
 
-    /// Attend l'élément, puis glisse le doigt vers le haut (`swipeUp`, qui montre le contenu plus bas) tant qu'il n'est pas
-    /// touchable, au plus `maxSwipes` fois, avant de le toucher.
+    /// Waits for the element, then swipes up (`swipeUp`, which shows the content further down) until it is
+    /// hittable, at most `maxSwipes` times, before tapping it.
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Element not found: \(element)")
         var swipes = 0
         while !element.isHittable, swipes < Self.maxSwipes {
             app.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(element.isHittable, "Élément non touchable après \(swipes) défilements : \(element)")
+        XCTAssertTrue(element.isHittable, "Element not hittable after \(swipes) swipes: \(element)")
         element.tap()
     }
 }

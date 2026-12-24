@@ -5,13 +5,13 @@ let domain = Target.Dependency.product(name: "PulseDomain", package: "PulseDomai
 let recoveryEngine = Target.Dependency.product(name: "PulseRecoveryEngine", package: "PulseRecoveryEngine")
 let content = Target.Dependency.product(name: "PulseContent", package: "PulseContent")
 let designSystem = Target.Dependency.product(name: "PulseDesignSystem", package: "PulseDesignSystem")
-/// Tests seulement : français fixé dans le processus de test, et lecture en anglais à la demande (#95).
+/// Tests only: French fixed in the test process, and English reading on demand (#95).
 let localeTesting = Target.Dependency.product(name: "PulseLocaleTesting", package: "PulseDomain")
 
 let package = Package(
     name: "PulseFeatures",
-    // Reste "fr" : la langue de secours (anglais) vient de l'app, que les modules suivent. Les clés françaises sans valeur
-    // explicite ne produisent pas de fr.lproj ; en "en", un iPhone en français lirait ces textes en anglais.
+    // Stays "fr": the fallback language (English) comes from the app, which the modules follow. French keys without an explicit value
+    // produce no fr.lproj; with "en", an iPhone in French would read these texts in English.
     defaultLocalization: "fr",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
@@ -124,7 +124,7 @@ let package = Package(
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
-        // Le code partagé par plusieurs cibles de test ; hors des produits, l'app ne peut pas le lier.
+        // Code shared by several test targets; outside the products, the app cannot link it.
         .target(
             name: "PulseTestSupport",
             dependencies: [domain],

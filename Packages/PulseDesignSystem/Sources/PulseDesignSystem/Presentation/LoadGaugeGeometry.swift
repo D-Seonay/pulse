@@ -1,14 +1,14 @@
-/// La géométrie de la barre de charge (ACWR) : où tombe un ratio sur la barre de la maquette (`.acwr`).
+/// The geometry of the load bar (ACWR): where a ratio falls on the bar of the mockup (`.acwr`).
 public enum LoadGaugeGeometry {
-    /// Les bornes des zones de la barre, en fraction de sa largeur : sous-charge, zone optimale, vigilance, risque.
+    /// The bounds of the bar zones, as a fraction of its width: underload, optimal zone, caution, risk.
     public static let zoneBounds: [Double] = [0, 0.20, 0.60, 0.78, 1]
 
-    /// Le ratio de charge 7 j / 28 j aux bornes des zones : 0,8 et 1,3 encadrent la zone optimale, 1,5 ouvre le risque.
+    /// The 7 d / 28 d load ratio at the zone bounds: 0.8 and 1.3 frame the optimal zone, 1.5 opens the risk.
     private static let knots: [(ratio: Double, fraction: Double)] = [
         (0, 0), (0.8, 0.20), (1.3, 0.60), (1.5, 0.78), (2, 1)
     ]
 
-    /// La position du ratio sur la barre, entre 0 et 1, linéaire par morceaux. Un ratio qui n'est pas un nombre compte pour 0.
+    /// The position of the ratio on the bar, between 0 and 1, piecewise linear. A ratio that is not a number counts as 0.
     public static func fraction(ratio: Double) -> Double {
         guard !ratio.isNaN else { return 0 }
         guard let last = knots.last, ratio < last.ratio else { return 1 }

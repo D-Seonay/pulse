@@ -3,17 +3,17 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Prépare, présente et reprend l'unique course (spec V2a §4.2, §4.3, §5.4) ; alimente le bandeau « Reprendre la course » et les
-/// alertes de reprise et d'oubli de l'app. Un seul `RunModel` existe par course, du départ au récap.
+/// Prepares, presents and resumes the single run (spec V2a §4.2, §4.3, §5.4); feeds the « Reprendre la course » banner and
+/// the app's resume and forgotten-run alerts. A single `RunModel` exists per run, from start to recap.
 @MainActor
 @Observable
 public final class RunCoordinator {
-    /// La course en cours dans ce processus, suivie par le flux des états du service ; `nil` au départ et au récap.
+    /// The run in progress in this process, followed by the service's state stream; `nil` at start and at recap.
     public private(set) var current: RunSnapshot?
     public var isPresented = false
-    /// Une course interrompue à enregistrer ou supprimer : l'app l'affiche en alerte.
+    /// An interrupted run to save or delete: the app shows it in an alert.
     public private(set) var recovery: RunRecoveryOffer?
-    /// Le dernier déplacement d'une course sans doute oubliée : l'app propose d'y terminer la course.
+    /// The last movement of a run probably forgotten: the app offers to end the run there.
     public private(set) var forgottenEnd: Date?
     public var errorMessage: String?
 
@@ -26,8 +26,8 @@ public final class RunCoordinator {
         self.environment = environment
     }
 
-    /// Ouvre l'écran de départ. Une course déjà en cours est présentée à la place ; une séance de musculation en cours ou une
-    /// course interrompue en attente l'empêchent.
+    /// Opens the start screen. A run already in progress is presented instead; a strength session in progress or a pending
+    /// interrupted run prevents it.
     public func prepare(_ launch: RunLaunch) {
         if current != nil {
             isPresented = true
@@ -47,9 +47,9 @@ public final class RunCoordinator {
         isPresented = true
     }
 
-    /// Au lancement et au retour au premier plan. Une course de ce processus reprend son état et, ouverte, propose d'être
-    /// terminée si elle semble oubliée. Sinon, le brouillon d'une course précédente est rattaché si sa séance HealthKit tourne
-    /// encore (l'écran de course se rouvre), ou proposé à l'enregistrement.
+    /// At launch and on return to the foreground. A run of this process resumes its state and, when open, offers to be ended if
+    /// it seems forgotten. Otherwise, the draft of a previous run is attached if its HealthKit workout is still running (the run
+    /// screen reopens), or offered for saving.
     public func refresh() async {
         guard !isRefreshing else { return }
         isRefreshing = true
@@ -60,7 +60,7 @@ public final class RunCoordinator {
             if isPresented { forgottenEnd = await service.forgottenEnd() }
             return
         }
-        // La course suivie s'est terminée hors de l'écran : il se ferme au lieu d'attendre un état qui ne viendra plus.
+        // The followed run ended outside the screen: it closes instead of waiting for a state that will never come.
         if current != nil { close() }
         guard let offer = await service.recoveryOffer() else {
             recovery = nil
@@ -70,21 +70,21 @@ public final class RunCoordinator {
             recovery = nil
             showRunning(snapshot)
             isPresented = true
-            // Une course oubliée puis rattachée au relancement (rappel touché) propose aussi d'être terminée.
+            // A run forgotten and then attached at relaunch (reminder tapped) also offers to be ended.
             forgottenEnd = await service.forgottenEnd()
         } else {
             recovery = offer
         }
     }
 
-    /// « Reprendre » du bandeau : rouvre l'écran de course, avec l'alerte d'oubli si la course semble oubliée.
+    /// « Reprendre » on the banner: reopens the run screen, with the forgotten alert if the run seems forgotten.
     public func resume() async {
         guard current != nil else { return }
         isPresented = true
         forgottenEnd = await environment.service.forgottenEnd()
     }
 
-    /// Le modèle de la course, créé une fois par course. Sans course préparée, celui d'une course libre.
+    /// The run's model, created once per run. With no prepared run, that of a free run.
     public func model() -> RunModel {
         if let runModel { return runModel }
         let model = RunModel(phase: current == nil ? .start(.free()) : .running, coordinator: self)
@@ -92,10 +92,10 @@ public final class RunCoordinator {
         return model
     }
 
-    // MARK: Reprise et oubli
+    // MARK: Resume and forgotten
 
-    /// « Enregistrer » de l'alerte de course interrompue : la course est enregistrée jusqu'à son dernier déplacement, puis son récap
-    /// s'ouvre pour le RPE et la note. Un échec garde l'offre : l'alerte revient après le message d'erreur.
+    /// « Enregistrer » on the interrupted run alert: the run is saved up to its last movement, then its recap opens for the RPE
+    /// and the note. A failure keeps the offer: the alert comes back after the error message.
     public func saveInterruptedRun() async {
         do {
             let data = try await environment.service.saveInterrupted()
@@ -106,13 +106,13 @@ public final class RunCoordinator {
         }
     }
 
-    /// « Supprimer » de l'alerte de course interrompue : rien n'est enregistré.
+    /// « Supprimer » on the interrupted run alert: nothing is saved.
     public func discardInterruptedRun() async {
         await environment.service.discard()
         recovery = nil
     }
 
-    /// « Terminer » de l'alerte d'oubli : la course s'arrête à son dernier déplacement et le récap s'ouvre.
+    /// « Terminer » on the forgotten alert: the run stops at its last movement and the recap opens.
     public func finishAtForgottenEnd() async {
         guard let end = forgottenEnd else { return }
         forgottenEnd = nil
@@ -123,26 +123,26 @@ public final class RunCoordinator {
         }
     }
 
-    /// « Continuer » de l'alerte d'oubli.
+    /// « Continuer » on the forgotten alert.
     public func dismissForgotten() {
         forgottenEnd = nil
     }
 
-    // MARK: Cycle de la course
+    // MARK: Run lifecycle
 
-    /// La course tourne : son état est suivi et le modèle passe à l'écran de course.
+    /// The run is going: its state is followed and the model moves to the run screen.
     func showRunning(_ snapshot: RunSnapshot) {
         current = snapshot
         model().showRunning()
         if subscription == nil { subscribe() }
     }
 
-    /// Un état relu directement auprès du service, sans attendre le flux (pause et reprise depuis l'écran).
+    /// A state read directly from the service, without waiting for the stream (pause and resume from the screen).
     func update(_ snapshot: RunSnapshot?) {
         current = snapshot
     }
 
-    /// La course est terminée : son récap s'ouvre.
+    /// The run is finished: its recap opens.
     func showRecap(_ data: RunRecapData) {
         endRunning()
         forgottenEnd = nil
@@ -150,7 +150,7 @@ public final class RunCoordinator {
         isPresented = true
     }
 
-    /// Récap enregistré ou supprimé, ou départ annulé : plus d'écran ni de modèle.
+    /// Recap saved or deleted, or start canceled: no more screen or model.
     func close() {
         endRunning()
         runModel = nil
@@ -163,8 +163,8 @@ public final class RunCoordinator {
         current = nil
     }
 
-    /// Suit le flux des états du service : un seul abonné, terminé avec la course. Une valeur arrivée après l'arrêt du suivi est
-    /// ignorée.
+    /// Follows the service's state stream: a single subscriber, ended with the run. A value that arrives after tracking stopped
+    /// is ignored.
     private func subscribe() {
         let service = environment.service
         subscription = Task { [weak self] in

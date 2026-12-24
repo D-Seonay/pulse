@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le score du jour et la séance prévue : ajustements enregistrés, choix « Séance d'origine », ressenti ajouté au score mesuré,
-/// opérations sérialisées.
+/// The score of the day and the planned session: recorded adjustments, « Séance d'origine » choice, how the user feels added
+/// to the measured score, serialized operations.
 struct DailyScoreSessionTests: DailyScoreTesting {
     @Test func measuredScoreStoresTheDaysAdjustments() async throws {
         let fixture = fixture()
@@ -39,7 +39,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(try await records(fixture, on: "2026-11-02T00:00").first?.originalSessionChosen == true)
     }
 
-    /// Le ressenti du matin compte aussi quand le score est mesuré (#119) : enregistré à côté, il retire au plus 5 points.
+    /// The morning how the user feels also counts when the score is measured (#119): recorded alongside, it removes at most 5 points.
     @Test func checkInAddsTheFeelingToAMeasuredScore() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -56,7 +56,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(checkIns.map(\.answers) == [feelingBad])
     }
 
-    /// Un recalcul avant midi garde le ressenti enregistré : le score ne revient pas à la mesure seule.
+    /// A recompute before noon keeps the recorded how the user feels: the score does not go back to the measure alone.
     @Test func aRecomputeKeepsTheFeeling() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -69,7 +69,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(recomputed.category == adjusted.category)
     }
 
-    /// À 12 h 30, avant qu'une passe ait figé le jour, le ressenti ne se glisse plus dans le score mesuré : midi est passé.
+    /// At 12:30, before a run froze the day, how the user feels no longer slips into the measured score: noon has passed.
     @Test func aFeelingAfterNoonIsRefusedOnAMeasuredScore() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -81,10 +81,10 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(try await records(fixture, on: "2026-11-02T00:00") == [measured])
         let day = TestClock.date("2026-11-02T00:00")
         #expect(try await fixture.repository.checkIns(from: day, to: TestClock.date("2026-11-03T00:00")).isEmpty,
-                "Le ressenti refusé n'est pas enregistré : la passe de midi ne le reprend pas")
+                "The refused feeling is not saved: the midday pass does not pick it up")
     }
 
-    /// Le ressenti peut alléger la séance (catégorie plus basse), jamais la durcir.
+    /// How the user feels can lighten the session (lower category), never make it harder.
     @Test func feelingWorseCanLightenTheSession() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -97,7 +97,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(adjusted.category == RecoveryCategory(score: adjusted.score))
         let great = try await fixture.service.saveCheckIn(CheckInAnswers(sleep: 4, pain: 4, motivation: 4), plannedDay: monday,
                                                           now: now)
-        #expect(great.category == measured.category, "Un bon ressenti ne fait jamais monter la catégorie")
+        #expect(great.category == measured.category, "A good feeling never raises the category")
     }
 
     @Test func checkInStoresAdjustments() async throws {
@@ -156,7 +156,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         await gate.open()
         let measured = try scored(try await update.value)
         let adjusted = try await checkIn.value
-        #expect(!adjusted.isEstimated, "Le check-in arrivé après la mesure s'y ajoute comme ressenti")
+        #expect(!adjusted.isEstimated, "The check-in that arrives after the measurement is added to it as the feeling")
         #expect(adjusted.id == measured.id)
         #expect(try await repository.dailyRecoveries(from: now.addingTimeInterval(-86_400), to: now.addingTimeInterval(86_400)).count == 1)
     }

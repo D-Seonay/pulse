@@ -1,8 +1,8 @@
 import PulseDomain
 import SwiftUI
 
-/// Rangée L M M J V S D, lundi en premier : un jour sélectionné est un jour de repos imposé, une pastille éteinte barrée
-/// d'une diagonale, comme une case rayée au calendrier.
+/// A row M T W T F S S, Monday first: a selected day is a forced rest day, a dimmed pill crossed by a diagonal, like a
+/// struck-out box on a calendar.
 public struct WeekdayToggleRow: View {
     @Binding private var selection: Set<Weekday>
 
@@ -10,20 +10,20 @@ public struct WeekdayToggleRow: View {
         _selection = selection
     }
 
-    /// Ce que VoiceOver lit après le nom du jour.
+    /// What VoiceOver reads after the day name.
     nonisolated static func spokenValue(isRest: Bool) -> String {
         isRest
             ? String(localized: "Jour de repos", bundle: .module)
             : String(localized: "Jour d'entraînement possible", bundle: .module)
     }
 
-    /// Le nom du groupe des sept jours.
+    /// The name of the group of seven days.
     nonisolated static var groupLabel: String {
         String(localized: "Jours de repos imposés", bundle: .module)
     }
 
     public var body: some View {
-        // 4 points entre les jours : (375 - 32 - 24) / 7 = 45,6 points de large sur un iPhone de 375, au-dessus de 44.
+        // 4 points between days: (375 - 32 - 24) / 7 = 45.6 points wide on a 375 iPhone, above 44.
         HStack(spacing: 4) {
             ForEach(Weekday.allCases, id: \.self) { day in
                 let isRest = selection.contains(day)
@@ -63,7 +63,7 @@ public struct WeekdayToggleRow: View {
     }
 }
 
-/// La diagonale d'un jour de repos, du coin bas gauche au coin haut droit.
+/// The diagonal of a rest day, from the bottom left corner to the top right corner.
 private struct RestStrike: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -74,12 +74,12 @@ private struct RestStrike: Shape {
 }
 
 extension Weekday {
-    /// L'initiale affichée sur le bouton, dans la langue de l'app : « L M M J V S D » en français (« M » pour mardi comme pour
-    /// mercredi), « M T W T F S S » en anglais. Elle vient du calendrier de la locale, qui distingue mardi et mercredi dans
-    /// chaque langue.
+    /// The initial shown on the button, in the app language: « L M M J V S D » in French (« M » for Tuesday as for Wednesday),
+    /// « M T W T F S S » in English. It comes from the locale calendar, which tells Tuesday and Wednesday apart in each
+    /// language.
     var initial: String { localizedInitial() }
 
-    /// L'initiale du jour dans la locale donnée (`veryShortStandaloneWeekdaySymbols`).
+    /// The day initial in the given locale (`veryShortStandaloneWeekdaySymbols`).
     public func localizedInitial(locale: Locale = PulseLocale.current) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = locale
@@ -96,7 +96,7 @@ extension Weekday {
         return symbols.indices.contains(index) ? symbols[index] : String(rawValue.prefix(1)).uppercased()
     }
 
-    /// Le nom complet, lu par VoiceOver.
+    /// The full name, read by VoiceOver.
     var localizedName: String {
         switch self {
         case .monday: String(localized: "Lundi", bundle: .module)
@@ -125,7 +125,7 @@ private struct WeekdayToggleRowPreview: View {
     WeekdayToggleRowPreview()
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     WeekdayToggleRowPreview()
         .dynamicTypeSize(.accessibility3)
 }

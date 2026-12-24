@@ -5,8 +5,8 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// La version anglaise (#95) : nombres, pourcentages, durées et phrases dites en anglais, région États-Unis.
-@Suite("Présentation en anglais")
+/// The English version (#95): numbers, percentages, durations and sentences spoken in English, United States region.
+@Suite("English presentation")
 struct EnglishPresentationTests {
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -16,7 +16,7 @@ struct EnglishPresentationTests {
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .us, locale: AppLanguage.english)
     private let kilograms = PulseUnits(weightUnit: .kg, measurementSystem: .metric, locale: AppLanguage.english)
 
-    @Test("nombres : point décimal, virgule des milliers, pourcentage collé")
+    @Test("numbers: decimal point, thousands comma, attached percent sign")
     func numbers() {
         AppLanguage.inEnglish {
             #expect(PulseFormat.decimal(62.5, maxFractionDigits: 1) == "62.5")
@@ -27,7 +27,7 @@ struct EnglishPresentationTests {
         }
     }
 
-    @Test("durées affichées")
+    @Test("displayed durations")
     func durations() {
         AppLanguage.inEnglish {
             #expect(PulseFormat.duration(minutes: 45) == "45 min")
@@ -36,7 +36,7 @@ struct EnglishPresentationTests {
         }
     }
 
-    @Test("poids dits : kilograms, pounds, singulier pour 1 seulement")
+    @Test("spoken weights: kilograms, pounds, singular for 1 only")
     func spokenWeights() {
         AppLanguage.inEnglish {
             #expect(PulseSpoken.kilos(80, units: kilograms) == "80 kilograms")
@@ -48,7 +48,7 @@ struct EnglishPresentationTests {
         }
     }
 
-    @Test("répétitions et décomptes : 1 rep, 2 reps, 0 reps")
+    @Test("reps and counts: 1 rep, 2 reps, 0 reps")
     func spokenCounts() {
         AppLanguage.inEnglish {
             #expect(PulseSpoken.repetitions(1) == "1 rep")
@@ -59,7 +59,7 @@ struct EnglishPresentationTests {
         }
     }
 
-    @Test("distances, durées et allures dites")
+    @Test("spoken distances, durations and paces")
     func spokenRunning() {
         AppLanguage.inEnglish {
             #expect(PulseSpoken.kilometres(8.2, units: kilograms) == "8.2 kilometers")
@@ -75,7 +75,7 @@ struct EnglishPresentationTests {
         }
     }
 
-    @Test("dates dites : le mois avant le jour")
+    @Test("spoken dates: month before day")
     func spokenDates() throws {
         let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 28, hour: 12)))
         AppLanguage.inEnglish {
@@ -84,14 +84,14 @@ struct EnglishPresentationTests {
         }
     }
 
-    @Test("heures affichées : 12 heures aux États-Unis, 24 heures en français")
+    @Test("displayed times: 12-hour in the United States, 24-hour in French")
     func times() throws {
         let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 28, hour: 23, minute: 10)))
         #expect(PulseDateText.time(date, calendar: calendar, locale: AppLanguage.english) == "11:10\u{202F}PM")
         #expect(PulseDateText.time(date, calendar: calendar, locale: AppLanguage.french) == "23:10")
     }
 
-    @Test("noms d'apparence : System, Light, Dark")
+    @Test("appearance names: System, Light, Dark")
     func appearanceTitles() {
         AppLanguage.inEnglish {
             #expect(Appearance.allCases.map(\.title) == ["System", "Light", "Dark"])

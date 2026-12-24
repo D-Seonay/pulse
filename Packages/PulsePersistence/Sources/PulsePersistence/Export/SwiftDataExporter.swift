@@ -2,24 +2,24 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Export JSON et CSV depuis le magasin, dans un dossier temporaire vidé avant chaque export et au lancement de l'app
-/// (`removeLeftoverExports`). Le dossier demande la protection complète (#216) : ses fichiers, qui portent toutes les données,
-/// sont chiffrés iPhone verrouillé.
+/// JSON and CSV export from the store, in a temporary folder emptied before each export and at app launch
+/// (`removeLeftoverExports`). The folder asks for complete protection (#216): its files, which carry all the data,
+/// are encrypted while the iPhone is locked.
 public struct SwiftDataExporter: DataExporter {
-    /// Les attributs du dossier d'export ; les fichiers créés dedans héritent de sa protection.
+    /// The attributes of the export folder; the files created in it inherit its protection.
     static var directoryAttributes: [FileAttributeKey: Any] { [.protectionKey: FileProtectionType.complete] }
 
-    /// Retire les exports laissés par une session précédente : un export partagé n'a plus à rester sur l'iPhone jusqu'au
-    /// suivant. Un dossier absent n'est pas une erreur ; un échec est noté, l'export suivant videra le dossier.
+    /// Removes the exports left by a previous session: a shared export no longer needs to stay on the iPhone until the
+    /// next one. A missing folder is not an error; a failure is logged, the next export will empty the folder.
     public static func removeLeftoverExports(in directory: URL = SwiftDataExporter.exportsDirectory) {
         guard FileManager.default.fileExists(atPath: directory.path) else { return }
-        logger.attempt("Exports précédents non retirés") { try FileManager.default.removeItem(at: directory) }
+        logger.attempt("Previous exports not removed") { try FileManager.default.removeItem(at: directory) }
     }
 
-    /// Au lancement, pour plusieurs dossiers (#288) : l'app y passe aussi ceux des archives de photos de corps et des GPX, qui
-    /// ne dépendent pas de ce module. Seuls les fichiers et dossiers d'avant `launch` partent : le nettoyage tourne en tâche de
-    /// fond, et un export commencé juste après le lancement ne doit pas perdre son fichier. Un dossier absent n'est pas une
-    /// erreur ; un échec est noté, le lancement suivant réessaie.
+    /// At launch, for several folders (#288): the app also passes those of the body photo archives and GPX files, which
+    /// do not depend on this module. Only the files and folders from before `launch` go: the cleanup runs in the
+    /// background, and an export started just after launch must not lose its file. A missing folder is not an
+    /// error; a failure is logged, the next launch retries.
     public static func removeLeftoverExports(in directories: [URL], before launch: Date) {
         let keys: Set<URLResourceKey> = [.creationDateKey, .contentModificationDateKey]
         for directory in directories {
@@ -31,7 +31,7 @@ public struct SwiftDataExporter: DataExporter {
                 guard let values = try? entry.resourceValues(forKeys: keys) else { continue }
                 let latest = [values.creationDate, values.contentModificationDate].compactMap { $0 }.max()
                 guard let latest, latest < launch else { continue }
-                logger.attempt("Export précédent non retiré") { try FileManager.default.removeItem(at: entry) }
+                logger.attempt("Previous export not removed") { try FileManager.default.removeItem(at: entry) }
             }
         }
     }
@@ -48,9 +48,9 @@ public struct SwiftDataExporter: DataExporter {
     private let timeZone: TimeZone
     private let locale: String
     private let nights: @Sendable () async -> [NightSleep]
-    /// Le nombre d'images lues dans un même contexte SwiftData ; les tests le réduisent pour traverser plusieurs lots.
+    /// The number of images read in a single SwiftData context; the tests lower it to go through several batches.
     var photoBatchSize = 8
-    /// L'heure de l'export (README, métadonnées, nom du dossier) ; les tests la figent pour comparer deux archives.
+    /// The export time (README, metadata, folder name); the tests freeze it to compare two archives.
     var now: @Sendable () -> Date = { Date() }
 
     public init(container: ModelContainer, appVersion: String, contentVersion: String,
@@ -67,8 +67,8 @@ public struct SwiftDataExporter: DataExporter {
         self.nights = nights
     }
 
-    /// Les données du magasin, avec l'endormissement et le réveil de chaque nuit recollés sur son score. `nights` lit le cache
-    /// local d'Apple Santé à chaque export : ces heures ne sont jamais enregistrées (frontière M8).
+    /// The store data, with the fall-asleep and wake-up times of each night glued back onto its score. `nights` reads the local
+    /// Apple Health cache on each export: these times are never saved (M8 boundary).
     private func loadSnapshot() async throws -> ExportSnapshot {
         var snapshot = try await ExportSnapshotLoader(modelContainer: container).snapshot()
         var calendar = Calendar.current
@@ -87,8 +87,8 @@ public struct SwiftDataExporter: DataExporter {
         return try protect(JSONExportWriter.write(document, to: directory, date: now, timeZone: timeZone))
     }
 
-    /// Dossier `Pulse-AAAA-MM-JJ-csv/` avec un CSV par table, `README.txt` et les photos de séance dans `photos/`, zippé à côté.
-    /// Le JSON ne contient aucune image : seule cette archive les porte.
+    /// Folder `Pulse-AAAA-MM-JJ-csv/` with one CSV per table, `README.txt` and the session photos in `photos/`, zipped next to it.
+    /// The JSON holds no image: only this archive carries them.
     public func exportCSVArchive() async throws -> URL {
         let snapshot = try await loadSnapshot()
         let now = now()
@@ -98,7 +98,7 @@ public struct SwiftDataExporter: DataExporter {
         let stem = "Pulse-\(ExportNaming.dayStamp(now, timeZone: timeZone))-csv"
         let folder = directory.appendingPathComponent(stem, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        // Seules les photos dont l'image est là ont une ligne : la colonne `file` désigne toujours un fichier de l'archive.
+        // Only the photos whose image is there get a row: the `file` column always points to a file of the archive.
         let photoFiles = try await writePhotos(document.sessionPhotos, to: folder)
         document.sessionPhotos = document.sessionPhotos.filter { photoFiles[$0.id] != nil }
         for (table, csv) in CSVTables.tables(from: document, timeZone: timeZone, photoFiles: photoFiles) {
@@ -111,11 +111,11 @@ public struct SwiftDataExporter: DataExporter {
         return try protect(zip)
     }
 
-    /// Copie chaque image vivante, octet pour octet, dans `photos/` ; rend le chemin écrit de chaque photo (identifiant -> chemin
-    /// relatif). Deux photos d'une séance peuvent avoir le même rang le même jour (deux appareils) : la seconde reçoit les
-    /// premiers caractères de son identifiant avant `.jpg`, jamais d'écrasement. Le dossier n'existe que s'il y a une image.
-    /// Les images sont lues par lots de `photoBatchSize`, chaque lot dans un contexte neuf relâché à la fin du lot : les lignes
-    /// lues et leurs images ne s'accumulent pas dans un même contexte, quel que soit le nombre de photos.
+    /// Copies each live image, byte for byte, into `photos/`; returns the written path of each photo (identifier -> relative
+    /// path). Two photos of a session can have the same rank on the same day (two devices): the second gets the first
+    /// characters of its identifier before `.jpg`, never an overwrite. The folder only exists if there is an image.
+    /// The images are read in batches of `photoBatchSize`, each batch in a fresh context released at the end of the batch: the rows
+    /// read and their images do not pile up in one context, whatever the number of photos.
     private func writePhotos(_ photos: [SessionPhoto], to folder: URL) async throws -> [UUID: String] {
         let photosFolder = folder.appendingPathComponent("photos", isDirectory: true)
         var files: [UUID: String] = [:]
@@ -135,14 +135,14 @@ public struct SwiftDataExporter: DataExporter {
         return files
     }
 
-    /// Le dossier CSV du dernier export, s'il existe encore (tests et inspection).
+    /// The CSV folder of the last export, if it still exists (tests and inspection).
     public func lastCSVDirectory(in directory: URL) -> URL? {
         // swiftlint:disable:next silent_try - tests et inspection : dossier absent, aucun export
         let entries = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         return entries.first { $0.hasDirectoryPath && $0.lastPathComponent.hasSuffix("-csv") }
     }
 
-    /// Vide puis recrée le dossier d'export.
+    /// Empties then recreates the export folder.
     func resetDirectory() throws {
         let manager = FileManager.default
         if manager.fileExists(atPath: directory.path) {
@@ -151,9 +151,9 @@ public struct SwiftDataExporter: DataExporter {
         try manager.createDirectory(at: directory, withIntermediateDirectories: true, attributes: Self.directoryAttributes)
     }
 
-    /// Pose la protection complète sur le fichier rendu : un fichier écrit par remplacement atomique peut ne pas hériter du
-    /// dossier. Sur l'iPhone, un échec fait échouer l'export : un fichier sans protection ne sort pas. Sur le Mac, où seuls
-    /// les tests tournent, le volume d'une machine de CI refuse l'attribut : il est posé au mieux.
+    /// Sets complete protection on the returned file: a file written by atomic replacement may not inherit it from the
+    /// folder. On the iPhone, a failure fails the export: an unprotected file does not leave. On the Mac, where only
+    /// the tests run, a CI machine volume refuses the attribute: it is set on a best-effort basis.
     func protect(_ file: URL) throws -> URL {
         #if os(iOS)
         try FileManager.default.setAttributes(Self.directoryAttributes, ofItemAtPath: file.path)

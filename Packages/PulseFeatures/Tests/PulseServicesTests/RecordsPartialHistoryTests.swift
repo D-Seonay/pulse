@@ -5,12 +5,12 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// Sur un nouvel iPhone, le premier import iCloud apporte l'historique par morceaux (#275). Tant qu'une série dont un record
-/// dépend manque, et au plus 30 jours après qu'elle a été vue manquante, le recalcul ne touche ni aux records ni aux marques
-/// de son exercice : il ne retire pas le record, et n'en invente pas sur l'historique incomplet. Les autres exercices se
-/// recalculent normalement.
+/// On a new iPhone, the first iCloud import brings the history in pieces (#275). As long as a set a record depends on is
+/// missing, and at most 30 days after it was seen missing, the recompute touches neither the records nor the marks of its
+/// exercise: it does not remove the record, and does not invent one on the incomplete history. The other exercises are
+/// recomputed normally.
 struct RecordsPartialHistoryTests {
-    /// Un dépôt de séances dont certaines séries ne sont « pas encore arrivées ».
+    /// A session repository where some sets are « pas encore arrivées ».
     private actor PartialWorkouts: WorkoutRepository {
         let inner = InMemoryWorkoutRepository()
         private var notArrived: Set<UUID> = []
@@ -27,7 +27,7 @@ struct RecordsPartialHistoryTests {
         func missingSets(among ids: Set<UUID>) async throws -> Set<UUID> { ids.intersection(notArrived) }
     }
 
-    /// Une horloge qu'un test avance.
+    /// A clock that a test advances.
     private final class Clock: Sendable {
         private let date = Mutex(TestClock.date("2026-11-02T09:00"))
         var now: Date { date.withLock { $0 } }
@@ -55,7 +55,7 @@ struct RecordsPartialHistoryTests {
                               sets: [set], createdAt: .t0, updatedAt: .t0)
     }
 
-    /// A 60 kg puis B 70 kg, records calculés sur l'autre appareil ; ici, B n'est pas encore arrivée.
+    /// A at 60 kg then B at 70 kg, records computed on the other device; here, B has not arrived yet.
     private func recordsOfBThenBMissing() async throws -> (first: WorkoutSession, missing: WorkoutSession) {
         let first = session("2026-10-20T07:00", bench, weight: 60)
         let missing = session("2026-10-22T07:00", bench, weight: 70)
@@ -75,7 +75,7 @@ struct RecordsPartialHistoryTests {
         #expect(try await records.records(for: nil) == before)
     }
 
-    /// A 60 kg, B 70 kg absente, C 65 kg : C ne devient pas un record, ni dans les records ni dans ses marques.
+    /// A at 60 kg, B at 70 kg missing, C at 65 kg: C does not become a record, neither in the records nor in its marks.
     @Test func noRecordIsFoundedOnAPartialHistory() async throws {
         let (_, missing) = try await recordsOfBThenBMissing()
         let third = session("2026-10-25T07:00", bench, weight: 65)
@@ -89,7 +89,7 @@ struct RecordsPartialHistoryTests {
         #expect(before.contains { $0.sessionID == missing.id })
     }
 
-    /// La fin d'une séance (recalcul limité à ses exercices) suit la même règle.
+    /// The end of a session (recompute limited to its exercises) follows the same rule.
     @Test func aScopedRecomputeWaitsForTheMissingSetsToo() async throws {
         let (_, missing) = try await recordsOfBThenBMissing()
         let before = try await records.records(for: bench)
@@ -102,7 +102,7 @@ struct RecordsPartialHistoryTests {
         #expect(before.contains { $0.sessionID == missing.id })
     }
 
-    /// Une fois la série arrivée, le recalcul suivant reprend la règle commune.
+    /// Once the set has arrived, the next recompute goes back to the common rule.
     @Test func theRecordsAreRecomputedOnceTheSetsArrive() async throws {
         let (_, missing) = try await recordsOfBThenBMissing()
         let third = session("2026-10-25T07:00", bench, weight: 65)
@@ -117,8 +117,8 @@ struct RecordsPartialHistoryTests {
         #expect(!after.contains { $0.sessionID == third.id && $0.kind == .maxWeight })
     }
 
-    /// Une série qui n'arrive jamais (supprimée ailleurs sans laisser de trace) n'est pas attendue plus de 30 jours : son record
-    /// part, et l'exercice se recalcule sur ce qui est là.
+    /// A set that never arrives (deleted elsewhere without a trace) is awaited at most 30 days: its record goes, and the
+    /// exercise is recomputed on what is there.
     @Test func aSetThatNeverArrivesIsAwaitedThirtyDaysAtMost() async throws {
         let (_, missing) = try await recordsOfBThenBMissing()
         let third = session("2026-10-25T07:00", bench, weight: 65)
@@ -136,7 +136,7 @@ struct RecordsPartialHistoryTests {
         #expect(try await workouts.session(id: third.id)?.sets.map(\.isPersonalRecord) == [true])
     }
 
-    /// Un record gardé faute de série n'empêche pas les autres exercices de se recalculer.
+    /// A record kept for lack of a set does not stop the other exercises from being recomputed.
     @Test func otherExercisesAreRecomputedNormally() async throws {
         _ = try await recordsOfBThenBMissing()
         let squatSession = session("2026-10-25T07:00", squat, weight: 100)
@@ -147,7 +147,7 @@ struct RecordsPartialHistoryTests {
         #expect(try await !records.records(for: squat).isEmpty)
     }
 
-    /// Sans série manquante, rien ne change : la séance supprimée perd ses records, comme avant.
+    /// With no missing set, nothing changes: the deleted session loses its records, as before.
     @Test func aDeletedSessionStillLosesItsRecords() async throws {
         let first = session("2026-10-20T07:00", bench, weight: 60)
         let later = session("2026-10-22T07:00", bench, weight: 70)
@@ -161,7 +161,7 @@ struct RecordsPartialHistoryTests {
         #expect(all.contains { $0.sessionID == first.id })
     }
 
-    /// Les dates des séries attendues survivent dans la suite de préférences.
+    /// The dates of the awaited sets survive in the preferences suite.
     @Test func theMissingSetLogIsKeptInThePreferences() {
         let suite = "RecordsPartialHistoryTests.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }

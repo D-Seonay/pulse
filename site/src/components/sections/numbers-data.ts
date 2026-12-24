@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 export type NumberFigure = {
   value: string;
   label: string;
-  /** Le même libellé en anglais, pour la page /en. */
+  /** The same label in English, for the /en page. */
   labelEn: string;
   source: string;
 };
@@ -37,6 +37,6 @@ export const NUMBERS: NumberFigure[] = [
   },
 ];
 
-/** Les chiffres avec le libellé de la langue demandée. */
+/** The figures with the label of the requested language. */
 export const numbersFor = (locale: Locale): { value: string; label: string }[] =>
   NUMBERS.map(({ value, label, labelEn }) => ({ value, label: locale === "en" ? labelEn : label }));

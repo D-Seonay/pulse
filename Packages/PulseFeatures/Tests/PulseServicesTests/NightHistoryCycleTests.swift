@@ -5,15 +5,15 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// Une lecture d'un signal demandée à la source : d'où, et depuis une ancre ou non.
+/// A signal read requested from the source: from where, and from an anchor or not.
 private struct NightSignalRead: Equatable {
     var signal: NightSignal
     var start: Date
     var anchored: Bool
 }
 
-/// Les nuits de la ligne de base lutéale (#278) : quand les phases lutéales des deux derniers cycles sortent des 60 jours, la
-/// VFC, la FC au repos et le sommeil sont lus plus loin, et les nuits de ces phases sont rendues à part pour le seul score.
+/// The nights of the luteal baseline (#278): when the luteal phases of the last two cycles fall outside the 60 days, HRV,
+/// resting heart rate and sleep are read further back, and the nights of those phases are returned apart for the score only.
 struct NightHistoryCycleTests {
     private let now = TestClock.date("2026-12-08T08:00")
     private var calendar: Calendar { TestClock.calendar }
@@ -23,8 +23,7 @@ struct NightHistoryCycleTests {
         calendar.date(byAdding: .day, value: -days, to: today) ?? today
     }
 
-    /// Quatre règles de 5 jours tous les 28 jours, les dernières commencées au jour 1 d'un cycle dont aujourd'hui est le jour
-    /// `cycleDay`.
+    /// Four periods of 5 days every 28 days, the last ones started on day 1 of a cycle of which today is day `cycleDay`.
     private func flowDays(cycleDay: Int) -> [Date] {
         (0..<4).flatMap { cycle in (0..<5).map { daysAgo(cycleDay - 1 + cycle * 28 - $0) } }
     }
@@ -34,8 +33,8 @@ struct NightHistoryCycleTests {
         return try #require(estimate.context)
     }
 
-    /// 130 nuits : sommeil 23 h → 7 h, une SDNN à 3 h (45 ms dans les phases lutéales `luteal`, 60 ailleurs), une FC au repos
-    /// Apple à 7 h 30 (56 dans ces phases, 50 ailleurs). Une lecture ancrée ne rapporte rien de neuf.
+    /// 130 nights: sleep 23:00 to 07:00, an SDNN at 03:00 (45 ms in the `luteal` luteal phases, 60 elsewhere), an Apple resting
+    /// heart rate at 07:30 (56 in those phases, 50 elsewhere). An anchored read brings back nothing new.
     private final class LongSource: HealthSampleSource, Sendable {
         let samples: [HealthSampleKind: [CachedHealthSample]]
         let reads = Mutex<[NightSignalRead]>([])
@@ -88,21 +87,21 @@ struct NightHistoryCycleTests {
         LongSource(today: today, calendar: calendar, luteal: cycle.previousLutealPhases)
     }
 
-    /// Jour 34 d'un cycle de 28 jours : la phase lutéale de l'avant-dernier cycle (il y a 74 à 62 jours) est entièrement sortie
-    /// des 60 jours. Elle est lue, rendue à part, et le score du jour se compare de nouveau aux deux derniers cycles.
+    /// Day 34 of a 28-day cycle: the luteal phase of the second-to-last cycle (74 to 62 days ago) is entirely outside the
+    /// 60 days. It is read, returned apart, and today's score is compared again with the last two cycles.
     @Test func lateLutealDayReadsTheOlderLutealPhase() async throws {
         let cycle = try cycle(day: 34)
         let source = source(for: cycle)
         let snapshot = await NightHistory(source: source, cache: InMemoryHealthSampleCache(), calendar: calendar)
             .refresh(now: now, cycle: cycle)
 
-        #expect(snapshot.nights.count == 60, "Les nuits de l'écran et des autres bases ne changent pas")
+        #expect(snapshot.nights.count == 60, "The nights of the screen and of the other baselines do not change")
         #expect(snapshot.cycleNights.map(\.day) == (62...74).reversed().map(daysAgo))
         #expect(snapshot.cycleNights.allSatisfy { $0.sdnnMs == 45 && $0.appleRestingHeartRate == 56 && $0.sleep != nil })
         for signal in [NightSignal.sdnn, .restingHeartRate, .sleep] {
             #expect(source.lastRead(of: signal)?.start == daysAgo(110))
         }
-        #expect(source.lastRead(of: .heartRate)?.start == daysAgo(11), "La fréquence cardiaque brute garde ses 10 jours")
+        #expect(source.lastRead(of: .heartRate)?.start == daysAgo(11), "The raw heart rate keeps its 10 days")
 
         let nights = snapshot.cycleNights + snapshot.nights
         let tonight = try #require(nights.last)
@@ -112,9 +111,9 @@ struct NightHistoryCycleTests {
         #expect(insight.hrvBaselineNights == 26)
     }
 
-    /// Le pire cas des 110 jours : deux cycles de 45 jours, puis le jour 47 d'un cycle estimé à 40 (la moyenne ramenée à 40,
-    /// dernier jour de la phase lutéale, retard compris). La phase lutéale de l'avant-dernier cycle commence 104 jours avant :
-    /// toutes ses nuits sont là, la première comprise (sa soirée, 105 jours avant, est lue).
+    /// The worst case of the 110 days: two cycles of 45 days, then day 47 of a cycle estimated at 40 (the average brought down
+    /// to 40, last day of the luteal phase, delay included). The luteal phase of the second-to-last cycle starts 104 days
+    /// before: all its nights are there, the first one included (its evening, 105 days before, is read).
     @Test func theWorstCaseStillReadsEveryNightOfTheOlderPhase() async throws {
         let flow = [46, 91, 136].flatMap { start in (0..<5).map { daysAgo(start - $0) } }
         let estimate = try #require(CycleEstimator.estimate(flowDays: flow, on: now, calendar: calendar))
@@ -136,8 +135,8 @@ struct NightHistoryCycleTests {
         #expect(insight.cycle?.restingHeartRateComparedToCycles == true)
     }
 
-    /// Des règles non notées il y a environ trois mois : la phase d'avant l'oubli n'entre pas dans la ligne de base, rien n'est
-    /// lu au-delà des 60 jours et aucune nuit n'est ajoutée.
+    /// A period not logged about three months ago: the phase before the gap does not enter the baseline, nothing is read
+    /// beyond the 60 days and no night is added.
     @Test func aForgottenPeriodReadsNothingMore() async throws {
         let flow = [33, 61, 117, 145].flatMap { start in (0..<5).map { daysAgo(start - $0) } }
         let cycle = try #require(CycleEstimator.estimate(flowDays: flow, on: now, calendar: calendar)?.context)
@@ -157,7 +156,7 @@ struct NightHistoryCycleTests {
         #expect(source.lastRead(of: .sleep)?.start == daysAgo(60))
     }
 
-    /// Jour 17 : les deux dernières phases lutéales tiennent dans les 60 jours, rien de plus n'est lu.
+    /// Day 17: the last two luteal phases fit within the 60 days, nothing more is read.
     @Test func lutealPhasesInsideSixtyDaysReadNothingMore() async throws {
         let cycle = try cycle(day: 17)
         let source = source(for: cycle)
@@ -167,8 +166,8 @@ struct NightHistoryCycleTests {
         #expect(source.lastRead(of: .sdnn)?.start == daysAgo(60))
     }
 
-    /// Hors phase lutéale, le score n'a pas besoin de ces nuits : la lecture va assez loin pour garder le cache prêt, mais aucune
-    /// nuit n'est construite en plus.
+    /// Outside the luteal phase, the score does not need these nights: the read goes far enough to keep the cache ready, but no
+    /// night is built in addition.
     @Test func otherPhasesBuildNoExtraNight() async throws {
         let luteal = try cycle(day: 34)
         let follicular = CycleContext(phase: .follicular, previousLutealPhases: luteal.previousLutealPhases)
@@ -179,8 +178,8 @@ struct NightHistoryCycleTests {
         #expect(source.lastRead(of: .sdnn)?.start == daysAgo(110))
     }
 
-    /// La lecture plus large n'est complète qu'une fois : l'ancre des 60 jours ne couvre pas les jours plus anciens. Ensuite,
-    /// avec ou sans cycle, la lecture repart de l'ancre.
+    /// The wider read is complete only once: the 60-day anchor does not cover the older days. After that, with or without a
+    /// cycle, the read starts again from the anchor.
     @Test func theWiderWindowIsReadInFullOnceThenFromTheAnchor() async throws {
         let cycle = try cycle(day: 34)
         let source = source(for: cycle)
@@ -199,15 +198,15 @@ struct NightHistoryCycleTests {
         let again = await history.refresh(now: now, cycle: cycle)
         #expect(source.lastRead(of: .sdnn)?.anchored == true)
         #expect(source.lastRead(of: .sleep)?.anchored == true)
-        #expect(again.cycleNights == widened.cycleNights, "Les nuits anciennes viennent du cache")
+        #expect(again.cycleNights == widened.cycleNights, "The old nights come from the cache")
 
         source.clearReads()
         _ = await history.refresh(now: now)
         #expect(source.lastRead(of: .sdnn)?.anchored == true)
     }
 
-    /// Le passage du jour, suivi du cycle allumé au jour 34 : le score se compare aux deux dernières phases lutéales (45 ms et
-    /// 56 bpm), et le passage rend ces nuits pour l'écran « Pourquoi » ; les nuits de l'écran restent les 60 habituelles.
+    /// The day pass, followed by the cycle turned on at day 34: the score is compared with the last two luteal phases (45 ms
+    /// and 56 bpm), and the pass returns these nights for the « Pourquoi » screen; the screen's nights stay the usual 60.
     @Test func theDayPassScoresAgainstBothLutealPhases() async throws {
         let cycle = try cycle(day: 34)
         let tracking = CycleTracking(store: InMemoryCyclePreferenceStore(considersCycle: true),

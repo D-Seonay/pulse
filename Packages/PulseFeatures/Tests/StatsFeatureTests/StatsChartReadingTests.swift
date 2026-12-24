@@ -3,7 +3,7 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// La lecture au doigt des graphiques des Stats : la marque la plus proche d'une date, puis les textes de l'annotation.
+/// Reading the Stats charts by touch: the mark closest to a date, then the annotation texts.
 struct StatsChartReadingTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -12,13 +12,13 @@ struct StatsChartReadingTests {
         return calendar
     }()
 
-    /// Minuit (ou l'heure donnée) d'un jour de novembre 2026, à Paris.
+    /// Midnight (or the given hour) of a day in November 2026, in Paris.
     private static func day(_ day: Int, month: Int = 11, hour: Int = 0) -> Date {
         DateComponents(calendar: calendar, timeZone: calendar.timeZone, year: 2026, month: month, day: day, hour: hour).date
             ?? .distantPast
     }
 
-    // MARK: Point le plus proche
+    // MARK: Closest point
 
     @Test func nearestPicksTheClosestDateWithoutBucket() {
         let points = [10, 12, 15].map { StatsPoint(date: Self.day($0), value: Double($0)) }
@@ -27,13 +27,13 @@ struct StatsChartReadingTests {
         }
         #expect(nearest(Self.day(10, hour: 20)) == 10)
         #expect(nearest(Self.day(11, hour: 6)) == 12)
-        #expect(nearest(Self.day(1)) == 10, "Avant le premier point, le premier")
-        #expect(nearest(Self.day(30)) == 15, "Après le dernier, le dernier")
+        #expect(nearest(Self.day(1)) == 10, "Before the first point, the first one")
+        #expect(nearest(Self.day(30)) == 15, "After the last one, the last one")
         #expect(StatsChartReadings.nearest([StatsPoint](), to: Self.day(1), unit: nil, calendar: Self.calendar, at: \.date) == nil)
     }
 
     @Test func nearestUsesTheMiddleOfEachBucket() {
-        // Barres de semaine (lundis 2, 9 et 16 novembre) : le dimanche 15 au soir tombe dans la barre du 9.
+        // Week bars (Mondays November 2, 9 and 16): Sunday the 15th in the evening falls in the bar of the 9th.
         let bars = [2, 9, 16].map { LoadBar(start: Self.day($0), strength: Double($0), run: 0, ride: 0) }
         let nearest = { (date: Date) in
             StatsChartReadings.nearest(bars, to: date, unit: .weekOfYear, calendar: Self.calendar, at: \.start)?.strength
@@ -44,7 +44,7 @@ struct StatsChartReadingTests {
         #expect(StatsChartReadings.anchor(Self.day(12), unit: nil, calendar: Self.calendar) == Self.day(12))
     }
 
-    // MARK: Textes de l'annotation
+    // MARK: Annotation texts
 
     @Test func ratioReadingShowsTheDayAndTheRatio() throws {
         let points = [StatsPoint(date: Self.day(11), value: 0.9), StatsPoint(date: Self.day(12), value: 1.123)]
@@ -62,7 +62,7 @@ struct StatsChartReadingTests {
         #expect(week.title == "Semaine du 9 nov.")
         #expect(week.lines == ["Musculation 2\u{202F}140", "Course 650"])
         #expect(week.spoken == "Semaine du 9 novembre, Musculation 2\u{202F}140, Course 650")
-        #expect(week.date > Self.day(12) && week.date < Self.day(14), "La règle tombe au milieu de la semaine")
+        #expect(week.date > Self.day(12) && week.date < Self.day(14), "The rule mark lands in the middle of the week")
         let empty = try #require(StatsChartReadings.load(bars, at: Self.day(18), bucket: .week, calendar: Self.calendar))
         #expect(empty.lines == ["Aucune charge"])
         let daily = try #require(StatsChartReadings.load(bars, at: Self.day(9, hour: 10), bucket: .day, calendar: Self.calendar))

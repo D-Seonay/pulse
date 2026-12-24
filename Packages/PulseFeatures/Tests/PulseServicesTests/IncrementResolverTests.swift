@@ -44,7 +44,7 @@ struct IncrementResolverTests {
         let pounds = PulseUnits(weightUnit: .lb)
         squat.region = .lower
         squat.defaultIncrementKg = 2.5
-        // Bas du corps à 10 lb : le pas du catalogue (2,5 kg) devient 5 lb, pas 5,5 lb.
+        // Lower body at 10 lb: the catalog step (2.5 kg) becomes 5 lb, not 5.5 lb.
         let profile = UserProfile(weightUnit: .lb, upperIncrementKg: pounds.kilograms(displayed: 5),
                                   lowerIncrementKg: pounds.kilograms(displayed: 10))
         let increment = IncrementResolver.increment(for: squat, settings: nil, profile: profile)

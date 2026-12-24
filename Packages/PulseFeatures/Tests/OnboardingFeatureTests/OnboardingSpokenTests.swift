@@ -3,7 +3,7 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// Les textes lus par VoiceOver à l'onboarding : l'annonce du score, les champs et les pilules.
+/// The texts read by VoiceOver in onboarding: the score announcement, the fields and the pills.
 @MainActor
 struct OnboardingSpokenTests {
     private func recovery(
@@ -50,7 +50,7 @@ struct OnboardingSpokenTests {
         #expect(OnboardingCopy.scoreAccessibility(recovery: first).hasSuffix("en calibration, 1 nuit"))
     }
 
-    // MARK: - Champs
+    // MARK: - Fields
 
     @Test func measureLabelSpeaksTheUnit() {
         #expect(OnboardingCopy.measureLabel(title: "Taille", unit: .centimeters) == "Taille, en centimètres")
@@ -82,7 +82,7 @@ struct OnboardingSpokenTests {
         #expect(OnboardingCopy.sessionsPerWeekLabel(1) == "1 séance par semaine")
     }
 
-    // MARK: - Aperçu de la semaine
+    // MARK: - Week preview
 
     @Test func everyKindHasItsOwnShape() {
         #expect(WeekPreviewDay.Kind.strength.systemImage == "dumbbell.fill")

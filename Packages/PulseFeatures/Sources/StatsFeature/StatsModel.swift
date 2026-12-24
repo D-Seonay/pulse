@@ -2,25 +2,25 @@ import Foundation
 import Observation
 import PulseServices
 
-/// L'état de l'onglet Stats (spec M7 §5) : la vue choisie, la période et les six vues calculées pour cette période.
+/// The state of the Stats tab (spec M7 §5): the chosen view, the period and the six views computed for this period.
 @MainActor
 @Observable
 public final class StatsModel {
     public private(set) var snapshot: StatsSnapshot?
     public private(set) var errorMessage: String?
-    /// Le nombre de lectures échouées : chaque échec, même au texte identique, s'annonce à VoiceOver.
+    /// The number of failed reads: each failure, even with identical text, is announced to VoiceOver.
     public private(set) var failureCount = 0
     public private(set) var hasLoaded = false
-    /// L'âge de forme, relu avec le reste de l'onglet ; `nil` avant la première lecture. Il ne dépend pas de la période.
+    /// The fitness age, read again with the rest of the tab; `nil` before the first read. It does not depend on the period.
     public private(set) var fitnessAge: FitnessAgeReading?
-    /// Vrai quand la dernière lecture de l'âge de forme (ou la demande d'accès) a échoué : la carte garde son dernier état.
+    /// True when the last read of the fitness age (or the access request) failed: the card keeps its last state.
     public private(set) var fitnessAgeFailed = false
-    /// Vrai pendant la demande d'accès à la VO2 max : le bouton ne se retouche pas.
+    /// True during the VO2 max access request: the button cannot be touched again.
     public private(set) var isAuthorizingFitnessAge = false
-    /// L'annonce du bilan de l'année, en décembre et en janvier au-delà de 5 séances ; `nil` : pas de carte « Ton année ».
+    /// The announcement of the year recap, in December and in January beyond 5 sessions; `nil`: no « Ton année » card.
     public private(set) var yearSummary: YearReviewSummary?
     public var view: StatsView = .load
-    /// Changer la période relit les statistiques.
+    /// Changing the period reads the statistics again.
     public var period: StatsPeriod {
         didSet {
             guard period != oldValue else { return }
@@ -30,10 +30,10 @@ public final class StatsModel {
 
     @ObservationIgnored let environment: StatsEnvironment
     @ObservationIgnored private var isLoading = false
-    /// Une relecture demandée pendant une lecture (données changées) : la lecture en cours refait tout à la fin. Un changement
-    /// de période pendant une lecture se lit à la période elle-même.
+    /// A reload requested during a read (data changed): the read in progress redoes everything at the end. A period change
+    /// during a read is read from the period itself.
     @ObservationIgnored private var needsReload = false
-    /// La relecture lancée par le dernier changement de période ; les tests l'attendent.
+    /// The reload started by the last period change; the tests wait for it.
     @ObservationIgnored var reloadTask: Task<Void, Never>?
 
     public init(environment: StatsEnvironment, period: StatsPeriod = .month) {
@@ -41,16 +41,16 @@ public final class StatsModel {
         self.period = period
     }
 
-    /// Relit les statistiques de la période, l'âge de forme et le bilan de l'année. Un appel pendant une lecture rend la main
-    /// tout de suite, et la lecture en cours refait tout à la fin (une séance supprimée ou importée entre-temps est vue) ; si la
-    /// lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// Reads the statistics of the period, the fitness age and the year recap again. A call during a read returns
+    /// right away, and the read in progress redoes everything at the end (a session deleted or imported in the meantime is seen); if the
+    /// read fails, the screen keeps its last state and shows an error.
     public func load() async {
         await read(everything: true)
     }
 
-    /// `everything` : relire aussi l'âge de forme et le bilan de l'année, qui ne dépendent pas de la période ; un changement de
-    /// période ne relit que l'instantané. Une période changée pendant la lecture, y compris pendant celle de l'âge de forme ou
-    /// du bilan (#276), relit l'instantané à la fin.
+    /// `everything`: also read the fitness age and the year recap again, which do not depend on the period; a period
+    /// change only reads the snapshot. A period changed during the read, including during that of the fitness age or
+    /// of the recap (#276), reads the snapshot again at the end.
     private func read(everything: Bool) async {
         guard !isLoading else {
             if everything { needsReload = true }
@@ -82,20 +82,20 @@ public final class StatsModel {
         hasLoaded = true
     }
 
-    /// Le bilan de l'année annoncé par la carte ; `nil` sans annonce.
+    /// The year recap announced by the card; `nil` without an announcement.
     func yearReviewModel() -> YearReviewModel? {
         guard let service = environment.yearReview, let summary = yearSummary else { return nil }
         return YearReviewModel(service: service, year: summary.year, calendar: environment.calendar)
     }
 
-    /// Une lecture qui échoue retire la carte, sans message : le reste de l'onglet n'en dépend pas.
+    /// A read that fails removes the card, without a message: the rest of the tab does not depend on it.
     private func loadYearSummary() async {
         yearSummary = try? await environment.yearReview?.statsSummary()
     }
 
-    /// « Autoriser la VO2 max » ou « Connecter Apple Santé » : la demande d'accès à Apple Santé (iOS ne montre que les types
-    /// jamais demandés : la seule VO2 max, ou tous si Apple Santé n'a jamais été demandé), puis la relecture
-    /// de la carte. Jamais appelé sans un geste de la personne.
+    /// « Autoriser la VO2 max » or « Connecter Apple Santé »: the access request to Apple Health (iOS only shows the types
+    /// never asked: VO2 max alone, or all of them if Apple Health was never asked), then the read again
+    /// of the card. Never called without a gesture from the person.
     public func authorizeFitnessAge() async {
         guard !isAuthorizingFitnessAge else { return }
         isAuthorizingFitnessAge = true
@@ -109,27 +109,27 @@ public final class StatsModel {
         await loadFitnessAge()
     }
 
-    /// La feuille du bilan de la semaine qui contient `weekStart` ; `nil` sans service des bilans.
+    /// The week recap sheet that contains `weekStart`; `nil` without a recap service.
     public func weekReviewModel(weekStart: Date) -> WeekReviewModel? {
         environment.weekReviews.map { WeekReviewModel(service: $0, weekStart: weekStart, calendar: environment.calendar) }
     }
 
-    /// La feuille du bilan de la semaine qui se termine (la semaine en cours le dimanche, la précédente sinon).
+    /// The sheet of the week recap that is ending (the current week on Sunday, the previous one otherwise).
     public func endingWeekReviewModel() -> WeekReviewModel? {
         weekReviewModel(weekStart: WeekReviewCalendar.endingWeek(now: environment.now(), calendar: environment.calendar))
     }
 
-    /// La liste des bilans passés ; `nil` sans service des bilans.
+    /// The list of past recaps; `nil` without a recap service.
     func weekReviewListModel() -> WeekReviewListModel? {
         environment.weekReviews.map { WeekReviewListModel(service: $0, calendar: environment.calendar) }
     }
 
-    /// « Réessayer » sur la carte en échec (#291) : relit l'âge de forme seul.
+    /// « Réessayer » on the failed card (#291): reads only the fitness age again.
     public func retryFitnessAge() async {
         await loadFitnessAge()
     }
 
-    /// Une lecture qui échoue laisse l'écran s'afficher : seule la carte le dit.
+    /// A read that fails lets the screen show: only the card says so.
     private func loadFitnessAge() async {
         do {
             fitnessAge = try await environment.fitnessAge.reading()

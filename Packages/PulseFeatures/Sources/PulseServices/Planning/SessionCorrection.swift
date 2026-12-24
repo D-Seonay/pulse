@@ -3,16 +3,16 @@ import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Une série corrigée dans le détail d'une séance passée (spec M6 §8).
+/// A set corrected in the detail screen of a past session (spec M6 §8).
 public struct SetCorrection: Sendable, Equatable, Identifiable {
     public var id: UUID
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
-    /// La distance d'une série de cardio, en mètres.
+    /// The distance of a cardio set, in meters.
     public var distanceMeters: Double?
     public var rpe: Double?
-    /// Vrai pour une série de cardio : elle se corrige en durée et distance, sans charge.
+    /// True for a cardio set: it is corrected in duration and distance, without load.
     public var tracksDistance: Bool
 
     public init(id: UUID, weightKg: Double?, reps: Int?, durationSeconds: Int?, rpe: Double?, distanceMeters: Double? = nil,
@@ -26,7 +26,7 @@ public struct SetCorrection: Sendable, Equatable, Identifiable {
         self.tracksDistance = tracksDistance
     }
 
-    /// Une série d'une machine de cardio du contenu, ou qui porte déjà une distance, se corrige avec sa distance.
+    /// A set of a cardio machine from the content, or one that already carries a distance, is corrected with its distance.
     public init(_ set: WorkoutSet, library: ContentLibrary = .bundled) {
         let isCardio = set.exercise.contentID.flatMap(library.exercise(id:))?.pattern.isCardio ?? false
         self.init(id: set.id, weightKg: set.actualWeightKg, reps: set.actualReps, durationSeconds: set.durationSeconds, rpe: set.rpe,
@@ -40,7 +40,7 @@ public struct SetCorrection: Sendable, Equatable, Identifiable {
 public struct SessionCorrection: Sendable, Equatable {
     public var note: String
     public var overallRPE: Double?
-    /// Les séries hors échauffement, dans l'ordre de la séance.
+    /// The non-warm-up sets, in session order.
     public var sets: [SetCorrection]
     public var removedSetIDs: Set<UUID>
     public var startedAt: Date
@@ -56,7 +56,7 @@ public struct SessionCorrection: Sendable, Equatable {
         self.endedAt = endedAt
     }
 
-    /// La séance telle qu'enregistrée.
+    /// The session as recorded.
     public init(session: WorkoutSession) {
         let times = Self.times(of: session)
         self.init(note: session.note ?? "", overallRPE: session.overallRPE,
@@ -95,7 +95,7 @@ public struct SessionCorrection: Sendable, Equatable {
         return min(max(mapped, new.start), new.end)
     }
 
-    /// La séance corrigée, son tonnage recalculé. Les marques de record sont recalculées ensuite par `RecordsService`.
+    /// The corrected session, its tonnage recomputed. Record marks are recomputed afterwards by `RecordsService`.
     public func applied(to session: WorkoutSession, loadKind: (ExerciseReference) -> LoadKind, now: Date) -> WorkoutSession {
         var corrected = session
         let byID = Dictionary(sets.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })

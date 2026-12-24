@@ -9,13 +9,13 @@ enum TestContainer {
     }
 }
 
-/// Dates fixes pour les tests.
+/// Fixed dates for the tests.
 enum Fixed {
     static let t0 = Date(timeIntervalSince1970: 1_794_700_000)
     static let t1 = Date(timeIntervalSince1970: 1_794_700_001)
     static let t2 = Date(timeIntervalSince1970: 1_794_700_002)
 
-    /// Calendrier grégorien de Paris, celui de tous les tests.
+    /// Gregorian calendar of Paris, the one used by all the tests.
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Paris") ?? .gmt
@@ -65,7 +65,7 @@ enum Sample {
                               sets: all, createdAt: Fixed.t1, updatedAt: Fixed.t2)
     }
 
-    /// Course importée d'Apple Health : source `.appleHealth`, jamais de séries.
+    /// Run imported from Apple Health: source `.appleHealth`, never any sets.
     static func importedRun(startedAt: Date = Fixed.t0) -> WorkoutSession {
         WorkoutSession(startedAt: startedAt, endedAt: startedAt.addingTimeInterval(2_520), kind: .run, source: .appleHealth,
                        status: .completed, title: "Course", durationMinutes: 42, distanceMeters: 8_000,
@@ -139,7 +139,7 @@ extension Sample {
 }
 
 extension Sample {
-    /// Course enregistrée par Pulse : FC moyenne 150 et RPE estimé 8, lus pendant la course.
+    /// Run recorded by Pulse: average heart rate 150 and estimated RPE 8, read during the run.
     static func pulseRun(startedAt: Date = Fixed.t0) -> WorkoutSession {
         WorkoutSession(startedAt: startedAt, endedAt: startedAt.addingTimeInterval(1_800), kind: .run, source: .pulse,
                        status: .completed, title: "Footing", durationMinutes: 30, distanceMeters: 5_200,
@@ -167,12 +167,12 @@ extension Sample {
 }
 
 extension Sample {
-    /// Une photo de séance ; `seed` distingue les octets de l'image et de la vignette.
+    /// A session photo; `seed` tells apart the bytes of the image and of the thumbnail.
     static func sessionPhoto(sessionID: UUID, order: Int, createdAt: Date = Fixed.t0) -> SessionPhoto {
         SessionPhoto(id: UUID(), sessionID: sessionID, order: order, createdAt: createdAt, updatedAt: createdAt)
     }
 
-    /// Enregistre une séance Pulse et rend son identifiant : l'export ne garde que les photos d'une séance existante.
+    /// Saves a Pulse session and returns its identifier: the export only keeps the photos of an existing session.
     static func savedSession(in box: ModelContainerBox, id: UUID = UUID()) async throws -> UUID {
         var session = session()
         session.id = id
@@ -185,7 +185,7 @@ extension Sample {
     }
 }
 
-/// Un conteneur en mémoire prêt à l'emploi.
+/// A ready-to-use in-memory container.
 struct ModelContainerBox {
     let container: ModelContainer
 

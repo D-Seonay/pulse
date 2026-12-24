@@ -2,12 +2,12 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// La saisie d'une séance passée (spec M4 §19.4) passe par le même service que la séance en direct, sur une instance à part :
-/// elle peut avoir lieu pendant une séance en cours sans toucher à son snapshot, à sa notification ni à sa Live Activity.
+/// Entering a past session (spec M4 §19.4) goes through the same service as the live session, on a separate instance:
+/// it can happen during a session in progress without touching its snapshot, its notification or its Live Activity.
 extension ActiveSessionService {
     // swiftlint:disable function_parameter_count
-    /// Un service dont la séance tient en mémoire, sans notification de repos ni Live Activity. Une saisie interrompue par un
-    /// arrêt de l'app est perdue **(choix du constructeur)** ; seule la séance enregistrée au récap compte.
+    /// A service whose session lives in memory, without rest notification or Live Activity. An entry interrupted by an
+    /// app shutdown is lost **(builder's choice)**; only the session saved at the recap counts.
     public static func pastSessions(workouts: any WorkoutRepository, profiles: any ProfileRepository,
                                     settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository,
                                     records: RecordsService, library: ContentLibrary, calendar: Calendar,

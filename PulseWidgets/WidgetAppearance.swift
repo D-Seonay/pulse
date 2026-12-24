@@ -4,15 +4,15 @@ import WidgetFeature
 import WidgetKit
 
 extension View {
-    /// L'apparence et l'encre d'un widget, d'après ce que le système en fait (`WidgetAppearancePolicy`).
+    /// A widget's appearance and ink, based on what the system does with it (`WidgetAppearancePolicy`).
     ///
-    /// Sur l'écran d'accueil en couleur pleine, posé sur son fond, un widget prend l'apparence choisie dans l'app (issue #185),
-    /// partagée par le groupe d'apps : clair ou sombre imposé, ou celle du système pour « Système ». Clair tant que rien n'est
-    /// partagé, comme l'app sans profil ; sans ça, l'apparence sombre du système passerait au noir un widget alors que l'app reste
-    /// claire. Sans fond (StandBy), teinté, transparent ou sur l'écran verrouillé, le système garde son apparence : l'encre noire
-    /// de l'apparence claire tomberait sur le noir de la veille (issue #329).
+    /// On the Home Screen in full color, set on its background, a widget takes the appearance chosen in the app (issue #185),
+    /// shared through the app group: forced light or dark, or the system's for « Système ». Light as long as nothing is
+    /// shared, like the app without a profile; otherwise the system's dark appearance would turn a widget black while the app stays
+    /// light. Without a background (StandBy), tinted, clear or on the Lock Screen, the system keeps its appearance: the black ink
+    /// of the light appearance would fall on the black of the night before (issue #329).
     ///
-    /// Hors couleur pleine, `pulseMonochrome` passe les vues partagées et les composants à l'encre du premier plan.
+    /// Outside full color, `pulseMonochrome` switches the shared views and components to the foreground ink.
     func pulseAppearance(for family: WidgetFamily) -> some View {
         modifier(PulseWidgetAppearance(family: family))
     }
@@ -43,7 +43,7 @@ private struct PulseWidgetAppearance: ViewModifier {
 }
 
 private extension WidgetFamily {
-    /// Les tailles de l'écran d'accueil, en couleur pleine.
+    /// The Home Screen sizes, in full color.
     var isHomeScreen: Bool {
         switch self {
         case .systemSmall, .systemMedium, .systemLarge: true

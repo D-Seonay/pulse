@@ -1,33 +1,33 @@
 import CoreGraphics
 import Foundation
 
-/// Ce que montre la carte de partage d'une séance ou d'une course : l'étiquette (« SÉANCE », « COURSE »), le titre, la date, au
-/// plus quatre chiffres, les records battus, et un dessin (la carte musculaire ou le tracé). `caption` est le texte envoyé avec
-/// l'image (Messages, WhatsApp…) et lu par VoiceOver : le titre, les chiffres, puis le lien vers Pulse.
+/// What the share card of a session or a run shows: the label (« SÉANCE », « COURSE »), the title, the date, at most four
+/// figures, the records broken, and a drawing (the muscle map or the route). `caption` is the text sent with the image
+/// (Messages, WhatsApp…) and read by VoiceOver: the title, the figures, then the link to Pulse.
 public struct ShareCardContent: Equatable, Sendable {
-    /// Le dessin au centre de la carte.
+    /// The drawing at the center of the card.
     public enum Visual: Equatable, Sendable {
         case none
-        /// Les niveaux de la carte musculaire, de 1 à 4.
+        /// The muscle map levels, from 1 to 4.
         case muscles([MuscleMapRegion: Int])
-        /// Le tracé ramené dans le carré unité (voir `ShareRoute.normalized`).
+        /// The route scaled into the unit square (see `ShareRoute.normalized`).
         case route([CGPoint])
-        /// Un chiffre en très grand, seul au centre : la valeur d'un record (« 96 kg ») et ce qu'elle mesure (« 1RM estimé »).
+        /// One very large figure, alone in the center: the value of a record (« 96 kg ») and what it measures (« 1RM estimé »).
         case hero(value: String, label: String)
-        /// L'hypnogramme d'une nuit, en barres blanches sur ses rangées.
+        /// A night's hypnogram, in white bars on its rows.
         case hypnogram(ShareCardHypnogram)
-        /// Un chiffre en très grand, sans trophée (« 142 » et « séances ») ; l'unité qui suit le chiffre s'écrit en petit
-        /// (« 412,3 t »). Le bilan de l'année.
+        /// One very large figure, without a trophy (« 142 » and « séances »); the unit after the figure is written small
+        /// (« 412,3 t »). The year recap.
         case figure(value: String, label: String)
-        /// La grille des semaines d'une année (`YearDotGrid`) : une colonne de sept niveaux par semaine, `nil` hors de la
-        /// période ; les colonnes de `highlighted` à la couleur du signal.
+        /// The grid of the weeks of a year (`YearDotGrid`): one column of seven levels per week, `nil` outside the period; the
+        /// columns of `highlighted` in the signal color.
         case yearGrid(weeks: [[Int?]], highlighted: Set<Int>)
     }
 
-    /// La page de Pulse sur l'App Store, ajoutée au texte partagé.
+    /// The Pulse page on the App Store, added to the shared text.
     public static let appStoreLink = "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826"
 
-    /// Le nombre de chiffres que la carte affiche, sur deux colonnes.
+    /// The number of figures the card shows, on two columns.
     public static let maxMetrics = 4
 
     public var eyebrow: String
@@ -36,8 +36,8 @@ public struct ShareCardContent: Equatable, Sendable {
     public var metrics: [ShareCardMetric]
     public var highlights: [String]
     public var visual: Visual
-    /// Vrai : l'image sans fond porte aussi « pulserecovery.app » en pied (le bilan de l'année) ; les autres cartes s'en
-    /// passent, la marque PULSE en haut leur suffit.
+    /// True: the image without a background also carries « pulserecovery.app » at the bottom (the year recap); the other cards
+    /// go without it, the PULSE mark at the top is enough for them.
     public var signsSticker: Bool
 
     public init(eyebrow: String, title: String, subtitle: String, metrics: [ShareCardMetric], highlights: [String] = [],
@@ -51,8 +51,8 @@ public struct ShareCardContent: Equatable, Sendable {
         self.visual = visual
     }
 
-    /// « Push · 1 h 05 · 12 séries · 4 250 kg », puis « Suivi avec Pulse : https://apps.apple.com/… » à la ligne. Le chiffre d'un
-    /// record suit le titre : « Développé couché · 96 kg · 85 kg × 5 ».
+    /// « Push · 1 h 05 · 12 séries · 4 250 kg », then « Suivi avec Pulse : https://apps.apple.com/… » on a new line. The figure of
+    /// a record follows the title: « Développé couché · 96 kg · 85 kg × 5 ».
     public var caption: String {
         var hero: [String] = []
         if case .hero(let value, _) = visual { hero = [value] }
@@ -62,20 +62,20 @@ public struct ShareCardContent: Equatable, Sendable {
         return head + "\n" + link
     }
 
-    /// Le nom du fichier partagé : « Pulse - Push.png », sans les caractères qu'un nom de fichier refuse.
+    /// The name of the shared file: « Pulse - Push.png », without the characters a file name rejects.
     public var fileName: String {
         let cleaned = title.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return cleaned.isEmpty ? "Pulse.png" : "Pulse - \(cleaned).png"
     }
 
-    /// Le nom du fichier de l'image sans fond : « Pulse - Push (sans fond).png ».
+    /// The name of the file of the image without a background: « Pulse - Push (sans fond).png ».
     public var stickerFileName: String {
         String(fileName.dropLast(".png".count)) + " (sans fond).png"
     }
 }
 
-/// Un chiffre de la carte : « 4 250 » au-dessus de « KG SOULEVÉS ». `caption` est sa forme dans le texte partagé : « 4 250 kg ».
+/// One figure of the card: « 4 250 » above « KG SOULEVÉS ». `caption` is its form in the shared text: « 4 250 kg ».
 public struct ShareCardMetric: Equatable, Sendable {
     public var value: String
     public var label: String
@@ -88,14 +88,14 @@ public struct ShareCardMetric: Equatable, Sendable {
     }
 }
 
-/// Le format de l'image : la story (9:16) ou la publication (4:5), toutes deux à 1 080 pixels de large.
+/// The image format: the story (9:16) or the post (4:5), both 1,080 pixels wide.
 public enum ShareCardFormat: String, CaseIterable, Identifiable, Sendable {
     case story
     case post
 
     public var id: String { rawValue }
 
-    /// La taille du dessin en points ; l'image est tirée à `ShareCardFormat.scale`.
+    /// The size of the drawing in points; the image is rendered at `ShareCardFormat.scale`.
     public var size: CGSize {
         switch self {
         case .story: CGSize(width: 360, height: 640)
@@ -103,7 +103,7 @@ public enum ShareCardFormat: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// 360 pt × 3 = 1 080 pixels, la largeur qu'attendent Instagram, TikTok et Snapchat.
+    /// 360 pt × 3 = 1,080 pixels, the width Instagram, TikTok and Snapchat expect.
     public static let scale: CGFloat = 3
 
     public var title: String {
@@ -114,12 +114,12 @@ public enum ShareCardFormat: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Le tracé d'une course ramené au carré unité, pour le dessiner sans carte : une projection plate corrigée de la latitude (un
-/// degré de longitude rétrécit vers les pôles), centrée, aux proportions gardées, et allégée à `maxPoints` points.
+/// The route of a run scaled into the unit square, to draw it without a map: a flat projection corrected for latitude (a
+/// degree of longitude shrinks toward the poles), centered, with proportions kept, and thinned to `maxPoints` points.
 public enum ShareRoute {
     public static let maxPoints = 400
 
-    /// Les points dans 0…1 sur chaque axe, le nord en haut. Vide sous deux points ou si tous se confondent.
+    /// The points in 0…1 on each axis, north at the top. Empty under two points or if they all coincide.
     public static func normalized(latitudes: [Double], longitudes: [Double], maxPoints: Int = maxPoints) -> [CGPoint] {
         let count = min(latitudes.count, longitudes.count)
         guard count >= 2, maxPoints >= 2 else { return [] }
@@ -139,8 +139,8 @@ public enum ShareRoute {
     }
 }
 
-/// L'hypnogramme de la carte : les noms des rangées de haut en bas (« Éveil », « Paradoxal », « Léger », « Profond ») et les
-/// tranches de la nuit, chacune sur sa rangée, entre 0 (l'endormissement) et 1 (le réveil).
+/// The hypnogram of the card: the row names from top to bottom (« Éveil », « Paradoxal », « Léger », « Profond ») and the
+/// slices of the night, each on its row, between 0 (falling asleep) and 1 (waking up).
 public struct ShareCardHypnogram: Equatable, Sendable {
     public struct Bar: Equatable, Sendable {
         public var row: Int
@@ -162,7 +162,7 @@ public struct ShareCardHypnogram: Equatable, Sendable {
         self.bars = bars
     }
 
-    /// Une tranche datée de la nuit, sur sa rangée ; `nil` pour une phase que l'hypnogramme ne montre pas.
+    /// A dated slice of the night, on its row; `nil` for a stage the hypnogram does not show.
     public struct Segment: Sendable {
         public var row: Int?
         public var start: Date
@@ -175,8 +175,8 @@ public struct ShareCardHypnogram: Equatable, Sendable {
         }
     }
 
-    /// Les tranches ramenées entre `from` et `to` ; une tranche hors de la nuit, vide ou sur une rangée inconnue est écartée,
-    /// une tranche qui déborde est coupée.
+    /// The slices scaled between `from` and `to`; a slice outside the night, empty or on an unknown row is dropped, a slice
+    /// that overflows is cut.
     public static func bars(of segments: [Segment], from: Date, to: Date, rowCount: Int) -> [Bar] {
         let span = to.timeIntervalSince(from)
         guard span > 0 else { return [] }
@@ -189,7 +189,7 @@ public struct ShareCardHypnogram: Equatable, Sendable {
     }
 }
 
-/// Une photo proposée en fond de carte : sa vignette pour le choix, et l'image entière, lue seulement si on la choisit.
+/// A photo offered as a card background: its thumbnail for the choice, and the full image, read only if it is chosen.
 public struct ShareCardPhoto: Identifiable, Sendable {
     public let id: UUID
     public let thumbnail: Data

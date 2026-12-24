@@ -9,11 +9,11 @@ import { formatGuideDate, GUIDES_BY_LOCALE, GUIDES_PATHS, guideBySlug, guidePath
 import { GUIDE_COPY } from "./copy";
 import { GUIDE_SLUGS } from "./slugs";
 
-/** Le HTML servi d'une page, lu comme un document : ce que voit un moteur de recherche. */
+/** The served HTML of a page, read as a document: what a search engine sees. */
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 const serve = (guide: Guide) => parse(renderToStaticMarkup(<GuideArticle guide={guide} />));
 
-/** Des mots que seule la version française emploie : aucun ne doit rester sur une page anglaise. */
+/** Words only the French version uses: none may remain on an English page. */
 const FRENCH_ONLY =
   /\b(séance|séances|récupération|sommeil|nuit|courbatures|muscu|musculation|gratuit|chaque|ton|tes|avec|dans|guide Pulse)\b/i;
 
@@ -147,7 +147,7 @@ describe.each(ALL.map((guide) => [guide.locale, guide.slug] as const))("the %s p
   it("offers the App Store badge of its language, counted as a guide click", () => {
     const badge = doc.querySelector('a[data-umami-event="app-store"][data-umami-event-placement="guide"]');
     expect(badge?.getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//);
-    if (guide.locale === "en") expect(badge?.getAttribute("href")).toContain("l=en-GB");
+    if (guide.locale === "en") expect(badge?.getAttribute("href")).toContain("apps.apple.com/app/id6829265826");
   });
 
   it("marks up the questions it shows, word for word, in its language", () => {
@@ -185,7 +185,7 @@ describe.each(ALL.map((guide) => [guide.locale, guide.slug] as const))("the %s p
       expect(box.getAttribute("tabindex")).toBe("0");
       expect(box.getAttribute("aria-label")).toBe(table.querySelector("caption")?.textContent);
     }
-    // Hors de GuideTable, pas de tableau : la boîte qui défile garde toujours son nom et son focus.
+    // No table outside GuideTable: the scrolling box always keeps its name and its focus.
     expect(doc.querySelectorAll(".guide-table:not([role=region])")).toHaveLength(0);
   });
 

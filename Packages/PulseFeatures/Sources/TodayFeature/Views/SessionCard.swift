@@ -4,24 +4,24 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La carte « Séance du jour » : musculation (ajustée, prévue ou rétablie), mobilité ou repos au choix, course, repos
-/// ou aucun programme ; ou, une fois la séance lancée, son bilan ou la séance en cours. L'action principale (« Démarrer »,
-/// « 20 min de mobilité », « Démarrer la course », « Reprendre la séance ») n'est pas dans la carte : l'accueil l'ancre en
-/// bas de l'écran (`TodayPrimaryAction`). Tant que le check-in attend, rien n'est ancré : la carte la garde alors en bouton
-/// secondaire, sous le check-in qui reste l'action principale.
+/// The « Séance du jour » card: strength (adjusted, planned or restored), mobility or rest by choice, run, rest
+/// or no program; or, once the session has started, its recap or the session in progress. The main action (« Démarrer »,
+/// « 20 min de mobilité », « Démarrer la course », « Reprendre la séance ») is not in the card: the Today tab docks it at
+/// the bottom of the screen (`TodayPrimaryAction`). While the check-in is pending, nothing is docked: the card then keeps it
+/// as a secondary button, under the check-in, which stays the main action.
 struct SessionCard: View {
     let model: TodayModel
-    /// Ouvre l'écran « Pourquoi ».
+    /// Opens the « Pourquoi » screen.
     let onWhy: () -> Void
-    /// Rouvre la séance en cours.
+    /// Reopens the session in progress.
     let onResume: () -> Void
-    /// Lance la course de la carte.
+    /// Starts the card's run.
     var onStartRun: (RunLaunch) -> Void = { _ in }
-    /// Sans programme : ouvre l'onglet Séance, où se créent les routines.
+    /// Without a program: opens the Session tab, where routines are created.
     var onCreateRoutine: () -> Void = {}
-    /// « Démarrer sans check-in » : lance la séance prévue tant que le check-in du jour attend.
+    /// « Démarrer sans check-in »: starts the planned session while today's check-in is pending.
     var onStartWithoutCheckIn: () -> Void = {}
-    /// Le plan a changé (séance rattrapée) : l'app relit ce qui en dépend, comme au déplacement d'un jour du Planning.
+    /// The plan changed (session caught up): the app rereads what depends on it, as when a day is moved in Planning.
     var onPlanChanged: () -> Void = {}
 
     var body: some View {
@@ -74,13 +74,13 @@ struct SessionCard: View {
         }
     }
 
-    /// Vrai quand l'accueil ancre l'action principale en bas : la carte ne la répète pas.
+    /// True when the Today tab docks the main action at the bottom: the card does not repeat it.
     private var isDocked: Bool {
         model.primaryAction != nil
     }
 
-    /// « Reprendre la séance » dans la carte, seulement quand rien n'est ancré. Propriété typée plutôt qu'un ternaire : le
-    /// compilateur Release échoue sur ce dernier avec une fermeture (voir PlanningView, 969406b).
+    /// « Reprendre la séance » in the card, only when nothing is docked. A typed property rather than a ternary: the
+    /// Release compiler fails on the latter with a closure (see PlanningView, 969406b).
     private var resumeInCard: (() -> Void)? {
         guard !isDocked else { return nil }
         return onResume
@@ -96,10 +96,10 @@ struct SessionCard: View {
         Task { await model.chooseOriginalSession(original) }
     }
 
-    // MARK: - Avant la première lecture
+    // MARK: - Before the first read
 
-    /// Le programme n'est pas encore lu : la carte le dit, comme la carte de récupération, plutôt que d'inviter à créer une
-    /// routine quelqu'un qui en a déjà.
+    /// The program is not read yet: the card says so, like the recovery card, rather than inviting someone who already has
+    /// a routine to create one.
     @ViewBuilder
     private var loading: some View {
         Text(String(localized: "Séance du jour", bundle: .module))
@@ -114,8 +114,8 @@ struct SessionCard: View {
 
     // MARK: - Sans check-in
 
-    /// Le check-in reste l'action principale, au-dessus ; ce bouton secondaire lance la séance prévue telle quelle, comme
-    /// l'onglet Séance, pour qui ne veut pas répondre aux trois questions ce matin.
+    /// The check-in stays the main action, above; this secondary button starts the planned session as is, like
+    /// the Session tab, for whoever does not want to answer the three questions this morning.
     private var startWithoutCheckIn: some View {
         Button(action: onStartWithoutCheckIn) {
             Label(String(localized: "Démarrer sans check-in", bundle: .module), systemImage: "play.fill")
@@ -125,9 +125,9 @@ struct SessionCard: View {
         .accessibilityHint(String(localized: "Lance la séance prévue, sans l'ajuster à ta récupération", bundle: .module))
     }
 
-    // MARK: - Mobilité ou repos
+    // MARK: - Mobility or rest
 
-    /// Choisir le repos, c'est ne rien faire : aucun bouton, rien n'est enregistré. « 20 min de mobilité » est ancré en bas.
+    /// Choosing rest means doing nothing: no button, nothing is recorded. « 20 min de mobilité » is docked at the bottom.
     @ViewBuilder
     private func mobilityOrRest(_ dayName: String) -> some View {
         SessionCardHeader(title: dayName, badge: .adjusted)
@@ -142,7 +142,7 @@ struct SessionCard: View {
             .accessibilityIdentifier(TodayIdentifiers.sessionOrigin)
     }
 
-    // MARK: - Course
+    // MARK: - Run
 
     @ViewBuilder
     private func run(_ card: RunCard) -> some View {
@@ -165,7 +165,7 @@ struct SessionCard: View {
         if card.isDone {
             detail(String(localized: "Course faite aujourd'hui.", bundle: .module))
         } else if !isDocked {
-            // Tant que le check-in attend : la course part de la carte, en secondaire. Sinon, elle est ancrée en bas.
+            // While the check-in is pending: the run starts from the card, as secondary. Otherwise, it is docked at the bottom.
             Button { onStartRun(card.launch) } label: {
                 Label(String(localized: "Démarrer la course", bundle: .module), systemImage: "figure.run")
             }
@@ -174,7 +174,7 @@ struct SessionCard: View {
         }
     }
 
-    // MARK: - Repos
+    // MARK: - Rest
 
     @ViewBuilder
     private func rest(_ next: NextSession?, suggestsMobility: Bool) -> some View {
@@ -189,17 +189,17 @@ struct SessionCard: View {
         }
     }
 
-    /// « Prochaine séance : Pull, demain » le lendemain, « Prochaine séance : Pull, mercredi » au-delà, comme l'onglet Séance et
-    /// le Planning.
+    /// « Prochaine séance : Pull, demain » for the next day, « Prochaine séance : Pull, mercredi » beyond, like the Session tab and
+    /// Planning.
     static func nextSessionText(_ next: NextSession, today: Weekday?) -> String {
         let isTomorrow = today.map { (next.weekday.index - $0.index + Weekday.allCases.count) % Weekday.allCases.count == 1 }
         let when = isTomorrow == true ? String(localized: "demain", bundle: .module) : next.weekday.todayName
         return String(localized: "Prochaine séance : \(next.day.name), \(when)", bundle: .module)
     }
 
-    // MARK: - Sans programme
+    // MARK: - No program
 
-    /// Pas de cul-de-sac : la carte mène à l'onglet Séance, où se créent les routines.
+    /// No dead end: the card leads to the Session tab, where routines are created.
     @ViewBuilder
     private var noProgram: some View {
         SessionCardHeader(title: String(localized: "Aucune séance prévue", bundle: .module))
@@ -220,7 +220,7 @@ struct SessionCard: View {
 }
 
 extension Weekday {
-    /// Le jour en toutes lettres et en minuscules, pour une phrase : « mercredi ».
+    /// The day spelled out in lowercase, for a sentence: « mercredi ».
     var todayName: String {
         switch self {
         case .monday: String(localized: "lundi", bundle: .module)

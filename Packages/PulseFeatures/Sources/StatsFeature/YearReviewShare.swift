@@ -3,9 +3,9 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les cartes de partage du bilan de l'année : une par page, tirées par la feuille de partage commune (`ShareCardSheet`), à la
-/// première personne (c'est la personne qui partage). Chacune porte la marque PULSE et « pulserecovery.app » ; le texte
-/// partagé finit par le lien de l'App Store.
+/// The share cards of the year review: one per page, drawn by the common share sheet (`ShareCardSheet`), in the first
+/// person (the person sharing is the one speaking). Each carries the PULSE mark and « pulserecovery.app »; the shared text
+/// ends with the App Store link.
 enum YearReviewShare {
     static func content(_ page: YearReviewPage, review: YearReview, calendar: Calendar) -> ShareCardContent {
         let eyebrow = String(localized: "Année \(YearReviewText.year(review.year))", bundle: .module)
@@ -48,7 +48,7 @@ enum YearReviewShare {
 
     private typealias CardMaker = (String, [ShareCardMetric], [String], ShareCardContent.Visual) -> ShareCardContent
 
-    /// Les trois muscles en chiffres, et la carte musculaire.
+    /// The three muscles as figures, and the muscle map.
     private static func muscles(_ review: YearReview, card: CardMaker) -> ShareCardContent {
         let metrics = review.muscles.map { load in
             ShareCardMetric(value: PulseFormat.integer(load.sets, unit: nil), label: load.muscle.localizedName,
@@ -59,7 +59,7 @@ enum YearReviewShare {
         return card(String(localized: "Mes muscles", bundle: .module), metrics, [], levels.isEmpty ? .none : .muscles(levels))
     }
 
-    /// La première mesure au centre, en grand (« 58 → 53 bpm », « FC repos »), les autres en chiffres.
+    /// The first measurement in the center, big (« 58 → 53 bpm », « FC repos »), the others as figures.
     private static func body(_ review: YearReview, calendar: Calendar, card: CardMaker) -> ShareCardContent {
         let lines = YearReviewText.bodyLines(review, calendar: calendar)
         let metrics = lines.dropFirst().map { line in
@@ -94,14 +94,14 @@ enum YearReviewShare {
         return metrics
     }
 
-    /// « 6 » et « semaines d'affilée » : le nombre seul en grand, pour tenir dans une colonne de la carte.
+    /// « 6 » and « semaines d'affilée »: the number alone in large type, to fit in a column of the card.
     private static func streakMetric(_ streak: BestStreak) -> ShareCardMetric {
         let label = streak.weeks == 1 ? String(localized: "semaine d'affilée", bundle: .module)
             : String(localized: "semaines d'affilée", bundle: .module)
         return ShareCardMetric(value: "\(streak.weeks)", label: label)
     }
 
-    /// Les chiffres de la page de fin, la meilleure série écrite comme `streakMetric`.
+    /// The figures of the closing page, the best streak written like `streakMetric`.
     private static func closingMetrics(_ review: YearReview) -> [ShareCardMetric] {
         var metrics = YearReviewText.closingMetrics(review).map(metric)
         if let streak = review.regularity.bestStreak, !metrics.isEmpty {

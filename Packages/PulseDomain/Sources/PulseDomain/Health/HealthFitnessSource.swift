@@ -1,12 +1,12 @@
 import Foundation
 
-/// Lecture de la VO2 max d'Apple Santé, pour l'âge de forme. Implémenté par `PulseHealth` ; à part de `HealthSampleSource` :
-/// la VO2 max est lue à la demande, sans cache ni ancre.
+/// Reads VO2 max from Apple Health, for the fitness age. Implemented by `PulseHealth`; separate from `HealthSampleSource`:
+/// VO2 max is read on demand, with no cache or anchor.
 public protocol HealthFitnessSource: Sendable {
-    /// Vrai tant que la lecture de la VO2 max n'a jamais été demandée sur cet appareil : une installation d'avant l'âge de forme
-    /// a demandé les autres types, pas celui-ci. HealthKit ne dit jamais si la lecture est accordée.
+    /// True as long as reading VO2 max has never been requested on this device: an install from before the fitness age requested
+    /// the other types, not this one. HealthKit never says whether reading is granted.
     func needsVO2MaxAuthorization() async -> Bool
 
-    /// Les mesures de VO2 max entre `from` et `to`, en mL/kg/min, datées de leur fin. Vide sans mesure ou si la lecture est refusée.
+    /// VO2 max measurements between `from` and `to`, in mL/kg/min, dated at their end. Empty without data or if reading is denied.
     func vo2MaxSamples(from: Date, to: Date) async throws -> [TimedSample]
 }

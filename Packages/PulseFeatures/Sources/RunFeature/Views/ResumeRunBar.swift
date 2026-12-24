@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le bandeau « Reprendre la course » en haut des onglets, quand la course tourne sans être à l'écran (écran réduit, relance) :
-/// son titre, le temps en mouvement (figé en pause), la distance et « Reprendre ». Comme celui de la séance de musculation.
+/// The « Reprendre la course » banner at the top of the tabs, when the run is going without being on screen (reduced screen, relaunch):
+/// its title, the moving time (frozen on pause), the distance and « Reprendre ». Like the one of the strength session.
 public struct ResumeRunBar: View {
     private let snapshot: RunSnapshot
     private let onResume: () -> Void
@@ -46,7 +46,7 @@ public struct ResumeRunBar: View {
         .accessibilityAddTraits(.updatesFrequently)
     }
 
-    /// « 24:13 · 4,38 km », ou le temps seul sans distance.
+    /// « 24:13 · 4,38 km », or the time alone without distance.
     static func detail(_ snapshot: RunSnapshot, seconds: Int) -> String {
         let time = RunText.elapsed(seconds: seconds)
         guard snapshot.distanceMeters != nil else { return time }
@@ -64,13 +64,13 @@ public struct ResumeRunBar: View {
 }
 
 #if DEBUG
-#Preview("Reprendre la course") {
+#Preview("Resume the run") {
     ResumeRunBar(snapshot: RunPreviewSupport.snapshot(), onResume: {})
         .padding()
         .background(PulsePalette.background)
 }
 
-#Preview("Reprendre la course, accessibilité 3") {
+#Preview("Resume the run, accessibility 3") {
     ResumeRunBar(snapshot: RunPreviewSupport.snapshot(paused: true), onResume: {})
         .padding()
         .background(PulsePalette.background)

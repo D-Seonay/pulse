@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Les doublons d'une course Pulse que la montre a enregistrée aussi (spec V2a §5.3).
+/// The duplicates of a Pulse run that the watch recorded too (spec V2a §5.3).
 public enum RunDuplicates {
-    /// Part de la durée de la plus courte des deux courses qu'un chevauchement doit couvrir pour faire un doublon.
+    /// The share of the shorter run's duration that an overlap must cover to make a duplicate.
     public static let minimumOverlap = 0.5
 
-    /// Retire les courses `appleHealth` qui chevauchent une course `pulse` d'au moins 50 % de la plus courte, et remplit en
-    /// mémoire la FC et le RPE estimé manquants de la course Pulse avec ceux du premier doublon. Le résultat garde l'ordre reçu.
+    /// Removes the `appleHealth` runs that overlap a `pulse` run by at least 50% of the shorter one, and fills in memory
+    /// the missing heart rate and estimated RPE of the Pulse run from the first duplicate. The result keeps the order received.
     public static func resolve(_ sessions: [WorkoutSession]) -> [WorkoutSession] {
         let pulseRuns = sessions.filter(isPulseRun)
         guard !pulseRuns.isEmpty else { return sessions }
@@ -33,7 +33,7 @@ public enum RunDuplicates {
         session.source == .pulse && session.kind == .run
     }
 
-    /// La fin d'une course : `endedAt`, ou à défaut le début plus la durée ; sans l'un ni l'autre, le début (durée nulle).
+    /// The end of a run: `endedAt`, or failing that the start plus the duration; with neither, the start (zero duration).
     static func end(of session: WorkoutSession) -> Date {
         if let endedAt = session.endedAt { return endedAt }
         return session.startedAt.addingTimeInterval((session.durationMinutes ?? 0) * 60)

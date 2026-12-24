@@ -10,7 +10,7 @@ public final class StoredProfile {
     public var birthDate: Date?
     public var heightCm: Double?
     public var weightKg: Double?
-    /// Ajouté en V16 : un profil d'avant se relit sans objectif de poids.
+    /// Added in V16: an older profile reads back without a weight target.
     public var targetWeightKg: Double?
     public var strengthLevel: String = TrainingLevel.beginner.rawValue
     public var runningLevel: String = TrainingLevel.beginner.rawValue
@@ -34,7 +34,7 @@ public final class StoredProfile {
     public var defaultRestSeconds: Int = 90
     public var autoWarmupEnabled: Bool = true
     public var theme: String = Theme.amber.rawValue
-    /// Ajouté en V13 : un profil d'avant se relit en clair.
+    /// Added in V13: an older profile reads back as light.
     public var appearance: String = Appearance.light.rawValue
     public var morningScoreNotification: Bool = true
     public var morningScoreDeadlineMinutes: Int?
@@ -62,17 +62,17 @@ public final class StoredProfile {
         applyDecodedColumns(profile, replacing: nil)
     }
 
-    /// Recopie tous les champs sauf `id` et `createdAt`. Une colonne relue par décodage (énumération en texte, liste JSON) n'est
-    /// réécrite que si sa valeur de domaine a changé : une valeur écrite par une version plus récente, illisible ici et relue
-    /// par son repli, reste telle quelle au lieu d'être effacée sur tous les appareils (#215).
+    /// Copies all fields except `id` and `createdAt`. A column read back by decoding (enumeration as text, JSON list) is
+    /// rewritten only if its domain value changed: a value written by a newer version, unreadable here and read back
+    /// through its fallback, stays as it is instead of being erased on all devices (#215).
     public func apply(_ profile: UserProfile) {
         let current = toDomain()
         applyPlainColumns(profile)
         applyDecodedColumns(profile, replacing: current)
     }
 
-    /// Les colonnes relues par décodage. `current` est le profil relu avant l'écriture ; `nil` pour une ligne neuve, qui les
-    /// écrit toutes.
+    /// The columns read back by decoding. `current` is the profile read before the write; `nil` for a new row, which
+    /// writes them all.
     private func applyDecodedColumns(_ profile: UserProfile, replacing current: UserProfile?) {
         applyEnumColumns(profile, replacing: current)
         if profile.restWeekdays != current?.restWeekdays { restWeekdays = CodableColumn.encode(profile.restWeekdays) }
@@ -88,7 +88,7 @@ public final class StoredProfile {
         }
     }
 
-    /// Les énumérations gardées en texte : une valeur inconnue se relit par son repli.
+    /// The enumerations kept as text: an unknown value reads back through its fallback.
     private func applyEnumColumns(_ profile: UserProfile, replacing current: UserProfile?) {
         if profile.sex != current?.sex { sex = profile.sex.rawValue }
         if profile.strengthLevel != current?.strengthLevel { strengthLevel = profile.strengthLevel.rawValue }
@@ -100,7 +100,7 @@ public final class StoredProfile {
         if current == nil || profile.trainingAge != current?.trainingAge { trainingAge = profile.trainingAge?.rawValue }
     }
 
-    /// Les colonnes écrites telles quelles : nombres, dates, booléens, texte libre.
+    /// The columns written as is: numbers, dates, booleans, free text.
     private func applyPlainColumns(_ profile: UserProfile) {
         firstName = profile.firstName
         birthDate = profile.birthDate

@@ -2,13 +2,13 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-/// La locale de l'app (#95) et les unités en anglais : nombres à l'américaine, allure en « 8:49/mi », singulier anglais.
-@Suite("Locale de l'app")
+/// The app locale (#95) and units in English: US-style numbers, pace as « 8:49/mi », English singular.
+@Suite("App locale")
 struct PulseLocaleTests {
     private let english = Locale(identifier: "en_US")
     private let french = Locale(identifier: "fr_FR")
 
-    @Test("en anglais : point décimal, virgule des milliers")
+    @Test("in English: decimal point, thousands comma")
     func englishWeights() {
         let metric = PulseUnits(weightUnit: .kg, measurementSystem: .metric, locale: english)
         #expect(metric.weight(62.5, maxFractionDigits: 1) == "62.5 kg")
@@ -20,7 +20,7 @@ struct PulseLocaleTests {
         #expect(pounds.distance(meters: 8_420, maxFractionDigits: 2) == "5.23 mi")
     }
 
-    @Test("en anglais : l'allure se lit en minutes:secondes par mile")
+    @Test("in English: the pace reads as minutes:seconds per mile")
     func englishPace() {
         let imperial = PulseUnits(weightUnit: .lb, measurementSystem: .us, locale: english)
         #expect(imperial.pace(secondsPerKilometer: 329) == "8:49/mi")
@@ -29,14 +29,14 @@ struct PulseLocaleTests {
         #expect(metric.pace(secondsPerKilometer: 329) == "5:29/km")
     }
 
-    @Test("en français, l'allure garde ses minutes et secondes en apostrophes")
+    @Test("in French, the pace keeps its minutes and seconds in apostrophes")
     func frenchPace() {
         let metric = PulseUnits(weightUnit: .kg, measurementSystem: .metric, locale: french)
         #expect(metric.pace(secondsPerKilometer: 329) == "5'29\"/km")
         #expect(metric.weight(12_450, maxFractionDigits: 1, grouped: true) == "12\u{202F}450 kg")
     }
 
-    @Test("le singulier : sous 2 en français, pour 1 seulement en anglais")
+    @Test("the singular: under 2 in French, for 1 only in English")
     func singular() {
         #expect(PulseLocale.takesSingular(1.5, locale: french))
         #expect(PulseLocale.takesSingular(0, locale: french))
@@ -46,7 +46,7 @@ struct PulseLocaleTests {
         #expect(!PulseLocale.takesSingular(0, locale: english))
     }
 
-    @Test("la langue de l'interface remplace celle du système quand elles diffèrent, la région reste")
+    @Test("the interface language replaces the system one when they differ, the region stays")
     func resolvedLocale() {
         let german = Locale(identifier: "de_DE")
         let resolved = PulseLocale.resolved(system: german, interfaceLanguage: "en", hasLocalizations: true)
@@ -58,7 +58,7 @@ struct PulseLocaleTests {
         #expect(tool.identifier == german.identifier)
     }
 
-    @Test("un texte localisé du contenu : l'anglais en anglais quand il existe, le français sinon")
+    @Test("a localized content text: English in English when it exists, French otherwise")
     func localizedText() {
         let text = LocalizedText(fr: "Développé couché", en: "Bench Press")
         #expect(text.localized(for: english) == "Bench Press")
@@ -69,13 +69,13 @@ struct PulseLocaleTests {
         #expect(list.localized(for: french) == ["Un", "Deux"])
     }
 
-    @Test("le processus de test est en français, région France")
+    @Test("the test process is in French, France region")
     func testProcessIsFrench() {
         #expect(PulseLocale.isFrench())
         #expect(PulseUnits(weightUnit: .kg, measurementSystem: .metric).weight(62.5, maxFractionDigits: 1) == "62,5 kg")
     }
 
-    @Test("en français, l'écriture de France quelle que soit la région, la mesure et la semaine de la région")
+    @Test("in French, France writing whatever the region, the measurement system and week of the region")
     func frenchKeepsFrenchStyleInAnyRegion() {
         let swiss = PulseLocale.frenchStyled(Locale(identifier: "fr_CH"))
         #expect(12_450.5.formatted(.number.locale(swiss)) == 12_450.5.formatted(.number.locale(Locale(identifier: "fr_FR"))))

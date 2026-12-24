@@ -2,7 +2,7 @@
 import PulseDomain
 import Testing
 
-/// La bannière du check-in : elle ne parle de montre qu'à quelqu'un dont Pulse a déjà demandé l'accès à Apple Santé.
+/// The check-in banner: it mentions a watch only to someone whose Apple Health access Pulse has already asked for.
 struct CheckInBannerTests {
     @Test func theBannerAsksAboutTheWatchOnceHealthAccessWasRequested() {
         let banner = CheckInText.banner(healthRequested: true)
@@ -11,8 +11,8 @@ struct CheckInBannerTests {
             + "Trois questions suffisent pour estimer ta récupération.")
     }
 
-    /// Sans aucun signal, l'accès peut avoir été coupé : la bannière offre le diagnostic. Avec un signal reçu, ou Apple Santé
-    /// jamais demandé, elle ne l'offre pas.
+    /// With no signal at all, access may have been cut: the banner offers the diagnosis. With a signal received, or Apple
+    /// Health never asked, it does not offer it.
     @Test func theBannerOffersTheAccessCheckOnlyWithoutAnySignal() {
         #expect(CheckInText.offersAccessCheck(healthRequested: true, missing: Factor.allCases))
         #expect(!CheckInText.offersAccessCheck(healthRequested: true, missing: [.restingHeartRate, .sleep]))

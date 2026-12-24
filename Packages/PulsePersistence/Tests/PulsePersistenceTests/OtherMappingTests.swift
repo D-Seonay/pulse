@@ -22,7 +22,7 @@ import Testing
     #expect(PulseSchemaV16.models.count == 27 && PulseSchemaV17.models.count == 28 && PulseSchemaV18.models.count == 28)
 }
 
-/// Une récupération sans ses six valeurs brutes, qui ne passent plus par le magasin synchronisé.
+/// A recovery without its six raw values, which no longer go through the synced store.
 private func withoutRawValues(_ recovery: DailyRecovery) -> DailyRecovery {
     var bare = recovery
     bare.sdnnMs = nil

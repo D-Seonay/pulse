@@ -3,11 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Écran 3, `profil-init` : prénom, morphologie, unités et ancienneté en musculation. Rien n'est obligatoire ; « Continuer »
-/// n'est bloqué que par une taille ou un poids hors bornes (mêmes bornes que les Paramètres et les pesées), dont le message
-/// s'affiche sous le champ.
+/// Screen 3, `profil-init`: first name, build, units and lifting experience. Nothing is required; « Continuer » is blocked
+/// only by a height or weight out of bounds (same bounds as Settings and weigh-ins), whose message shows under the field.
 struct ProfileStepView: View {
-    /// Les champs numériques : le clavier décimal n'a pas de touche Retour, « OK » le referme.
+    /// The numeric fields: the decimal keyboard has no Return key, « OK » closes it.
     private enum MeasureField: Hashable {
         case height, weight
     }
@@ -27,7 +26,7 @@ struct ProfileStepView: View {
                 sexField
                 birthDateField
                 if model.units.heightUnit == .feetAndInches {
-                    // Deux menus (pieds, pouces) ne tiennent pas dans une demi-largeur : la taille prend sa ligne.
+                    // Two menus (feet, inches) do not fit in half a width: the height takes its own line.
                     heightField
                     weightField
                 } else {
@@ -44,14 +43,14 @@ struct ProfileStepView: View {
                 title: String(localized: "Continuer", bundle: .module), identifier: OnboardingIdentifiers.profileContinue,
                 style: PrimaryButtonStyle()
             ) { await continueFromProfile() }
-                // Pendant la saisie, la valeur corrigée n'est pas encore écrite : le bouton reste actif, le modèle tranche.
+                // While typing, the corrected value is not written yet: the button stays active, the model decides.
                 .disabled(focusedField == nil && !model.canContinueFromProfile)
         }
     }
 
-    /// Un champ numérique en cours de saisie ne valide sa valeur qu'en perdant le focus : on le lui retire d'abord, et on laisse
-    /// le formulaire l'écrire dans le profil avant d'enregistrer. Une valeur hors bornes ainsi écrite arrête le modèle, et son
-    /// message apparaît sous le champ.
+    /// A numeric field being typed only commits its value when it loses focus: we remove focus first, and let the form write it
+    /// into the profile before saving. An out-of-bounds value written this way stops the model, and its message appears under
+    /// the field.
     private func continueFromProfile() async {
         if focusedField != nil {
             focusedField = nil
@@ -60,9 +59,9 @@ struct ProfileStepView: View {
         await model.continueFromProfile()
     }
 
-    // MARK: - Champs
+    // MARK: - Fields
 
-    /// Deux champs côte à côte ; l'un sous l'autre aux tailles d'accessibilité, où leurs valeurs se couperaient.
+    /// Two fields side by side; one under the other at accessibility sizes, where their values would be cut off.
     private func pair<First: View, Second: View>(
         @ViewBuilder _ first: () -> First, @ViewBuilder second: () -> Second
     ) -> some View {
@@ -122,8 +121,8 @@ struct ProfileStepView: View {
         }
     }
 
-    /// En centimètres, ou en pieds et pouces dans une région au système américain ou britannique : deux menus, la taille reste
-    /// stockée en centimètres.
+    /// In centimeters, or in feet and inches in a region using the US or British system: two menus, the height stays stored in
+    /// centimeters.
     private var heightField: some View {
         let title = String(localized: "Taille", bundle: .module)
         return OnboardingField(title: title) {
@@ -151,7 +150,7 @@ struct ProfileStepView: View {
         .pulseAnnounceError(model.weightError)
     }
 
-    /// Les bornes d'une taille ou d'un poids hors limites, sous le champ (mêmes bornes que les Paramètres et les pesées).
+    /// The bounds of an out-of-range height or weight, under the field (same bounds as Settings and weigh-ins).
     @ViewBuilder
     private func measureError(_ message: String?) -> some View {
         if let message {
@@ -162,8 +161,8 @@ struct ProfileStepView: View {
         }
     }
 
-    /// La saisie d'une mesure : l'unité visible à côté est masquée, le champ la dit dans son étiquette. Le clavier décimal n'a pas
-    /// de touche Retour : « OK », au-dessus du clavier, le referme et valide la valeur.
+    /// The input of a measure: the visible unit next to it is hidden, the field says it in its label. The decimal keyboard has
+    /// no Return key: « OK », above the keyboard, closes it and commits the value.
     private func measureInput(
         title: String, value: Binding<Double?>, unit: String, spokenUnit: OnboardingCopy.MeasureUnit, field: MeasureField
     ) -> some View {
@@ -190,8 +189,8 @@ struct ProfileStepView: View {
         .onboardingInput()
     }
 
-    /// L'ancienneté en musculation, facultative et seule question de niveau en musculation : le niveau (et les incréments
-    /// proposés) s'en déduit, et elle rend la tendance projetée du 1RM plus juste.
+    /// Lifting experience, optional and the only lifting level question: the level (and the proposed increments) is derived
+    /// from it, and it makes the projected 1RM trend more accurate.
     private var trainingAgeField: some View {
         let title = String(localized: "Depuis quand fais-tu de la musculation ?", bundle: .module)
         return OnboardingField(title: title) {
@@ -209,15 +208,15 @@ struct ProfileStepView: View {
         }
     }
 
-    // MARK: - Liens
+    // MARK: - Bindings
 
-    /// Le poids dans l'unité du brouillon (celle de la région) ; le profil le garde en kilos.
+    /// The weight in the draft's unit (the region's); the profile keeps it in kilos.
     private func weightBinding(units: PulseUnits) -> Binding<Double?> {
         Binding(get: { OnboardingCopy.displayedBodyWeight(model.profile.weightKg, units: units) },
                 set: { model.profile.weightKg = OnboardingCopy.storedBodyWeight($0, units: units) })
     }
 
-    /// Un prénom vide est l'absence de prénom.
+    /// An empty first name means no first name.
     private var firstNameBinding: Binding<String> {
         Binding(
             get: { model.profile.firstName ?? "" },
@@ -238,7 +237,7 @@ struct ProfileStepView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .profile))
 }
 
-#Preview("Profil, accessibilité XL") {
+#Preview("Profile, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .profile))
         .dynamicTypeSize(.accessibility3)
 }

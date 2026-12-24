@@ -1,15 +1,15 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le parcours d'import Hevy (spec M4 §13.3) : explication, résumé, correspondance, import avec progression puis bilan.
-/// À présenter dans la pile de l'onglet « Séance » ; `onShowHistory` ouvre l'historique, `onFinish` quitte le parcours.
+/// The Hevy import flow (spec M4 §13.3): explanation, summary, mapping, import with progress, then recap.
+/// To present in the stack of the « Séance » tab; `onShowHistory` opens the history, `onFinish` leaves the flow.
 public struct HevyImportFlow: View {
     @State private var model: HevyImportModel
     private let onShowHistory: (() -> Void)?
     private let onFinish: () -> Void
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`. Sans `onShowHistory` (Mes données,
-    /// onboarding), le bilan n'offre que « Terminer ».
+    /// The screen keeps the model: the first one received wins, as `@State` works. Without `onShowHistory` (the My Data screen,
+    /// onboarding), the recap offers only « Terminer ».
     public init(model: HevyImportModel, onShowHistory: (() -> Void)? = nil, onFinish: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.onShowHistory = onShowHistory
@@ -46,8 +46,8 @@ public struct HevyImportFlow: View {
         }
     }
 
-    /// Pas de retour pendant l'import, ni pendant la correspondance : le modèle est recréé à chaque ouverture, et la flèche
-    /// perdrait tous les choix faits (issue #330). La correspondance a son propre « Retour au résumé ».
+    /// No back button during the import, nor during the mapping: the model is recreated at each opening, and the arrow would
+    /// lose all the choices made (issue #330). The mapping has its own « Retour au résumé ».
     private var hidesBackButton: Bool {
         switch model.step {
         case .importing, .mapping: true
@@ -56,7 +56,7 @@ public struct HevyImportFlow: View {
     }
 }
 
-/// Une attente : le fichier est lu, ou l'import tourne (avec sa part faite).
+/// A wait: the file is being read, or the import is running (with its share done).
 private struct HevyProgressView: View {
     let title: String
     let progress: Double?
@@ -90,7 +90,7 @@ private struct HevyProgressView: View {
     }
 }
 
-/// Ce qui a échoué, et comment repartir : revenir à la correspondance (échec de l'import) ou choisir un autre fichier.
+/// What failed, and how to start again: go back to the mapping (import failure) or choose another file.
 private struct HevyFailureView: View {
     let message: String
     let canReturnToMapping: Bool

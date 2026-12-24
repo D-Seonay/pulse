@@ -93,7 +93,7 @@ struct HevyImportPlannerTests {
         #expect(preview.cardioSetCount == 2)
     }
 
-    /// Une séance sans aucune ligne chargée ni répétée, mais avec du cardio, n'est pas importée : elle est comptée à part.
+    /// A session with no loaded or repeated line, but with cardio, is not imported: it is counted apart.
     @Test func cardioOnlyWorkoutsAreCountedApart() throws {
         let text = HevyFixtures.csv(
             HevyFixtures.row("Course", title: "Cardio", start: "4 nov. 2026, 10:00", end: "4 nov. 2026, 11:00", distance: "5",
@@ -109,7 +109,7 @@ struct HevyImportPlannerTests {
         #expect(preview.period == TestClock.date("2026-11-03T10:00")...TestClock.date("2026-11-03T10:00"))
     }
 
-    /// Une séance aux lignes toutes vides n'est pas du cardio : elle reste à importer, et l'import dira qu'elle n'a rien donné.
+    /// A session whose lines are all empty is not cardio: it stays to import, and the import will say it gave nothing.
     @Test func aWorkoutOfEmptyLinesIsNotCardioOnly() throws {
         let preview = try plan(HevyFixtures.csv(HevyFixtures.row("Série vide")))
         #expect(preview.cardioOnlyWorkoutCount == 0)
@@ -128,7 +128,7 @@ struct HevyImportPlannerTests {
         #expect(preview.names.first { $0.name == "Écarté (Machine)" }?.isSure == true)
         #expect(choice("Shrug (Haltère)", in: preview) == .user(id: shrug.id))
         #expect(preview.names.first { $0.name == "Shrug (Haltère)" }?.isSure == false)
-        if case .create = choice("Curl Marteau", in: preview) {} else { Issue.record("Curl Marteau doit proposer une création") }
+        if case .create = choice("Curl Marteau", in: preview) {} else { Issue.record("Curl Marteau must offer a creation") }
     }
 
     @Test func userExerciseMatchesTheFoldedNameAndSkipsArchivedOnes() throws {
@@ -138,7 +138,7 @@ struct HevyImportPlannerTests {
         #expect(try choice("Shrug (Haltère)", in: plan(text, userExercises: [shrug])) == .user(id: shrug.id))
         shrug.isArchived = true
         if case .create = try choice("Shrug (Haltère)", in: plan(text, userExercises: [shrug])) {} else {
-            Issue.record("un exercice archivé ne doit pas être proposé")
+            Issue.record("an archived exercise must not be offered")
         }
     }
 
@@ -162,11 +162,11 @@ struct HevyImportPlannerTests {
             "C": .user(id: archived.id), "D": .create(draft), "E": .ignore
         ]
         let preview = try plan(text, userExercises: [archived], remembered: remembered, library: library)
-        // Retiré : la mémoire est écartée, et la table ne désigne plus un exercice proposé.
-        if case .create = choice("Écarté (Machine)", in: preview) {} else { Issue.record("exercice retiré") }
+        // Removed: the memory is dropped, and the table no longer points to a proposed exercise.
+        if case .create = choice("Écarté (Machine)", in: preview) {} else { Issue.record("removed exercise") }
         #expect(preview.names.first { $0.name == "Écarté (Machine)" }?.isSure == false)
-        if case .create = choice("A", in: preview) {} else { Issue.record("identifiant inconnu") }
-        if case .create = choice("B", in: preview) {} else { Issue.record("exercice perso inconnu") }
+        if case .create = choice("A", in: preview) {} else { Issue.record("unknown identifier") }
+        if case .create = choice("B", in: preview) {} else { Issue.record("unknown custom exercise") }
         #expect(choice("C", in: preview) == .user(id: archived.id))
         #expect(choice("D", in: preview) == .create(draft))
         #expect(choice("E", in: preview) == .ignore)

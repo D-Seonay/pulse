@@ -1,35 +1,35 @@
 import Foundation
 import SwiftData
 
-/// Ce que CloudKit refuse dans un magasin synchronisé (`cloudKitDatabase: .private`) : le conteneur ne s'ouvre pas, et l'app
-/// affiche « stockage indisponible ». Les tests ouvrent le magasin sans CloudKit : ces règles ne se vérifient qu'ici (#211).
+/// What CloudKit refuses in a synced store (`cloudKitDatabase: .private`): the container does not open, and the app
+/// shows « stockage indisponible ». The tests open the store without CloudKit: these rules can only be checked here (#211).
 enum CloudKitRules {
-    /// Une ligne par règle enfreinte, triées ; vide quand le schéma peut partir dans CloudKit.
+    /// One line per broken rule, sorted; empty when the schema can go to CloudKit.
     static func violations(in schema: Schema) -> [String] {
         var result: [String] = []
         for entity in schema.entities {
             for attribute in entity.attributes {
                 let name = "\(entity.name).\(attribute.name)"
                 if !attribute.isOptional && attribute.defaultValue == nil {
-                    result.append("\(name) : ni optionnel ni pourvu d'une valeur par défaut")
+                    result.append("\(name): neither optional nor given a default value")
                 }
                 if attribute.isUnique {
-                    result.append("\(name) : contrainte d'unicité")
+                    result.append("\(name): uniqueness constraint")
                 }
             }
             if !entity.uniquenessConstraints.isEmpty {
-                result.append("\(entity.name) : contrainte d'unicité sur l'entité")
+                result.append("\(entity.name): uniqueness constraint on the entity")
             }
             for relationship in entity.relationships {
                 let name = "\(entity.name).\(relationship.name)"
                 if !relationship.isOptional {
-                    result.append("\(name) : relation non optionnelle")
+                    result.append("\(name): non-optional relationship")
                 }
                 if relationship.inverseName == nil && relationship.inverseKeyPath == nil {
-                    result.append("\(name) : relation sans inverse")
+                    result.append("\(name): relationship without an inverse")
                 }
                 if relationship.deleteRule == .deny {
-                    result.append("\(name) : règle de suppression deny")
+                    result.append("\(name): deny delete rule")
                 }
             }
         }
@@ -37,7 +37,7 @@ enum CloudKitRules {
     }
 }
 
-/// Modèles de test qui enfreignent chacun une règle : ils prouvent que `CloudKitRules` les voit.
+/// Test models that each break one rule: they prove that `CloudKitRules` sees them.
 @Model
 final class CloudKitProbeRequired {
     var name: String
@@ -57,7 +57,7 @@ final class CloudKitProbeUnique {
 @Model
 final class CloudKitProbeOwner {
     var id: UUID = UUID()
-    /// Tableau non optionnel, sans inverse, suppression refusée tant qu'il reste des enfants.
+    /// Non-optional array, no inverse, deletion denied while children remain.
     @Relationship(deleteRule: .deny) var children: [CloudKitProbeChild] = []
 
     init() {}
@@ -70,7 +70,7 @@ final class CloudKitProbeChild {
     init() {}
 }
 
-/// Un modèle conforme : attributs optionnels ou avec valeur par défaut, relation optionnelle avec son inverse.
+/// A compliant model: optional attributes or attributes with a default value, optional relationship with its inverse.
 @Model
 final class CloudKitProbeParent {
     var id: UUID = UUID()

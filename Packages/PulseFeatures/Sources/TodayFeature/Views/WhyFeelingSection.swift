@@ -3,8 +3,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// « Ton ressenti ce matin » : les trois questions du check-in, prises en compte à côté du score mesuré comme léger modificateur ;
-/// une douleur aiguë y bloque la hausse des charges (#273). Proposé jusqu'au figement de midi.
+/// « Ton ressenti ce matin »: the three check-in questions, taken into account next to the measured score as a slight modifier;
+/// an acute pain blocks the load increase there (#273). Offered until the noon freeze.
 struct WhyFeelingSection: View {
     let model: TodayModel
 

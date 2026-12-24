@@ -1,14 +1,14 @@
-/** Les deux langues du site, celles de l'app depuis la 1.0.6. Le français est à la racine, l'anglais sous /en. */
+/** The site's two languages, the app's own since 1.0.6. French is at the root, English under /en. */
 export type Locale = "fr" | "en";
 
 export const LOCALES: readonly Locale[] = ["fr", "en"];
 
-/** L'adresse de l'accueil dans chaque langue. */
+/** The home page's URL in each language. */
 export const HOME_PATH: Record<Locale, string> = { fr: "/", en: "/en" };
 
 /**
- * Les `hreflang` de l'accueil : chaque version cite l'autre et elle-même, et `x-default` renvoie à la version
- * française, celle de la racine.
+ * The home page's `hreflang` entries: each version cites the other and itself, and `x-default` points to the
+ * French version, the one at the root.
  */
 export const HOME_LANGUAGES: Record<Locale | "x-default", string> = {
   fr: HOME_PATH.fr,
@@ -16,13 +16,13 @@ export const HOME_LANGUAGES: Record<Locale | "x-default", string> = {
   "x-default": HOME_PATH.fr,
 };
 
-/** La langue Open Graph de chaque version. */
+/** The Open Graph locale of each version. */
 export const OG_LOCALE: Record<Locale, string> = { fr: "fr_FR", en: "en_GB" };
 
-/** L'adresse des mentions légales dans chaque langue. */
+/** The legal notice's URL in each language. */
 export const LEGAL_PATH: Record<Locale, string> = { fr: "/mentions-legales", en: "/en/legal" };
 
-/** Les `hreflang` des mentions légales : chaque version cite l'autre et elle-même, `x-default` renvoie au français. */
+/** The legal notice's `hreflang` entries: each version cites the other and itself, `x-default` points to French. */
 export const LEGAL_LANGUAGES: Record<Locale | "x-default", string> = {
   fr: LEGAL_PATH.fr,
   en: LEGAL_PATH.en,

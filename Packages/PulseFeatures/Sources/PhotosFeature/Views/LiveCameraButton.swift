@@ -1,9 +1,9 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// L'icône appareil photo de l'en-tête de la séance live, avec le nombre de photos en badge. Un appui propose « Prendre une photo »
-/// ou « Choisir dans Photos » ; à 6 photos, elle est grisée. Elle poste les annonces du modèle : ne pas la mettre avec une
-/// `SessionPhotosSection` sur le même écran.
+/// The camera icon in the live session header, with the number of photos as a badge. A tap offers « Prendre une photo »
+/// or « Choisir dans Photos »; at 6 photos, it is grayed out. It posts the model announcements: do not put it with a
+/// `SessionPhotosSection` on the same screen.
 public struct LiveCameraButton: View {
     private let model: SessionPhotosModel
     @State private var cameraState = CameraAccess.current()
@@ -42,20 +42,20 @@ public struct LiveCameraButton: View {
 }
 
 #if DEBUG
-#Preview("Bouton photo, 0 photo") {
+#Preview("Photo button, 0 photos") {
     PhotosPreviewHost(count: 0) { LiveCameraButton(model: $0).padding() }
 }
 
-#Preview("Bouton photo, 6 photos") {
+#Preview("Photo button, 6 photos") {
     PhotosPreviewHost(count: 6) { LiveCameraButton(model: $0).padding() }
 }
 
-#Preview("Bouton photo, 0 photo, accessibilité 3") {
+#Preview("Photo button, 0 photos, accessibility 3") {
     PhotosPreviewHost(count: 0) { LiveCameraButton(model: $0).padding() }
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Bouton photo, 6 photos, accessibilité 3") {
+#Preview("Photo button, 6 photos, accessibility 3") {
     PhotosPreviewHost(count: 6) { LiveCameraButton(model: $0).padding() }
         .dynamicTypeSize(.accessibility3)
 }

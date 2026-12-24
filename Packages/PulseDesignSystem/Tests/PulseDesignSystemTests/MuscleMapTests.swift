@@ -70,7 +70,7 @@ func backPathsLieInsideTheBackViewBox(_ figure: MuscleMapFigure) {
     }
 }
 
-/// Un tracé illisible serait avalé par `try?` : on compte ce qui a été lu.
+/// An unreadable path would be swallowed by `try?`: we count what was read.
 @Test func everyPathParses() {
     let art = MuscleMapArtwork.bundled
     func count(_ side: MuscleMapSide, _ figure: MuscleMapFigure) -> Int {
@@ -104,7 +104,7 @@ func backPathsLieInsideTheBackViewBox(_ figure: MuscleMapFigure) {
     }
 }
 
-/// Les surimpressions se dessinent par-dessus les régions de base : aucune ne passe avant la dernière région de base.
+/// Overlays are drawn on top of the base regions: none comes before the last base region.
 @Test(arguments: MuscleMapFigure.allCases)
 func overlaysAreDrawnLast(_ figure: MuscleMapFigure) {
     for side in [MuscleMapSide.front, .back] {
@@ -186,8 +186,8 @@ func overlaysAreDrawnLast(_ figure: MuscleMapFigure) {
     #expect(MuscleIntensity.accentShares == [0.5, 0.7, 0.85, 1])
 }
 
-/// Le dessin ramène la `viewBox` de chaque silhouette sur la toile : le dos (x = 823 ou 718) et le corps d'homme (y = 95)
-/// doivent tomber dans le cadre, pas à côté.
+/// The drawing maps each figure's `viewBox` onto the canvas: the back (x = 823 or 718) and the male body (y = 95) must land
+/// inside the frame, not beside it.
 @Test(arguments: MuscleMapFigure.allCases)
 func drawingFitsEverySilhouetteInItsCanvas(_ figure: MuscleMapFigure) {
     let art = MuscleMapArtwork.bundled

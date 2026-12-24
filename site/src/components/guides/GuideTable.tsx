@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * Un tableau de guide. Sur un téléphone, il défile seul à l'horizontale (globals.css, `.guide-table`) : la boîte qui
- * défile est une région nommée par la légende du tableau et atteignable au clavier, pour la faire défiler aux flèches,
- * comme la planche contact (ContactSheet).
+ * A guide table. On a phone, it scrolls horizontally on its own (globals.css, `.guide-table`): the scrolling box
+ * is a region named by the table's caption and reachable from the keyboard, so the arrow keys can scroll it,
+ * like the contact sheet (ContactSheet).
  */
 export function GuideTable({ caption, children }: { caption: string; children: ReactNode }) {
   return (

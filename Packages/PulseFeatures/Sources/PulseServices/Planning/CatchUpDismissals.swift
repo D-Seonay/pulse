@@ -1,14 +1,14 @@
 import Foundation
 import Synchronization
 
-/// Retient les jours manqués dont l'utilisateur a refusé le rattrapage proposé sur l'accueil.
+/// Remembers the missed days whose proposed catch-up the user declined on the Today tab.
 public protocol CatchUpDismissals: Sendable {
     func isDismissed(_ missedDate: Date) -> Bool
     func dismiss(_ missedDate: Date)
 }
 
-/// Refus gardé dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
-/// Une seule clé suffit : le jour manqué proposé est celui d'hier, il change chaque jour, et un refus plus ancien ne compte plus.
+/// Refusal kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
+/// One key is enough: the proposed missed day is yesterday's, it changes every day, and an older refusal no longer counts.
 public final class UserDefaultsCatchUpDismissals: CatchUpDismissals {
     private let suiteName: String?
 
@@ -31,7 +31,7 @@ public final class UserDefaultsCatchUpDismissals: CatchUpDismissals {
     }
 }
 
-/// Refus en mémoire, pour les tests et les aperçus.
+/// In-memory refusal, for tests and previews.
 public final class InMemoryCatchUpDismissals: CatchUpDismissals {
     private let dismissed = Mutex<Date?>(nil)
 

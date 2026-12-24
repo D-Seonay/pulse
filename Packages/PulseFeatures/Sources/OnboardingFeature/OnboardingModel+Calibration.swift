@@ -3,22 +3,22 @@ import PulseDomain
 import PulseServices
 
 extension OnboardingModel {
-    /// Lit 60 jours d'Apple Santé, calcule le premier score et la ligne de base ; sans lecture ou sans assez de données,
-    /// la calibration passe par le check-in. Avant 4 h le jour n'a pas commencé : aucun score n'est calculé, le check-in est demandé.
+    /// Reads 60 days of Apple Health, computes the first score and the baseline; with no read or not enough data,
+    /// the calibration goes through the check-in. Before 4:00 the day has not started: no score is computed, the check-in is asked.
     public func runCalibration() async {
         errorMessage = nil
         await calibrate()
     }
 
-    /// Reprise de l'onboarding à `.calibration` : `start()` ne fait que restaurer l'étape, c'est à l'écran de relancer la calibration.
-    /// Sans effet hors de l'étape, ou si une calibration est déjà passée ou en cours (`calibrate()` quitte `.idle` sans attendre).
+    /// Resuming onboarding at `.calibration`: `start()` only restores the step, the screen must restart the calibration.
+    /// No effect outside the step, or if a calibration is already done or running (`calibrate()` leaves `.idle` without waiting).
     public func resumeCalibrationIfNeeded() async {
         guard step == .calibration, calibration == .idle else { return }
         await calibrate()
     }
 
-    /// Comme `runCalibration()`, sans effacer le message d'erreur laissé par l'étape qui précède.
-    /// Une lecture qui n'est plus la dernière lancée, ou que `goBack()` a annulée, ne change rien.
+    /// Like `runCalibration()`, without clearing the error message left by the previous step.
+    /// A read that is no longer the last one started, or that `goBack()` canceled, changes nothing.
     func calibrate() async {
         calibrationGeneration += 1
         let generation = calibrationGeneration
@@ -57,7 +57,7 @@ extension OnboardingModel {
         calibration = phase
     }
 
-    /// Enregistre le check-in rempli et affiche le score estimé qu'il produit. Une seconde touche pendant l'enregistrement est ignorée.
+    /// Saves the completed check-in and shows the estimated score it produces. A second tap during the save is ignored.
     public func submitCheckIn() async {
         guard !isSubmittingCheckIn, let answers = checkIn.answers, case .needsCheckIn(_, let baseline) = calibration else { return }
         isSubmittingCheckIn = true
@@ -77,8 +77,8 @@ extension OnboardingModel {
         }
     }
 
-    /// Ce que le programme adopté prévoit aujourd'hui, pour que le premier score porte déjà les ajustements de sa séance.
-    /// `nil` quand le programme est illisible : le score garde alors les ajustements déjà enregistrés (spec M4 §20).
+    /// What the adopted program plans today, so that the first score already carries the adjustments of its session.
+    /// `nil` when the program is unreadable: the score then keeps the adjustments already saved (spec M4 §20).
     private func plannedDay(at now: Date) async -> PlannedDay? {
         var program: Program?
         if let id = profile.activeProgramID {
@@ -95,7 +95,7 @@ extension OnboardingModel {
         BaselineSummary.make(nights: nights, day: now, calendar: environment.calendar)
     }
 
-    /// La progression n'est prise en compte que pendant la lecture dont elle vient : une mise à jour tardive ne doit rien écraser.
+    /// Progress is taken into account only during the read it comes from: a late update must not overwrite anything.
     private func updateReading(_ progress: Double, generation: Int) {
         guard generation == calibrationGeneration, case .reading = calibration else { return }
         calibration = .reading(progress: progress)

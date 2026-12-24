@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Mercredi 18 novembre 2026, 6 h : l'onboarding est fini depuis le 1er novembre.
+/// Wednesday, November 18, 2026, 6:00: onboarding has been finished since November 1.
 struct CheckInReminderRuleTests {
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-18T06:00")
@@ -26,13 +26,13 @@ struct CheckInReminderRuleTests {
             CheckInReminderRule.isOffered(lastWatchSample: watch.map(TestClock.date), onboardingCompletedAt: onboarded, now: now,
                                           calendar: calendar)
         }
-        #expect(!offered("2026-11-17T06:30"), "Une mesure hier : la montre est là")
+        #expect(!offered("2026-11-17T06:30"), "A measurement yesterday: the watch is there")
         #expect(!offered("2026-11-16T06:30"))
-        #expect(offered("2026-11-15T06:30"), "Trois jours sans mesure")
-        #expect(offered(nil), "Jamais de mesure")
-        #expect(!offered(nil, onboarded: TestClock.date("2026-11-16T20:00")), "Un nouveau profil attend ses premières mesures")
+        #expect(offered("2026-11-15T06:30"), "Three days without a measurement")
+        #expect(offered(nil), "Never a measurement")
+        #expect(!offered(nil, onboarded: TestClock.date("2026-11-16T20:00")), "A new profile waits for its first measurements")
         #expect(offered(nil, onboarded: TestClock.date("2026-11-15T20:00")))
-        #expect(!offered(nil, onboarded: nil), "Pas avant la fin de l'onboarding")
+        #expect(!offered(nil, onboarded: nil), "Not before the end of the onboarding")
     }
 
     @Test func oneReminderEachMorningAtTheUsualWakeTime() {
@@ -42,12 +42,12 @@ struct CheckInReminderRuleTests {
         #expect(result.allSatisfy { $0.title == "Comment tu te sens ?" })
         let friday = CheckInReminderRule.reminders(settings: CheckInReminderSettings(), context: context(),
                                                    now: TestClock.date("2026-11-20T06:00"), calendar: calendar)
-        #expect(friday.last?.fireDate == TestClock.date("2026-11-21T09:00"), "Le week-end, au réveil du week-end")
+        #expect(friday.last?.fireDate == TestClock.date("2026-11-21T09:00"), "On weekends, at the weekend wake-up time")
     }
 
     @Test func onlyTodayAndTomorrowAreBookedAhead() {
-        // Une montre remise une nuit iPhone verrouillé ne peut rien annuler : au plus deux rappels partent pour rien. Une réponse
-        // rapide ou un passage d'arrière-plan replanifie et prolonge la suite.
+        // A watch put back one night with the iPhone locked cannot cancel anything: at most two reminders go off for nothing. A quick
+        // answer or a background run reschedules and extends the rest.
         #expect(CheckInReminderRule.horizonDays == 2)
         let late = CheckInReminderRule.reminders(settings: CheckInReminderSettings(), context: context(),
                                                  now: TestClock.date("2026-11-18T07:30"), calendar: calendar)
@@ -83,11 +83,11 @@ struct CheckInReminderRuleTests {
                     at text: String = "2026-11-18T08:20") -> Bool {
             CheckInReminderRule.isNeededToday(settings: settings, context: context, now: TestClock.date(text), calendar: calendar)
         }
-        #expect(needed(context()), "Le rappel de 7 h est passé, le check-in reste à faire")
+        #expect(needed(context()), "The 7:00 reminder has passed, the check-in is still to do")
         #expect(needed(context(), at: "2026-11-18T06:00"))
-        #expect(!needed(context(doneToday: true)), "Check-in ou score mesuré du jour")
-        #expect(!needed(context(), settings: CheckInReminderSettings(enabled: false)), "Réglage coupé")
-        #expect(!needed(context(watch: "2026-11-18T05:30")), "La montre est revenue")
+        #expect(!needed(context(doneToday: true)), "Today's check-in or measured score")
+        #expect(!needed(context(), settings: CheckInReminderSettings(enabled: false)), "Setting turned off")
+        #expect(!needed(context(watch: "2026-11-18T05:30")), "The watch is back")
         #expect(!needed(context(onboarded: nil)))
     }
 

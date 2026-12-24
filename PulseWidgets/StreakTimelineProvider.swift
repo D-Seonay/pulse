@@ -5,7 +5,7 @@ import WidgetKit
 struct StreakEntry: TimelineEntry {
     let date: Date
     let content: StreakWidgetContent
-    /// L'ambiance choisie dans l'app (Ivoire ou Acier), partagée par le groupe d'apps.
+    /// The theme chosen in the app (Ivoire or Acier), shared through the app group.
     var theme: Theme = .amber
 }
 

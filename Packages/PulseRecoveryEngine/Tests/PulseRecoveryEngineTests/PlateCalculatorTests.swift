@@ -11,7 +11,7 @@ struct PlateCalculatorTests {
     }
 
     @Test func fewestPlatesIsNotAlwaysGreedy() {
-        // 30 kg par côté avec 25, 15 et 10 : le glouton prend 25 puis bloque ; deux 15 font l'affaire.
+        // 30 kg per side with 25, 15 and 10: the greedy approach takes 25 then gets stuck; two 15s do the job.
         let result = PlateCalculator.load(targetKg: 80, barKg: 20, availablePlatesKg: [25, 15, 10])
         #expect(result == .exact(PlateLoading(totalKg: 80, perSide: [15, 15])))
     }
@@ -46,19 +46,19 @@ struct PlateCalculatorTests {
         let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
         let lb = { (value: Double) in pounds.kilograms(displayed: value) }
         let platesKg = [45.0, 35, 25, 10, 5, 2.5].map(lb)
-        // 135 lb saisies, stockées en kilos puis arrondies au centième de kilo : 61,23 kg.
+        // 135 lb entered, stored in kilograms then rounded to the hundredth of a kilogram: 61.23 kg.
         let result = PlateCalculator.load(targetKg: 61.23, barKg: lb(45), availablePlatesKg: platesKg, units: pounds)
         guard case .exact(let loading) = result else {
-            Issue.record("Chargement attendu exact, obtenu \(result)")
+            Issue.record("Exact loading expected, got \(result)")
             return
         }
         #expect(loading.perSide.map { pounds.editableWeight(kilograms: $0) } == [45])
         #expect(pounds.editableWeight(kilograms: loading.totalKg) == 135)
         #expect(abs(loading.totalKg - lb(135)) < 0.000_001)
-        // 230 lb : 45 + 45 + 2,5 par côté, sans reste.
+        // 230 lb: 45 + 45 + 2.5 per side, no remainder.
         let heavier = PlateCalculator.load(targetKg: lb(230), barKg: lb(45), availablePlatesKg: platesKg, units: pounds)
         guard case .exact(let other) = heavier else {
-            Issue.record("Chargement attendu exact, obtenu \(heavier)")
+            Issue.record("Exact loading expected, got \(heavier)")
             return
         }
         #expect(other.perSide.map { pounds.editableWeight(kilograms: $0) } == [45, 45, 2.5])

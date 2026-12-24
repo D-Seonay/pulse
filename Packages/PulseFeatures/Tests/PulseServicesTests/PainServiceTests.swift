@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le service des douleurs en cours d'année (#245) : signaler, répondre à la question du matin, corriger, supprimer.
+/// The service for pains during the year (#245): report, answer the morning question, correct, delete.
 struct PainServiceTests {
     private let clock = MutableClock("2026-11-02T08:00")
     private let repository = InMemoryPainEpisodeRepository()
@@ -50,10 +50,10 @@ struct PainServiceTests {
         #expect(try await pains.episodes().isEmpty)
     }
 
-    // MARK: - Deux épisodes actifs pour la même zone (#277)
+    // MARK: - Two active episodes for the same area (#277)
 
-    /// Deux appareils hors ligne ont chacun ouvert un épisode pour l'épaule : le premier le 28 octobre (« Je ne peux pas
-    /// l'utiliser »), le second le 30, mis à jour le 1er novembre (« Gêne », question posée ce jour-là).
+    /// Two offline devices each opened an episode for the shoulder: the first on October 28 (« Je ne peux pas l'utiliser »),
+    /// the second on the 30th, updated on November 1 (« Gêne », question asked that day).
     private func saveTwoShoulderEpisodes() async throws -> (older: PainEpisode, newer: PainEpisode) {
         let older = PainEpisode(area: .shoulders, intensity: .unusable, startedAt: TestClock.date("2026-10-28T08:00"),
                                 createdAt: TestClock.date("2026-10-28T08:00"), updatedAt: TestClock.date("2026-10-28T08:00"))
@@ -77,7 +77,7 @@ struct PainServiceTests {
         let episodes = try await pains.episodes()
         #expect(episodes.count == 3)
         let shoulder = try #require(episodes.first { $0.isActive && $0.area == .shoulders })
-        // Le plus ancien début, l'intensité la plus récente, la dernière question posée.
+        // The earliest start, the most recent intensity, the last question asked.
         #expect(shoulder.id == older.id && shoulder.startedAt == older.startedAt)
         #expect(shoulder.intensity == .discomfort && shoulder.lastAskedAt == TestClock.date("2026-11-01T08:00"))
         #expect(episodes.contains(healed))

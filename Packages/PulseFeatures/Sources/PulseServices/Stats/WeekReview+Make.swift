@@ -4,17 +4,17 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension WeekReview {
-    /// Le nombre de groupes musculaires du bilan.
+    /// The number of muscle groups in the recap.
     public static let topGroupCount = 3
 
-    /// Le bilan de la semaine qui contient `weekStart`. Les chiffres viennent des fonctions des vues Stats appelées sur la période
-    /// « 7 jours » qui finit le dimanche de la semaine : du lundi au dimanche, exactement la semaine du Planning. Les séances
-    /// d'après la semaine ne comptent pas (un record battu plus tard n'efface pas celui de la semaine). `now` décide si la
-    /// semaine est finie, si la semaine suivante est encore à venir, et la décharge en cours ou à proposer.
+    /// The recap of the week that contains `weekStart`. The figures come from the Stats view functions called on the
+    /// « 7 jours » period that ends on the Sunday of the week: Monday to Sunday, exactly the Planning week. Sessions after the week do
+    /// not count (a record broken later does not erase the week's record). `now` decides whether the week is over, whether the
+    /// next week is still to come, and the deload in progress or to offer.
     public static func make(_ input: WeekReviewInput, weekStart: Date, now: Date, calendar: Calendar) -> WeekReview {
         let start = WeekSchedule.weekStart(of: weekStart, calendar: calendar)
         let end = calendar.date(byAdding: .day, value: 7, to: start) ?? start
-        // Le dimanche de la semaine : la fenêtre « 7 jours » qui finit ce jour-là va du lundi au lundi suivant exclu.
+        // The Sunday of the week: the « 7 jours » window that ends that day runs from Monday to the following Monday, excluded.
         let sunday = calendar.date(byAdding: .day, value: 6, to: start) ?? start
         let period = StatsPeriod.week
         let interval = DateInterval(start: start, end: max(start, end))
@@ -49,17 +49,16 @@ extension WeekReview {
             nextWeek: nextWeek(input, after: end, now: now, calendar: calendar))
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Ce qu'il faut à la semaine datée : le programme actif, ses lignes, les séances données et les repos imposés du profil.
+    /// What the dated week needs: the active program, its rows, the given sessions and the profile's imposed rest days.
     private static func context(_ input: WeekReviewInput, sessions: [WorkoutSession], calendar: Calendar) -> ScheduleContext {
         ScheduleContext(program: input.program, overrides: input.overrides, sessions: sessions,
                         restWeekdays: input.profile?.restWeekdays ?? [], calendar: calendar,
                         breaks: input.profile?.trainingBreaks ?? [])
     }
 
-    /// Les séries pondérées regroupées par groupe musculaire, les `topGroupCount` premiers ; à égalité, l'ordre de
-    /// `MuscleGroup.allCases`.
+    /// The weighted sets grouped by muscle group, the first `topGroupCount`; on a tie, the order of `MuscleGroup.allCases`.
     static func topGroups(_ weights: [Muscle: Double]) -> [WeekReviewGroup] {
         var perGroup: [MuscleGroup: Double] = [:]
         for (muscle, sets) in weights where sets > 0 {
@@ -73,8 +72,8 @@ extension WeekReview {
             .map(\.element)
     }
 
-    /// Les records de force battus dans une séance de la semaine (`RecordBook`, comme les records récents de la vue Records) : les
-    /// lignes, et leur nombre sans plafond.
+    /// The strength records broken in a session of the week (`RecordBook`, like the recent records of the Records view): the
+    /// rows, and their count with no cap.
     private static func strengthRecords(history: [WorkoutSession], directory: ExerciseDirectory, interval: DateInterval, now: Date,
                                         calendar: Calendar) -> (lines: [RecentRecordLine], count: Int) {
         let timeline = RecordBook.compute(sessions: history.filter { $0.kind == .strength }, loadKind: directory.loadKind(of:),
@@ -84,7 +83,7 @@ extension WeekReview {
         return (lines, timeline.count)
     }
 
-    /// Les séances prévues de la semaine qui suit, et sa décharge ; `nil` quand cette semaine est déjà finie.
+    /// The planned sessions of the following week, and its deload; `nil` when that week is already over.
     private static func nextWeek(_ input: WeekReviewInput, after start: Date, now: Date, calendar: Calendar) -> WeekReviewNextWeek? {
         guard let end = calendar.date(byAdding: .day, value: 7, to: start), now < end else { return nil }
         let sessions = input.sessions.filter { start <= $0.startedAt && $0.startedAt < end }
@@ -96,9 +95,9 @@ extension WeekReview {
                                                                                  calendar: calendar))
     }
 
-    /// La semaine de décharge du bloc qui tombe la semaine suivante (#247), sauf si une décharge anticipée l'a rendue normale ;
-    /// sinon une décharge acceptée ou prévue qui court encore le lundi de la semaine suivante ; sinon, sans décision en cours,
-    /// celle que l'accueil propose en ce moment (ratio ≥ 1,5 deux jours de suite).
+    /// The deload week of the block that falls in the following week (#247), unless an early deload made it normal; otherwise
+    /// an accepted or planned deload still running on the Monday of the following week; otherwise, with no decision in
+    /// progress, the one Today offers right now (ratio ≥ 1.5 two days in a row).
     private static func deload(_ input: WeekReviewInput, nextWeekStart: Date, now: Date, calendar: Calendar) -> WeekReviewDeload? {
         if let upcoming = BlockSchedule.upcomingDeload(block: input.program?.block, profile: input.profile, now: now,
                                                        calendar: calendar),

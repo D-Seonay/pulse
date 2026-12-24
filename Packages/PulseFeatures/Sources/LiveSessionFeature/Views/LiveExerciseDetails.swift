@@ -4,14 +4,14 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Sous le nom d'un exercice : sa note (reprise de la dernière fois, en tête, modifiable d'un appui), son super set, « Dernière
-/// fois », la baisse du jour avec « Remettre », ce que le jour a changé, le RPE plafond, puis « Voir le mouvement », qui déplie
-/// la silhouette de l'exercice (#183).
+/// Under an exercise's name: its note (carried over from last time, at the top, editable with a tap), its superset, « Dernière
+/// fois », the day's drop with « Remettre », what the day changed, the RPE cap, then « Voir le mouvement », which unfolds
+/// the exercise's figure (#183).
 struct LiveExerciseDetails: View {
     let exercise: LiveExercise
-    /// La place de l'exercice dans son super set, `nil` hors groupe.
+    /// The exercise's place in its superset, `nil` outside a group.
     var superset: SupersetPlace?
-    /// L'illustration de l'exercice et ce qu'elle souligne ; `nil` pour un exercice sans illustration.
+    /// The exercise's illustration and what it highlights; `nil` for an exercise without an illustration.
     var movement: LiveMovement?
     let onEditNote: () -> Void
     /// Opens the plate calculator; `nil` outside barbell exercises.
@@ -73,7 +73,7 @@ struct LiveExerciseDetails: View {
         }
         if let movement {
             if isShowingMovement {
-                // Trois allers-retours puis la pose de départ : la séance ne fait pas tourner l'animation sans fin.
+                // Three round trips then the starting pose: the session does not run the animation endlessly.
                 ExerciseIllustrationView(illustration: movement.illustration, equipment: movement.equipment,
                                          highlighted: movement.primaryMuscles, loops: Self.movementLoops)
                     .frame(maxWidth: .infinity)
@@ -83,8 +83,8 @@ struct LiveExerciseDetails: View {
         }
     }
 
-    /// La pastille « Super set A1 », pleine, puis « avec Flexion des poignets » : le groupe se voit d'un coup d'œil. Aux
-    /// tailles d'accessibilité, les voisins passent sous la pastille.
+    /// The « Super set A1 » badge, filled, then « avec Flexion des poignets »: the group is visible at a glance. At
+    /// accessibility sizes, the neighbors go below the badge.
     private func supersetBadge(_ superset: SupersetPlace, accent: Color) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -135,7 +135,7 @@ struct LiveExerciseDetails: View {
         .buttonStyle(.borderless)
     }
 
-    /// « Voir le mouvement » / « Masquer le mouvement » : la silhouette reste repliée pour ne pas allonger la liste.
+    /// « Voir le mouvement » / « Masquer le mouvement »: the figure stays collapsed so as not to lengthen the list.
     private var movementToggle: some View {
         Button {
             PulseMotion.perform(.snappy(duration: 0.25), reduceMotion: reduceMotion) { isShowingMovement.toggle() }
@@ -155,7 +155,7 @@ struct LiveExerciseDetails: View {
         .accessibilityHint(Self.movementToggleHint(isShowing: isShowingMovement))
     }
 
-    /// Les allers-retours joués en séance avant que la silhouette s'arrête ; replier puis déplier la relance.
+    /// The round trips played in the session before the figure stops; collapsing then expanding restarts it.
     static let movementLoops = 3
 
     nonisolated static func movementToggleHint(isShowing: Bool) -> String {
@@ -168,7 +168,7 @@ struct LiveExerciseDetails: View {
             : String(localized: "Voir le mouvement", bundle: .module)
     }
 
-    /// « Reprise après 5 semaines : −15 % » et « Remettre 80 kg » : la baisse reste une proposition.
+    /// « Reprise après 5 semaines : −15 % » and « Remettre 80 kg »: the drop stays a suggestion.
     private func loadDrop(_ drop: LiveLoadDrop, accent: Color) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) { dropLine(drop, accent: accent); restoreButton(drop) }
@@ -198,21 +198,21 @@ struct LiveExerciseDetails: View {
                                   bundle: .module))
     }
 
-    /// « Remettre 80 kg » (« Remettre 175 lb » en livres), ou « Remettre les charges » quand les séries n'avaient pas toutes la
-    /// même.
+    /// « Remettre 80 kg » (« Remettre 175 lb » in pounds), or « Remettre les charges » when the sets did not all have the
+    /// same one.
     nonisolated static func restoreText(_ drop: LiveLoadDrop, units: PulseUnits = .current) -> String {
         guard let weight = drop.originalWeightKg else { return String(localized: "Remettre les charges", bundle: .module) }
         return String(localized: "Remettre \(units.weight(weight, maxFractionDigits: 2))", bundle: .module)
     }
 }
 
-/// Ce que la séance montre du mouvement d'un exercice du catalogue : son illustration, son matériel, ses muscles principaux.
+/// What the session shows of the movement of a catalog exercise: its illustration, its equipment, its main muscles.
 struct LiveMovement: Equatable {
     let illustration: ExerciseIllustration
     let equipment: Equipment
     let primaryMuscles: [Muscle]
 
-    /// Le mouvement d'un exercice du catalogue qui a une illustration ; `nil` pour un exercice de l'utilisateur ou sans dessin.
+    /// The movement of a catalog exercise that has an illustration; `nil` for a user exercise or one without a drawing.
     init?(reference: ExerciseReference, library: ContentLibrary) {
         guard let id = reference.contentID, let exercise = library.exercise(id: id),
               let illustration = library.illustration(for: exercise) else { return nil }

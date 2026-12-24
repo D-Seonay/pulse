@@ -2,9 +2,9 @@ import PulseDomain
 import Testing
 @testable import TodayFeature
 
-/// L'écran « Pourquoi » d'un score mesuré sur le sommeil seul, sans VFC ni FC de repos.
+/// The « Pourquoi » screen of a score measured on sleep alone, without HRV or resting heart rate.
 struct WhySleepOnlyTests {
-    /// Ni VFC ni FC de repos : le score repose sur le sommeil seul, et la lecture le dit.
+    /// Neither HRV nor resting heart rate: the score rests on sleep alone, and the reading says so.
     @Test func sleepOnlyScoreIsSaid() throws {
         let night = WhyFixture.recovery(score: 56) {
             $0.hrvScore = nil

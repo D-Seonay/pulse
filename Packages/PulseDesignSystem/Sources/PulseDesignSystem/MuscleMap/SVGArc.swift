@@ -1,13 +1,13 @@
 import CoreGraphics
 import Foundation
 
-/// Conversion d'un arc elliptique SVG en courbes de Bézier cubiques
-/// (SVG 1.1, annexe F.6 : paramétrage par les extrémités → paramétrage par le centre).
+/// Conversion of an SVG elliptical arc into cubic Bezier curves
+/// (SVG 1.1, appendix F.6: endpoint parameterization → center parameterization).
 enum SVGArc {
     // swiftlint:disable:next large_tuple
     typealias CubicSegment = (control1: CGPoint, control2: CGPoint, end: CGPoint)
 
-    // Chaque segment est `(contrôle 1, contrôle 2, extrémité)`. `rotation` est en degrés.
+    // Each segment is `(contrôle 1, contrôle 2, extrémité)`. `rotation` is in degrees.
     // swiftlint:disable:next function_parameter_count
     static func cubicSegments(
         from start: CGPoint, to end: CGPoint, rx: Double, ry: Double, rotation: Double, largeArc: Bool, sweep: Bool
@@ -58,7 +58,7 @@ enum SVGArc {
         let cosPhi: Double
         let sinPhi: Double
 
-        /// Point du cercle unité envoyé dans le repère de l'ellipse.
+        /// Point of the unit circle mapped into the ellipse frame.
         func map(_ unitX: Double, _ unitY: Double) -> CGPoint {
             CGPoint(
                 x: cosPhi * radiusX * unitX - sinPhi * radiusY * unitY + centre.x,
@@ -77,7 +77,7 @@ enum SVGArc {
             let to = from + step
             let control1 = frame.map(cos(from) - handle * sin(from), sin(from) + handle * cos(from))
             let control2 = frame.map(cos(to) + handle * sin(to), sin(to) - handle * cos(to))
-            // Le dernier point est exactement l'extrémité demandée, sans dérive d'arrondi.
+            // The last point is exactly the requested endpoint, with no rounding drift.
             let point = index == count - 1 ? end : frame.map(cos(to), sin(to))
             return (control1, control2, point)
         }

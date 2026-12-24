@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Un seul emplacement, local : le brouillon de la course en cours. Une course ne fait qu'ajouter des points et des FC : chaque
-/// sauvegarde (toutes les 10 s) réécrit l'en-tête, de taille fixe, et ajoute un paquet des seuls points et FC nouveaux, dans un
-/// même `save()`. Le coût d'une sauvegarde ne grossit donc plus avec la durée de la course. Un tracé qui ne prolonge plus ce qui
-/// est écrit (autre course, points retirés) est réécrit en entier.
+/// A single, local slot: the draft of the run in progress. A run only appends points and heart rates: each save (every 10 s)
+/// rewrites the fixed-size header and appends a chunk of only the new points and heart rates, in a single `save()`. The cost
+/// of a save no longer grows with the length of the run. A track that no longer extends what is written (another run, points
+/// removed) is rewritten in full.
 @ModelActor
 public actor SwiftDataRunDraftStore: RunDraftStore {
-    /// Un brouillon d'avant la V9 (tout dans l'en-tête) se relit tel quel ; `nil` si l'en-tête ne se relit plus. Un paquet
-    /// illisible ne fait pas perdre la course (#216) : les paquets lisibles sont gardés, dans l'ordre, et le brouillon est
-    /// réécrit avec eux, pour que la sauvegarde suivante le prolonge sans compter les points perdus.
+    /// A draft from before V9 (everything in the header) is read back as is; `nil` if the header can no longer be read. An
+    /// unreadable chunk does not lose the run (#216): the readable chunks are kept, in order, and the draft is rewritten with
+    /// them, so the next save extends it without counting the lost points.
     public func load() throws -> RunDraft? {
         guard let header = try modelContext.fetch(FetchDescriptor<StoredRunDraft>()).first,
               var draft = header.decodedPayload() else { return nil }
@@ -18,13 +18,13 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         let id = header.id
         let chunks = try modelContext.fetch(FetchDescriptor<StoredRunDraftChunk>(
             predicate: #Predicate { $0.draftID == id }, sortBy: [SortDescriptor(\.order)]))
-        let points = chunks.map { chunk in logger.attempt("Points d'un paquet du brouillon illisibles") { try chunk.decodedPoints() } }
-        let heartRates = chunks.map { chunk in logger.attempt("FC d'un paquet du brouillon illisibles") { try chunk.decodedHeartRates() } }
+        let points = chunks.map { chunk in logger.attempt("Points of a draft batch unreadable") { try chunk.decodedPoints() } }
+        let heartRates = chunks.map { chunk in logger.attempt("Heart rates of a draft batch unreadable") { try chunk.decodedHeartRates() } }
         draft.points = points.flatMap { $0 ?? [] }
         draft.heartRates = heartRates.flatMap { $0 ?? [] }
         if points.contains(where: { $0 == nil }) || heartRates.contains(where: { $0 == nil }) {
-            // Une réécriture qui échoue ne retient pas la reprise : le brouillon relu est rendu, la prochaine sauvegarde réessaie.
-            logger.attempt("Brouillon de course non réécrit après un paquet illisible") {
+            // A rewrite that fails does not hold back the resume: the re-read draft is returned, the next save tries again.
+            logger.attempt("Run draft not rewritten after an unreadable batch") {
                 try rewrite(draft)
                 try modelContext.saveOrRollback()
             }
@@ -32,7 +32,7 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         return draft
     }
 
-    /// Le brouillon d'une autre course est remplacé.
+    /// The draft of another run is replaced.
     public func save(_ draft: RunDraft) throws {
         let id = draft.sessionID
         try modelContext.delete(model: StoredRunDraft.self, where: #Predicate { $0.id != id })
@@ -51,7 +51,7 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         try modelContext.saveOrRollback()
     }
 
-    /// Vrai si `draft` prolonge ce qui est déjà écrit en paquets : rien n'a été retiré et le dernier point écrit est à sa place.
+    /// True if `draft` extends what is already written in chunks: nothing was removed and the last written point is in place.
     static func extends(_ header: StoredRunDraft, with draft: RunDraft) -> Bool {
         guard header.isChunked, draft.points.count >= header.storedPointCount,
               draft.heartRates.count >= header.storedHeartRateCount else { return false }
@@ -59,7 +59,7 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         return draft.points[header.storedPointCount - 1].timestamp == header.lastPointAt
     }
 
-    /// Réécrit l'en-tête et ajoute un paquet des points et FC nouveaux, s'il y en a.
+    /// Rewrites the header and appends a chunk of the new points and heart rates, if there are any.
     private func append(_ draft: RunDraft, to header: StoredRunDraft) throws {
         let points = draft.points[header.storedPointCount...]
         let heartRates = draft.heartRates[header.storedHeartRateCount...]
@@ -72,7 +72,7 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         record(draft, in: header)
     }
 
-    /// Repart de zéro : l'en-tête, et un seul paquet avec tout le tracé et toutes les FC.
+    /// Starts from scratch: the header, and a single chunk with the whole track and all heart rates.
     private func rewrite(_ draft: RunDraft) throws {
         let id = draft.sessionID
         try modelContext.delete(model: StoredRunDraftChunk.self, where: #Predicate { $0.draftID == id })

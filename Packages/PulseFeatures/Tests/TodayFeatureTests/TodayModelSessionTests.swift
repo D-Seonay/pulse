@@ -4,13 +4,13 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// La carte « Séance du jour » du modèle : ajustement au score, choix de la séance d'origine, feuilles de démarrage.
-/// Lundi 2 novembre, PPL 3 : Push.
+/// The model's « Séance du jour » card: adjustment to the score, choice of the original session, start sheets.
+/// Monday November 2, PPL 3: Push.
 @MainActor
 struct TodayModelSessionTests {
     private func strength(_ model: TodayModel) -> StrengthCard? {
         if case .strength(let card) = model.card { return card }
-        Issue.record("Une carte de musculation était attendue, obtenu \(model.card)")
+        Issue.record("A strength card was expected, got \(model.card)")
         return nil
     }
 
@@ -73,7 +73,7 @@ struct TodayModelSessionTests {
         #expect(model.session?.status == .restored)
     }
 
-    /// Un jour de fatigue : la carte lance le jour ajusté, avec le volume, le plafond de RPE et les repos appliqués.
+    /// A fatigue day: the card launches the adjusted day, with the volume, the RPE cap and the rests applied.
     @Test func startingFromTheCardLaunchesTheAdjustedDay() async throws {
         let fixture = TodayFixture(scenario: .badNight)
         let program = try await fixture.adopt("ppl-3")
@@ -89,7 +89,7 @@ struct TodayModelSessionTests {
         #expect(!launch.policy.allowsIncrease)
     }
 
-    /// « Séance d'origine » : le jour prévu est lancé et les ajustements de la catégorie sont refusés.
+    /// « Séance d'origine »: the planned day is launched and the category's adjustments are refused.
     @Test func originalChoiceLaunchesTheOriginalAndRefusesAdjustments() async throws {
         let fixture = TodayFixture(scenario: .badNight)
         try await fixture.adopt("ppl-3")
@@ -103,7 +103,7 @@ struct TodayModelSessionTests {
         #expect(launch.refused.map(\.kind) == [.volume, .rpeCap, .rest])
     }
 
-    /// Le chemin de la vue : la séance affichée est l'ajustée, puis l'originale une fois rétablie.
+    /// The view's path: the session shown is the adjusted one, then the original once restored.
     @Test func theShownLaunchFollowsTheChosenSession() async throws {
         let fixture = TodayFixture(scenario: .badNight)
         try await fixture.adopt("ppl-3")
@@ -130,7 +130,7 @@ struct TodayModelSessionTests {
         #expect(model.sessionLaunch(startsOriginal: false) == nil)
     }
 
-    /// Une séance terminée aujourd'hui remplace « Démarrer » par son bilan ; celle d'hier ou une séance abandonnée, non.
+    /// A session finished today replaces « Démarrer » with its recap; yesterday's or an abandoned session does not.
     @Test func aDoneSessionReplacesStart() async throws {
         let fixture = TodayFixture(scenario: .goodNight)
         try await fixture.adopt("ppl-3")
@@ -155,7 +155,7 @@ struct TodayModelSessionTests {
         #expect(model.card == .done(DoneCard(title: "Push", durationMinutes: 55, setCount: 4, tonnageKg: 2_400, recordCount: 1)))
     }
 
-    /// Une course terminée aujourd'hui retire « Démarrer la course » ; celle d'hier, non.
+    /// A run finished today removes « Démarrer la course »; yesterday's does not.
     @Test func aRunDoneTodayHidesStartRun() async throws {
         let fixture = TodayFixture(at: "2026-11-05T08:00")
         try await fixture.adopt("runner-strength")
@@ -166,7 +166,7 @@ struct TodayModelSessionTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .run(let toDo) = model.card else {
-            Issue.record("Une carte de course était attendue, obtenu \(model.card)")
+            Issue.record("A run card was expected, got \(model.card)")
             return
         }
         #expect(!toDo.isDone)
@@ -177,7 +177,7 @@ struct TodayModelSessionTests {
             title: "Fractionné", durationMinutes: 30, distanceMeters: 6_000, createdAt: start, updatedAt: start))
         await model.refresh()
         guard case .run(let done) = model.card else {
-            Issue.record("Une carte de course était attendue, obtenu \(model.card)")
+            Issue.record("A run card was expected, got \(model.card)")
             return
         }
         #expect(done.isDone)
@@ -195,7 +195,7 @@ struct TodayModelSessionTests {
         #expect(try #require(strength(model)).startButton == "Démarrer la séance")
     }
 
-    /// Une séance en cours remplace la carte par « Reprendre la séance », quel que soit le jour.
+    /// A session in progress replaces the card with « Reprendre la séance », whatever the day.
     @Test func aStoredLiveSessionShowsResume() async throws {
         let fixture = TodayFixture(scenario: .goodNight)
         try await fixture.adopt("ppl-3")
@@ -217,7 +217,7 @@ struct TodayModelSessionTests {
         #expect(model.sheet == .mobility)
     }
 
-    /// Avant 4 h, aucun score du jour : la séance reste planifiée et la carte ne propose pas la séance d'origine.
+    /// Before 4:00, no score of the day: the session stays planned and the card does not offer the original session.
     @Test func beforeFourOffersNoOriginalSession() async throws {
         let fixture = TodayFixture(scenario: .badNight, at: "2026-11-02T03:00")
         try await fixture.adopt("ppl-3")
@@ -229,7 +229,7 @@ struct TodayModelSessionTests {
         #expect(!card.showsWhy)
     }
 
-    /// Un check-in très bas (25) sur Push : surmenage, la carte propose mobilité ou repos, et « Démarrer » ne lance rien.
+    /// A very low check-in (25) on Push: overreaching, the card offers mobility or rest, and « Démarrer » launches nothing.
     @Test func overreachedCheckInProposesMobilityOrRest() async throws {
         let fixture = TodayFixture(scenario: .threeNights)
         try await fixture.adopt("ppl-3")
@@ -250,14 +250,14 @@ struct TodayModelSessionTests {
         #expect(launch.refused.map(\.kind) == [.replaceWithMobility])
     }
 
-    /// Un score mesuré arrivé entre-temps refuse le check-in : l'accueil se relit au lieu d'afficher une erreur.
+    /// A measured score that arrived in the meantime refuses the check-in: Today re-reads instead of showing an error.
     @Test func checkInOverAMeasuredScoreRefreshes() async throws {
         let fixture = TodayFixture(scenario: .threeNights)
         try await fixture.adopt("ppl-3")
         let model = fixture.makeModel()
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
         let now = fixture.clock.now
@@ -272,8 +272,8 @@ struct TodayModelSessionTests {
     }
 }
 
-/// Un jour mesuré, « Douleur aiguë » au ressenti du matin ferme la hausse de charge de la séance du jour, et la relecture de
-/// l'accueil la garde fermée : la réponse arrive jusqu'à la politique (#273). « Marquées » la rouvre.
+/// On a measured day, « Douleur aiguë » in the morning check-in closes the load increase of today's session, and Today's
+/// re-read keeps it closed: the answer reaches the policy (#273). « Marquées » reopens it.
 @MainActor
 struct TodayModelMeasuredPainTests {
     @Test func anAcutePainInTheFeelingBlocksTheIncreaseOnAMeasuredDay() async throws {

@@ -4,9 +4,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le détail d'une séance passée (spec M4 §12) : le résumé, la carte musculaire, la note, puis les exercices et leurs séries.
-/// « Modifier » corrige la note, le RPE et les séries (spec M6 §8). « Enregistrer comme routine » ajoute la séance au programme
-/// et rend la main avec la routine à ouvrir ; « Supprimer » demande confirmation. À présenter dans une pile de navigation.
+/// The detail of a past session (spec M4 §12): the summary, the muscle map, the note, then the exercises and their sets.
+/// « Modifier » corrects the note, the RPE and the sets (spec M6 §8). « Enregistrer comme routine » adds the session to the program
+/// and hands back the routine to open; « Supprimer » asks for confirmation. To present in a navigation stack.
 public struct SessionDetailView: View {
     @State private var model: SessionDetailModel
     @State private var confirmsDeletion = false
@@ -17,8 +17,8 @@ public struct SessionDetailView: View {
     private let onRoutineSaved: (UUID, UUID) -> Void
     @Environment(\.dismiss) private var dismiss
 
-    /// `onRoutineSaved` reçoit le programme et la routine créés, pour ouvrir l'éditeur. Le modèle est gardé par l'écran :
-    /// le premier reçu l'emporte, comme le veut `@State`.
+    /// `onRoutineSaved` receives the program and the routine created, to open the editor. The screen keeps the model:
+    /// the first one received wins, as `@State` works.
     public init(model: SessionDetailModel, onRoutineSaved: @escaping (UUID, UUID) -> Void = { _, _ in }) {
         _model = State(initialValue: model)
         self.onRoutineSaved = onRoutineSaved
@@ -149,7 +149,7 @@ public struct SessionDetailView: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// La section Photos, après la note : sa propre carte, sans le fond d'une ligne de liste.
+    /// The Photos section, after the note: its own card, without the background of a list row.
     private func photosSection(_ photos: SessionPhotosModel) -> some View {
         Section {
             SessionPhotosSection(model: photos)
@@ -203,7 +203,7 @@ public struct SessionDetailView: View {
         }
     }
 
-    /// Un échec reste dans la feuille de correction, qui l'affiche et reste ouverte : rien ne s'écrit derrière elle.
+    /// A failure stays in the correction sheet, which shows it and stays open: nothing is written behind it.
     private func save(_ correction: SessionCorrection) async -> Bool {
         do {
             try await model.save(correction)
@@ -226,7 +226,7 @@ public struct SessionDetailView: View {
     }
 }
 
-/// La correction ouverte dans la feuille « Modifier ».
+/// The correction open in the « Modifier » sheet.
 private struct CorrectionDraft: Identifiable {
     let id = UUID()
     let correction: SessionCorrection

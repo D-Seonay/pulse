@@ -3,14 +3,14 @@ import os
 import PulseDomain
 import SwiftData
 
-/// Où vivent les données : iCloud, fichier local seul, ou mémoire (tests).
+/// Where the data lives: iCloud, local file only, or memory (tests).
 public enum StoreMode: Sendable, Equatable {
     case cloud
     case localOnly
     case inMemory
 }
 
-/// Construit le conteneur SwiftData à deux configurations : `synced` (CloudKit privé) et `local` (jamais synchronisé).
+/// Builds the SwiftData container with two configurations: `synced` (private CloudKit) and `local` (never synced).
 public enum PersistenceStack {
     public static let cloudContainerIdentifier = "iCloud.fr.seonay.pulse"
 
@@ -57,7 +57,7 @@ public enum PersistenceStack {
         case background
     }
 
-    /// Magasins `synced.store` et `local.store` dans `directory`, sans CloudKit, migrés jusqu'à la dernière version.
+    /// Stores `synced.store` and `local.store` in `directory`, without CloudKit, migrated to the latest version.
     public static func makeContainer(directory: URL, repair: DayKeyRepairTiming = .beforeReturning) throws -> ModelContainer {
         try makeContainer(configurations: [
             ModelConfiguration("synced", schema: Schema(syncedModels), url: directory.appending(path: "synced.store"),
@@ -67,9 +67,9 @@ public enum PersistenceStack {
         ], repair: repair)
     }
 
-    /// Migre jusqu'à la dernière version, puis donne leur clé de jour civil aux lignes qui n'en ont pas et retire les doublons d'un
-    /// même jour (V9 ; semaine datée en V15). Une réparation qui échoue n'empêche pas l'ouverture : les lectures dédoublonnent
-    /// déjà, et elle repassera au lancement suivant. The same holds while a background repair has not run yet.
+    /// Migrates to the latest version, then gives a civil day key to the rows that have none and removes the duplicates of the
+    /// same day (V9; dated week in V15). A repair that fails does not prevent opening: reads already deduplicate, and it will
+    /// run again at the next launch. The same holds while a background repair has not run yet.
     private static func makeContainer(configurations: [ModelConfiguration],
                                       repair: DayKeyRepairTiming = .beforeReturning) throws -> ModelContainer {
         let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV21.self), migrationPlan: PulseMigrationPlan.self,
@@ -87,7 +87,7 @@ public enum PersistenceStack {
         do {
             try DayKeyRepair.run(in: ModelContext(container), calendar: .autoupdatingCurrent, now: Date())
         } catch {
-            logger.failure("Réparation des jours civils impossible", error)
+            logger.failure("Cannot repair the calendar days", error)
         }
     }
 

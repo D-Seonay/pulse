@@ -60,13 +60,13 @@ import Testing
     #expect(PulseFormat.decimal(.infinity, maxFractionDigits: 1) == "\u{2014}")
 }
 
-/// `PulseUnits` (PulseDomain) reprend le format des nombres de `PulseFormat` : en kilos et en kilomètres, les textes ne
-/// changent pas.
-@Suite("Unités par défaut au format de PulseFormat")
+/// `PulseUnits` (PulseDomain) takes over the number format of `PulseFormat`: in kilograms and kilometers, the texts do not
+/// change.
+@Suite("Default units in the PulseFormat format")
 struct PulseUnitsMatchPulseFormatTests {
     private let units = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
 
-    @Test("poids et distance identiques à decimal et grouped", arguments: [0, 1.25, 2.5, 62.5, 78.44, 1_240, 12_450.5, 105_000])
+    @Test("weight and distance match decimal and grouped", arguments: [0, 1.25, 2.5, 62.5, 78.44, 1_240, 12_450.5, 105_000])
     func sameNumbers(value: Double) {
         for digits in 0...2 {
             #expect(units.weightNumber(value, maxFractionDigits: digits) == PulseFormat.decimal(value, maxFractionDigits: digits))

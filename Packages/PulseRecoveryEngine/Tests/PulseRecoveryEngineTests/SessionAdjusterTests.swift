@@ -12,7 +12,7 @@ struct SessionAdjusterTests {
         var group: Int?
     }
 
-    /// Jour de musculation à la main : l'identité de chaque exercice est stable, pour comparer deux jours avec `==`.
+    /// Strength day built by hand: each exercise has a stable identity, to compare two days with `==`.
     private func strengthDay(_ specs: [(sets: Int, group: Int?)], rpe: Double = 8, rest: Int = 90) -> RoutineDay {
         let exercises = specs.enumerated().map { index, spec in
             RoutineExercise(id: UUID(uuidString: "00000000-0000-0000-0000-\(String(format: "%012d", index))") ?? UUID(),
@@ -22,7 +22,7 @@ struct SessionAdjusterTests {
         return RoutineDay(id: UUID(), order: 0, name: "Test", kind: .strength, exercises: exercises)
     }
 
-    /// Le Push de PPL 3 : 19 séries, un super set (triceps + poignet), tous à RPE `rpe`.
+    /// The Push of PPL 3: 19 sets, a superset (triceps + wrist), all at RPE `rpe`.
     private func push(rpe: Double = 8) -> RoutineDay {
         let specs = [
             PushSpec(id: "bench-press-barbell", sets: 4, rest: 120, group: nil),
@@ -40,7 +40,7 @@ struct SessionAdjusterTests {
         return RoutineDay(id: UUID(), order: 0, name: "Push", kind: .strength, exercises: exercises)
     }
 
-    /// Push de 6 exercices à 3 séries (18 séries) : le développé couché a une fourchette par série, les autres non.
+    /// Push of 6 exercises at 3 sets (18 sets): the bench press has a range per set, the others do not.
     private func pushWithSetTargets() -> RoutineDay {
         let ids = ["bench-press-barbell", "chest-press-machine", "pec-deck-machine", "triceps-pushdown-cable", "wrist-curl-cable",
                    "crunch-machine"]
@@ -175,8 +175,8 @@ struct SessionAdjusterTests {
             == [.swapIntervalsForEasy])
     }
 
-    /// Un fractionné guidé d'une seule répétition n'a pas d'objectif : la sortie facile prend sa durée estimée, un effort en
-    /// distance compté à 6 min/km.
+    /// A guided intervals session with a single repetition has no goal: the easy run takes its estimated duration, a distance
+    /// effort counted at 6 min/km.
     @Test func singleGuidedRepetitionBecomesAnEasyRunOfTheEstimatedDuration() {
         var timed = RoutineDay(id: UUID(), order: 1, name: "Fractionné", kind: .run, runType: .intervals)
         timed.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .seconds(1_200), recoverySeconds: 0,

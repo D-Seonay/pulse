@@ -4,14 +4,14 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Une routine de « Mes routines », une ligne de la carte : nom et résumé (« 5 exercices · ~ 65 min · lundi, jeudi »), qui ouvrent
-/// l'éditeur, et à droite un bouton rond qui lance la séance (musculation) ou la course. VoiceOver lit la ligne en un élément ; le
-/// lancement y est une action.
+/// A routine of « Mes routines », one row of the card: name and summary (« 5 exercices · ~ 65 min · lundi, jeudi »), which open
+/// the editor, and on the right a round button that starts the session (strength) or the run. VoiceOver reads the row as one
+/// element; the launch is an action on it.
 struct RoutineRow: View {
     let routine: RoutineSummary
-    /// Le programme dont la routine ou la course s'ouvre dans son éditeur ; `nil` sans éditeur à ouvrir.
+    /// The program whose routine or run opens in its editor; `nil` when there is no editor to open.
     let programID: UUID?
-    /// Lance la routine : la séance de musculation, ou la course ; `nil` sans bouton.
+    /// Starts the routine: the strength session, or the run; `nil` when there is no button.
     let onLaunch: (() -> Void)?
 
     private var isRun: Bool {
@@ -22,7 +22,7 @@ struct RoutineRow: View {
         HStack(spacing: 8) {
             summary
             if let onLaunch {
-                // VoiceOver a déjà l'action sur la ligne : le bouton ne s'y ajoute pas une seconde fois.
+                // VoiceOver already has the action on the row: the button is not added to it a second time.
                 Button(action: onLaunch) {
                     IconChip(systemName: isRun ? "figure.run" : "play.fill", size: 36)
                         .frame(minWidth: 44, minHeight: 44)
@@ -41,7 +41,7 @@ struct RoutineRow: View {
             : String(localized: "Lancer \(routine.day.name)", bundle: .module)
     }
 
-    /// Le nom et le résumé : ouvrent l'éditeur quand la routine s'y prête.
+    /// The name and the summary: open the editor when the routine allows it.
     @ViewBuilder
     private var summary: some View {
         let label = String(localized: "\(routine.day.name), \(spokenSubtitle)", bundle: .module)
@@ -82,19 +82,19 @@ struct RoutineRow: View {
         .contentShape(Rectangle())
     }
 
-    /// Musculation : exercices, durée estimée, jours. Course : type, objectif, jours.
+    /// Strength: exercises, estimated duration, days. Run: type, goal, days.
     private var subtitle: String {
         TrainText.routineSubtitle(routine)
     }
 
-    /// Le même résumé dit en mots : « environ 55 minutes » plutôt que « ~ 55 min ».
+    /// The same summary spoken in words: « environ 55 minutes » rather than « ~ 55 min ».
     private var spokenSubtitle: String {
         TrainText.routineSubtitleSpoken(routine)
     }
 }
 
 private extension View {
-    /// Le lancement en action VoiceOver de la ligne, quand la routine se lance.
+    /// The launch as a VoiceOver action of the row, when the routine can be started.
     @ViewBuilder
     func launchAction(named name: String, _ action: (() -> Void)?) -> some View {
         if let action {

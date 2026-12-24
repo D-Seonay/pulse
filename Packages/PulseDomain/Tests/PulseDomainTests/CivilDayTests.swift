@@ -8,7 +8,7 @@ private func calendar(_ identifier: String, _ kind: Calendar.Identifier = .grego
     return calendar
 }
 
-/// La clé civile d'un jour est celle du fuseau du calendrier, toujours en grégorien, et se relit à minuit de n'importe quel fuseau.
+/// The civil key of a day is that of the calendar's time zone, always Gregorian, and reads back at midnight in any zone.
 @Test func theCivilDayKeyFollowsTheTimeZoneNotTheDeviceCalendar() throws {
     let (paris, newYork) = (calendar("Europe/Paris"), calendar("America/New_York"))
     let midnightInParis = try #require(paris.date(from: DateComponents(year: 2026, month: 11, day: 27)))

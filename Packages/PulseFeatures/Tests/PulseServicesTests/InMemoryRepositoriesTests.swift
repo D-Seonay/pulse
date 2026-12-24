@@ -59,7 +59,7 @@ struct InMemoryRepositoriesTests {
         let repository = InMemoryBodyMeasurementRepository([late, early])
         try await repository.save(middle)
 
-        // `from` inclus, `to` exclu, trié par date.
+        // `from` included, `to` excluded, sorted by date.
         let all = try await repository.measurements(from: early.date, to: late.date)
         #expect(all.map(\.id) == [early.id, middle.id])
         try await repository.delete(id: early.id)

@@ -6,7 +6,7 @@ import Testing
 
 private let bench = ExerciseReference.content(id: "bench-press-barbell")
 
-/// L'étoile de la fiche bascule dès l'appui, avant la fin de l'écriture, comme celle de la bibliothèque.
+/// The star of the detail screen toggles on tap, before the write ends, like the library's.
 @MainActor @Test func theSheetStarTogglesBeforeTheWriteEnds() async throws {
     let repository = GatedExerciseSettingsRepository()
     let fixture = TrainFixture(exerciseSettings: repository)
@@ -22,8 +22,8 @@ private let bench = ExerciseReference.content(id: "bench-press-barbell")
     #expect(try await repository.settings(for: bench)?.isFavorite == true)
 }
 
-/// Deux appuis rapides : le second voit l'étoile allumée par le premier, l'éteint, et l'état enregistré suit le dernier appui
-/// même si la première écriture finit après.
+/// Two quick taps: the second sees the star lit by the first, turns it off, and the stored state follows the last tap
+/// even if the first write finishes after.
 @MainActor @Test func twoQuickTapsOnTheSheetStarEndUnstarred() async throws {
     let repository = GatedExerciseSettingsRepository()
     let fixture = TrainFixture(exerciseSettings: repository)
@@ -41,7 +41,7 @@ private let bench = ExerciseReference.content(id: "bench-press-barbell")
     #expect(sheet.errorMessage == nil)
 }
 
-/// Une écriture refusée rallume l'étoile comme avant, une fois l'échec connu, et le dit.
+/// A refused write lights the star again as before, once the failure is known, and says so.
 @MainActor @Test func aSheetFavoriteThatCannotBeSavedIsUndone() async throws {
     let repository = GatedExerciseSettingsRepository(refusesSaves: true)
     let fixture = TrainFixture(exerciseSettings: repository)
@@ -58,7 +58,7 @@ private let bench = ExerciseReference.content(id: "bench-press-barbell")
     #expect(try await repository.settings(for: bench) == nil)
 }
 
-/// Des réglages d'exercice en mémoire dont la prochaine écriture peut attendre `releaseGate()` avant d'écrire, ou être refusée.
+/// In-memory exercise settings whose next write can wait for `releaseGate()` before writing, or be refused.
 private actor GatedExerciseSettingsRepository: ExerciseSettingsRepository {
     struct Refused: Error {}
 
@@ -78,7 +78,7 @@ private actor GatedExerciseSettingsRepository: ExerciseSettingsRepository {
         gate = nil
     }
 
-    /// Attend qu'une écriture soit suspendue ; faux après cinq secondes, pour qu'une régression échoue au lieu de bloquer.
+    /// Waits for a write to be suspended; false after five seconds, so that a regression fails instead of blocking.
     func waitUntilSuspended() async -> Bool {
         var polls = 0
         while gate == nil {

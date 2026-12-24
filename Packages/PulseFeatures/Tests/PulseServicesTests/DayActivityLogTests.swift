@@ -2,7 +2,7 @@ import Foundation
 import PulseServices
 import Testing
 
-/// En série : les deux tests UserDefaults partagent une suite et la vident.
+/// Serialized: the two UserDefaults tests share a suite and empty it.
 @Suite(.serialized)
 struct DayActivityLogTests {
     private let suite = "fr.seonay.pulse.tests.day-activity-log"
@@ -24,7 +24,7 @@ struct DayActivityLogTests {
         log.markNotified(day: notified)
         #expect(log.lastOpenedAt() == opened)
         #expect(log.lastNotifiedDay() == notified)
-        // Une autre instance sur la même suite relit ce qui a été écrit.
+        // Another instance on the same suite reads back what was written.
         #expect(UserDefaultsDayActivityLog(suiteName: suite).lastOpenedAt() == opened)
     }
 
@@ -38,13 +38,13 @@ struct DayActivityLogTests {
         let defaults = UserDefaults(suiteName: suite)
         #expect(defaults?.object(forKey: "pulse.lastOpenedAt") as? Date == opened)
         #expect(defaults?.object(forKey: "pulse.lastNotifiedDay") as? Date == notified)
-        // La suppression totale vide le domaine : les deux clés partent avec lui.
+        // The full erase empties the domain: both keys go with it.
         clearSuite()
         #expect(log.lastOpenedAt() == nil)
         #expect(log.lastNotifiedDay() == nil)
     }
 
-    /// L'heure de la notification planifiée pour plus tard (#199) se relit, sur les deux journaux.
+    /// The time of the notification planned for later (#199) is read back, on both logs.
     @Test func thePendingMorningScoreDateRoundTrips() {
         clearSuite()
         defer { clearSuite() }

@@ -5,8 +5,8 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// La carte « Séance du jour » selon la séance et le score : PPL 3 (lundi 2 novembre = Push, mardi = repos),
-/// runner-strength pour la course (jeudi 5 novembre = Fractionné).
+/// The « Séance du jour » card according to the session and the score: PPL 3 (Monday, November 2 = Push, Tuesday =
+/// rest), runner-strength for the run (Thursday, November 5 = Intervals).
 struct SessionCardStateTests {
     private let library = ContentLibrary.bundled
     private var directory: ExerciseDirectory { ExerciseDirectory(library: library, userExercises: []) }
@@ -25,7 +25,7 @@ struct SessionCardStateTests {
                              createdAt: now, updatedAt: now)
     }
 
-    /// La carte d'une séance prévue `on`, sous un score du jour `score`.
+    /// The card of a session planned `on`, under a daily score `score`.
     private func card(_ templateID: String = "ppl-3", on text: String = "2026-11-02T08:00", score: Double,
                       originalChosen: Bool? = nil) throws -> SessionCardState {
         let scored = recovery(score, originalChosen: originalChosen)
@@ -35,7 +35,7 @@ struct SessionCardStateTests {
 
     private func strength(_ state: SessionCardState) -> StrengthCard? {
         if case .strength(let card) = state { return card }
-        Issue.record("Une carte de musculation était attendue, obtenu \(state)")
+        Issue.record("A strength card was expected, got \(state)")
         return nil
     }
 
@@ -69,8 +69,8 @@ struct SessionCardStateTests {
         #expect(card.startButton == "Démarrer la séance")
     }
 
-    /// Avant 4 h, aucun score du jour : même une séance construite sur le score de la veille reste planifiée,
-    /// sans « Séance d'origine » (le choix serait refusé, faute de score aujourd'hui).
+    /// Before 4:00, no daily score: even a session built on yesterday's score stays planned, without « Séance d'origine »
+    /// (the choice would be refused, for lack of a score today).
     @Test func beforeFourTheCardIsPlanned() throws {
         let yesterday = recovery(50)
         let session = TodaySession(plannedDay: try plan("ppl-3", on: "2026-11-02T03:00"), recovery: yesterday)
@@ -100,7 +100,7 @@ struct SessionCardStateTests {
 
     private func run(_ state: SessionCardState) -> RunCard? {
         if case .run(let card) = state { return card }
-        Issue.record("Une carte de course était attendue, obtenu \(state)")
+        Issue.record("A run card was expected, got \(state)")
         return nil
     }
 
@@ -110,10 +110,10 @@ struct SessionCardStateTests {
         #expect(card.suggestion == "Fatigue modérée : remplace le fractionné par une sortie facile de même durée.")
     }
 
-    /// Un fractionné guidé en fatigue modérée : la carte montre le fractionné allégé, et la course part avec lui.
+    /// A guided intervals run under moderate fatigue: the card shows the lightened intervals, and the run starts with it.
     @Test func guidedIntervalsUnderFatigueLoseRepetitions() throws {
         guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day = RunDayEditor.setIntervals(IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400),
@@ -126,18 +126,18 @@ struct SessionCardStateTests {
         #expect(card.suggestion == "Fatigue modérée : 6 répétitions au lieu de 8, même effort et même récupération.")
         #expect(card.launch.runType == .intervals && card.launch.intervals?.repetitions == 6)
         #expect(card.launch.adjustmentNote == "6 répétitions au lieu de 8")
-        // En forme, le fractionné part tel que décrit.
+        // Well rested, the intervals run starts as described.
         let fresh = recovery(90)
         let full = try #require(run(SessionCardState.make(session: TodaySession(plannedDay: .run(day), recovery: fresh),
                                                           score: .scored(fresh), directory: directory)))
         #expect(full.launch.intervals?.repetitions == 8 && full.suggestion == nil)
     }
 
-    /// Un fractionné guidé d'une seule répétition en fatigue modérée : une sortie facile de sa durée estimée, sur la carte et
-    /// dans la course lancée (10 min, 2 km à 6 min/km, 10 min : 32 min).
+    /// A guided intervals run of a single repetition under moderate fatigue: an easy run of its estimated duration, on the
+    /// card and in the launched run (10 min, 2 km at 6 min/km, 10 min: 32 min).
     @Test func singleGuidedRepetitionUnderFatigueRunsTheEstimatedDuration() throws {
         guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day = RunDayEditor.setIntervals(IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(2_000),
@@ -161,7 +161,7 @@ struct SessionCardStateTests {
         #expect(card.title == "Sortie facile" && card.target == "40 min" && card.suggestion == nil)
     }
 
-    /// Le bouton « Démarrer la course » lance la course telle que la carte la montre : fractionné échangé contre une sortie facile.
+    /// The « Démarrer la course » button starts the run as the card shows it: intervals swapped for an easy run.
     @Test func runCardCarriesAdjustedLaunch() throws {
         let programID = UUID()
         let scored = recovery(50)
@@ -174,14 +174,14 @@ struct SessionCardStateTests {
         #expect(card.launch.adjustmentNote == "au lieu du fractionné")
     }
 
-    /// « Séance d'origine » rétablie : la course part telle que prévue, sans l'échange.
+    /// « Séance d'origine » restored: the run starts as planned, without the swap.
     @Test func restoredRunCardLaunchesThePlannedRun() throws {
         let card = try #require(run(try card("runner-strength", on: "2026-11-05T08:00", score: 50, originalChosen: true)))
         #expect(card.launch.runType == .intervals)
         #expect(card.launch.adjustmentNote == nil)
     }
 
-    /// La course du jour faite, la carte reste celle de la course mais sans « Démarrer la course » ni consigne.
+    /// With the day's run done, the card stays the run card but without « Démarrer la course » or instruction.
     @Test func aDoneRunHidesTheStartButton() throws {
         let scored = recovery(50)
         let session = TodaySession(plannedDay: try plan("runner-strength", on: "2026-11-05T08:00"), recovery: scored)
@@ -198,7 +198,7 @@ struct SessionCardStateTests {
     @Test func restDaySuggestsMobilityUnder65() throws {
         let rest = try plan("ppl-3", on: "2026-11-03T08:00")
         guard case .rest(let next) = rest else {
-            Issue.record("Un repos était attendu, obtenu \(rest)")
+            Issue.record("A rest day was expected, got \(rest)")
             return
         }
         #expect(next?.weekday == .wednesday)
@@ -207,18 +207,18 @@ struct SessionCardStateTests {
             return SessionCardState.make(session: TodaySession(plannedDay: rest, recovery: scored), score: score, directory: directory)
         }
         #expect(state(.scored(recovery(58))) == .rest(next: next, suggestsMobility: true))
-        // 64,6 s'affiche « 65 » mais reste une fatigue modérée : la suggestion suit le score brut.
+        // 64.6 displays as « 65 » but stays moderate fatigue: the suggestion follows the raw score.
         #expect(state(.scored(recovery(64.6))) == .rest(next: next, suggestsMobility: true))
         #expect(state(.scored(recovery(65))) == .rest(next: next, suggestsMobility: false))
         #expect(state(.scored(recovery(70))) == .rest(next: next, suggestsMobility: false))
         #expect(state(.needsCheckIn(missing: Factor.allCases)) == .rest(next: next, suggestsMobility: false))
     }
 
-    /// #168 : la carte d'un jour de repos dit « demain » quand la prochaine séance est le lendemain, comme l'onglet Séance.
+    /// #168: the rest day card says « demain » when the next session is the next day, like the Session tab.
     @Test @MainActor func restDayNamesTomorrow() throws {
         let rest = try plan("ppl-3", on: "2026-11-03T08:00")
         guard case .rest(let found) = rest, let next = found else {
-            Issue.record("Un repos avec une prochaine séance était attendu, obtenu \(rest)")
+            Issue.record("A rest day with a next session was expected, got \(rest)")
             return
         }
         #expect(SessionCard.nextSessionText(next, today: .tuesday) == "Prochaine séance : \(next.day.name), demain")
@@ -226,7 +226,7 @@ struct SessionCardStateTests {
         #expect(SessionCard.nextSessionText(next, today: nil) == "Prochaine séance : \(next.day.name), mercredi")
     }
 
-    // MARK: - Séance faite ou en cours
+    // MARK: - Session done or in progress
 
     private let doneCard = DoneCard(title: "Push", durationMinutes: 55, setCount: 18, tonnageKg: 6_420, recordCount: 2)
 
@@ -250,11 +250,11 @@ struct SessionCardStateTests {
         #expect(try card(score: 30, inProgress: "Push") == .inProgress(title: "Push"))
     }
 
-    /// Un bilan ne remplace que « Démarrer » : un jour de repos garde sa carte.
+    /// A recap only replaces « Démarrer »: a rest day keeps its card.
     @Test func aDoneSessionLeavesARestDayAlone() throws {
         let state = try card(on: "2026-11-03T08:00", score: 80, done: doneCard)
         guard case .rest = state else {
-            Issue.record("Un repos était attendu, obtenu \(state)")
+            Issue.record("A rest day was expected, got \(state)")
             return
         }
     }

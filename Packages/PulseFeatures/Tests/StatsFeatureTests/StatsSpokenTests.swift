@@ -6,8 +6,8 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Les textes dits de l'onglet Stats : records, assiduité, résumés et valeurs des graphiques. Jamais « kg », « ms », « bpm »,
-/// « reps », « 1RM » ni un mois abrégé.
+/// The spoken texts of the Stats tab: records, attendance, summaries and chart values. Never « kg », « ms », « bpm »,
+/// « reps », « 1RM » or an abbreviated month.
 private enum Spoken {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -79,10 +79,10 @@ struct StatsRecordSpokenTests {
     }
 }
 
-// MARK: - Assiduité
+// MARK: - Attendance
 
 struct StatsAttendanceSpokenTests {
-    /// Une semaine du lundi 2 au dimanche 8 novembre, entraînée lundi, mercredi, vendredi et samedi.
+    /// A week from Monday 2 to Sunday 8 November, trained Monday, Wednesday, Friday and Saturday.
     private func week(levels: [Int], start: Date = Spoken.date(11, 2)) -> [AttendanceDay] {
         levels.enumerated().map { offset, level in
             AttendanceDay(date: Spoken.calendar.date(byAdding: .day, value: offset, to: start) ?? start, level: level,
@@ -127,7 +127,7 @@ struct StatsAttendanceSpokenTests {
     }
 }
 
-// MARK: - Résumés
+// MARK: - Summaries
 
 struct StatsChartSummaryTests {
     @Test func ratioSummary() {
@@ -188,7 +188,7 @@ struct StatsChartSummaryTests {
         #expect(StatsText.sleepSharesSpoken(deepShare: nil, stageShares: nil) == nil)
     }
 
-    /// Une source sans paradoxal : la légende ne le nomme pas, le résumé ne dit pas « paradoxal 0 % » non plus.
+    /// A source without REM: the legend does not name it, the summary does not say « paradoxal 0 % » either.
     @Test func sleepSharesLeaveOutAShareRoundedToZero() {
         let noREM = StageShares(deep: 0.2, core: 0.796, rem: 0.004, unspecified: 0)
         #expect(StatsText.sleepSharesSpoken(deepShare: 0.2, stageShares: noREM) == "profond 20 %, léger 80 %")
@@ -255,7 +255,7 @@ struct StatsChartSummaryTests {
             == "+6 % par rapport à l'année précédente")
     }
 
-    /// Dans une tuile, la comparaison s'écrit en court, sur une ligne ; VoiceOver garde la forme longue.
+    /// In a tile, the comparison is written short, on one line; VoiceOver keeps the long form.
     @Test func tileComparisonIsWrittenShort() {
         let comparison = StatsComparison(value: 106, previous: 100)
         #expect(StatsWindow(period: .month, now: Spoken.today, calendar: Spoken.calendar).comparisonText(comparison)
@@ -277,7 +277,7 @@ struct StatsChartSummaryTests {
     }
 }
 
-// MARK: - Valeurs des marques
+// MARK: - Mark values
 
 struct StatsMarkSpokenTests {
     @Test func ratioPoint() {
@@ -327,7 +327,7 @@ struct StatsMarkSpokenTests {
     }
 }
 
-// MARK: - Descripteurs de graphique
+// MARK: - Chart descriptors
 
 struct StatsChartDescriptorTests {
     private let window = Spoken.window

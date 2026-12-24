@@ -57,7 +57,7 @@ struct SessionPhotoServiceTests {
         for _ in 0..<SessionPhoto.maxPerSession { added.append(try await service.add(TestImages.jpeg(), to: sessionID)) }
         try await service.delete(photoID: added[2].id)
         let replacement = try await service.add(TestImages.jpeg(), to: sessionID)
-        // La nouvelle photo passe après la plus grande, pas dans le trou laissé.
+        // The new photo goes after the largest one, not into the gap left behind.
         #expect(replacement.order == 6)
         #expect(try await service.photos(for: sessionID).count == 6)
     }

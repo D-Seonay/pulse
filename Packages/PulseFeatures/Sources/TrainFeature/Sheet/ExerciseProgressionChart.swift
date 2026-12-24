@@ -3,16 +3,16 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La courbe du meilleur 1RM estimé de chaque séance, prolongée en pointillés par la tendance projetée (issue #150). Une phrase
-/// de résumé tient lieu d'étiquette VoiceOver ; le descripteur donne le graphique audio et le détail point par point. La
-/// projection est muette : la ligne « Rythme actuel » la dit sous la courbe.
-/// Les valeurs sont tracées dans l'unité affichée (kilos ou livres).
+/// The curve of the best estimated 1RM of each session, extended with dotted lines by the projected trend (issue #150). A
+/// summary sentence stands in as the VoiceOver label; the descriptor gives the audio graph and the point-by-point detail.
+/// The projection is silent: the « Rythme actuel » line states it under the curve.
+/// Values are plotted in the displayed unit (kilos or pounds).
 struct ExerciseProgressionChart: View {
     let points: [ChartPoint]
     var projection: [ChartPoint] = []
     let summary: String
     let descriptor: PulseChartDescriptor
-    /// La date et la valeur d'un point dites en mots : « 26 octobre », « 80 kilos ».
+    /// A point's date and value spoken in words: « 26 octobre », « 80 kilos ».
     let spokenPoint: (ChartPoint) -> (label: String, value: String)
     @Environment(\.pulseTheme) private var theme
 
@@ -30,7 +30,7 @@ struct ExerciseProgressionChart: View {
         Chart {
             ForEach(points) { point in
                 let spoken = spokenPoint(point)
-                // La ligne est décorative : seul le point est lu, une fois, avec sa date et sa valeur.
+                // The line is decorative: only the point is read, once, with its date and value.
                 LineMark(x: .value(dateName, point.date), y: .value(valueName, displayed(point)), series: .value(seriesName, history))
                     .foregroundStyle(accent)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineJoin: .round))

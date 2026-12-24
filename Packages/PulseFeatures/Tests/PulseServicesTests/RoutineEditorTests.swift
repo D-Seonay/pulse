@@ -83,7 +83,7 @@ struct RoutineEditorTests {
         let paired = RoutineEditor.toggleSuperset(at: 0, in: day([bench, pecDeck, plank, bench]))
         let triSet = RoutineEditor.toggleSuperset(at: 1, in: paired)
         #expect(triSet.exercises.map(\.supersetGroup) == [1, 1, 1, nil])
-        // Un exercice libre placé avant le groupe y entre aussi.
+        // A free exercise placed before the group joins it too.
         let before = RoutineEditor.toggleSuperset(at: 0, in: RoutineEditor.toggleSuperset(at: 1, in: day([bench, pecDeck, plank])))
         #expect(before.exercises.map(\.supersetGroup) == [1, 1, 1])
     }
@@ -120,14 +120,14 @@ struct RoutineEditorTests {
 
     @Test func reorderingInsideAndOutOfATriSet() {
         let triSet = RoutineEditor.toggleSuperset(at: 1, in: RoutineEditor.toggleSuperset(at: 0, in: day([bench, pecDeck, plank, bench])))
-        // À l'intérieur du groupe : l'ordre change, le groupe reste.
+        // Inside the group: the order changes, the group stays.
         let inside = RoutineEditor.move(fromOffsets: IndexSet(integer: 2), toOffset: 0, in: triSet)
         #expect(inside.exercises.map(\.exercise) == [plank, bench, pecDeck, bench])
         #expect(inside.exercises.map(\.supersetGroup) == [1, 1, 1, nil])
-        // Un membre sorti du groupe le quitte ; les deux autres restent une paire.
+        // A member moved out of the group leaves it; the other two stay a pair.
         let out = RoutineEditor.move(fromOffsets: IndexSet(integer: 0), toOffset: 4, in: triSet)
         #expect(out.exercises.map(\.supersetGroup) == [1, 1, nil, nil])
-        // Un exercice libre glissé au milieu coupe le groupe : il reste un membre seul et une paire.
+        // A free exercise dragged into the middle splits the group: one lone member and one pair remain.
         let cut = RoutineEditor.move(fromOffsets: IndexSet(integer: 3), toOffset: 1, in: triSet)
         #expect(cut.exercises.map(\.supersetGroup) == [nil, nil, 1, 1])
     }

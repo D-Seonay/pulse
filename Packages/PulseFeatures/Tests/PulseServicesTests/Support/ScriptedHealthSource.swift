@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Une source Apple Santé dont les réponses sont écrites d'avance, signal par signal, et qui garde les ancres qu'on lui a envoyées.
+/// An Apple Health source whose answers are written in advance, signal by signal, and that keeps the anchors sent to it.
 actor ScriptedHealthSource: HealthSampleSource {
     struct NothingQueued: Error {}
 
@@ -12,7 +12,7 @@ actor ScriptedHealthSource: HealthSampleSource {
         queued[signal, default: []].append(result)
     }
 
-    /// Les ancres reçues par `changes`, dans l'ordre des appels (`nil` : lecture sans ancre).
+    /// The anchors received by `changes`, in call order (`nil`: read without an anchor).
     func receivedAnchors(for signal: NightSignal) -> [Data?] {
         anchors[signal] ?? []
     }

@@ -3,22 +3,22 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-// MARK: - Tuiles
+// MARK: - Tiles
 
-/// Une tuile : l'étiquette, le gros chiffre et son unité ; sans valeur, une phrase précise à la place (jamais un zéro).
+/// A tile: the label, the big number and its unit; without a value, a precise sentence instead (never a zero).
 private struct ProfileTileContent: Identifiable {
     let title: String
     let value: String?
     var unit: String?
-    /// Ce que VoiceOver lit à la place de la valeur et de son unité.
+    /// What VoiceOver reads in place of the value and its unit.
     var spoken: String?
     let emptyText: String
 
     var id: String { title }
 }
 
-/// Série en cours et score de ce matin, sur deux colonnes de même hauteur (une seule colonne aux tailles d'accessibilité), comme
-/// les tuiles de Stats. Le poids n'a pas de tuile : la carte « Poids et corps », juste dessous, le donne déjà.
+/// Current streak and score of this morning, on two columns of equal height (a single column at accessibility sizes), like
+/// the Stats tiles. Weight has no tile: the « Poids et corps » card, just below, already gives it.
 struct ProfileTiles: View {
     let summary: ProfileSummary
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -32,7 +32,7 @@ struct ProfileTiles: View {
             HStack(alignment: .top, spacing: 10) {
                 ForEach([streakTile, scoreTile]) { ProfileTile(content: $0) }
             }
-            // La rangée prend la hauteur de la plus haute tuile, que l'autre remplit (« sur 100 · Estimé » sur deux lignes).
+            // The row takes the height of the tallest tile, which the other fills (« sur 100 · Estimé » on two lines).
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -47,7 +47,7 @@ struct ProfileTiles: View {
             emptyText: String(localized: "Pas encore de séance", bundle: .module))
     }
 
-    /// Un score estimé d'après le questionnaire du matin le dit, comme sur l'accueil.
+    /// A score estimated from the morning questionnaire says so, as on the home screen.
     private var scoreTile: ProfileTileContent {
         ProfileTileContent(
             title: String(localized: "Score du matin", bundle: .module),
@@ -60,13 +60,13 @@ struct ProfileTiles: View {
     }
 }
 
-/// Une tuile : VoiceOver la lit d'une phrase.
+/// A tile: VoiceOver reads it as one sentence.
 private struct ProfileTile: View {
     let content: ProfileTileContent
     @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 30
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Aux tailles d'accessibilité, ni limite de lignes ni réduction : le titre et la valeur passent à la ligne entiers.
+    /// At accessibility sizes, no line limit or shrinking: the title and value wrap in full.
     var body: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return ObsidianCard {
@@ -109,12 +109,12 @@ private struct ProfileTile: View {
     }
 }
 
-// MARK: - Poids et corps
+// MARK: - Weight and body
 
-/// La tendance, sa variation sur 30 jours et la dernière masse grasse ; ouvre l'écran Poids.
+/// The trend, its change over 30 days and the latest body fat; opens the Weight screen.
 struct WeightCard: View {
     let trend: WeightTrend?
-    /// Le poids visé, en kilos ; nul sans objectif.
+    /// The target weight, in kilos; nil without a goal.
     var targetWeightKg: Double?
     let calendar: Calendar
     let today: Date
@@ -177,9 +177,9 @@ struct WeightCard: View {
     }
 }
 
-// MARK: - Vitrine
+// MARK: - Showcase
 
-/// Les badges obtenus avec leur date, puis le prochain de chaque famille avec sa progression.
+/// The badges earned with their date, then the next one of each family with its progress.
 struct BadgeShelfSection: View {
     let shelf: BadgeShelf
     let calendar: Calendar
@@ -193,7 +193,7 @@ struct BadgeShelfSection: View {
                     ForEach(shelf.earned) { badge in
                         row(badge) {
                             if let earnedAt = badge.earnedAt {
-                                // Une coche en plus de la date : un badge obtenu se distingue sans dépendre de la teinte.
+                                // A checkmark besides the date: an earned badge stands out without relying on tint.
                                 HStack(spacing: 4) {
                                     Image(systemName: "checkmark.circle.fill")
                                         .accessibilityHidden(true)
@@ -246,7 +246,7 @@ struct BadgeShelfSection: View {
     }
 }
 
-/// Une barre fine, encre sur papier : pas de couleur de signal pour une progression.
+/// A thin bar, ink on paper: no signal color for progress.
 private struct BadgeProgressBar: View {
     let progress: Double
 
@@ -262,16 +262,16 @@ private struct BadgeProgressBar: View {
     }
 }
 
-// MARK: - Liens
+// MARK: - Links
 
-/// Statistiques (l'onglet Stats), Compléments, Paramètres et Mes données, avec l'alerte d'une synchronisation iCloud en échec.
+/// Statistics (the Stats tab), Supplements, Settings and My Data, with the alert of a failed iCloud sync.
 struct ProfileLinks<Leading: View>: View {
-    /// Une synchronisation iCloud en échec depuis plus d'un jour ; elle remplace le détail de « Mes données ».
+    /// An iCloud sync failing for more than a day; it replaces the detail of « Mes données ».
     var syncWarning: String?
-    /// Vrai avec le service des douleurs : la ligne « Douleurs » ouvre leur historique (#245).
+    /// True with the pains service: the « Douleurs » row opens their history (#245).
     var offersPains = false
     let onOpenStats: () -> Void
-    /// Une ligne posée avant « Statistiques », au même pas que les autres : « Ton année », quand le bilan s'annonce.
+    /// A row placed before « Statistiques », at the same pace as the others: « Ton année », when the review is coming.
     @ViewBuilder var leading: () -> Leading
 
     var body: some View {
@@ -304,7 +304,7 @@ struct ProfileLinks<Leading: View>: View {
     }
 }
 
-/// Une absence et sa raison, à la place d'un chiffre : jamais un zéro (spec M7 §2).
+/// An absence and its reason, in place of a number: never a zero (spec M7 §2).
 struct ProfileEmptyNote: View {
     let heading: String
     let reason: String

@@ -2,12 +2,12 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Ce que VoiceOver lit de l'hypnogramme : une série par phase présente, un point par segment (son début et sa durée).
+/// What VoiceOver reads of the hypnogram: one series per stage present, one point per segment (its start and its duration).
 enum NightChartDescriptor {
-    /// L'ordre des séries : les phases endormies de la plus profonde à la plus légère, puis l'éveil.
+    /// The order of the series: the asleep stages from deepest to lightest, then awake.
     private static let order: [SleepStage] = [.deep, .core, .rem, .asleepUnspecified, .awake]
 
-    /// Seules les phases qui ont leur rangée dans l'hypnogramme : quelques secondes sans phase ne font pas de série.
+    /// Only the stages that have their row in the hypnogram: a few seconds with no stage do not make a series.
     static func series(_ night: NightSleep) -> [PulseChartDescriptor.Series] {
         let rows = NightText.hypnogramRows(night)
         return order.filter(rows.contains).compactMap { stage in

@@ -33,7 +33,7 @@ struct RecordsServiceTests {
         let lighter = session("2026-10-24T07:00", weight: 50, flagged: true)
         for seeded in [first, record, lighter] { try await store.save(seeded) }
 
-        // Le 1er jour fonde la charge maximale et le 1RM estimé, le 2e les bat ; le 3e ne bat rien.
+        // Day 1 sets the max load and the estimated 1RM, day 2 beats them; day 3 beats nothing.
         #expect(try await service.recomputeAll() == 4)
         #expect(await counting.saveCount == 2)
         #expect(try await store.session(id: first.id) == first)
@@ -81,7 +81,7 @@ struct RecordsServiceTests {
     }
 }
 
-/// Un dépôt dont la lecture d'une séance rend une note modifiée depuis la lecture de l'historique.
+/// A repository whose read of a session returns a note edited since the history was read.
 private struct EditedNoteWorkoutRepository: WorkoutRepository {
     let inner: any WorkoutRepository
     let note: String

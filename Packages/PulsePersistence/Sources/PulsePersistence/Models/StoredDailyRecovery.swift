@@ -12,8 +12,8 @@ public final class StoredDailyRecovery {
     public var hrvScore: Double?
     public var restingHeartRateScore: Double?
     public var sleepScore: Double?
-    // Les six valeurs brutes d'Apple Health (sdnnMs jusqu'à deepMinutes) ne sont plus jamais écrites depuis M8a : elles vivent
-    // dans `StoredRecoveryReading`, en local. Les champs restent pour CloudKit, qui n'accepte que des ajouts.
+    // The six raw Apple Health values (sdnnMs through deepMinutes) have not been written since M8a: they live
+    // in `StoredRecoveryReading`, locally. The fields stay for CloudKit, which only accepts additions.
     public var sdnnMs: Double?
     public var sdnnBaselineMs: Double?
     public var restingHeartRate: Double?
@@ -28,8 +28,8 @@ public final class StoredDailyRecovery {
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
-    /// Le jour civil, « 2026-11-27 », arrivé en V9 : `nil` pour une ligne écrite avant, ou par une version plus ancienne de l'app
-    /// sur un autre appareil ; sa clé se déduit alors de `day`.
+    /// The civil day, « 2026-11-27 », added in V9: `nil` for a row written before, or by an older version of the app
+    /// on another device; its key is then derived from `day`.
     public var dayKey: String?
 
     public init(_ recovery: DailyRecovery) {
@@ -54,7 +54,7 @@ public final class StoredDailyRecovery {
         updatedAt = recovery.updatedAt
     }
 
-    /// Efface les six valeurs brutes : à appeler une fois qu'elles sont écrites dans le magasin local.
+    /// Clears the six raw values: call once they are written in the local store.
     public func clearHealthValues() {
         sdnnMs = nil
         sdnnBaselineMs = nil
@@ -64,7 +64,7 @@ public final class StoredDailyRecovery {
         deepMinutes = nil
     }
 
-    /// Relit les six champs bruts des anciennes lignes, pas encore déplacées vers le magasin local.
+    /// Reads back the six raw fields of old rows, not yet moved to the local store.
     public func toDomain() -> DailyRecovery {
         DailyRecovery(id: id, day: day, score: score, category: .stored(category, default: .normal), isEstimated: isEstimated,
                       hrvScore: hrvScore, restingHeartRateScore: restingHeartRateScore, sleepScore: sleepScore, sdnnMs: sdnnMs,

@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import PulseServices
 
-/// Une discipline de la charge par semaine. Aucune couleur ni niveau de gris : chacune a son motif à l'encre, dans les barres
-/// comme dans la légende.
+/// A discipline of the weekly load. No color or gray level: each has its ink pattern, in the bars
+/// as in the legend.
 enum LoadDiscipline: CaseIterable, Hashable {
     case strength
     case run
@@ -25,7 +25,7 @@ enum LoadDiscipline: CaseIterable, Hashable {
     }
 }
 
-/// Une tranche d'une barre de charge : sa discipline et ses bornes, en charge (minutes × RPE).
+/// A slice of a load bar: its discipline and its bounds, in load (minutes × RPE).
 struct LoadBarLayer: Identifiable, Equatable {
     let discipline: LoadDiscipline
     let start: Double
@@ -34,10 +34,10 @@ struct LoadBarLayer: Identifiable, Equatable {
     var id: LoadDiscipline { discipline }
 }
 
-/// Le découpage des barres de charge de Stats.
+/// The slicing of the Stats load bars.
 enum LoadBarLayers {
-    /// Les trois tranches d'une barre, de bas en haut : musculation, course, vélo. Une discipline sans charge garde une tranche
-    /// vide à sa place : la marque du graphique existe, rien ne se dessine.
+    /// The three slices of a bar, from bottom to top: strength, run, bike. A discipline without load keeps an empty slice
+    /// in its place: the chart mark exists, nothing is drawn.
     static func marks(of bar: LoadBar) -> [LoadBarLayer] {
         var bottom = 0.0
         return [(LoadDiscipline.strength, bar.strength), (.run, bar.run), (.ride, bar.ride)].map { discipline, value in
@@ -47,13 +47,13 @@ enum LoadBarLayers {
         }
     }
 
-    /// Les tranches à dessiner : celles qui ont une charge.
+    /// The slices to draw: those that have a load.
     static func layers(of bar: LoadBar) -> [LoadBarLayer] {
         marks(of: bar).filter { $0.end > $0.start }
     }
 
-    /// Les disciplines de la légende : celles qui ont une tranche dessinée sur la période, dans l'ordre des tranches. Une
-    /// période sans course n'annonce pas de motif « Course » (comme la légende du sommeil, `SleepChartLayers.legend`).
+    /// The disciplines of the legend: those that have a slice drawn over the period, in slice order. A
+    /// period without a run does not announce a « Course » pattern (like the sleep legend, `SleepChartLayers.legend`).
     static func legend(of bars: [LoadBar]) -> [LoadDiscipline] {
         let drawn = Set(bars.flatMap { layers(of: $0).map(\.discipline) })
         return LoadDiscipline.allCases.filter(drawn.contains)

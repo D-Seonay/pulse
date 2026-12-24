@@ -1,4 +1,4 @@
-/// Groupe musculaire, aligné sur les régions de la carte musculaire (spec M2 §4.1).
+/// Muscle group, aligned with the regions of the muscle map (spec M2 §4.1).
 public enum Muscle: String, Sendable, Codable, CaseIterable {
     case chest
     case frontDelts
@@ -22,7 +22,7 @@ public enum Muscle: String, Sendable, Codable, CaseIterable {
     case hipFlexors
 }
 
-/// Matériel d'un exercice.
+/// An exercise's equipment.
 public enum Equipment: String, Sendable, Codable, CaseIterable {
     case barbell
     case ezBar
@@ -36,7 +36,7 @@ public enum Equipment: String, Sendable, Codable, CaseIterable {
     case bodyweight
 }
 
-/// Plan de mouvement : sert au remplacement et aux alternatives (spec V1 §5.5).
+/// Movement pattern: used for replacement and alternatives (spec V1 §5.5).
 public enum MovementPattern: String, Sendable, Codable, CaseIterable {
     case horizontalPush
     case chestFly
@@ -68,14 +68,14 @@ public extension MovementPattern {
     var isCardio: Bool { self == .cardio }
 }
 
-/// Haut, bas du corps ou tronc : fixe l'incrément de progression par défaut.
+/// Upper body, lower body or core: sets the default progression increment.
 public enum BodyRegion: String, Sendable, Codable, CaseIterable {
     case upper
     case lower
     case core
 }
 
-/// Ce que représente le poids saisi : charge externe, lest ajouté au poids du corps, ou assistance.
+/// What the entered weight stands for: external load, weight added to bodyweight, or assistance.
 public enum LoadKind: String, Sendable, Codable, CaseIterable {
     case external
     case bodyweight

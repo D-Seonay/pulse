@@ -3,8 +3,8 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// L'écran de la course, du départ au récap (spec V2a §4.2, §4.3, §4.5). L'état de la course en cours vient du coordinateur, qui
-/// suit le service ; le modèle garde ce qui n'appartient qu'à l'écran : le signal GPS du départ, l'action en cours et l'erreur.
+/// The run screen, from start to recap (spec V2a §4.2, §4.3, §4.5). The run state comes from the coordinator, which follows the service;
+/// the model keeps only what belongs to the screen: the start GPS signal, the current action and the error.
 @MainActor
 @Observable
 public final class RunModel {
@@ -24,23 +24,23 @@ public final class RunModel {
     }
 
     public private(set) var phase: Phase
-    /// Le signal du départ ; `nil` avant la première valeur.
+    /// The start signal; `nil` before the first value.
     public private(set) var gps: RunGPSQuality?
-    /// « Position exacte » est coupée pour Pulse : la position approximative ne mesure pas la distance, l'écran l'explique.
+    /// « Position exacte » is off for Pulse: the approximate location does not measure distance, the screen explains it.
     public private(set) var locationApproximate = false
     public private(set) var isBusy = false
     public private(set) var errorMessage: String?
-    /// Mémorisé par appareil : coupé ici, il l'est aussi dans Paramètres.
+    /// Remembered per device: turned off here, it is also off in Settings.
     public var announcesKilometres: Bool {
         didSet { environment.preferences.setAnnouncesKilometres(announcesKilometres) }
     }
 
-    /// Le premier bloc d'un fractionné guidé, à dire à VoiceOver à l'arrivée sur l'écran de course quand les annonces vocales
-    /// sont coupées ; lu une seule fois par `takeStartAnnouncement()`.
+    /// The first block of a guided intervals run, to be said to VoiceOver on arrival on the run screen when spoken announcements
+    /// are off; read only once by `takeStartAnnouncement()`.
     @ObservationIgnored private var startAnnouncement: String?
-    /// Le flux du signal s'est terminé sans valeur : la localisation est refusée.
+    /// The signal stream ended with no value: location is denied.
     private var previewDenied = false
-    /// Parti avant « Prêt » : la distance ne compte qu'à partir des premiers points précis, et le récap le dit.
+    /// Started before « Prêt »: distance counts only from the first precise points, and the recap says so.
     private var startedWithoutSignal = false
     @ObservationIgnored private weak var coordinator: RunCoordinator?
     @ObservationIgnored private let environment: RunEnvironment
@@ -54,12 +54,12 @@ public final class RunModel {
 
     public var calendar: Calendar { environment.calendar }
 
-    /// La course en cours, telle que le coordinateur la suit.
+    /// The run in progress, as the coordinator follows it.
     public var snapshot: RunSnapshot? {
         coordinator?.current
     }
 
-    /// L'objectif affiché : celui du départ, puis celui de la course en cours.
+    /// The displayed goal: the start's, then the run in progress's.
     public var launch: RunLaunch? {
         switch phase {
         case .start(let launch): launch
@@ -80,31 +80,31 @@ public final class RunModel {
         }
     }
 
-    /// La ligne « Localisation refusée : seul le temps est enregistré. », au départ et pendant la course.
+    /// The line « Localisation refusée : seul le temps est enregistré. », at start and during the run.
     public var locationNotice: String? {
         locationDenied ? RunText.locationDenied : nil
     }
 
-    /// L'explication de la position approximative, avec le chemin vers les réglages ; `nil` si la localisation est refusée,
-    /// déjà expliqué par `locationNotice`.
+    /// The explanation of the approximate location, with the path to the settings; `nil` if location is denied, already
+    /// explained by `locationNotice`.
     public var approximateNotice: String? {
         locationApproximate && !locationDenied ? RunText.locationApproximate : nil
     }
 
-    /// Relit la précision permise : à l'ouverture de l'écran et au retour dans l'app, les réglages ont pu changer.
+    /// Rereads the allowed accuracy: when the screen opens and on return to the app, the settings may have changed.
     public func refreshLocationAccuracy() async {
         locationApproximate = await environment.service.isLocationApproximate()
     }
 
-    // MARK: Départ
+    // MARK: Start
 
-    /// Suit le signal GPS de l'écran de départ jusqu'au départ ou à l'annulation. Le flux se termine aussitôt, sans valeur, quand
-    /// la localisation est refusée.
+    /// Follows the GPS signal of the start screen until the start or cancellation. The stream ends right away, with no value, when
+    /// location is denied.
     public func watchGPS() async {
         guard case .start = phase else { return }
         var received = false
         let qualities = await environment.service.gpsPreview()
-        // L'aperçu a demandé l'autorisation : la précision accordée est connue.
+        // The preview asked for authorization: the granted accuracy is known.
         await refreshLocationAccuracy()
         for await quality in qualities {
             received = true
@@ -113,12 +113,12 @@ public final class RunModel {
         if !received, !Task.isCancelled, case .start = phase { previewDenied = true }
     }
 
-    /// Arrête le suivi du signal quand l'écran de départ disparaît.
+    /// Stops tracking the signal when the start screen goes away.
     public func cancelPreview() async {
         await environment.service.cancelPreview()
     }
 
-    /// « Partir » : le signal n'a pas besoin d'être prêt.
+    /// « Partir »: the signal does not need to be ready.
     public func start() async {
         guard case .start(let launch) = phase, !isBusy else { return }
         isBusy = true
@@ -127,7 +127,7 @@ public final class RunModel {
         do {
             let snapshot = try await environment.service.start(launch)
             errorMessage = nil
-            // La voix dit le premier bloc dès le départ ; sans elle, VoiceOver le dit.
+            // The voice says the first block from the start; without it, VoiceOver says it.
             if !announcesKilometres, let progress = snapshot.interval {
                 startAnnouncement = RunText.spokenText(for: .interval(progress))
             }
@@ -137,34 +137,34 @@ public final class RunModel {
         }
     }
 
-    /// « Annuler » de l'écran de départ.
+    /// « Annuler » on the start screen.
     public func cancel() async {
         await environment.service.cancelPreview()
         coordinator?.close()
     }
 
-    // MARK: Course
+    // MARK: Run
 
-    /// Le km passé à dire à VoiceOver ; `nil` quand les annonces vocales le disent déjà, pour ne pas l'entendre deux fois.
+    /// The km passed, to say to VoiceOver; `nil` when spoken announcements already say it, so it is not heard twice.
     func kilometerAnnouncement(from previous: Double?, to current: Double?) -> String? {
         announcesKilometres ? nil : RunText.kilometerPassed(from: previous, to: current)
     }
 
-    /// Le bloc où vient d'entrer le fractionné, à dire à VoiceOver ; `nil` quand les annonces vocales le disent déjà.
+    /// The block the intervals just entered, to say to VoiceOver; `nil` when spoken announcements already say it.
     func intervalAnnouncement() -> String? {
         guard !announcesKilometres, let progress = snapshot?.interval else { return nil }
         return RunText.spokenText(for: .interval(progress))
     }
 
-    /// Le premier bloc à dire à VoiceOver au départ, une seule fois ; `nil` ensuite, pour une course libre ou quand les annonces
-    /// vocales le disent déjà.
+    /// The first block to say to VoiceOver at start, only once; `nil` afterwards, for a free run or when spoken announcements
+    /// already say it.
     func takeStartAnnouncement() -> String? {
         defer { startAnnouncement = nil }
         return startAnnouncement
     }
 
-    /// « Bloc suivant » : termine le bloc `index` du fractionné, celui affiché, et passe au suivant. Sans effet si ce bloc vient
-    /// de finir de lui-même : l'écran pouvait avoir une seconde de retard.
+    /// « Bloc suivant »: ends interval block `index`, the one displayed, and moves to the next. No effect if that block just ended
+    /// by itself: the screen could be a second late.
     public func skipIntervalBlock(index: Int) async {
         guard phase == .running else { return }
         await environment.service.skipIntervalBlock(index: index)
@@ -183,7 +183,7 @@ public final class RunModel {
         coordinator?.update(await environment.service.current())
     }
 
-    /// « Terminer », une fois confirmé : la course est enregistrée et le récap s'ouvre.
+    /// « Terminer », once confirmed: the run is saved and the recap opens.
     public func finish() async {
         guard phase == .running, !isBusy else { return }
         isBusy = true
@@ -197,12 +197,12 @@ public final class RunModel {
         }
     }
 
-    /// Réduit l'écran de course : la course continue, le bandeau « Reprendre la course » la rouvre.
+    /// Minimizes the run screen: the run continues, the « Reprendre la course » banner reopens it.
     public func minimize() {
         coordinator?.isPresented = false
     }
 
-    // MARK: Transitions du coordinateur
+    // MARK: Coordinator transitions
 
     func showRunning() {
         phase = .running

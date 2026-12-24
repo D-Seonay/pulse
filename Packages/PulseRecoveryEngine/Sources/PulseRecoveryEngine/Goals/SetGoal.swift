@@ -1,22 +1,21 @@
 import Foundation
 import PulseDomain
 
-/// L'objectif du jour d'une série : ce que Pulse a proposé au lancement de la séance (`plannedWeightKg`, `plannedReps`). Un
-/// objectif manqué se déduit de ce qui a été saisi : il n'y a rien à saisir en plus.
+/// The goal of the day for a set: what Pulse proposed when the session started (`plannedWeightKg`, `plannedReps`). A missed
+/// goal is deduced from what was entered: there is nothing more to enter.
 ///
-/// Seules les séries de travail (normales et à l'échec) en ont un : ni l'échauffement ni la série dégressive. Il faut des
-/// répétitions ou une durée visées. Un premier passage sur l'exercice n'a pas d'objectif, quel que soit le genre de charge
-/// (Overload, `SPEC.md` §7.10, « Premier essai ») : la séance n'en fige pas et n'enregistre donc rien de prévu. Les séances
-/// enregistrées avant portent encore la proposition du premier passage ; elle se reconnaît à une charge absente en charge
-/// externe et en assisté (avec un historique, Pulse propose toujours une charge ou une assistance, 0 compris), pas au poids
-/// du corps.
+/// Only working sets (normal and to failure) have one: not the warm-up or the drop set. Target reps or a duration are needed.
+/// A first time on the exercise has no goal, whatever the load kind (Overload, `SPEC.md` §7.10, « Premier essai »): the
+/// session does not freeze one and so records nothing planned. Sessions recorded before still carry the first-time proposal;
+/// it is recognized by a missing load for external load and assisted (with a history, Pulse always proposes a load or an
+/// assistance, 0 included), not for bodyweight.
 public struct SetGoal: Sendable, Equatable {
-    /// La charge, le lest ou l'assistance visés ; `nil` vaut 0 au poids du corps et en assisté.
+    /// The target load, added weight or assistance; `nil` means 0 for bodyweight and assisted.
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
 
-    /// Un écart plus petit que celui-ci est un arrondi, pas une charge différente.
+    /// A gap smaller than this is rounding, not a different load.
     static let tolerance = 0.001
 
     public init?(setType: SetType, weightKg: Double?, reps: Int?, durationSeconds: Int?, loadKind: LoadKind) {
@@ -34,8 +33,8 @@ public struct SetGoal: Sendable, Equatable {
         self.durationSeconds = duration
     }
 
-    /// Atteint : une charge au moins égale (un lest au moins égal au poids du corps, une assistance au plus égale en assisté)
-    /// **et** des répétitions ou une durée au moins égales.
+    /// Reached: a load at least equal (added weight at least equal to bodyweight, assistance at most equal for assisted) **and**
+    /// reps or a duration at least equal.
     public func isReached(weightKg actualWeight: Double?, reps actualReps: Int?, durationSeconds actualDuration: Int?,
                           loadKind: LoadKind) -> Bool {
         switch loadKind {
@@ -51,8 +50,8 @@ public struct SetGoal: Sendable, Equatable {
         return true
     }
 
-    /// L'objectif d'une série enregistrée et s'il a été atteint ; `nil` sans objectif. La durée visée d'une série tenue n'est
-    /// pas enregistrée : une série tenue n'a pas d'objectif une fois la séance finie.
+    /// The goal of a recorded set and whether it was reached; `nil` without a goal. The target duration of a held set is not
+    /// recorded: a held set has no goal once the session is over.
     public static func outcome(of set: WorkoutSet, loadKind: LoadKind) -> SetGoalOutcome? {
         guard let goal = SetGoal(setType: set.setType, weightKg: set.plannedWeightKg, reps: set.plannedReps, durationSeconds: nil,
                                  loadKind: loadKind) else { return nil }
@@ -61,7 +60,7 @@ public struct SetGoal: Sendable, Equatable {
     }
 }
 
-/// L'objectif d'une série enregistrée et s'il a été atteint.
+/// The goal of a recorded set and whether it was reached.
 public struct SetGoalOutcome: Sendable, Equatable {
     public var goal: SetGoal
     public var isReached: Bool
@@ -72,7 +71,7 @@ public struct SetGoalOutcome: Sendable, Equatable {
     }
 }
 
-/// Les exercices qui ont atteint leur objectif sur ceux qui en avaient un : « Objectifs atteints : 4/5 exercices ».
+/// The exercises that reached their goal out of those that had one: « Objectifs atteints : 4/5 exercices ».
 public struct GoalTally: Sendable, Equatable {
     public var reached: Int
     public var total: Int
@@ -82,10 +81,10 @@ public struct GoalTally: Sendable, Equatable {
         self.total = total
     }
 
-    /// Vrai sans exercice qui ait un objectif : rien à afficher.
+    /// True with no exercise that has a goal: nothing to show.
     public var isEmpty: Bool { total == 0 }
 
-    /// La part des exercices atteints, de 0 à 1 ; `nil` sans objectif.
+    /// The share of exercises reached, from 0 to 1; `nil` without a goal.
     public var rate: Double? { total > 0 ? Double(reached) / Double(total) : nil }
 
     public static func += (lhs: inout GoalTally, rhs: GoalTally) {
@@ -94,10 +93,10 @@ public struct GoalTally: Sendable, Equatable {
     }
 }
 
-/// Le compte des objectifs d'une séance (Overload, `SPEC.md` §7.10).
+/// The count of a session's goals (Overload, `SPEC.md` §7.10).
 public enum SessionGoals {
-    /// Un exercice compte s'il a au moins une série de travail avec un objectif ; il est atteint si chacune de ces séries l'est.
-    /// Les exercices sans objectif ne comptent pas.
+    /// An exercise counts if it has at least one working set with a goal; it is reached if each of these sets is.
+    /// Exercises without a goal do not count.
     public static func tally(of sets: [WorkoutSet], loadKind: (ExerciseReference) -> LoadKind) -> GoalTally {
         var order: [ExerciseReference] = []
         var reached: [ExerciseReference: Bool] = [:]

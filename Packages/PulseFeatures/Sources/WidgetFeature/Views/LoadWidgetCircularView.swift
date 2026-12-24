@@ -1,9 +1,9 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// La vue circulaire de l'écran verrouillé pour le widget Charge (ACWR) : le cadran gradué de la récupération
-/// (`LoadGaugeDial`), le ratio au centre. L'écran verrouillé le rend en monochrome : la forme des graduations et le chiffre portent
-/// l'information.
+/// The circular Lock Screen view for the Load widget (ACWR): the graduated recovery dial
+/// (`LoadGaugeDial`), the ratio in the center. The Lock Screen renders it in monochrome: the shape of the ticks and the digit
+/// carry the information.
 public struct LoadWidgetCircularView: View {
     private let content: LoadWidgetContent
 
@@ -17,7 +17,7 @@ public struct LoadWidgetCircularView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `LoadWidgetCircularView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `LoadWidgetCircularView`: its `@ScaledMetric` values read the already capped size.
 struct LoadWidgetCircularViewBody: View {
     let content: LoadWidgetContent
 
@@ -25,7 +25,7 @@ struct LoadWidgetCircularViewBody: View {
 
     var body: some View {
         ZStack {
-            // Sans ratio, les graduations restent éteintes au lieu d'allumer un arc pour une valeur qui n'existe pas.
+            // With no ratio, the ticks stay off instead of lighting an arc for a value that does not exist.
             LoadGaugeDial(ratio: content.hasRatio ? content.ratio : nil)
             Text(content.ratioText)
                 .font(.system(size: ratioSize, weight: .semibold).monospacedDigit())
@@ -40,7 +40,7 @@ struct LoadWidgetCircularViewBody: View {
     }
 }
 
-#Preview("Circulaire Charge") {
+#Preview("Circular Load") {
     LoadWidgetCircularView(content: .sample(at: .now, calendar: .current))
         .frame(width: 76, height: 76)
         .background(.white.opacity(0.18), in: Circle())
@@ -49,7 +49,7 @@ struct LoadWidgetCircularViewBody: View {
         .background(.black)
 }
 
-#Preview("Circulaire Charge, accessibilité 3") {
+#Preview("Circular Load, accessibility 3") {
     LoadWidgetCircularView(content: .sample(at: .now, calendar: .current))
         .dynamicTypeSize(.accessibility3)
         .frame(width: 76, height: 76)

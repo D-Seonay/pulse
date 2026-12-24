@@ -1,4 +1,4 @@
-/// Une série d'échauffement proposée : hors volume et hors records.
+/// A suggested warmup set: outside volume and outside records.
 public struct WarmupSet: Sendable, Equatable {
     public let weightKg: Double
     public let reps: Int
@@ -9,28 +9,28 @@ public struct WarmupSet: Sendable, Equatable {
     }
 }
 
-/// L'échauffement automatique (spec M4 §8.3) : avant la première série de travail d'un polyarticulaire, la barre seule (sur
-/// une barre), puis 60 % et 80 % de la première charge de travail, arrondis vers le bas à ce qui se charge.
+/// The automatic warmup (spec M4 §8.3): before the first working set of a compound exercise, the bar alone (on a
+/// bar), then 60% and 80% of the first working load, rounded down to what can be loaded.
 public enum WarmupPlanner {
-    /// Le repos après une série d'échauffement.
+    /// The rest after a warmup set.
     public static let restSeconds = 60
 
-    /// Les étapes : part de la charge de travail et répétitions. La barre seule fait 10 répétitions, 60 % en fait 5, 80 % en
-    /// fait 3 **(choix du constructeur)** : assez pour chauffer, trop peu pour fatiguer.
+    /// The steps: share of the working load and reps. The bar alone does 10 reps, 60% does 5, 80% does
+    /// 3 **(builder's choice)**: enough to warm up, too little to tire.
     private static let steps: [(share: Double, reps: Int)] = [(0.6, 5), (0.8, 3)]
     private static let barReps = 10
 
-    /// Pulse échauffe-t-il cet exercice ? Il faut l'échauffement automatique activé et un muscle principal pas encore travaillé
-    /// dans la séance ; puis un polyarticulaire, ou un réglage de l'exercice qui en demande. Un réglage à 0 l'éteint.
+    /// Does Pulse warm up this exercise? It needs automatic warmup enabled and a main muscle not yet worked in the session;
+    /// then a compound exercise, or an exercise setting that asks for one. A setting at 0 turns it off.
     public static func isEligible(autoWarmupEnabled: Bool, isCompound: Bool, warmupSetCount: Int?,
                                   primaryMuscleAlreadyWorked: Bool) -> Bool {
         guard autoWarmupEnabled, !primaryMuscleAlreadyWorked, warmupSetCount != 0 else { return false }
         return isCompound || (warmupSetCount ?? 0) > 0
     }
 
-    /// Les séries d'échauffement pour une première série de travail à `firstWorkingKg`. Une série qui retombe sur la barre
-    /// seule ou sur une charge déjà prévue disparaît, comme toute série qui atteint la charge de travail. `maxCount` garde les
-    /// séries les plus proches de la charge de travail ; `nil` les garde toutes.
+    /// The warmup sets for a first working set at `firstWorkingKg`. A set that falls back to the bar alone or to an already
+    /// planned load disappears, like any set that reaches the working load. `maxCount` keeps the sets closest to the working
+    /// load; `nil` keeps them all.
     public static func sets(firstWorkingKg: Double, rounding: WeightRounding, incrementKg: Double, maxCount: Int?) -> [WarmupSet] {
         guard firstWorkingKg > 0 else { return [] }
         var sets: [WarmupSet] = []

@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// L'ambiance et l'apparence des widgets suivent le profil à chaque passage du jour : celles choisies avant cette version
-/// arrivent aux widgets sans retoucher le réglage.
+/// The widgets' mood and appearance follow the profile on each day refresh: those chosen before this version reach the widgets
+/// without touching the setting again.
 struct DayRefresherWidgetThemeTests {
     @Test func refreshSharesTheProfileThemeWithTheWidgets() async throws {
         let fixture = RefresherFixture(scenario: .goodNight)

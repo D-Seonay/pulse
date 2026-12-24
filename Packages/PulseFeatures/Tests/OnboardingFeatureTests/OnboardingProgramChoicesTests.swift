@@ -3,11 +3,11 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// L'écran du programme : le recommandé seul en tête, puis les modèles rangés selon les séances par semaine demandées, chacun
-/// avec la semaine que son adoption donnera.
+/// The program screen: the recommended one alone at the top, then the templates sorted by the sessions per week asked for,
+/// each with the week its adoption will give.
 @MainActor
 struct OnboardingProgramChoicesTests {
-    /// Mène le parcours jusqu'à l'écran du programme, sans Apple Santé.
+    /// Takes the flow up to the program screen, without Apple Health.
     private func modelAtProgram(focus: Double = 0.5, days: Int = 3) async -> OnboardingModel {
         let model = OnboardingFixture().makeModel()
         await model.start()
@@ -52,7 +52,7 @@ struct OnboardingProgramChoicesTests {
         #expect(six.plan.strength == 6 && six.plan.runs == 0)
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     @Test func theWeekSummaryNamesBothKindsOfSession() {
         #expect(OnboardingCopy.weekSummary(strength: 2, runs: 1) == "2 séances de musculation et 1 sortie")

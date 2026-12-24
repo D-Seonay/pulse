@@ -16,12 +16,12 @@ struct WarmupPlannerTests {
 
     @Test func percentagesRoundDownToAPairOfPlates() {
         let sets = WarmupPlanner.sets(firstWorkingKg: 62.5, rounding: bar, incrementKg: 2.5, maxCount: nil)
-        // 60 % = 37,5 (20 + 2 × 8,75 → 7 paires de 1,25) ; 80 % = 50.
+        // 60% = 37.5 (20 + 2 × 8.75 → 7 pairs of 1.25); 80% = 50.
         #expect(sets.map(\.weightKg) == [20, 37.5, 50])
     }
 
     @Test func setsFallingBackOnTheBarOrRepeatedAreDropped() {
-        // 60 % de 35 = 21 → 20 (la barre, déjà là) ; 80 % = 28 → 27,5.
+        // 60% of 35 = 21 → 20 (the bar, already there); 80% = 28 → 27.5.
         let sets = WarmupPlanner.sets(firstWorkingKg: 35, rounding: bar, incrementKg: 2.5, maxCount: nil)
         #expect(sets.map(\.weightKg) == [20, 27.5])
     }
@@ -45,14 +45,14 @@ struct WarmupPlannerTests {
     }
 
     @Test func eligibility() {
-        // Un polyarticulaire, l'échauffement automatique activé, le muscle principal encore frais.
+        // A compound lift, automatic warmup on, the main muscle still fresh.
         #expect(WarmupPlanner.isEligible(autoWarmupEnabled: true, isCompound: true, warmupSetCount: nil,
                                          primaryMuscleAlreadyWorked: false))
         #expect(!WarmupPlanner.isEligible(autoWarmupEnabled: false, isCompound: true, warmupSetCount: nil,
                                           primaryMuscleAlreadyWorked: false))
         #expect(!WarmupPlanner.isEligible(autoWarmupEnabled: true, isCompound: true, warmupSetCount: nil,
                                           primaryMuscleAlreadyWorked: true))
-        // Un isolé n'en a pas, sauf si son réglage en demande ; un réglage à 0 l'éteint.
+        // An isolation exercise has none, unless its setting asks for one; a setting at 0 turns it off.
         #expect(!WarmupPlanner.isEligible(autoWarmupEnabled: true, isCompound: false, warmupSetCount: nil,
                                           primaryMuscleAlreadyWorked: false))
         #expect(WarmupPlanner.isEligible(autoWarmupEnabled: true, isCompound: false, warmupSetCount: 1,

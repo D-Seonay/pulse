@@ -1,15 +1,15 @@
 import Foundation
 import PulseDomain
 
-/// Reconstitue une nuit phase par phase depuis les intervalles bruts d'Apple Santé (spec sommeil §6.1).
+/// Rebuilds a night stage by stage from the raw Apple Health intervals (sleep spec §6.1).
 ///
-/// Le rattachement est celui de `NightAggregator` (`NightWindow`) : les minutes endormies et profondes égalent celles du score.
-/// Quand deux sources se chevauchent, chaque tranche prend la phase la plus prioritaire qui la couvre :
-/// profond > paradoxal > léger > endormi sans phase > éveillé.
+/// The attachment is the one from `NightAggregator` (`NightWindow`): asleep and deep minutes equal those of the score.
+/// When two sources overlap, each slice takes the highest-priority stage that covers it:
+/// deep > REM > light > asleep without stage > awake.
 public struct NightSleepBuilder: Sendable {
-    /// La durée minimale d'une plage d'éveil pour compter comme un réveil.
+    /// The minimum duration of an awake range to count as an awakening.
     public static let minimumAwakening: TimeInterval = 120
-    /// Au-delà de cet écart sans sommeil, deux plages endormies appartiennent à deux blocs distincts.
+    /// Beyond this gap without sleep, two asleep ranges belong to two distinct blocks.
     public static let blockGap: TimeInterval = 3600
 
     private let calendar: Calendar
@@ -18,7 +18,7 @@ public struct NightSleepBuilder: Sendable {
         self.calendar = calendar
     }
 
-    /// La nuit dont le réveil tombe le jour `day` (minuit local), ou `nil` sans aucun intervalle endormi rattaché.
+    /// The night whose wake-up falls on day `day` (local midnight), or `nil` with no attached asleep interval.
     public func night(for day: Date, sleep: [SleepInterval]) -> NightSleep? {
         let asleep = NightWindow.retainedAsleep(for: day, in: sleep, calendar: calendar)
         guard let spanStart = asleep.map(\.start).min(), let spanEnd = asleep.map(\.end).max() else { return nil }
@@ -48,7 +48,7 @@ public struct NightSleepBuilder: Sendable {
             hasStages: segments.contains { [.core, .deep, .rem].contains($0.stage) })
     }
 
-    // MARK: - Tranches
+    // MARK: - Slices
 
     private static func priority(_ stage: SleepStage) -> Int {
         switch stage {
@@ -61,8 +61,8 @@ public struct NightSleepBuilder: Sendable {
         }
     }
 
-    /// Découpe aux bornes de tous les intervalles ; chaque tranche prend la phase la plus prioritaire qui la couvre, puis les
-    /// tranches contiguës de même phase fusionnent. Une tranche que rien ne couvre est un trou sans donnée : pas de segment.
+    /// Cuts at the bounds of all intervals; each slice takes the highest-priority stage that covers it, then contiguous slices of
+    /// the same stage are merged. A slice that nothing covers is a gap without data: no segment.
     private static func resolve(_ intervals: [SleepInterval]) -> [SleepSegment] {
         let bounds = Array(Set(intervals.flatMap { [$0.start, $0.end] })).sorted()
         var segments: [SleepSegment] = []
@@ -78,10 +78,10 @@ public struct NightSleepBuilder: Sendable {
         return segments
     }
 
-    // MARK: - Blocs
+    // MARK: - Blocks
 
-    /// Regroupe les segments en blocs séparés par plus de `blockGap` sans sommeil. Chaque bloc commence et finit par un segment
-    /// endormi ; l'éveil hors de tout bloc est jeté.
+    /// Groups the segments into blocks separated by more than `blockGap` without sleep. Each block starts and ends with an asleep
+    /// segment; awake time outside any block is dropped.
     private static func blocks(of segments: [SleepSegment]) -> [[SleepSegment]] {
         var blocks: [[SleepSegment]] = []
         var current: [SleepSegment] = []
@@ -104,7 +104,7 @@ public struct NightSleepBuilder: Sendable {
         return blocks
     }
 
-    /// Le bloc qui a le plus de secondes endormies ; à égalité, le plus tardif (le plus proche du réveil).
+    /// The block with the most asleep seconds; on a tie, the latest (the closest to wake-up).
     private static func mainBlockIndex(_ blocks: [[SleepSegment]]) -> Int? {
         var best: Int?
         for index in blocks.indices {
@@ -128,9 +128,9 @@ public struct NightSleepBuilder: Sendable {
         var unspecified = 0
     }
 
-    /// Les minutes de chaque phase endormie ; le total est arrondi une fois, comme dans `NightAggregator`. Le profond n'est
-    /// jamais ajusté : le reste d'arrondi va à la plus longue des autres phases (en secondes), pour que la somme égale le total
-    /// sans qu'aucune phase passe sous zéro.
+    /// The minutes of each asleep stage; the total is rounded once, as in `NightAggregator`. Deep sleep is never adjusted: the
+    /// rounding remainder goes to the longest of the other stages (in seconds), so that the sum equals the total without any stage
+    /// going below zero.
     private static func stageMinutes(_ segments: [SleepSegment]) -> StageMinutes {
         func seconds(_ stage: SleepStage) -> TimeInterval {
             segments.filter { $0.stage == stage }.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }

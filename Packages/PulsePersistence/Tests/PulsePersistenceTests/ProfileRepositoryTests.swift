@@ -21,7 +21,7 @@ import Testing
     #expect(try context.fetchCount(FetchDescriptor<StoredProfile>()) == 1)
 }
 
-/// L'apparence (issue #185) : clair pour un profil neuf, puis chaque choix relu tel quel.
+/// The appearance (issue #185): light for a new profile, then each choice read back as is.
 @Test func saveKeepsTheAppearance() async throws {
     let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
     try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))
@@ -34,14 +34,14 @@ import Testing
     }
 }
 
-/// Une valeur inconnue (écrite par une version future, par exemple) se relit en clair.
+/// An unknown value (written by a future version, for example) reads back as light.
 @Test func unknownStoredAppearanceReadsAsLight() throws {
     let stored = StoredProfile(UserProfile(appearance: .dark))
     stored.appearance = "sépia"
     #expect(stored.toDomain().appearance == .light)
 }
 
-/// L'objectif de poids : absent pour un profil neuf, relu tel quel, puis effacé.
+/// The weight goal: absent for a new profile, read back as is, then cleared.
 @Test func saveKeepsTheTargetWeight() async throws {
     let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
     try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))
@@ -149,7 +149,7 @@ import Testing
     #expect(try await repo.load()?.heightCm == 180)
 }
 
-/// Des mises à jour concurrentes de champs différents s'appliquent toutes : aucune ne repart d'une lecture périmée (issue #72).
+/// Concurrent updates of different fields are all applied: none starts from a stale read (issue #72).
 @Test func concurrentUpdatesOfDifferentFieldsAreAllKept() async throws {
     let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
     try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))

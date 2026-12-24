@@ -4,8 +4,8 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Les données de départ d'un test d'interface (`-PulseSeed`). Sans effet quand un profil existe déjà : au second lancement d'un
-/// test qui garde son magasin sur disque, les données du premier lancement restent telles quelles.
+/// The starting data of a UI test (`-PulseSeed`). No effect when a profile already exists: on the second launch of a test that
+/// keeps its store on disk, the data of the first launch stays as it is.
 struct UITestSeeder: Sendable {
     let profiles: any ProfileRepository
     let programs: any ProgramRepository
@@ -23,7 +23,7 @@ struct UITestSeeder: Sendable {
         }
     }
 
-    /// Un profil terminé et le modèle `ppl-3` adopté comme l'onboarding le fait : mêmes réglages par défaut, même adoption.
+    /// A finished profile and the `ppl-3` template adopted the way onboarding does it: same default settings, same adoption.
     private func seedOnboardedPPL() async throws {
         let date = now()
         var profile = UserProfile(createdAt: date, updatedAt: date)
@@ -39,15 +39,15 @@ struct UITestSeeder: Sendable {
 }
 
 extension AppDependencies {
-    /// Crée les données demandées par `-PulseSeed`, avant que la racine ne lise le profil. Jamais dans le magasin réel : il
-    /// faut un des magasins des tests d'interface (mémoire ou disque).
+    /// Creates the data requested by `-PulseSeed`, before the root reads the profile. Never in the real store: it needs one of the
+    /// UI test stores (memory or disk).
     func applyLaunchSeed() async {
         guard let seed = launch.seed, launch.storeInMemory || launch.storeOnDisk else { return }
         let seeder = UITestSeeder(profiles: profiles, programs: programs, library: content, now: now)
         do {
             try await seeder.seed(seed)
         } catch {
-            fatalError("Impossible de créer les données de départ du test : \(error)")
+            fatalError("Cannot create the test's seed data: \(error)")
         }
     }
 }

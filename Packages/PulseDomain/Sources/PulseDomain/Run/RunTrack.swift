@@ -1,13 +1,13 @@
 import Foundation
 
-/// Un point GPS d'une course, tel que livré par le système.
+/// A GPS point of a run, as delivered by the system.
 public struct RunTrackPoint: Sendable, Equatable, Codable {
     public var timestamp: Date
     public var latitude: Double
     public var longitude: Double
-    /// En mètres ; `nil` si le système n'en donne pas.
+    /// In meters; `nil` if the system gives none.
     public var altitude: Double?
-    /// Rayon d'incertitude de la position, en mètres.
+    /// Radius of uncertainty of the position, in meters.
     public var horizontalAccuracy: Double
     public var verticalAccuracy: Double?
 
@@ -22,10 +22,10 @@ public struct RunTrackPoint: Sendable, Equatable, Codable {
     }
 }
 
-/// Une pause de la course : le temps écoulé entre `start` et `end` ne compte pas en mouvement.
+/// A pause of the run: the time elapsed between `start` and `end` does not count as moving.
 public struct RunPause: Sendable, Equatable, Codable {
     public var start: Date
-    /// `nil` tant que la pause est en cours.
+    /// `nil` while the pause is in progress.
     public var end: Date?
 
     public init(start: Date, end: Date? = nil) {
@@ -34,9 +34,9 @@ public struct RunPause: Sendable, Equatable, Codable {
     }
 }
 
-/// Le temps d'un kilomètre ; le dernier, partiel, couvre moins de 1 000 m.
+/// The time of a kilometer; the last, partial one, covers less than 1 000 m.
 public struct RunSplit: Sendable, Equatable, Codable {
-    /// Rang du kilomètre, à partir de 1.
+    /// Index of the kilometer, starting at 1.
     public var kilometer: Int
     public var seconds: Double
     public var distanceMeters: Double
@@ -48,14 +48,14 @@ public struct RunSplit: Sendable, Equatable, Codable {
     }
 }
 
-/// Le tracé d'une course terminée, rattaché à sa séance (`id` est l'identifiant de la séance).
+/// The track of a finished run, attached to its session (`id` is the session identifier).
 public struct RunTrack: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
-    /// Points simplifiés (environ 5 m) ; les points bruts ne sont pas gardés.
+    /// Simplified points (about 5 m); the raw points are not kept.
     public var points: [RunTrackPoint]
     public var splits: [RunSplit]
     public var elevationGainMeters: Double?
-    /// Les efforts d'un fractionné guidé, dans l'ordre, pour leur allure ; vide pour une course libre.
+    /// The efforts of a guided intervals run, in order, for their pace; empty for a free run.
     public var intervalEfforts: [RunIntervalEffort]
     public var createdAt: Date
     public var updatedAt: Date
@@ -75,7 +75,7 @@ public struct RunTrack: Sendable, Equatable, Codable, Identifiable {
         case id, points, splits, elevationGainMeters, intervalEfforts, createdAt, updatedAt
     }
 
-    /// Un tracé écrit avant le fractionné guidé se relit sans efforts.
+    /// A track written before guided intervals reads back without efforts.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)

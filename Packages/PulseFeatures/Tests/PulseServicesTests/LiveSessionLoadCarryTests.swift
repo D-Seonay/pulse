@@ -4,13 +4,13 @@ import PulseRecoveryEngine
 @testable import PulseServices
 import Testing
 
-/// La charge saisie sur une série de travail vaut pour les séries suivantes que Pulse propose encore.
+/// The load entered on a working set applies to the following sets that Pulse still proposes.
 struct LiveSessionLoadCarryTests {
     private typealias Fix = LiveFixtures
     private let fixture = ActiveSessionFixture()
     private let flatBench = [Fix.done(Fix.bench, 60, 10), Fix.done(Fix.bench, 60, 9), Fix.done(Fix.bench, 60, 8)]
 
-    /// Un pec deck en `sets` séries, fait à 35 kg × 10 la dernière fois : toutes les séries sont proposées à 35 kg.
+    /// A pec deck in `sets` sets, done at 35 kg × 10 last time: all sets are proposed at 35 kg.
     private func startPecDeck(sets: Int = 3) async throws -> (ActiveSessionService, LiveExercise) {
         try await fixture.seedHistory((0..<sets).map { _ in Fix.done(Fix.pecDeck, 35, 10) })
         let service = fixture.makeService()
@@ -24,7 +24,7 @@ struct LiveSessionLoadCarryTests {
         let (service, pecDeck) = try await startPecDeck()
         let sets = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[0].id, weightKg: 40)).exercises[0].sets
         #expect(sets.map(\.weightKg) == [40, 40, 40])
-        // La série saisie est modifiée ; les suivantes restent des propositions, que la validation reprend.
+        // The entered set is edited; the following ones stay proposals, which validation picks up.
         #expect(sets.map(\.isEdited) == [true, false, false])
         #expect(sets.map(\.proposed.weightKg) == [35, 40, 40])
         #expect(try await fixture.stored()?.exercises[0].sets.map(\.weightKg) == [40, 40, 40])
@@ -34,7 +34,7 @@ struct LiveSessionLoadCarryTests {
 
     @Test func eachKeystrokeCarriesAgain() async throws {
         let (service, pecDeck) = try await startPecDeck()
-        // « 4 », « 40 », effacé, puis « 45 » : les séries suivantes suivent la saisie jusqu'au bout.
+        // « 4 », « 40 », cleared, then « 45 »: the following sets follow the input all the way.
         for typed in [4, 40, nil, 4, 45] as [Double?] {
             _ = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[0].id, weightKg: .some(typed)))
         }
@@ -59,7 +59,7 @@ struct LiveSessionLoadCarryTests {
         #expect(both.map(\.weightKg) == [40, 40, 40])
         #expect(both.map(\.reps) == [6, reps[1], reps[2]])
         #expect(both.dropFirst().map(\.proposed.reps) == [reps[1], reps[2]])
-        // Les répétitions seules ne changent que leur série.
+        // Reps alone change only their own set.
         let repsOnly = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[0].id, reps: 7)).exercises[0].sets
         #expect(Array(repsOnly.dropFirst()) == Array(both.dropFirst()))
     }
@@ -69,11 +69,11 @@ struct LiveSessionLoadCarryTests {
         _ = try await service.apply(.validate(exercise: pecDeck.id, set: pecDeck.sets[1].id))
         _ = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[2].id, weightKg: 37.5))
         let typed = try #require(try await fixture.stored()).exercises[0].sets
-        // La série 3, saisie à 37,5 kg, emmène la série 4, qui portait la même charge qu'elle.
+        // Set 3, entered at 37.5 kg, carries set 4, which had the same load as it.
         #expect(typed.map(\.weightKg) == [35, 35, 37.5, 37.5])
         _ = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[3].id, reps: 9))
         let sets = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[0].id, weightKg: 40)).exercises[0].sets
-        // La série 2 est validée, la série 3 saisie, la série 4 modifiée (ses répétitions) : aucune ne bouge.
+        // Set 2 is validated, set 3 entered, set 4 edited (its reps): none of them moves.
         #expect(sets.map(\.weightKg) == [40, 35, 37.5, 37.5])
         #expect(sets[1].completedAt != nil && sets[3].reps == 9)
     }
@@ -86,7 +86,7 @@ struct LiveSessionLoadCarryTests {
     }
 
     @Test func aFollowingSetWithAnotherLoadKeepsIt() async throws {
-        // Bench en montée : 60 × 12 puis 70 × 5. Toucher la première série ne rabat pas la seconde.
+        // Bench in a ramp: 60 × 12 then 70 × 5. Touching the first set does not pull down the second.
         let (service, session) = try await fixture.startPush()
         let bench = session.exercises[0]
         #expect(bench.sets.map(\.weightKg) == [60, 70])
@@ -100,12 +100,12 @@ struct LiveSessionLoadCarryTests {
                                   warmups: true)
         let bench = session.exercises[0]
         #expect(bench.sets.map(\.setType) == [.warmup, .warmup, .warmup, .working, .working, .working])
-        // Une série d'échauffement saisie ne change qu'elle : ni les autres échauffements, ni les séries de travail.
+        // An entered warmup set changes only itself: not the other warmups, nor the working sets.
         session.applyStructure(.edit(exercise: bench.id, set: bench.sets[0].id, weightKg: 60), now: .t0)
         #expect(session.exercises[0].sets.map(\.weightKg) == [60, 35, 47.5, 60, 60, 60])
         #expect(Array(session.exercises[0].sets.dropFirst()) == Array(bench.sets.dropFirst()))
 
-        // Une série de travail redevenue échauffement à la main ne reçoit pas la charge.
+        // A working set turned back into a warmup by hand does not receive the load.
         var retyped = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench)]), nil), history: [Fix.bench: flatBench])
         let flat = retyped.exercises[0]
         retyped.applyStructure(.setType(exercise: flat.id, set: flat.sets[1].id, .warmup), now: .t0)

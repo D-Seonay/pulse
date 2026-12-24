@@ -1,15 +1,15 @@
 import Foundation
 
-/// La locale de l'app (#95) : la langue de l'interface, français ou anglais, et la région de l'iPhone (séparateurs des nombres,
-/// système de mesure, premier jour de la semaine). Tous les textes formatés à l'écran et dits par la voix la suivent, comme le
-/// README de l'export CSV (#269) ; les colonnes et les valeurs de l'export, les noms de fichiers et les formats machine restent
-/// indépendants de la langue.
+/// The app locale (#95): the interface language, French or English, and the iPhone's region (number separators,
+/// measurement system, first day of the week). All texts formatted on screen and spoken by the voice follow it, like the
+/// CSV export README (#269); the export's columns and values, file names and machine formats stay
+/// independent of the language.
 public enum PulseLocale {
-    /// La locale d'une portée, à la place de `current` : tests et aperçus qui vérifient un texte dans une autre langue.
+    /// The locale of a scope, in place of `current`: tests and previews that check a text in another language.
     @TaskLocal public static var scoped: Locale?
 
-    /// La locale de l'app. En français avec la région France, c'est `fr_FR` : rien ne change à l'écran par rapport aux versions
-    /// d'avant l'anglais.
+    /// The app locale. In French with the France region, it is `fr_FR`: nothing changes on screen compared with the versions
+    /// before English.
     public static var current: Locale {
         if let scoped { return scoped }
         let locale = resolved(system: .autoupdatingCurrent, interfaceLanguage: Bundle.main.preferredLocalizations.first,
@@ -17,9 +17,9 @@ public enum PulseLocale {
         return isFrench(locale) ? frenchStyled(locale) : locale
     }
 
-    /// En français, l'écriture de France quelle que soit la région : virgule décimale, espace fine entre les milliers et heures
-    /// sur 24 h, comme les textes du catalogue (« RPE 7,5 », « 22:00 ») et la touche « Virgule » du clavier. La région garde son
-    /// système de mesure (miles aux États-Unis) et son premier jour de la semaine.
+    /// In French, France's conventions whatever the region: decimal comma, thin space between thousands and 24 h
+    /// time, like the catalog texts (« RPE 7,5 », « 22:00 ») and the « Virgule » key of the keyboard. The region keeps its
+    /// measurement system (miles in the United States) and its first day of the week.
     static func frenchStyled(_ locale: Locale) -> Locale {
         var components = Locale.Components(locale: locale)
         components.measurementSystem = locale.measurementSystem
@@ -29,9 +29,9 @@ public enum PulseLocale {
         return Locale(components: components)
     }
 
-    /// La locale du système, avec la langue de l'interface quand elles diffèrent (un iPhone en allemand lit l'app en anglais, sa langue
-    /// de secours) : une date ou un nombre ne mélange jamais deux langues dans une même phrase. Sans traductions dans le paquet
-    /// principal (outil de test), la locale du système telle quelle.
+    /// The system locale, with the interface language when they differ (an iPhone in German reads the app in English, its fallback
+    /// language): a date or a number never mixes two languages in one sentence. Without translations in the main
+    /// bundle (test tool), the system locale as is.
     static func resolved(system: Locale, interfaceLanguage: String?, hasLocalizations: Bool) -> Locale {
         guard hasLocalizations, let interfaceLanguage else { return system }
         let language = Locale.Language(identifier: interfaceLanguage)
@@ -43,13 +43,13 @@ public enum PulseLocale {
         return Locale(components: components)
     }
 
-    /// L'app est-elle en français ?
+    /// Is the app in French?
     public static func isFrench(_ locale: Locale = current) -> Bool {
         locale.language.languageCode == .french
     }
 
-    /// Le nombre, tel qu'il est écrit ou dit, prend-il le singulier ? En français sous 2 (« 1,5 kilo », « 0 série »), en anglais
-    /// seulement pour 1 (« 1.5 kilograms », « 0 sets »).
+    /// Does the number, as written or spoken, take the singular? In French below 2 (« 1,5 kilo », « 0 série »), in English
+    /// only for 1 (« 1.5 kilograms », « 0 sets »).
     public static func takesSingular(_ value: Double, locale: Locale = current) -> Bool {
         isFrench(locale) ? abs(value) < 2 : abs(value) == 1
     }

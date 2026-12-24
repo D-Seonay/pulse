@@ -11,11 +11,11 @@ import Testing
     @Test func lastNightCountsInFullAndOlderNightsFade() {
         #expect(SleepDebt.weight(age: 0) == 1)
         #expect(abs((0..<7).reduce(0.0) { $0 + SleepDebt.weight(age: $1) } - 4) < 1e-9)
-        // 30 min de moins chaque nuit : 30 × 4.
+        // 30 min less each night: 30 × 4.
         #expect(SleepDebt.minutes(nights: nights(Array(repeating: 450, count: 7)), goalMinutes: 480) == 120)
     }
 
-    /// Une seule nuit d'une heure trop courte fait une heure de dette, pas plus.
+    /// A single night that is one hour too short makes one hour of debt, no more.
     @Test func oneShortNightIsNeverMoreThanItsGap() {
         #expect(SleepDebt.minutes(nights: nights([420]), goalMinutes: 480) == 60)
     }
@@ -27,7 +27,7 @@ import Testing
         #expect(oldNightShort == 9) // 60 / 7
     }
 
-    /// Trois nuits de 5 h 30 puis une nuit de 8 h : la dette reste, la dernière nuit n'efface rien.
+    /// Three nights of 5 h 30 then one night of 8 h: the debt stays, the last night erases nothing.
     @Test func aGoodNightDoesNotEraseThreeShortOnes() {
         let debt = SleepDebt.minutes(nights: nights([480, 330, 330, 330]), goalMinutes: 480)
         #expect(debt == 321) // 150 × (6 + 5 + 4) / 7
@@ -35,7 +35,7 @@ import Testing
     }
 
     @Test func aSurplusRepaysOnlyHalf() {
-        // Dernière nuit 9 h (+60 → −30 à moitié) ; la veille 7 h (60 × 6/7 ≈ 51,4).
+        // Last night 9 h (+60 → −30 by half); the night before 7 h (60 × 6/7 ≈ 51.4).
         #expect(SleepDebt.minutes(nights: nights([540, 420]), goalMinutes: 480) == 21)
     }
 
@@ -65,7 +65,7 @@ import Testing
     }
 }
 
-/// Une nuit partiellement enregistrée (montre remise au poignet à l'aube) n'est pas une nuit courte (#197).
+/// A partially recorded night (watch put back on at dawn) is not a short night (#197).
 @Suite struct IncompleteNightTests {
     let calculator = RecoveryCalculator(calendar: TestCalendar.paris)
     let day = TestCalendar.day(2026, 11, 20)
@@ -84,16 +84,16 @@ import Testing
     @Test func anIncompleteNightCountsForNothingInTheDebt() {
         let nights = [SleepDebt.Night(age: 0, asleepMinutes: 480), SleepDebt.Night(age: 1, asleepMinutes: 20)]
         #expect(SleepDebt.minutes(nights: nights, goalMinutes: 480) == 0)
-        // Au seuil, la nuit compte : 3 h pile font 5 h de dette.
+        // At the threshold, the night counts: exactly 3 h makes 5 h of debt.
         #expect(SleepDebt.minutes(nights: [SleepDebt.Night(age: 0, asleepMinutes: 180)], goalMinutes: 480) == 300)
         #expect(SleepDebt.minutes(nights: [SleepDebt.Night(age: 0, asleepMinutes: 179)], goalMinutes: 480) == 0)
     }
 
-    /// 20 minutes enregistrées : le facteur sommeil est absent, comme sans donnée, et le score est celui d'une nuit sans sommeil.
+    /// 20 recorded minutes: the sleep factor is left out, as with no data, and the score is that of a night without sleep.
     @Test func twentyRecordedMinutesLeaveTheSleepFactorOut() throws {
         guard case .measured(let partial) = calculator.compute(day: day, today: today(asleep: 20), history: history()),
               case .measured(let none) = calculator.compute(day: day, today: today(asleep: nil), history: history()) else {
-            Issue.record("score mesuré attendu")
+            Issue.record("measured score expected")
             return
         }
         #expect(partial.missing == [.sleep])
@@ -106,14 +106,14 @@ import Testing
     @Test func theThresholdIsThreeHours() throws {
         guard case .measured(let below) = calculator.compute(day: day, today: today(asleep: 179), history: history()),
               case .measured(let atThreshold) = calculator.compute(day: day, today: today(asleep: 180), history: history()) else {
-            Issue.record("score mesuré attendu")
+            Issue.record("measured score expected")
             return
         }
         #expect(below.missing == [.sleep])
         #expect(atThreshold.missing.isEmpty)
     }
 
-    /// Une nuit incomplète d'il y a deux jours ne pèse pas six jours dans la dette : elle compte comme une nuit sans donnée.
+    /// An incomplete night from two days ago does not weigh six days in the debt: it counts as a night with no data.
     @Test func anIncompleteNightInTheWeekIsLeftOutOfTheDebt() {
         var partial = history(asleep: 480)
         partial[1].sleep = .init(asleepMinutes: 20, deepMinutes: nil)

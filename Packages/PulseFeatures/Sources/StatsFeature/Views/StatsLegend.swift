@@ -1,27 +1,27 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// L'échantillon d'une entrée de légende : ce que le graphique dessine vraiment pour cette série.
+/// The sample of a legend entry: what the chart actually draws for this series.
 enum StatsLegendSample: Equatable {
-    /// Un carré, à son niveau d'encre ou à son motif : une barre, une surface.
+    /// A square, at its ink level or its pattern: a bar, an area.
     case swatch(InkPattern)
-    /// Un court trait plein : une courbe.
+    /// A short solid stroke: a curve.
     case line
-    /// Un court trait pointillé : une ligne de base.
+    /// A short dashed stroke: a baseline.
     case dashedLine
-    /// Un point : un nuage de points.
+    /// A dot: a scatter plot.
     case point
 }
 
-/// Une entrée de légende à échantillon de tracé : son nom, son échantillon et son niveau d'encre.
+/// A legend entry with a stroke sample: its name, its sample and its ink level.
 struct StatsLegendEntry {
     let label: String
     let sample: StatsLegendSample
     let style: Color
 }
 
-/// La légende d'un graphique en encre : par série, un carré à son niveau d'encre ou à son motif, ou l'échantillon du trait
-/// (plein, pointillé) ou du point que le graphique dessine.
+/// The legend of an ink chart: per series, a square at its ink level or its pattern, or the sample of the stroke (solid,
+/// dashed) or of the point that the chart draws.
 struct StatsLegend: View {
     private struct Item {
         let label: String
@@ -33,23 +33,23 @@ struct StatsLegend: View {
 
     @ScaledMetric(relativeTo: .caption) private var swatch: CGFloat = 10
 
-    /// Des séries qui se distinguent par leur niveau d'encre.
+    /// Series told apart by their ink level.
     init(items: [(label: String, style: Color)]) {
         self.items = items.map { Item(label: $0.label, sample: .swatch(.solid), color: $0.style) }
     }
 
-    /// Des séries qui se distinguent par leur motif (`InkPattern`).
+    /// Series told apart by their pattern (`InkPattern`).
     init(patterns: [(label: String, pattern: InkPattern)]) {
         self.items = patterns.map { Item(label: $0.label, sample: .swatch($0.pattern), color: PulsePalette.ink) }
     }
 
-    /// Des séries qui se distinguent par leur tracé : courbe, ligne de base en pointillés, points.
+    /// Series told apart by their stroke: curve, dashed baseline, points.
     init(samples: [StatsLegendEntry]) {
         self.items = samples.map { Item(label: $0.label, sample: $0.sample, color: $0.style) }
     }
 
     var body: some View {
-        // Les entrées tiennent sur une ligne, sinon l'une sous l'autre : aucune ne déborde.
+        // The entries fit on one line, otherwise one under the other: none overflows.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 14) { entries }
             VStack(alignment: .leading, spacing: 6) { entries }
@@ -70,7 +70,7 @@ struct StatsLegend: View {
 }
 
 extension StatsLegend {
-    /// La largeur d'un échantillon de trait, en carrés de légende : assez pour deux tirets et demi.
+    /// The width of a stroke sample, in legend squares: enough for two and a half dashes.
     private static let lineWidthRatio: CGFloat = 2.2
 
     @ViewBuilder
@@ -98,7 +98,7 @@ extension StatsLegend {
     }
 }
 
-/// Les traits des courbes à ligne de base, partagés par le graphique et sa légende : l'échantillon est le trait dessiné.
+/// The strokes of the curves with a baseline, shared by the chart and its legend: the sample is the stroke that is drawn.
 enum StatsStroke {
     static var curve: StrokeStyle { StrokeStyle(lineWidth: 2, lineJoin: .round) }
     static var baseline: StrokeStyle { StrokeStyle(lineWidth: 1.5, dash: [4, 4]) }

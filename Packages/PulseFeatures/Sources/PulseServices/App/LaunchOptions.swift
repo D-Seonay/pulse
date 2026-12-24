@@ -1,33 +1,33 @@
 import Foundation
 
-/// Les données de départ qu'un test d'interface demande au lancement (`-PulseSeed <nom>`).
+/// The starting data a UI test requests at launch (`-PulseSeed <nom>`).
 public enum LaunchSeed: String, Sendable {
-    /// Un profil terminé avec le modèle `ppl-3` adopté et actif.
+    /// A finished profile with the `ppl-3` template adopted and active.
     case onboardedPPL
 }
 
-/// La réponse de la doublure de Face ID des tests d'interface (`-PulseOwnerAuthentication <nom>`). Elle ne remplace le vrai
-/// Face ID que dans les modes des tests d'interface (`-PulseStore`), en Debug.
+/// The answer of the Face ID fake in UI tests (`-PulseOwnerAuthentication <nom>`). It only replaces the real Face ID in the
+/// UI test modes (`-PulseStore`), in Debug.
 public enum OwnerAuthenticationScenario: String, Sendable {
-    /// L'iPhone a un code et l'authentification réussit.
+    /// The iPhone has a passcode and authentication succeeds.
     case succeeds
-    /// L'iPhone a un code et l'authentification échoue (refus, annulation).
+    /// The iPhone has a passcode and authentication fails (denied, cancelled).
     case fails
-    /// L'iPhone n'a pas de code : ni verrou ni chiffrement.
+    /// The iPhone has no passcode: no lock and no encryption.
     case noPasscode
 }
 
-/// Options de lancement des builds Debug, lues dans les arguments du processus (tests d'interface, aperçus).
+/// Launch options of Debug builds, read from the process arguments (UI tests, previews).
 public struct LaunchOptions: Sendable, Equatable {
     public var storeInMemory: Bool
-    /// Un magasin sur disque qui survit à un arrêt forcé de l'app, pour tester la reprise.
+    /// An on-disk store that survives a forced quit of the app, to test resuming.
     public var storeOnDisk: Bool
-    /// Le dossier du magasin sur disque est effacé au lancement.
+    /// The on-disk store folder is erased at launch.
     public var resetsStore: Bool
     public var seed: LaunchSeed?
     public var healthScenario: HealthScenario?
     public var fixedNow: Date?
-    /// La réponse de la doublure de Face ID, dans les modes des tests d'interface seulement.
+    /// The answer of the Face ID fake, in the UI test modes only.
     public var ownerAuthentication: OwnerAuthenticationScenario
 
     public init(storeInMemory: Bool = false, storeOnDisk: Bool = false, resetsStore: Bool = false, seed: LaunchSeed? = nil,
@@ -42,13 +42,13 @@ public struct LaunchOptions: Sendable, Equatable {
         self.ownerAuthentication = ownerAuthentication
     }
 
-    /// Les modes des tests d'interface (`-PulseStore`) cachent les astuces TipKit : aucun test ne tombe sur une bulle inattendue.
+    /// The UI test modes (`-PulseStore`) hide the TipKit tips: no test runs into an unexpected bubble.
     public var hidesTips: Bool {
         storeInMemory || storeOnDisk
     }
 
     /// `-PulseStore inMemory|disk`, `-PulseResetStore YES`, `-PulseSeed onboardedPPL`, `-PulseHealthScenario <nom>`,
-    /// `-PulseNow <ISO 8601>`, `-PulseOwnerAuthentication succeeds|fails|noPasscode`. Une valeur inconnue est ignorée.
+    /// `-PulseNow <ISO 8601>`, `-PulseOwnerAuthentication succeeds|fails|noPasscode`. An unknown value is ignored.
     public static func parse(_ arguments: [String]) -> LaunchOptions {
         var options = LaunchOptions()
         for (index, argument) in arguments.enumerated() {

@@ -3,16 +3,16 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// « Reprendre la séance » dans l'accessoire de la barre d'onglets (iOS 26.1), quand une séance est en cours sans être à l'écran.
-/// Déplié au-dessus de la barre : le titre, la durée et l'avancement, « Reprendre » et la croix « Abandonner » ; pendant un repos,
-/// l'anneau, « Repos », la série suivante et le temps restant. Replié dans la barre réduite par le défilement : « Repos · 0:48 »
-/// ou le titre seul ; « Abandonner » reste dans le menu contextuel et dans les actions de VoiceOver. Le contenu est
-/// `ResumeSessionLabel` (LiveSessionFeature) ; l'abandon se confirme dans les onglets, comme depuis le bandeau.
+/// « Reprendre la séance » in the tab bar accessory (iOS 26.1), when a session is in progress without being on screen.
+/// Expanded above the bar: the title, duration and progress, « Reprendre » and the « Abandonner » cross; during a rest,
+/// the ring, « Repos », the next set and the time left. Collapsed in the bar reduced by scrolling: « Repos · 0:48 »
+/// or the title alone; « Abandonner » stays in the context menu and in the VoiceOver actions. The content is
+/// `ResumeSessionLabel` (LiveSessionFeature); the abandon is confirmed in the tabs, as from the banner.
 struct ResumeSessionAccessory: View {
-    /// La séance en cours, lue du coordinateur : une série validée ailleurs (Live Activity) la change.
+    /// The session in progress, read from the coordinator: a set validated elsewhere (Live Activity) changes it.
     let session: LiveSession
     let onResume: () -> Void
-    /// Demande l'abandon : les onglets le confirment avant d'abandonner.
+    /// Asks to abandon: the tabs confirm it before abandoning.
     let onAbandon: () -> Void
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
@@ -43,22 +43,22 @@ struct ResumeSessionAccessory: View {
         }
         .padding(.leading, 16)
         .padding(.trailing, isInline ? 16 : 4)
-        // L'accessoire a la hauteur fixe de la barre d'onglets : le texte s'y arrête aux grandes tailles, sur une ligne.
+        // The accessory has the fixed height of the tab bar: the text stops growing there at large sizes, on one line.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .contextMenu {
             Button(String(localized: "Abandonner la séance"), systemImage: "xmark", role: .destructive, action: onAbandon)
         }
-        // Conteneur d'accessibilité, comme `ObsidianCard` : sans lui, l'identifiant du bandeau serait recopié sur les boutons
-        // et masquerait `session.resume`, cherché par les tests d'interface.
+        // Accessibility container, like `ObsidianCard`: without it, the banner identifier would be copied onto the buttons
+        // and hide `session.resume`, which the UI tests look for.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(LiveSessionIdentifiers.resumeBanner)
     }
 }
 
 extension View {
-    /// Un seul élément pour VoiceOver : « Reprendre la séance », puis « Push, 12 minutes, 4 séries sur 19 » ou « Push, repos,
-    /// 48 secondes, ensuite… », lu à la demande. Le temps avance seul : `updatesFrequently` évite qu'il soit annoncé à
-    /// chaque seconde.
+    /// A single element for VoiceOver: « Reprendre la séance », then « Push, 12 minutes, 4 séries sur 19 » or « Push, repos,
+    /// 48 secondes, ensuite… », read on demand. The time moves on its own: `updatesFrequently` keeps it from being
+    /// announced every second.
     func resumeSessionSpoken(_ session: LiveSession) -> some View {
         accessibilityElement(children: .ignore)
             .accessibilityLabel(String(localized: "Reprendre la séance"))
@@ -69,7 +69,7 @@ extension View {
 }
 
 #if DEBUG
-#Preview("Accessoire « Reprendre la séance »") {
+#Preview("« Reprendre la séance » accessory") {
     TabView {
         Tab("Aujourd'hui", systemImage: "sun.max") {
             Color.clear

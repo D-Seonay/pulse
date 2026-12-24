@@ -3,14 +3,14 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le formulaire d'un complément (spec M5 §10, maquette `supplement-new`) : suggestions, nom, forme, dose (fixe ou selon le
-/// poids, #182), moment, jours, rappel, Apple Santé, stock. À présenter dans une `NavigationStack` : il fournit « Annuler » et
-/// « Enregistrer ». Un brouillon modifié ne se perd ni d'un glissé ni d'« Annuler » sans confirmation ; un enregistrement raté
-/// s'affiche dans le formulaire.
+/// A supplement's form (spec M5 §10, mockup `supplement-new`): suggestions, name, dosage form, dose (fixed or weight-based,
+/// #182), timing, days, reminder, Apple Health, stock. To present in a `NavigationStack`: it provides « Annuler » and
+/// « Enregistrer ». A modified draft is not lost by a swipe or by « Annuler » without confirmation; a failed save shows in
+/// the form.
 struct SupplementFormView: View {
     let model: SupplementsModel
     let editing: Supplement?
-    /// Le brouillon à l'ouverture : le formulaire est modifié dès que `draft` en diffère.
+    /// The draft at opening: the form is modified as soon as `draft` differs from it.
     @State private var initialDraft: SupplementDraft
     @State private var draft: SupplementDraft
     @State private var archiving: Supplement?
@@ -171,7 +171,7 @@ struct SupplementFormView: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// « Suivre mes nuits », et l'heure qu'il donne ou pourquoi l'heure fixe s'applique.
+    /// « Suivre mes nuits », and the time it gives or why the fixed time applies.
     private var followNights: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(String(localized: "Suivre mes nuits", bundle: .module), isOn: $draft.followsNights)
@@ -217,9 +217,9 @@ struct SupplementFormView: View {
     }
 }
 
-// Les lignes et liaisons communes du formulaire, hors du corps du type pour qu'il reste court.
+// The form's shared rows and bindings, outside the type body so that it stays short.
 extension SupplementFormView {
-    /// Le titre est le nom du champ pour VoiceOver ; « — » n'est que l'indice visuel d'un champ vide.
+    /// The title is the field name for VoiceOver; « — » is only the visual hint of an empty field.
     private func numberRow(_ title: String, value: Binding<Double?>) -> some View {
         let field = TextField(title, value: value, format: .number.locale(PulseLocale.current),
                               prompt: Text(String(localized: "—", bundle: .module)))
@@ -243,7 +243,7 @@ extension SupplementFormView {
 
     private func archiveSection(_ supplement: Supplement) -> some View {
         Section {
-            // Le signal de la palette plutôt que le rouge système, trop clair sur le papier (3,4:1) : comme « Tout supprimer ».
+            // The palette's signal rather than system red, too light on paper (3.4:1): like « Tout supprimer ».
             Button(role: .destructive) {
                 archiving = supplement
             } label: {
@@ -255,7 +255,7 @@ extension SupplementFormView {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// L'heure du formulaire en `Date` pour le sélecteur, le jour n'a pas d'importance.
+    /// The form's time as a `Date` for the picker, the day does not matter.
     private var timeBinding: Binding<Date> {
         let calendar = model.environment.calendar
         let day = calendar.startOfDay(for: model.environment.now())

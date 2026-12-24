@@ -10,7 +10,7 @@ struct SessionRecapTests {
     private let fixture = ActiveSessionFixture()
 
     @Test func recapCountsWorkingSetsTonnageAndBeatenRecords() async throws {
-        // Historique : bench 60 × 12, 70 × 5, 70 × 5. Séance : É 20 × 10, 60 × 12, 72,5 × 5 validées, 4e série non validée.
+        // History: bench 60 × 12, 70 × 5, 70 × 5. Session: W 20 × 10, 60 × 12, 72.5 × 5 validated, 4th set not validated.
         try await fixture.seedHistory(LiveFixtures.rampingBench)
         let service = try await fixture.resume(Fix.session([Fix.bench(Fix.benchSets())]))
         let recap = try await service.recap(endedAt: fixture.clock.now.addingTimeInterval(3_300))
@@ -26,8 +26,8 @@ struct SessionRecapTests {
     }
 
     @Test func eachBeatenRecordNamesItsKind() async throws {
-        // 65 × 10 : 1RM estimé 86,7 kg contre 86,4 (60 × 12). 70 × 6 : une répétition de plus qu'à 70 kg. Le pec deck, fait
-        // pour la première fois, ne bat aucun record.
+        // 65 × 10: estimated 1RM 86.7 kg against 86.4 (60 × 12). 70 × 6: one more rep than at 70 kg. The pec deck, done
+        // for the first time, beats no record.
         try await fixture.seedHistory(LiveFixtures.rampingBench)
         let session = Fix.session([
             Fix.bench([Fix.set(65, 10, at: "2026-11-02T08:10"), Fix.set(70, 6, at: "2026-11-02T08:20")]),
@@ -55,8 +55,8 @@ struct SessionRecapTests {
     }
 
     @Test func recapCountsTheExercisesThatReachedTheirGoal() async throws {
-        // Bench : 60 × 12 et 72,5 × 5 pour 70 × 5 proposés, atteints. Pec deck : 40 × 8 pour 40 × 10, manqué. Tractions : 8
-        // au poids du corps pour 8, atteint. La série non validée et l'échauffement ne comptent pas.
+        // Bench: 60 × 12 and 72.5 × 5 for 70 × 5 proposed, reached. Pec deck: 40 × 8 for 40 × 10, missed. Pull-ups: 8
+        // at bodyweight for 8, reached. The unvalidated set and the warm-up do not count.
         let session = Fix.session([
             Fix.bench(Fix.benchSets()),
             Fix.pecDeck([Fix.set(40, 8, at: "2026-11-02T08:45", proposed: ProposedSet(weightKg: 40, reps: 10))]),
@@ -68,7 +68,7 @@ struct SessionRecapTests {
     }
 
     @Test func recapWeighsMusclesAndCountsSetsPerGroup() async throws {
-        // Bench : 2 séries de travail (l'échauffement ne compte pas) ; pec deck : 1 ; tractions : 1.
+        // Bench: 2 working sets (the warm-up does not count); pec deck: 1; pull-ups: 1.
         let session = Fix.session([
             Fix.bench(Fix.benchSets()),
             Fix.pecDeck([Fix.set(40, 10, at: "2026-11-02T08:45"), Fix.set(40, 10)]),
@@ -89,11 +89,11 @@ struct SessionRecapTests {
     }
 
     @Test func loadSentenceNamesTheRatioWhenThereIsOne() async throws {
-        // Sans 28 jours d'historique, la phrase s'arrête à la charge.
+        // Without 28 days of history, the sentence stops at the load.
         let service = try await fixture.resume(Fix.session([Fix.bench(Fix.benchSets())]))
         let early = try await service.recap(endedAt: TestClock.date("2026-11-02T08:55"))
         #expect(early.loadSentence(rpe: 7) == "Charge de la séance : 55 min × 7 = 385.")
-        // Onboarding de septembre, 145 min × 7 = 1015 le 20 octobre : chronique (385 + 1015) / 4 = 350, aigu 385.
+        // Onboarding in September, 145 min × 7 = 1015 on October 20: chronic (385 + 1015) / 4 = 350, acute 385.
         try await fixture.completeOnboarding()
         let day = TestClock.date("2026-10-20T18:00")
         try await fixture.workouts.save(WorkoutSession(startedAt: day, kind: .strength, source: .pulse, status: .completed,
@@ -102,7 +102,7 @@ struct SessionRecapTests {
         let recap = try await service.recap(endedAt: TestClock.date("2026-11-02T08:55"))
         #expect(recap.loadSentence(rpe: 7)
             == "Charge de la séance : 55 min × 7 = 385. Ratio aigu / chronique après la séance : 1,1.")
-        // Le RPE choisi change la charge de la séance et le ratio : 440 / ((440 + 1015) / 4).
+        // The chosen RPE changes the session's load and the ratio: 440 / ((440 + 1015) / 4).
         #expect(recap.loadSentence(rpe: 8)
             == "Charge de la séance : 55 min × 8 = 440. Ratio aigu / chronique après la séance : 1,21.")
     }
@@ -112,8 +112,8 @@ struct SessionRecapTests {
         await #expect(throws: ActiveSessionError.noSession) { try await service.recap(endedAt: fixture.clock.now) }
     }
 
-    /// Bench 80 × 5 (90 kg estimés) le 5 octobre, puis 80 × 4 les 12, 19 et 26 octobre : la séance du 2 novembre (au mieux
-    /// 60 × 12, 86,4 kg) est la 4e sans progrès, à 4 semaines du meilleur.
+    /// Bench 80 × 5 (90 kg estimated) on October 5, then 80 × 4 on the 12th, 19th and 26th: the November 2 session (at best
+    /// 60 × 12, 86.4 kg) is the 4th without progress, 4 weeks from the best.
     private func seedStalledBench() async throws {
         for (date, reps) in [("2026-09-28T08:00", 4), ("2026-10-05T08:00", 5), ("2026-10-12T08:00", 4), ("2026-10-19T08:00", 4),
                              ("2026-10-26T08:00", 4)] {
@@ -143,7 +143,7 @@ struct SessionRecapTests {
     }
 
     @Test func anExerciseWithARecordHasNoPlateau() async throws {
-        // 85 × 1 bat le record de charge (80 kg) sans dépasser 90 kg estimés : le récap dit le record, pas le plateau.
+        // 85 × 1 beats the load record (80 kg) without exceeding 90 kg estimated: the recap says the record, not the plateau.
         try await seedStalledBench()
         let session = Fix.session([Fix.bench([Fix.set(60, 12, at: "2026-11-02T08:10"), Fix.set(85, 1, at: "2026-11-02T08:20")])])
         let service = try await fixture.resume(session)

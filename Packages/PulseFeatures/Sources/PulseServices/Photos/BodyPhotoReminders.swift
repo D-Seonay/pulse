@@ -2,22 +2,22 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Le rythme du rappel de photos de corps, réglé dans l'écran Photos de corps.
+/// The pace of the body photo reminder, set in the Body photos screen.
 public enum BodyPhotoReminderInterval: String, Sendable, CaseIterable {
     case off
     case everyTwoWeeks
     case monthly
 }
 
-/// Les dates du rappel de photos de corps. Pur : les jours et l'heure viennent du calendrier donné.
+/// The dates of the body photo reminder. Pure: the days and the time come from the given calendar.
 public enum BodyPhotoReminderPlanner {
-    /// L'heure du rappel, le matin : celle d'une photo de suivi habituelle, à jeun.
+    /// The reminder time, in the morning: that of a usual progress photo, fasted.
     public static let hour = 9
-    /// Les rappels planifiés d'avance : un rappel ignoré revient à l'échéance suivante, jusqu'à trois fois.
+    /// The reminders scheduled ahead: an ignored reminder comes back at the next due date, up to three times.
     public static let count = 3
 
-    /// Une période après la dernière photo (ou après maintenant sans photo), à 9 h, puis toutes les périodes suivantes. Une
-    /// échéance déjà passée revient au prochain 9 h. Aucune date quand le rappel est désactivé.
+    /// One period after the last photo (or after now with no photo), at 9 am, then every following period. A due date already
+    /// past comes back at the next 9 am. No date when the reminder is disabled.
     public static func dates(interval: BodyPhotoReminderInterval, lastPhoto: Date?, now: Date, calendar: Calendar) -> [Date] {
         guard interval != .off else { return [] }
         let base = calendar.startOfDay(for: lastPhoto.map { min($0, now) } ?? now)
@@ -42,7 +42,7 @@ public enum BodyPhotoReminderPlanner {
         calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day)
     }
 
-    /// Aujourd'hui à 9 h s'il est encore à venir, sinon demain à 9 h.
+    /// Today at 9 am if still ahead, otherwise tomorrow at 9 am.
     private static func nextHour(after now: Date, calendar: Calendar) -> Date? {
         let today = calendar.startOfDay(for: now)
         if let morning = atHour(today, calendar: calendar), morning > now { return morning }
@@ -50,15 +50,15 @@ public enum BodyPhotoReminderPlanner {
     }
 }
 
-/// Le réglage du rappel de photos de corps, gardé par appareil comme les photos.
+/// The body photo reminder setting, kept per device like the photos.
 public protocol BodyPhotoReminderStore: Sendable {
-    /// Désactivé par défaut.
+    /// Disabled by default.
     var interval: BodyPhotoReminderInterval { get }
     func setInterval(_ interval: BodyPhotoReminderInterval)
 }
 
-/// Réglage gardé dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`. La clé vit dans
-/// le domaine de la suite, que la suppression totale vide en entier.
+/// Setting kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`. The key lives in the
+/// domain of the suite, which the full deletion empties entirely.
 public final class UserDefaultsBodyPhotoReminderStore: BodyPhotoReminderStore {
     static let intervalKey = "pulse.bodyPhotos.reminderInterval"
 
@@ -81,7 +81,7 @@ public final class UserDefaultsBodyPhotoReminderStore: BodyPhotoReminderStore {
     }
 }
 
-/// Réglage en mémoire, pour les tests et les aperçus.
+/// In-memory setting, for tests and previews.
 public final class InMemoryBodyPhotoReminderStore: BodyPhotoReminderStore {
     private let stored: Mutex<BodyPhotoReminderInterval>
 
@@ -98,17 +98,17 @@ public final class InMemoryBodyPhotoReminderStore: BodyPhotoReminderStore {
     }
 }
 
-/// Le rappel de reprendre des photos de corps : le réglage, l'autorisation des notifications et la planification. L'écran
-/// Photos de corps le replanifie quand le réglage change et après chaque photo ajoutée ou supprimée ; le retour au premier plan
-/// le relance quand toutes ses échéances sont passées. Les planifications passent l'une après l'autre par une même file, et
-/// chacune relit le réglage : la dernière demande l'emporte (« Tous les mois » puis vite « Désactivé » ne laisse rien).
+/// The reminder to take body photos again: the setting, the notification permission and the scheduling. The Body photos
+/// screen reschedules it when the setting changes and after each photo added or deleted; the return to the foreground
+/// restarts it when all its due dates have passed. Schedules run one after the other through a single queue, and each
+/// rereads the setting: the last request wins (« Tous les mois » then quickly « Désactivé » leaves nothing).
 public struct BodyPhotoReminders: Sendable {
     private let store: any BodyPhotoReminderStore
     private let scheduler: any BodyPhotoReminderScheduling
     private let notifications: (any NotificationAuthorizing)?
     private let notificationStatus: (@Sendable () async -> NotificationAuthorizationStatus)?
     private let calendar: Calendar
-    /// Partagée par les copies : l'app n'en crée qu'une, que l'écran reçoit par l'environnement du profil.
+    /// Shared by the copies: the app creates only one, which the screen receives through the profile environment.
     private let queue = SerialTaskQueue()
 
     public init(store: any BodyPhotoReminderStore, scheduler: any BodyPhotoReminderScheduling,
@@ -123,15 +123,15 @@ public struct BodyPhotoReminders: Sendable {
 
     public var interval: BodyPhotoReminderInterval { store.interval }
 
-    /// Enregistre le rythme et replanifie. Activer le rappel demande l'autorisation des notifications (sans effet si elle a déjà
-    /// été donnée ou refusée).
+    /// Saves the pace and reschedules. Enabling the reminder asks for notification permission (no effect if already granted
+    /// or denied).
     public func setInterval(_ interval: BodyPhotoReminderInterval, lastPhoto: Date?, now: Date) async {
         store.setInterval(interval)
         if interval != .off { _ = await notifications?.requestAuthorization() }
         await reschedule(lastPhoto: lastPhoto, now: now)
     }
 
-    /// Replanifie depuis la dernière photo : une photo prise repousse le rappel suivant.
+    /// Reschedules from the last photo: a photo taken pushes back the next reminder.
     public func reschedule(lastPhoto: Date?, now: Date) async {
         try? await queue.run { [store, scheduler, calendar] in
             await scheduler.replaceBodyPhotoReminders(at: BodyPhotoReminderPlanner.dates(
@@ -139,8 +139,8 @@ public struct BodyPhotoReminders: Sendable {
         }
     }
 
-    /// Au lancement et au retour au premier plan : un rappel actif dont toutes les échéances sont passées repart de maintenant,
-    /// sans lire les photos (leurs dates restent dans la section verrouillée, jamais dans les préférences).
+    /// At launch and on return to the foreground: an active reminder whose due dates have all passed restarts from now,
+    /// without reading the photos (their dates stay in the locked section, never in the preferences).
     public func resumeIfIdle(now: Date) async {
         try? await queue.run { [store, scheduler, calendar] in
             guard store.interval != .off, await scheduler.pendingBodyPhotoReminderCount() == 0 else { return }
@@ -149,7 +149,7 @@ public struct BodyPhotoReminders: Sendable {
         }
     }
 
-    /// Vrai quand les notifications de Pulse sont coupées dans les réglages d'iOS : le rappel n'apparaîtrait pas.
+    /// True when Pulse notifications are off in the iOS settings: the reminder would not appear.
     public func notificationsDenied() async -> Bool {
         await notificationStatus?() == .denied
     }

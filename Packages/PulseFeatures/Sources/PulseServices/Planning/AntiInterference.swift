@@ -2,13 +2,13 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Ce que les règles anti-interférence lisent pour la semaine en cours (spec M6 §9).
+/// What the anti-interference rules read for the current week (spec M6 §9).
 public struct AntiInterferenceInput: Sendable {
     public var program: Program
     public var profile: UserProfile
-    /// Les lignes de la semaine datée en cours, toutes raisons confondues.
+    /// The lines of the current dated week, for all reasons.
     public var lines: [ScheduledDay]
-    /// Les séances depuis 8 jours avant aujourd'hui jusqu'à la fin de la semaine.
+    /// The sessions from 8 days before today to the end of the week.
     public var sessions: [WorkoutSession]
     public var nights: [NightSample]
     public var directory: ExerciseDirectory
@@ -28,7 +28,7 @@ public struct AntiInterferenceInput: Sendable {
     }
 }
 
-/// Une ligne qu'une règle veut sur un jour de la semaine datée.
+/// A line a rule wants on a day of the dated week.
 public struct RuleLine: Sendable, Equatable {
     public var date: Date
     public var routine: RoutineDay?
@@ -45,9 +45,9 @@ public struct RuleLine: Sendable, Equatable {
     }
 }
 
-/// Ce que les règles décident : les jours qu'elles gèrent et les lignes qu'elles y veulent.
+/// What the rules decide: the days they manage and the lines they want there.
 public struct AntiInterferencePlan: Sendable, Equatable {
-    /// Aujourd'hui et après, sans séance faite ni ligne `.user` : les seuls jours où une ligne de règle s'écrit ou s'efface.
+    /// Today and after, with no completed session or `.user` line: the only days where a rule line is written or erased.
     public var managedDates: [Date]
     public var lines: [RuleLine]
 
@@ -57,10 +57,10 @@ public struct AntiInterferencePlan: Sendable, Equatable {
     }
 }
 
-/// Les trois règles anti-interférence (spec M6 §9). Elles partent de la semaine type et des lignes `.user`, et ignorent leurs
-/// propres lignes des jours qu'elles gèrent : le résultat ne dépend que de la semaine, des séances et des nuits.
+/// The three anti-interference rules (spec M6 §9). They start from the template week and the `.user` lines, and ignore their
+/// own lines on the days they manage: the result depends only on the week, the sessions and the nights.
 public enum AntiInterference {
-    /// Le sous-score sommeil sous lequel commence la fatigue modérée.
+    /// The sleep subscore below which moderate fatigue begins.
     public static let sleepThreshold = 65.0
     public static let minimumNights = 4
     public static let daysWithoutRest = 7
@@ -77,27 +77,26 @@ public enum AntiInterference {
         return AntiInterferencePlan(managedDates: draft.managedDates, lines: draft.lines)
     }
 
-    /// Vrai pour une ligne écrite par une règle.
+    /// True for a line written by a rule.
     public static func isRule(_ line: ScheduledDay) -> Bool {
         line.moveReason.map { $0 != .user } ?? false
     }
 
-    /// Une course facile écrite par la règle des jambes lourdes, sans déplacement : la course prévue y est remplacée par une
-    /// sortie facile.
+    /// An easy run written by the heavy legs rule, without a move: the planned run is replaced there by an easy outing.
     public static func isEasedRun(_ line: ScheduledDay) -> Bool {
         line.moveReason == .antiInterferenceAfterHeavyLegs && line.kind == .run && line.movedFromDate == nil
     }
 
-    /// Le rappel « au moins 6 h entre les deux » : aujourd'hui, une séance prévue pas encore faite et une séance de l'autre
-    /// discipline déjà faite.
+    /// The « au moins 6 h entre les deux » reminder: today, a planned session not done yet and a session of the other discipline
+    /// already done.
     public static func needsSpacing(_ day: PlanningDay) -> Bool {
         guard day.isToday, let routine = day.routine, day.state != .done else { return false }
         let other: SessionKind = routine.kind == .strength ? .run : .strength
         return day.sessions.contains { $0.kind == other }
     }
 
-    /// Les 7 jours d'avant ont tous eu une séance, et le sommeil des 7 dernières nuits, noté contre l'objectif du profil, est en
-    /// moyenne sous la fatigue modérée.
+    /// The 7 days before all had a session, and the sleep of the last 7 nights, scored against the profile's goal, averages below
+    /// moderate fatigue.
     static func needsRestDay(_ input: AntiInterferenceInput, today: Date) -> Bool {
         let calendar = input.calendar
         let completed = input.sessions.filter(WeekSchedule.shows)
@@ -108,7 +107,7 @@ public enum AntiInterference {
         guard busy, let since = calendar.date(byAdding: .day, value: -(daysWithoutRest - 1), to: today) else { return false }
         let goal = SleepGoal.minutes(of: input.profile)
         let scores = input.nights.filter { $0.day >= since && $0.day <= today }.compactMap { night -> Double? in
-            // Une nuit incomplète (moins de 3 h enregistrées) ne compte pas, comme dans le score.
+            // An incomplete night (under 3 h recorded) does not count, as in the score.
             guard let sleep = night.sleep, !SleepGoal.isIncompleteNight(asleepMinutes: sleep.asleepMinutes) else { return nil }
             return SleepScorer.score(asleepMinutes: sleep.asleepMinutes, deepMinutes: sleep.deepMinutes, targetMinutes: goal)
         }
@@ -117,16 +116,16 @@ public enum AntiInterference {
     }
 }
 
-/// La semaine en cours de calcul : la séance de chaque jour, les jours que les règles ne touchent pas, et les lignes écrites.
+/// The week being computed: each day's session, the days the rules do not touch, and the lines written.
 private struct Draft {
     let input: AntiInterferenceInput
     let today: Date
     let dates: [Date]
     let completed: [WorkoutSession]
-    /// Passé, validé, ou fixé par l'utilisateur ; les deux jours d'un déplacement de règle le sont ensemble.
+    /// Past, validated, or fixed by the user; the two days of a rule move are fixed together.
     let locked: [Bool]
     var routines: [RoutineDay?]
-    /// Déjà décidé par une règle : une autre règle n'y revient pas.
+    /// Already decided by a rule: another rule does not come back to it.
     var ruled: [Bool]
     var lines: [RuleLine] = []
 
@@ -143,7 +142,7 @@ private struct Draft {
         let lines = input.lines.filter { $0.programID == nil || $0.programID == program.id }
         let locked = Self.locked(dates: dates, lines: lines, input: input, completed: completed, today: today)
         self.locked = locked
-        // Les lignes de règle des jours fixés restent : elles disent ce qui était prévu ce jour-là.
+        // The rule lines of fixed days stay: they say what was planned that day.
         let base = lines.filter { line in
             !AntiInterference.isRule(line) || dates.indices.contains { locked[$0] && calendar.isDate(dates[$0], inSameDayAs: line.date) }
         }
@@ -151,8 +150,8 @@ private struct Draft {
         ruled = Array(repeating: false, count: dates.count)
     }
 
-    /// Un jour passé, validé tel qu'il est prévu maintenant (spec M6 §4), ou portant une ligne `.user`. Un déplacement de règle
-    /// dont un jour est fixé garde ses deux jours : sinon l'autre jour serait recalculé, et la course perdue ou doublée.
+    /// A past day, validated as it is planned now (spec M6 §4), or carrying a `.user` line. A rule move with one fixed day keeps
+    /// both days: otherwise the other day would be recomputed, and the run lost or doubled.
     private static func locked(dates: [Date], lines: [ScheduledDay], input: AntiInterferenceInput, completed: [WorkoutSession],
                                today: Date) -> [Bool] {
         let calendar = input.calendar
@@ -181,8 +180,8 @@ private struct Draft {
         !locked[index] && !ruled[index]
     }
 
-    /// Règle 3 : le prochain jour prévu de la semaine, aujourd'hui compris, devient un repos. Si ce jour est fixé (un refus,
-    /// une séance déjà faite), la règle ne cherche pas plus loin : le repos ne glisse pas de jour en jour.
+    /// Rule 3: the next planned day of the week, today included, becomes a rest day. If that day is fixed (a refusal, a session
+    /// already done), the rule looks no further: the rest does not slide from day to day.
     mutating func placeRestDay() {
         guard let index = dates.indices.first(where: { dates[$0] >= today && routines[$0] != nil }), isFree(index) else { return }
         routines[index] = nil
@@ -191,8 +190,7 @@ private struct Draft {
                               text: String(localized: "Repos placé : 7 jours sans repos et sommeil court", bundle: .module)))
     }
 
-    /// Règle 1 : un fractionné ou une sortie longue le jour même ou le lendemain d'une séance de jambes lourde change de jour,
-    /// ou devient une sortie facile.
+    /// Rule 1: an interval or long run on the same day or the day after a heavy legs session changes day, or becomes an easy run.
     mutating func spaceIntenseRuns() {
         for index in dates.indices where isFree(index) {
             guard let run = routines[index], run.kind == .run, run.runType == .intervals || run.runType == .long,
@@ -215,14 +213,14 @@ private struct Draft {
         }
     }
 
-    /// Un jour de repos qui n'est pas un repos obligatoire, sans séance de jambes lourde la veille ni le jour même.
+    /// A rest day that is not a mandatory rest, with no heavy legs session the day before or the same day.
     private func isFreeForRun(_ index: Int, other: Int) -> Bool {
         let weekday = Weekday(date: dates[index], calendar: input.calendar)
         return index != other && isFree(index) && routines[index] == nil && !input.profile.restWeekdays.contains(weekday)
             && !followsHeavyLegs(dates[index])
     }
 
-    /// Une séance de jambes lourde, faite ou prévue, le jour même ou la veille de `date`.
+    /// A heavy legs session, done or planned, on the same day or the day before `date`.
     private func followsHeavyLegs(_ date: Date) -> Bool {
         let calendar = input.calendar
         guard let previous = calendar.date(byAdding: .day, value: -1, to: date) else { return false }
@@ -233,7 +231,7 @@ private struct Draft {
         let calendar = input.calendar
         let done = completed.filter { calendar.isDate($0.startedAt, inSameDayAs: date) }
         if done.contains(where: { HeavyLegs.isHeavy($0, directory: input.directory) }) { return true }
-        // Un jour passé ne compte que par ce qui a été fait ; un jour à venir aussi par ce qui est prévu.
+        // A past day counts only for what was done; an upcoming day also for what is planned.
         guard date >= today, done.isEmpty, let index = dates.firstIndex(where: { calendar.isDate($0, inSameDayAs: date) }),
               let routine = routines[index] else { return false }
         return HeavyLegs.isHeavy(routine, directory: input.directory)

@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran 4, `objectifs` : le curseur force / endurance, les séances par semaine, la semaine que Pulse proposera et, quand
-/// elle compte des sorties, le niveau en course. Repos, matériel et douleurs sont sur l'écran suivant.
+/// Screen 4, `objectifs`: the strength / endurance slider, the sessions per week, the week Pulse will propose and, when it
+/// includes outings, the run level. Rest, equipment and pains are on the next screen.
 struct GoalsStepView: View {
     @Bindable var model: OnboardingModel
 
@@ -38,7 +38,7 @@ struct GoalsStepView: View {
         }
     }
 
-    /// La semaine que le curseur et les séances donnent, dite en mots : elle change sous le doigt.
+    /// The week that the slider and the sessions give, put in words: it changes under the finger.
     private var proposalCard: some View {
         let proposal = model.weekProposal
         return VStack(alignment: .leading, spacing: 2) {
@@ -76,7 +76,7 @@ struct GoalsStepView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .goals))
 }
 
-#Preview("Objectifs, accessibilité XL") {
+#Preview("Goals, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .goals))
         .dynamicTypeSize(.accessibility3)
 }

@@ -5,13 +5,13 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les doublures des aperçus de la bibliothèque, de la fiche et du formulaire : trois séances de développé couché et un exercice
-/// perso, sur l'horloge fixe de `TrainPreviewSupport`.
+/// The fakes of the previews of the library, the detail screen and the form: three bench press sessions and a custom
+/// exercise, on the fixed clock of `TrainPreviewSupport`.
 @MainActor
 enum ExercisePreviewSupport {
     static let bench = ExerciseReference.content(id: "bench-press-barbell")
 
-    /// Le profil, les trois séances de développé couché, leurs records et un exercice perso, le tout enregistré.
+    /// The profile, the three bench press sessions, their records and a custom exercise, all saved.
     static func environment(painAreas: [PainArea] = []) async -> TrainEnvironment {
         let now = TrainPreviewSupport.date(day: 2, hour: 9)
         let environment = TrainPreviewSupport.environment(
@@ -44,7 +44,7 @@ enum ExercisePreviewSupport {
     }
 }
 
-/// Prépare l'environnement de l'aperçu puis affiche l'écran que `content` construit dessus.
+/// Prepares the preview environment then shows the screen that `content` builds on it.
 struct ExercisePreviewHost<Content: View>: View {
     var painAreas: [PainArea] = []
     @ViewBuilder let content: (TrainEnvironment) -> Content
@@ -63,38 +63,38 @@ struct ExercisePreviewHost<Content: View>: View {
     }
 }
 
-#Preview("Bibliothèque") {
+#Preview("Library") {
     ExercisePreviewHost { LibraryView(model: LibraryModel(environment: $0, mode: .browse)) }
 }
 
-#Preview("Bibliothèque, choix multiple") {
+#Preview("Library, multiple choice") {
     ExercisePreviewHost { LibraryView(model: LibraryModel(environment: $0, mode: .pick(multiple: true))) }
 }
 
-#Preview("Fiche, développé couché") {
+#Preview("Sheet, bench press") {
     ExercisePreviewHost { ExerciseSheetView(model: ExerciseSheetModel(environment: $0, reference: ExercisePreviewSupport.bench)) }
 }
 
-#Preview("Fiche, dips et épaules signalées") {
+#Preview("Sheet, dips and flagged shoulders") {
     ExercisePreviewHost(painAreas: [.shoulders]) {
         ExerciseSheetView(model: ExerciseSheetModel(environment: $0, reference: .content(id: "dips")))
     }
 }
 
-#Preview("Fiche, sans historique") {
+#Preview("Sheet, no history") {
     ExercisePreviewHost { ExerciseSheetView(model: ExerciseSheetModel(environment: $0, reference: .content(id: "plank"))) }
 }
 
-#Preview("Nouvel exercice") {
+#Preview("New exercise") {
     ExercisePreviewHost { CustomExerciseForm(model: CustomExerciseModel(environment: $0, draft: nil, editing: nil)) }
 }
 
-#Preview("Bibliothèque, accessibilité XL") {
+#Preview("Library, accessibility XL") {
     ExercisePreviewHost { LibraryView(model: LibraryModel(environment: $0, mode: .browse)) }
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Fiche, progression, accessibilité XL") {
+#Preview("Sheet, progression, accessibility XL") {
     ExercisePreviewHost {
         let model = ExerciseSheetModel(environment: $0, reference: ExercisePreviewSupport.bench)
         model.tab = .progression
@@ -103,12 +103,12 @@ struct ExercisePreviewHost<Content: View>: View {
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Nouvel exercice, accessibilité XL") {
+#Preview("New exercise, accessibility XL") {
     ExercisePreviewHost { CustomExerciseForm(model: CustomExerciseModel(environment: $0, draft: nil, editing: nil)) }
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Exercice depuis l'import") {
+#Preview("Exercise from the import") {
     ExercisePreviewHost {
         CustomExerciseForm(model: CustomExerciseModel(environment: $0, draft: HevyNameGuesser.draft(for: "Shrug (Haltère)"),
                                                       editing: nil))

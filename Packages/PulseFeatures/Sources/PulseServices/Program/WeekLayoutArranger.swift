@@ -1,17 +1,16 @@
 import Foundation
 import PulseDomain
 
-/// Fait glisser les séances d'une semaine type pour éviter les jours de repos imposés, et raccourcit une semaine à ses premières
-/// routines de musculation.
+/// Slides the sessions of a template week to avoid the imposed rest days, and shortens a week to its first strength
+/// routines.
 public enum WeekLayoutArranger {
-    /// La semaine de `program` où seules ses `count` premières routines de musculation (dans l'ordre du programme) restent.
-    /// Les autres routines de musculation quittent la semaine mais restent dans le programme ; les courses ne bougent pas.
-    /// Une routine placée plusieurs fois compte pour une.
+    /// The week of `program` where only its first `count` strength routines (in program order) remain.
+    /// The other strength routines leave the week but stay in the program; runs do not move.
+    /// A routine placed several times counts as one.
     ///
-    /// Les routines gardées se répartissent sur les jours que la musculation occupait, du premier au dernier : Full Body A
-    /// lundi et B vendredi, pas lundi et mercredi suivis de quatre jours vides. Quand une routine est placée plusieurs fois,
-    /// ou qu'une routine de musculation n'est pas dans la semaine, rien n'est réparti : les routines gardées gardent leurs
-    /// jours.
+    /// The kept routines spread over the days strength occupied, from first to last: Full Body A Monday and B Friday, not
+    /// Monday and Wednesday followed by four empty days. When a routine is placed several times, or a strength routine is
+    /// not in the week, nothing is spread: the kept routines keep their days.
     public static func keeping(strengthDays count: Int, of program: Program) -> [UUID?] {
         let strength = program.days.filter { $0.kind == .strength }.sorted { $0.order < $1.order }.map(\.id)
         let kept = Array(strength.prefix(max(0, count)))
@@ -27,15 +26,15 @@ public enum WeekLayoutArranger {
         return layout
     }
 
-    /// Le rang, parmi `slots` jours, de la séance `position` sur `count` : la première sur le premier jour, la dernière sur
-    /// le dernier, les autres à intervalles réguliers. Une seule séance prend le premier jour.
+    /// The rank, among `slots` days, of session `position` out of `count`: the first on the first day, the last on the last
+    /// day, the others at regular intervals. A single session takes the first day.
     static func spread(_ position: Int, of count: Int, over slots: Int) -> Int {
         guard count > 1 else { return 0 }
         return Int((Double(position) * Double(slots - 1) / Double(count - 1)).rounded())
     }
 
-    /// Parcourt lundi → dimanche : chaque séance prend le premier jour libre et non imposé en repos à partir de son jour,
-    /// en bouclant sur la semaine. Sans place, elle quitte la semaine.
+    /// Goes through Monday → Sunday: each session takes the first free day not imposed as rest from its day on, wrapping
+    /// around the week. With no place, it leaves the week.
     public static func arrange(_ layout: [UUID?], restWeekdays: [Weekday]) -> [UUID?] {
         let count = layout.count
         let restIndices = Set(restWeekdays.compactMap { Weekday.allCases.firstIndex(of: $0) })

@@ -1,10 +1,10 @@
 import StatsFeature
 import SwiftUI
 
-/// La feuille du bilan de la semaine, rangée à part pour garder `MainTabView` sous la longueur permise.
+/// The week recap sheet, kept apart to keep `MainTabView` under the allowed length.
 extension MainTabView {
-    /// Le bilan demandé : la semaine choisie à l'accueil, sinon celle qui se termine (le rappel du dimanche, même touché lundi).
-    /// La feuille garde le modèle créé à sa première apparition.
+    /// The requested recap: the week chosen at Today, otherwise the one that ends (the Sunday reminder, even tapped on
+    /// Monday). The sheet keeps the model created at its first appearance.
     @ViewBuilder
     func weekReviewSheet(_ request: WeekReviewRequest) -> some View {
         if let model = request.weekStart.flatMap({ stats.weekReviewModel(weekStart: $0) }) ?? stats.endingWeekReviewModel() {

@@ -1,14 +1,14 @@
 import Foundation
 import PulseDomain
 
-/// Les rappels de compléments à planifier (spec M5 §7) : une notification ponctuelle par complément et par jour dû, sur les
-/// 14 prochains jours, jamais dans le passé ni pour un complément déjà pris ce jour-là.
+/// The supplement reminders to schedule (spec M5 §7): one one-off notification per supplement and per due day, over the
+/// next 14 days, never in the past nor for a supplement already taken that day.
 public enum SupplementReminderPlanner {
     public static let horizonDays = 14
-    /// iOS garde 64 notifications en attente : les rappels de compléments prennent ce que les autres types laissent sous le
-    /// plafond de Pulse (`NotificationBudget`, #280), les plus proches d'abord.
+    /// iOS keeps 64 pending notifications: supplement reminders take what the other types leave under Pulse's cap
+    /// (`NotificationBudget`, #280), the nearest first.
     public static var maximumCount: Int { NotificationBudget.budget(for: .supplements) }
-    /// Délai du rappel « après la séance », après la fin réelle de la séance.
+    /// Delay of the « après la séance » reminder, after the actual end of the session.
     public static let afterWorkoutDelayMinutes = 45
 
     public static func reminders(schedule: SupplementSchedule, now: Date, enabled: Bool) -> [SupplementReminder] {
@@ -28,7 +28,7 @@ public enum SupplementReminderPlanner {
         return NotificationBudget.soonest(reminders, for: .supplements, fireDate: \.fireDate)
     }
 
-    /// L'heure du rappel ; `nil` pour « avant la séance » un jour de repos, et pour « après la séance » tant qu'elle n'est pas finie.
+    /// The reminder time; `nil` for « avant la séance » on a rest day, and for « après la séance » until it is finished.
     static func fireDate(of item: SupplementDueItem, on day: Date, schedule: SupplementSchedule) -> Date? {
         let calendar = schedule.calendar
         switch item.supplement.timing {

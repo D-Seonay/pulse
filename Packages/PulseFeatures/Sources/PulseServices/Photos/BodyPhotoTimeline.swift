@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Les photos de corps d'un jour de prise : au plus une par pose.
+/// The body photos of one day they were taken: at most one per pose.
 public struct BodyPhotoDay: Sendable, Equatable, Identifiable {
-    /// Le début du jour local.
+    /// The start of the local day.
     public var day: Date
     public var photos: [BodyPose: BodyPhoto]
 
@@ -29,10 +29,10 @@ public struct BodyWeightSpan: Sendable, Equatable {
     public var change: Double { after - before }
 }
 
-/// La frise des photos de corps : jours de prise, poses comparables, paire par défaut et variation de poids. Pure : les jours sont
-/// des jours de calendrier (`startOfDay`), jamais des secondes.
+/// The body photo timeline: capture days, comparable poses, default pair and weight change. Pure: days are calendar days
+/// (`startOfDay`), never seconds.
 public enum BodyPhotoTimeline {
-    /// Un jour par date de prise, le plus récent d'abord ; si deux photos ont même pose et même jour, la plus récente gagne.
+    /// One day per capture date, most recent first; if two photos have the same pose and day, the most recent wins.
     public static func days(_ photos: [BodyPhoto], calendar: Calendar) -> [BodyPhotoDay] {
         let byDay = Dictionary(grouping: photos) { calendar.startOfDay(for: $0.takenAt) }
         return byDay.keys.sorted(by: >).map { day in
@@ -41,19 +41,19 @@ public enum BodyPhotoTimeline {
         }
     }
 
-    /// La photo de cette pose prise ce jour-là, la plus récente s'il y en a plusieurs.
+    /// The photo of this pose taken that day, the most recent if there are several.
     public static func existing(pose: BodyPose, on date: Date, in photos: [BodyPhoto], calendar: Calendar) -> BodyPhoto? {
         newest(of: photos.filter { $0.pose == pose && calendar.isDate($0.takenAt, inSameDayAs: date) })
     }
 
-    /// Les poses qui ont au moins deux jours différents, dans l'ordre de `BodyPose.allCases`.
+    /// The poses that have at least two different days, in the order of `BodyPose.allCases`.
     public static func comparablePoses(_ photos: [BodyPhoto], calendar: Calendar) -> [BodyPose] {
         BodyPose.allCases.filter { pose in
             Set(photos.filter { $0.pose == pose }.map { calendar.startOfDay(for: $0.takenAt) }).count >= 2
         }
     }
 
-    /// La plus ancienne et la plus récente photo de la pose ; nil sous deux jours.
+    /// The oldest and the most recent photo of the pose; nil under two days.
     public static func defaultPair(pose: BodyPose, in photos: [BodyPhoto],
                                    calendar: Calendar) -> (before: BodyPhoto, after: BodyPhoto)? {
         let ofPose = days(photos.filter { $0.pose == pose }, calendar: calendar).compactMap { $0.photos[pose] }
@@ -61,8 +61,8 @@ public enum BodyPhotoTimeline {
         return (before, after)
     }
 
-    /// Tendance de l'après moins tendance de l'avant. La tendance d'une date est celle du dernier jour mesuré dans les 7 jours qui
-    /// finissent ce jour (`WeightTrend.window`) ; nil si l'une manque.
+    /// Trend after minus trend before. A date's trend is the one of the last measured day in the 7 days ending that day
+    /// (`WeightTrend.window`); nil if either is missing.
     public static func weightChange(trend: WeightTrend, from: Date, to: Date, calendar: Calendar) -> Double? {
         weightSpan(trend: trend, from: from, to: to, calendar: calendar)?.change
     }
@@ -80,7 +80,7 @@ public enum BodyPhotoTimeline {
         return trend.trendPoints.last { $0.date >= start && $0.date <= end }?.value
     }
 
-    /// La photo ajoutée en dernier ; à égalité, la date de prise la plus tardive.
+    /// The photo added last; on a tie, the latest capture date.
     private static func newest(of photos: [BodyPhoto]) -> BodyPhoto? {
         photos.max { lhs, rhs in
             lhs.createdAt != rhs.createdAt ? lhs.createdAt < rhs.createdAt : lhs.takenAt < rhs.takenAt

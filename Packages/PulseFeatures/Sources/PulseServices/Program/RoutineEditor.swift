@@ -1,17 +1,17 @@
 import Foundation
 import PulseDomain
 
-/// Modifie les exercices d'un jour de routine sans l'enregistrer : chaque fonction rend une copie du jour.
-/// Après chaque opération, `order` va de 0 à n−1, les groupes de super set de 1 à k, et un groupe ne garde que ses membres
-/// consécutifs (un membre resté seul en sort). Une fourchette inversée est toujours remise à l'endroit : `repRange(forSet:)` planterait.
+/// Edits the exercises of a routine day without saving it: each function returns a copy of the day.
+/// After each operation, `order` runs from 0 to n-1, superset groups from 1 to k, and a group keeps only its consecutive
+/// members (a member left alone drops out). An inverted range is always put right: `repRange(forSet:)` would crash.
 public enum RoutineEditor {
-    /// Le repos d'un exercice que l'annuaire ne connaît pas.
+    /// The rest for an exercise the directory does not know.
     static let fallbackRestSeconds = 90
-    /// Un super set va de la paire au circuit de cinq exercices consécutifs, comme dans les programmes fournis.
+    /// A superset goes from a pair to a circuit of five consecutive exercises, as in the bundled programs.
     public static let maxSupersetSize = 5
 
-    /// Ajoute `references` en fin de jour, avec la cible par défaut de `RoutineRules.defaultTarget(for:)`, RPE 8, et le repos par
-    /// défaut de l'exercice ramené dans les bornes de `RoutineRules`.
+    /// Adds `references` at the end of the day, with the default target from `RoutineRules.defaultTarget(for:)`, RPE 8, and the
+    /// exercise's default rest clamped to the bounds of `RoutineRules`.
     public static func add(_ references: [ExerciseReference], to day: RoutineDay, directory: ExerciseDirectory) -> RoutineDay {
         var result = day
         for reference in references {
@@ -25,8 +25,8 @@ public enum RoutineEditor {
         return normalized(result)
     }
 
-    /// La fourchette d'un exercice ajouté hors cardio : 8 à 12 répétitions, 30 à 60 s pour un exercice tenu. Elle sert aussi quand un
-    /// remplaçant ne se compte pas comme l'exercice remplacé (secondes contre répétitions).
+    /// The range for an exercise added outside cardio: 8 to 12 reps, 30 to 60 s for a held exercise. It is also used when a
+    /// replacement is not counted like the replaced exercise (seconds versus reps).
     static func defaultRange(tracksDuration: Bool) -> ClosedRange<Int> {
         tracksDuration ? 30...60 : 8...12
     }
@@ -50,9 +50,9 @@ public enum RoutineEditor {
         return normalized(result)
     }
 
-    /// Relie l'exercice `index` au suivant, ou les sépare. Déjà dans le même groupe, le groupe est coupé entre les deux : un
-    /// membre resté seul en sort. Sinon, l'exercice libre entre dans le groupe voisin, ou les deux groupes se fondent, tant que
-    /// le groupe obtenu ne dépasse pas `maxSupersetSize` exercices.
+    /// Links exercise `index` to the next one, or separates them. If already in the same group, the group is cut between the
+    /// two: a member left alone drops out. Otherwise, the free exercise joins the neighboring group, or the two groups merge,
+    /// as long as the resulting group does not exceed `maxSupersetSize` exercises.
     public static func toggleSuperset(at index: Int, in day: RoutineDay) -> RoutineDay {
         guard day.exercises.indices.contains(index), day.exercises.indices.contains(index + 1) else { return day }
         var result = day
@@ -71,8 +71,8 @@ public enum RoutineEditor {
         return normalized(result)
     }
 
-    /// Vrai quand l'exercice `index` peut être relié au suivant : il y en a un, ils ne sont pas déjà ensemble, et le groupe
-    /// obtenu ne dépasse pas `maxSupersetSize` exercices.
+    /// True when exercise `index` can be linked to the next one: there is one, they are not already together, and the
+    /// resulting group does not exceed `maxSupersetSize` exercises.
     public static func canLink(at index: Int, in day: RoutineDay) -> Bool {
         guard day.exercises.indices.contains(index), day.exercises.indices.contains(index + 1) else { return false }
         let groups = day.exercises.map(\.supersetGroup)
@@ -81,7 +81,7 @@ public enum RoutineEditor {
         return size <= maxSupersetSize
     }
 
-    /// Les positions du groupe consécutif qui contient `index` ; l'exercice seul s'il n'est dans aucun groupe.
+    /// The positions of the consecutive group that contains `index`; the exercise alone if it is in no group.
     private static func block(containing index: Int, in groups: [Int?]) -> ClosedRange<Int> {
         guard let group = groups[index] else { return index...index }
         var start = index
@@ -91,7 +91,7 @@ public enum RoutineEditor {
         return start...end
     }
 
-    /// Fixe le nombre de séries (au moins 1) ; les fourchettes par série suivent, en répétant la dernière.
+    /// Sets the number of sets (at least 1); the per-set ranges follow, repeating the last one.
     public static func setSets(_ count: Int, at index: Int, in day: RoutineDay) -> RoutineDay {
         edit(day, at: index) { exercise in
             exercise.sets = max(1, count)
@@ -104,7 +104,7 @@ public enum RoutineEditor {
         }
     }
 
-    /// Activé, chaque série reçoit la fourchette de l'exercice ; désactivé, la fourchette de l'exercice couvre toutes les séries.
+    /// Enabled, each set gets the exercise's range; disabled, the exercise's range covers all the sets.
     public static func setPerSetTargets(_ enabled: Bool, at index: Int, in day: RoutineDay) -> RoutineDay {
         edit(day, at: index) { exercise in
             if enabled, exercise.setTargets == nil {
@@ -119,9 +119,8 @@ public enum RoutineEditor {
         }
     }
 
-    /// Fixe la fourchette de la série `set` (à partir de 0). Les séries suivantes qui avaient la même fourchette la prennent
-    /// aussi, comme dans une montée en charge saisie de haut en bas ; celles qu'on a réglées autrement restent. L'exercice
-    /// couvre le min et le max de ses séries.
+    /// Sets the range of set `set` (from 0). The following sets that had the same range take it too, as in a ramp entered
+    /// from top to bottom; those set differently stay. The exercise covers the min and the max of its sets.
     public static func updateSetTarget(_ target: SetTarget, set: Int, at index: Int, in day: RoutineDay) -> RoutineDay {
         edit(day, at: index) { exercise in
             guard let targets = exercise.setTargets, targets.indices.contains(set) else { return }
@@ -134,7 +133,7 @@ public enum RoutineEditor {
         }
     }
 
-    /// Le jour avec `order` et les super sets remis d'aplomb.
+    /// The day with `order` and the supersets put back in shape.
     static func normalized(_ day: RoutineDay) -> RoutineDay {
         var result = day
         for position in result.exercises.indices { result.exercises[position].order = position }
@@ -143,7 +142,7 @@ public enum RoutineEditor {
         return result
     }
 
-    /// Ne garde que les suites d'au moins deux exercices consécutifs du même groupe, numérotées de 1 à k.
+    /// Keeps only runs of at least two consecutive exercises of the same group, numbered from 1 to k.
     private static func renumberedGroups(_ groups: [Int?]) -> [Int?] {
         var renumbered = [Int?](repeating: nil, count: groups.count)
         var next = 1
@@ -167,7 +166,7 @@ public enum RoutineEditor {
         return result
     }
 
-    /// Aligne la fourchette de l'exercice sur le min et le max de ses séries.
+    /// Aligns the exercise's range with the min and the max of its sets.
     private static func syncRange(_ exercise: inout RoutineExercise) {
         guard let targets = exercise.setTargets, let low = targets.map(\.repsMin).min(), let high = targets.map(\.repsMax).max() else {
             return
@@ -178,7 +177,7 @@ public enum RoutineEditor {
 }
 
 extension SetTarget {
-    /// La même fourchette, bornes dans l'ordre.
+    /// The same range, bounds in order.
     var ordered: SetTarget {
         SetTarget(repsMin: min(repsMin, repsMax), repsMax: max(repsMin, repsMax))
     }

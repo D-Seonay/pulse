@@ -3,22 +3,22 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Ce qui montre un super set dans la carte : l'écart serré entre ses membres, leurs coins soudés, la bande sur le bord gauche
-/// et les textes de la pastille.
+/// What shows a superset in the card: the tight gap between its members, their joined corners, the stripe on the left edge
+/// and the badge texts.
 extension LiveExerciseCard {
-    /// L'écart entre deux cartes d'un même super set, et entre deux cartes sinon.
+    /// The gap between two cards of the same superset, and between two cards otherwise.
     nonisolated static let joinedSpacing: CGFloat = 4
     nonisolated static let cardSpacing: CGFloat = 12
 
-    /// L'écart sous la carte : serré quand l'exercice suivant est du même super set.
+    /// The gap below the card: tight when the next exercise is in the same superset.
     nonisolated static func spacingAfter(_ superset: SupersetPlace?) -> CGFloat {
         guard let superset, !superset.isLast else { return cardSpacing }
         return joinedSpacing
     }
 
-    /// Le fond d'une ligne de la carte : arrondi en haut sur la première, en bas sur la dernière. Dans un super set, une bande
-    /// court sur le bord gauche et les coins qui touchent un autre membre du groupe s'arrondissent à peine : les cartes se
-    /// lisent comme un bloc.
+    /// The background of a card row: rounded at the top on the first, at the bottom on the last. In a superset, a stripe
+    /// runs along the left edge and the corners touching another member of the group are barely rounded: the cards read
+    /// as one block.
     static func background(top: Bool = false, bottom: Bool = false, superset: SupersetPlace?, stripe: Color?) -> some View {
         let topRadius = top ? cornerRadius(joined: superset.map { !$0.isFirst } ?? false) : 0
         let bottomRadius = bottom ? cornerRadius(joined: superset.map { !$0.isLast } ?? false) : 0
@@ -33,22 +33,22 @@ extension LiveExerciseCard {
             .clipShape(shape)
     }
 
-    /// La largeur de la bande d'un super set.
+    /// The width of a superset stripe.
     nonisolated static let stripeWidth: CGFloat = 4
 
-    /// Le coin d'une carte : arrondi plein, ou à peine quand il touche une carte du même super set.
+    /// The corner of a card: fully rounded, or barely when it touches a card of the same superset.
     nonisolated static func cornerRadius(joined: Bool) -> CGFloat {
         joined ? 4 : PulseMetrics.radiusSmall
     }
 
-    /// « avec Flexion des poignets » : les exercices enchaînés dans le même super set ; `nil` sans autre membre.
+    /// « avec Flexion des poignets »: the exercises chained in the same superset; `nil` with no other member.
     nonisolated static func supersetPartnersText(_ partners: [String]) -> String? {
         guard !partners.isEmpty else { return nil }
         let names = partners.formatted(.list(type: .and).locale(PulseLocale.current))
         return String(localized: "avec \(names)", bundle: .module)
     }
 
-    /// « Super set A1, avec Flexion des poignets » : la pastille et ses voisins, lus d'un trait.
+    /// « Super set A1, avec Flexion des poignets »: the badge and its neighbors, read in one go.
     nonisolated static func supersetSpokenText(_ superset: SupersetPlace) -> String {
         [supersetText(label: superset.label), supersetPartnersText(superset.partners)].compactMap { $0 }.joined(separator: ", ")
     }

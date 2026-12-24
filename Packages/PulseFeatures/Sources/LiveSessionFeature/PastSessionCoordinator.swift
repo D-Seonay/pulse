@@ -3,8 +3,8 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Présente la saisie d'une séance passée (spec M4 §19.4) : le même écran que la séance en direct, sur le service des séances
-/// passées (`ActiveSessionService.pastSessions`), sans bandeau ni reprise. Elle peut s'ouvrir pendant une séance en cours.
+/// Presents the entry of a past session (spec M4 §19.4): the same screen as the live session, on the past sessions service
+/// (`ActiveSessionService.pastSessions`), without a banner or resume. It can open during a session in progress.
 @MainActor
 @Observable
 public final class PastSessionCoordinator {
@@ -16,13 +16,13 @@ public final class PastSessionCoordinator {
     @ObservationIgnored private var flowModel: FinishFlowModel?
     @ObservationIgnored private var isStarting = false
 
-    /// `environment.service` est le service des séances passées, pas celui de la séance en direct.
+    /// `environment.service` is the past sessions service, not the live session one.
     public init(environment: LiveSessionEnvironment) {
         self.environment = environment
     }
 
-    /// Planifie la séance passée et ouvre l'écran de saisie. Une saisie laissée en plan (écran fermé sans enregistrer ni
-    /// annuler) est remplacée.
+    /// Plans the past session and opens the entry screen. An entry left unfinished (screen closed without saving or
+    /// canceling) is replaced.
     public func start(_ launch: SessionLaunch) async {
         guard !isStarting, launch.past != nil else { return }
         isStarting = true
@@ -41,7 +41,7 @@ public final class PastSessionCoordinator {
         }
     }
 
-    /// Le modèle de la saisie en cours. Sans saisie, une séance vide : l'écran n'est présenté qu'avec une saisie.
+    /// The model of the entry in progress. Without an entry, an empty session: the screen is only presented with an entry.
     public func model() -> LiveSessionModel {
         if let liveModel { return liveModel }
         let now = environment.now()
@@ -51,7 +51,7 @@ public final class PastSessionCoordinator {
         return model
     }
 
-    /// La suite de « Terminer » et d'« Annuler la saisie », créée une fois avec son modèle.
+    /// The sequel to « Terminer » and « Annuler la saisie », created once with its model.
     public func finishFlow() -> FinishFlowModel {
         if let flowModel { return flowModel }
         let flow = FinishFlowModel(live: model(), onFinished: { [weak self] in self?.didFinish() })
@@ -59,7 +59,7 @@ public final class PastSessionCoordinator {
         return flow
     }
 
-    /// La séance est enregistrée ou la saisie annulée : plus d'écran, plus de modèle.
+    /// The session is saved or the entry canceled: no more screen, no more model.
     public func didFinish() {
         isPresented = false
         liveModel = nil

@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Un programme actif d'une routine « Push » et d'une course ajoutée d'un geste, et le modèle chargé sur la course.
+/// An active program with a « Push » routine and a run added in one tap, and the model loaded on the run.
 @MainActor
 private struct RunSetup {
     let fixture = TrainFixture()
@@ -40,7 +40,7 @@ private struct RunSetup {
     #expect(model.hasLoaded && !model.isMissing && !model.hasChanges)
     #expect(model.type == .easy && model.goal == .minutes(30) && model.goalKind == .duration)
     let strength = await setup.model(day: setup.push)
-    #expect(strength.hasLoaded && strength.isMissing, "Une routine de musculation a son propre éditeur")
+    #expect(strength.hasLoaded && strength.isMissing, "A strength routine has its own editor")
     let unknown = await setup.model(day: UUID())
     #expect(unknown.isMissing)
     await #expect(throws: RunDayEditorError.missing) { try await unknown.save() }
@@ -52,14 +52,14 @@ private struct RunSetup {
     model.setType(.long)
     model.setMinutes(75)
     #expect(model.hasChanges && model.day.name == "Sortie longue")
-    #expect(try await setup.savedRun()?.runType == .easy, "Rien n'est écrit avant « Enregistrer »")
+    #expect(try await setup.savedRun()?.runType == .easy, "Nothing is written before « Enregistrer »")
     try await model.save()
     let saved = try #require(try await setup.savedRun())
     #expect(saved.runType == .long && saved.runTargetMinutes == 75 && saved.runTargetKm == nil)
     #expect(saved.name == "Sortie longue" && saved.kind == .run)
     #expect(!model.hasChanges)
     let program = try #require(try await setup.fixture.programs.program(id: setup.program.id))
-    #expect(program.days.map(\.id) == [setup.push, setup.run], "La course garde sa place dans le programme")
+    #expect(program.days.map(\.id) == [setup.push, setup.run], "The run keeps its place in the program")
 }
 
 @MainActor @Test func switchingTheGoalKindKeepsEachValue() async throws {
@@ -67,7 +67,7 @@ private struct RunSetup {
     let model = await setup.model()
     model.setMinutes(45)
     model.setGoalKind(.distance)
-    #expect(model.goal == .kilometres(5), "La distance de départ")
+    #expect(model.goal == .kilometres(5), "The starting distance")
     model.setKilometres(12)
     model.setGoalKind(.none)
     #expect(model.goal == .none && model.goalKind == .none)
@@ -76,7 +76,7 @@ private struct RunSetup {
     model.setGoalKind(.duration)
     #expect(model.goal == .minutes(45))
     model.setMinutes(999)
-    #expect(model.goal == .minutes(240), "La durée reste dans ses bornes")
+    #expect(model.goal == .minutes(240), "The duration stays within its bounds")
     model.setGoalKind(.none)
     try await model.save()
     let saved = try #require(try await setup.savedRun())
@@ -126,7 +126,7 @@ private struct RunSetup {
     model.setEffortKind(.distance)
     #expect(model.intervals?.effort == .meters(400))
     model.setEffortKind(.duration)
-    #expect(model.intervals?.effort == .seconds(90), "La dernière durée réglée revient")
+    #expect(model.intervals?.effort == .seconds(90), "The last duration set comes back")
     try await model.save()
     let saved = try #require(try await setup.savedRun())
     #expect(saved.runType == .intervals && saved.runIntervals?.repetitions == 8 && saved.runIntervals?.effort == .seconds(90))
@@ -151,9 +151,9 @@ private struct RunSetup {
     model.setType(.intervals)
     #expect(model.goal == .none)
     model.setType(.easy)
-    #expect(model.goal == .minutes(45), "La sortie facile de 45 min ne repasse pas à 30 min")
+    #expect(model.goal == .minutes(45), "The 45 min easy run does not go back to 30 min")
     model.setKilometres(8)
     model.setType(.intervals)
     model.setGuided(false)
-    #expect(model.goal == .kilometres(8), "Couper « Fractionné guidé » rend aussi l'objectif réglé")
+    #expect(model.goal == .kilometres(8), "Turning off « Fractionné guidé » also gives back the goal that was set")
 }

@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 @Suite struct HealthDiagnosticsModelTests {
-    /// 20 nuits : sommeil 23:00 (jour − i − 1) → 07:00 (jour − i) en `.core`, un SDNN de 50 ms à 03:00, FC repos 50 à 10:00.
+    /// 20 nights: sleep 23:00 (day − i − 1) → 07:00 (day − i) in `.core`, an SDNN of 50 ms at 03:00, resting heart rate 50 at 10:00.
     static func twentyNights(calendar: Calendar, today: Date) -> StubHealthReader {
         var sdnn: [TimedSample] = []
         var rhr: [TimedSample] = []
@@ -56,7 +56,7 @@ import Testing
         #expect(model.errorMessage != nil)
         #expect(model.isLoading == false)
         #expect(model.outcome == nil)
-        #expect(model.rows.isEmpty == false, "les lignes restent affichées, vides, même en erreur")
+        #expect(model.rows.isEmpty == false, "the rows stay displayed, empty, even on error")
     }
 
     @Test func liveDependenciesFallBackToStubWhenHealthKitUnavailable() {

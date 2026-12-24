@@ -1,6 +1,6 @@
 import Foundation
 
-/// Le minuteur de la séance de mobilité : vingt minutes, pausable. Pur : chaque date est un paramètre, aucune horloge n'est lue ici.
+/// The timer of the mobility session: twenty minutes, pausable. Pure: every date is a parameter, no clock is read here.
 struct MobilityTimer: Sendable, Equatable {
     static let duration: TimeInterval = 1200
 
@@ -17,7 +17,7 @@ struct MobilityTimer: Sendable, Equatable {
         phase = .ready
     }
 
-    /// Lance le minuteur, ou le reprend après une pause ; sans effet dans les autres phases.
+    /// Starts the timer, or resumes it after a pause; no effect in the other phases.
     mutating func start(at date: Date) {
         switch phase {
         case .ready: phase = .running(since: date, elapsedBefore: 0)
@@ -26,18 +26,18 @@ struct MobilityTimer: Sendable, Equatable {
         }
     }
 
-    /// Fige le temps écoulé ; sans effet hors d'un minuteur en marche.
+    /// Freezes the elapsed time; no effect unless the timer is running.
     mutating func pause(at date: Date) {
         guard case .running = phase else { return }
         phase = .paused(elapsed: elapsed(at: date))
     }
 
-    /// Termine tout de suite, quel que soit le temps restant.
+    /// Finishes right away, whatever time is left.
     mutating func finish() {
         phase = .finished
     }
 
-    /// Le temps restant, borné entre 0 et vingt minutes.
+    /// The time left, bounded between 0 and twenty minutes.
     func remaining(at date: Date) -> TimeInterval {
         phase == .finished ? 0 : max(0, Self.duration - elapsed(at: date))
     }
@@ -46,13 +46,13 @@ struct MobilityTimer: Sendable, Equatable {
         phase == .finished || remaining(at: date) <= 0
     }
 
-    /// Vrai quand le décompte tourne : la feuille ne se ferme pas d'un glissement et l'écran reste allumé. Faux en pause, avant
-    /// le départ et une fois terminé.
+    /// True while the countdown runs: the sheet cannot be swiped away and the screen stays on. False when paused, before
+    /// the start and once finished.
     var isRunning: Bool {
         if case .running = phase { true } else { false }
     }
 
-    /// « 18:55 » : les secondes entamées comptent en entier, donc 0,4 s s'écrit « 00:01 ».
+    /// « 18:55 »: started seconds count in full, so 0.4 s is written « 00:01 ».
     static func clockText(_ remaining: TimeInterval) -> String {
         let seconds = Int(max(0, min(remaining, duration)).rounded(.up))
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)

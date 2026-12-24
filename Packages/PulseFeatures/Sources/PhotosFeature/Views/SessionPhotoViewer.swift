@@ -2,13 +2,13 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La visionneuse plein écran : on glisse d'une photo à l'autre, on partage l'image seule (la feuille de partage du système) et on
-/// supprime avec confirmation. Fermer ramène à la section.
+/// The full screen viewer: you swipe from one photo to the next, share the image alone (the system share sheet) and
+/// delete with confirmation. Closing returns to the section.
 struct SessionPhotoViewer: View {
     let model: SessionPhotosModel
     @State private var currentID: UUID
     @State private var loaded: [UUID: LoadedPhoto] = [:]
-    /// Les photos dont l'image ne se lit pas : un fond neutre à la place du cercle de chargement.
+    /// The photos whose image cannot be read: a neutral background in place of the loading circle.
     @State private var failed: Set<UUID> = []
     @State private var confirmsDelete = false
     @Environment(\.dismiss) private var dismiss
@@ -96,7 +96,7 @@ struct SessionPhotoViewer: View {
         loaded[photoID] = LoadedPhoto(image: image, shared: SharedPhoto(data: data))
     }
 
-    /// Supprime la photo affichée ; le pager passe à sa voisine, ou la visionneuse se ferme quand c'était la dernière.
+    /// Deletes the displayed photo; the pager moves to its neighbor, or the viewer closes when it was the last one.
     private func deleteCurrent() {
         let photos = model.photos
         guard let index = photos.firstIndex(where: { $0.id == currentID }) else { return }
@@ -110,13 +110,13 @@ struct SessionPhotoViewer: View {
     }
 }
 
-/// Une image décodée et ses octets, prêts à partager.
+/// A decoded image and its bytes, ready to share.
 private struct LoadedPhoto {
     let image: Image
     let shared: SharedPhoto
 }
 
-/// L'image seule, en JPEG : les octets déjà gardés (sans métadonnées), sans nouveau réencodage.
+/// The image alone, as JPEG: the bytes already kept (without metadata), without new re-encoding.
 struct SharedPhoto: Transferable, Sendable {
     let data: Data
 
@@ -126,7 +126,7 @@ struct SharedPhoto: Transferable, Sendable {
 }
 
 #if DEBUG
-/// La visionneuse sur trois photos : le modèle se garnit avant que la vue s'ouvre.
+/// The viewer on three photos: the model fills before the view opens.
 private struct ViewerPreview: View {
     @State private var model = PhotosPreviewSupport.emptyModel()
     @State private var firstID: UUID?
@@ -146,11 +146,11 @@ private struct ViewerPreview: View {
     }
 }
 
-#Preview("Visionneuse") {
+#Preview("Viewer") {
     ViewerPreview()
 }
 
-#Preview("Visionneuse, accessibilité 3") {
+#Preview("Viewer, accessibility 3") {
     ViewerPreview()
         .dynamicTypeSize(.accessibility3)
 }

@@ -2,10 +2,10 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Les séries pondérées d'un muscle sur les 7 derniers jours : 1 par série de travail où il est principal, 0,5 où il est
-/// secondaire (comme `SessionRecap` et la vue Muscles).
+/// The weighted sets of a muscle over the last 7 days: 1 per working set where it is primary, 0.5 where it is secondary (like
+/// `SessionRecap` and the Muscles view).
 public enum MuscleWeekLoad {
-    /// Le repère courant de séries par semaine pour faire progresser un muscle.
+    /// The usual reference of sets per week to make a muscle progress.
     public static let recommendedWeeklySets = 10.0...20.0
     static let days = 7
 
@@ -19,7 +19,7 @@ public enum MuscleWeekLoad {
         return SessionRecap.muscleWeights(of: working, directory: directory)[muscle] ?? 0
     }
 
-    /// Le début de la fenêtre, pour ne lire que les séances utiles.
+    /// The start of the window, to read only the useful sessions.
     public static func windowStart(now: Date, calendar: Calendar) -> Date {
         calendar.date(byAdding: .day, value: -days, to: now) ?? now
     }

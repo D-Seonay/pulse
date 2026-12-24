@@ -2,7 +2,7 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// « 54 ms », « 7 h 12 », « 1 610 » : les nombres en grand, les unités en petit ; les milliers restent ensemble.
+/// « 54 ms », « 7 h 12 », « 1 610 »: numbers large, units small; thousands stay together.
 @Test func valueUnitTextSplitsNumbersFromUnits() {
     typealias Part = ValueUnitText.Part
     #expect(ValueUnitText.parts("54 ms") == [Part(text: "54", isUnit: false), Part(text: "ms", isUnit: true)])

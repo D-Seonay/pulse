@@ -7,9 +7,9 @@ import PulseServices
 import SupplementsFeature
 import SwiftUI
 
-/// Les doublures des aperçus : un onglet Profil en mémoire, sur une horloge fixe (vendredi 20 novembre, midi), dix semaines de
-/// musculation (lundi, mercredi, vendredi, charges qui montent) et une sortie de 10,6 km, un score ce matin, des pesées tous les
-/// deux jours qui descendent doucement et une masse grasse par semaine. Sans historique : un nouvel utilisateur du jour.
+/// The preview fakes: an in-memory Profile tab, on a fixed clock (Friday, November 20, noon), ten weeks of strength
+/// training (Monday, Wednesday, Friday, rising loads) and a 10.6 km run, a score this morning, weigh-ins every two days
+/// slowly going down and one body fat reading per week. Without history: a new user of the day.
 @MainActor
 enum ProfilePreviewSupport {
     nonisolated static let calendar: Calendar = {
@@ -52,7 +52,7 @@ enum ProfilePreviewSupport {
         let service = ProfileService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries,
                                      records: personalRecords, userExercises: userExercises, library: library, calendar: calendar,
                                      now: clock)
-        // Deux semaines de réveils à 7 h : la section « Sommeil » montre « Selon mes nuits (07:00) » et un coucher conseillé.
+        // Two weeks of wake-ups at 07:00: the « Sommeil » section shows « Selon mes nuits (07:00) » and a recommended bedtime.
         let wokeUp = withHistory ? (0..<14).map { day(-$0, hour: 7) } : []
         return ProfileEnvironment(
             profile: service, body: BodyService(measurements: measurements, profiles: profiles, calendar: calendar, now: clock),
@@ -67,7 +67,7 @@ enum ProfilePreviewSupport {
                                           userExercises: userExercises, library: library, calendar: calendar, now: clock))
     }
 
-    /// Le jour `offset` (0 = aujourd'hui, négatif = passé) à l'heure donnée.
+    /// The day `offset` (0 = today, negative = past) at the given hour.
     static func day(_ offset: Int, hour: Int) -> Date {
         let start = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)) ?? now
         return calendar.date(byAdding: .hour, value: hour, to: start) ?? start
@@ -89,7 +89,7 @@ enum ProfilePreviewSupport {
         }
     }
 
-    /// Les quatre levés de base à chaque séance : la charge monte de 2,5 kg par semaine.
+    /// The four main lifts at each session: the load rises by 2.5 kg per week.
     private static func sets(back: Int, at start: Date) -> [WorkoutSet] {
         let progress = Double((historyDays - back) / 7) * 2.5
         var sets: [WorkoutSet] = []
@@ -105,7 +105,7 @@ enum ProfilePreviewSupport {
         return sets
     }
 
-    /// Une pesée tous les deux jours, de 80 kg vers 78 kg ; une masse grasse le lundi.
+    /// A weigh-in every two days, from 80 kg to 78 kg; a body fat reading on Monday.
     private static func weighIns() -> [BodyMeasurement] {
         stride(from: 60, through: 2, by: -2).map { back in
             let date = day(-back, hour: 7)
@@ -120,7 +120,7 @@ enum ProfilePreviewSupport {
         ProfileModel(environment: await environment(withHistory: withHistory)) { _ in }
     }
 
-    /// Deux compléments en mémoire.
+    /// Two in-memory supplements.
     static func supplements() -> SupplementsModel {
         let created = day(-20, hour: 9)
         let creatine = Supplement(name: "Créatine", form: .powder, dose: 5, unit: .gram, timing: .fixedTime, timeOfDayMinutes: 480,
@@ -153,7 +153,7 @@ private struct PreviewExporter: DataExporter {
     func exportCSVArchive() async throws -> URL { URL(fileURLWithPath: NSTemporaryDirectory()) }
 }
 
-/// Face ID des aperçus : un code existe et l'authentification réussit toujours.
+/// Face ID for previews: a passcode exists and authentication always succeeds.
 private struct PreviewOwnerAuthentication: DeviceOwnerAuthenticating {
     func isAvailable() async -> Bool { true }
     func authenticate(reason: String) async -> Bool { true }
@@ -163,7 +163,7 @@ private struct PreviewEraser: DataEraser {
     func eraseEverything(options: EraseOptions) async throws {}
 }
 
-/// Prépare le modèle de l'aperçu puis affiche l'onglet, qui lit son profil à son apparition.
+/// Prepares the preview model then shows the tab, which reads its profile when it appears.
 struct ProfilePreviewHost: View {
     var withHistory = true
     @State private var model: ProfileModel?
@@ -183,16 +183,16 @@ struct ProfilePreviewHost: View {
     }
 }
 
-#Preview("Profil") {
+#Preview("Profile") {
     ProfilePreviewHost()
 }
 
-#Preview("Profil, très grand texte") {
+#Preview("Profile, very large text") {
     ProfilePreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Profil, nouvel utilisateur") {
+#Preview("Profile, new user") {
     ProfilePreviewHost(withHistory: false)
 }
 #endif

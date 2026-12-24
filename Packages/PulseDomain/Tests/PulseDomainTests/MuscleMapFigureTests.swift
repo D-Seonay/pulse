@@ -25,7 +25,7 @@ private func decoded(_ data: Data) throws -> WidgetSnapshot {
     return try decoder.decode(WidgetSnapshot.self, from: data)
 }
 
-/// Le fichier écrit par une version d'avant le choix de silhouette n'a pas la clé.
+/// A file written by a version from before the figure choice has no key.
 @Test func snapshotWithoutFigureStillDecodes() throws {
     var object = try #require(try JSONSerialization.jsonObject(with: encoded(snapshot(figure: .male))) as? [String: Any])
     #expect(object.removeValue(forKey: "muscleMapFigure") != nil)

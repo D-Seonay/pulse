@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Les exercices récemment pratiqués, pour les proposer en tête de la bibliothèque.
+/// The recently practiced exercises, to offer them at the top of the library.
 public enum RecentExercises {
-    /// Les exercices des séances des `days` derniers jours, du plus récent au plus ancien, sans doublon.
+    /// The exercises of the sessions of the last `days` days, from newest to oldest, without duplicates.
     public static func references(in sessions: [WorkoutSession], now: Date, calendar: Calendar, days: Int = 30) -> [ExerciseReference] {
         guard let start = calendar.date(byAdding: .day, value: -days, to: now) else { return [] }
         var seen: Set<ExerciseReference> = []

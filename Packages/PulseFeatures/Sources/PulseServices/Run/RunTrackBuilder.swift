@@ -1,23 +1,23 @@
 import Foundation
 import PulseDomain
 
-/// Construit une course point par point : distance GPS filtrée, passages aux kilomètres, allures et dénivelé.
-/// Pur calcul, sans horloge ni capteur : le service de course lui passe les points et les pauses.
+/// Builds a run point by point: filtered GPS distance, km crossings, paces and elevation gain.
+/// Pure computation, without clock or sensor: the run service passes it the points and the pauses.
 public struct RunTrackBuilder: Sendable, Equatable {
-    /// Au-delà, le point est ignoré (m).
+    /// Beyond this, the point is ignored (m).
     public static let maxHorizontalAccuracy = 25.0
-    /// Au-delà, le point est ignoré : 25 km/h (m/s).
+    /// Beyond this, the point is ignored: 25 km/h (m/s).
     public static let maxSpeed = 25.0 / 3.6
-    /// Précision à partir de laquelle le GPS est « Prêt » (m).
+    /// Accuracy from which GPS is « Prêt » (m).
     public static let readyAccuracy = 20.0
 
-    /// Sous ce pas depuis le dernier point retenu, le point est du bruit à l'arrêt : il est ignoré (m).
+    /// Below this step from the last retained point, the point is noise while stopped: it is ignored (m).
     public static let minimumStep = 5.0
 
     private static let earthRadius = 6_371_000.0
     private static let kilometer = 1_000.0
     private static let shortKilometer = 100.0
-    /// Sous ce reste après le dernier km, on n'ajoute pas de km partiel (sauf dans le premier km) : ce serait du bruit GPS.
+    /// Below this remainder after the last km, no partial km is added (except in the first km): it would be GPS noise.
     private static let minPartialMeters = 10.0
     private static let paceWindow = 30.0
     private static let minWindowMeters = 20.0
@@ -27,12 +27,12 @@ public struct RunTrackBuilder: Sendable, Equatable {
 
     public let startedAt: Date
     public private(set) var distanceMeters = 0.0
-    /// Points retenus, pour Santé et la simplification.
+    /// Retained points, for Health and simplification.
     public private(set) var accepted: [RunTrackPoint] = []
     public private(set) var lastMovementAt: Date?
-    /// Distance cumulée à chaque point retenu, de même rang que `accepted`.
+    /// Cumulative distance at each retained point, same index as `accepted`.
     private var cumulative: [Double] = []
-    /// Instant interpolé du passage de chaque multiple de 1 000 m.
+    /// Interpolated time of the crossing of each multiple of 1,000 m.
     private var crossings: [Date] = []
     private var startsSegment = true
 
@@ -40,7 +40,7 @@ public struct RunTrackBuilder: Sendable, Equatable {
         self.startedAt = startedAt
     }
 
-    /// Ajoute un point. Rend le numéro du km passé, s'il y en a un. Un point d'avant le départ (position en cache) est ignoré.
+    /// Adds a point. Returns the number of the km passed, if any. A point from before the start (cached position) is ignored.
     @discardableResult
     public mutating func add(_ point: RunTrackPoint, isPaused: Bool) -> Int? {
         guard !isPaused, point.timestamp >= startedAt, point.horizontalAccuracy >= 0,
@@ -55,9 +55,9 @@ public struct RunTrackBuilder: Sendable, Equatable {
         }
         let step = Self.meters(from: last, to: point)
         let elapsed = point.timestamp.timeIntervalSince(last.timestamp)
-        // Vitesse implicite contre le dernier point retenu : un point aberrant isolé n'écarte pas les suivants.
+        // Implied speed against the last retained point: a single outlier does not discard the following ones.
         guard elapsed > 0, step / elapsed <= Self.maxSpeed else { return nil }
-        // Le bruit à l'arrêt ne devient pas le point de référence : le suivant se mesure toujours au dernier point retenu.
+        // Noise while stopped does not become the reference point: the next one is always measured against the last retained point.
         guard step >= Self.minimumStep else { return nil }
         let before = distanceMeters
         retain(point, distance: step)
@@ -65,12 +65,12 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return recordCrossings(from: last.timestamp, elapsed: elapsed, before: before, step: step)
     }
 
-    /// Après une pause ou une reprise : le point suivant ouvre un nouveau segment, sans distance depuis le précédent.
+    /// After a pause or a resume: the next point opens a new segment, with no distance from the previous one.
     public mutating func breakSegment() {
         startsSegment = true
     }
 
-    /// Une course rejouée depuis ses points bruts et ses pauses, comme si elle avait été construite en direct.
+    /// A run replayed from its raw points and its pauses, as if it had been built live.
     public static func replay(startedAt: Date, points: [RunTrackPoint], pauses: [RunPause]) -> RunTrackBuilder {
         var builder = RunTrackBuilder(startedAt: startedAt)
         var wasPaused = false
@@ -85,11 +85,11 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return builder
     }
 
-    // MARK: Temps par km
+    // MARK: Time per km
 
-    /// Un temps par km passé, pauses retirées ; le dernier km partiel va jusqu'à `end`.
-    /// Un reste de moins de 10 m après le dernier km n'est pas un km partiel (bruit GPS), sauf dans le premier km,
-    /// où la course en cours rend toujours un seul temps partiel.
+    /// One time per km passed, pauses removed; the last partial km goes up to `end`.
+    /// A remainder under 10 m after the last km is not a partial km (GPS noise), except in the first km,
+    /// where the run in progress always returns a single partial time.
     public func splits(pauses: [RunPause], end: Date) -> [RunSplit] {
         var splits: [RunSplit] = []
         var previous = 0.0
@@ -106,11 +106,11 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return splits
     }
 
-    // MARK: Meilleurs segments
+    // MARK: Best segments
 
-    /// Le temps en mouvement et la distance cumulée à chaque point retenu, pour chercher les meilleurs segments : les pauses ne
-    /// comptent ni en temps ni en distance.
-    /// `from` : le rang du premier point converti, pour ne convertir que les points arrivés depuis.
+    /// The moving time and the cumulative distance at each retained point, to look for best segments: pauses count neither in
+    /// time nor in distance.
+    /// `from`: the index of the first point to convert, to convert only the points that arrived since.
     public func segmentSamples(pauses: [RunPause], from first: Int = 0) -> [RunSegmentSample] {
         guard first < accepted.count else { return [] }
         return zip(accepted[first...], cumulative[first...]).map { point, meters in
@@ -118,9 +118,9 @@ public struct RunTrackBuilder: Sendable, Equatable {
         }
     }
 
-    // MARK: Allures
+    // MARK: Paces
 
-    /// Allure du km en cours (s/km). Sous 100 m dans le km, celle des 30 dernières secondes en mouvement.
+    /// Pace of the current km (s/km). Under 100 m into the km, that of the last 30 seconds of movement.
     public func currentKilometerPace(pauses: [RunPause], at date: Date) -> Int? {
         let moving = RunClock.movingSeconds(from: startedAt, pauses: pauses, at: date)
         let lastCrossing = crossings.last.map { RunClock.movingSeconds(from: startedAt, pauses: pauses, at: $0) } ?? 0
@@ -132,15 +132,15 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return Self.pace(seconds: Self.paceWindow, meters: windowMeters)
     }
 
-    /// Allure moyenne depuis le départ (s/km) ; `nil` sous 50 m.
+    /// Average pace since the start (s/km); `nil` under 50 m.
     public func averagePace(pauses: [RunPause], at date: Date) -> Int? {
         guard distanceMeters >= Self.minAveragePaceMeters else { return nil }
         return Self.pace(seconds: RunClock.movingSeconds(from: startedAt, pauses: pauses, at: date), meters: distanceMeters)
     }
 
-    // MARK: Dénivelé
+    // MARK: Elevation gain
 
-    /// Dénivelé positif (m), avec hystérésis de 3 m sur les points à altitude fiable (≤ 10 m) ; `nil` si moins de la moitié le sont.
+    /// Positive elevation gain (m), with 3 m hysteresis on points with reliable altitude (≤ 10 m); `nil` if fewer than half are.
     public func elevationGainMeters() -> Double? {
         let altitudes = accepted.compactMap { point -> Double? in
             guard let altitude = point.altitude, let accuracy = point.verticalAccuracy,
@@ -173,7 +173,7 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return gain
     }
 
-    // MARK: Internes
+    // MARK: Internals
 
     private mutating func retain(_ point: RunTrackPoint, distance step: Double) {
         startsSegment = false
@@ -182,7 +182,7 @@ public struct RunTrackBuilder: Sendable, Equatable {
         cumulative.append(distanceMeters)
     }
 
-    /// Note les passages de km entre le point précédent et celui qu'on vient de retenir ; rend le dernier numéro passé.
+    /// Records the km crossings between the previous point and the one just retained; returns the last number passed.
     private mutating func recordCrossings(from previousTime: Date, elapsed: TimeInterval, before: Double, step: Double) -> Int? {
         var crossed: Int?
         var next = crossings.count + 1
@@ -195,7 +195,7 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return crossed
     }
 
-    /// Distance cumulée à l'instant en mouvement `seconds`, interpolée entre deux points retenus.
+    /// Cumulative distance at moving time `seconds`, interpolated between two retained points.
     private func distance(atMovingSeconds seconds: Double, pauses: [RunPause]) -> Double {
         var upper = accepted.count - 1
         while upper > 0 {
@@ -216,7 +216,7 @@ public struct RunTrackBuilder: Sendable, Equatable {
         return Int((seconds / meters * kilometer).rounded())
     }
 
-    /// Distance haversine entre deux points, en mètres.
+    /// Haversine distance between two points, in meters.
     private static func meters(from origin: RunTrackPoint, to target: RunTrackPoint) -> Double {
         let latA = origin.latitude * .pi / 180
         let latB = target.latitude * .pi / 180

@@ -3,8 +3,8 @@ import path from "node:path";
 import { SCREEN_NAMES, type ScreenName } from "./screens";
 
 /**
- * Les captures anglaises posées dans `<public>/screens/en/`, sous le nom de leur capture française (today.jpg…).
- * Lu au build par next.config.ts : un fichier ajouté là apparaît sur la page anglaise au déploiement suivant.
+ * The English captures placed in `<public>/screens/en/`, under the name of their French capture (today.jpg…).
+ * Read at build time by next.config.ts: a file added there appears on the English page at the next deployment.
  */
 export function listEnglishScreens(publicDir: string): ScreenName[] {
   return SCREEN_NAMES.filter((name) => fs.existsSync(path.join(publicDir, "screens", "en", `${name}.jpg`)));

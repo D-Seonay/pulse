@@ -4,8 +4,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les doublures des aperçus : quatre compléments en mémoire un vendredi à 9:00, la créatine déjà prise (et presque tous les
-/// jours d'avant).
+/// The preview fakes: four supplements in memory on a Friday at 9:00, creatine already taken (and almost every day before).
 @MainActor
 enum SupplementsPreviewSupport {
     static func model() -> SupplementsModel {
@@ -27,7 +26,7 @@ enum SupplementsPreviewSupport {
                               createdAt: created, updatedAt: created)
         let taken = SupplementIntake(supplementID: creatine.id, takenAt: now.addingTimeInterval(-3_600), dose: 5, createdAt: now,
                                      updatedAt: now)
-        // Les 19 jours d'avant, la créatine prise vers 8:00, sauf trois oublis : de quoi remplir la fiche.
+        // The 19 previous days, creatine taken around 8:00, except three misses: enough to fill the detail screen.
         let earlier = (1..<20).filter { ![3, 8, 13].contains($0) }.map { days in
             let takenAt = now.addingTimeInterval(-Double(days) * 86_400 - Double(days % 4) * 420)
             return SupplementIntake(supplementID: creatine.id, takenAt: takenAt, dose: 5, createdAt: takenAt, updatedAt: takenAt)
@@ -43,20 +42,20 @@ enum SupplementsPreviewSupport {
     }
 }
 
-#Preview("Compléments") {
+#Preview("Supplements") {
     NavigationStack {
         SupplementsView(model: SupplementsPreviewSupport.model())
     }
 }
 
-#Preview("Compléments, très grand texte") {
+#Preview("Supplements, very large text") {
     NavigationStack {
         SupplementsView(model: SupplementsPreviewSupport.model())
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Fiche d'un complément") {
+#Preview("Supplement detail") {
     @Previewable @State var model = SupplementsPreviewSupport.model()
     NavigationStack {
         if let creatine = model.overview.supplements.first {
@@ -66,14 +65,14 @@ enum SupplementsPreviewSupport {
     .task { await model.load() }
 }
 
-#Preview("Nouveau complément, très grand texte") {
+#Preview("New supplement, very large text") {
     NavigationStack {
         SupplementFormView(model: SupplementsPreviewSupport.model(), editing: nil)
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Carte de l'accueil, très grand texte") {
+#Preview("Today card, very large text") {
     let model = SupplementsPreviewSupport.model()
     SupplementsCard(model: model) {}
         .padding()
@@ -81,7 +80,7 @@ enum SupplementsPreviewSupport {
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Carte de l'accueil") {
+#Preview("Today card") {
     let model = SupplementsPreviewSupport.model()
     SupplementsCard(model: model) {}
         .padding()

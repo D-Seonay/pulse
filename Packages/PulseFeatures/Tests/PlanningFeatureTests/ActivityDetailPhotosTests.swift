@@ -6,7 +6,7 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// La section Photos du détail d'une activité : une course Pulse en a une, un entraînement d'Apple Santé non.
+/// The Photos section of an activity detail: a Pulse run has one, an Apple Health workout does not.
 @MainActor
 struct ActivityDetailPhotosTests {
     @Test func activityDetailHidesPhotosForAppleHealth() async throws {
@@ -21,7 +21,7 @@ struct ActivityDetailPhotosTests {
 
         let pulseModel = ActivityDetailModel(environment: fixture.environment, sessionID: pulse.id)
         #expect(pulseModel.photos == nil)
-        // Une photo déjà prise sous l'identifiant de la course se relit par le modèle de la section.
+        // A photo already taken under the run's identifier is read back by the section model.
         _ = try await fixture.photos.add(TestImages.jpeg(), to: pulse.id)
         await pulseModel.load()
         let photos = try #require(pulseModel.photos)

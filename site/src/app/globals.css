@@ -5,20 +5,20 @@
   --color-ink: #141414;
   --color-muted: #68655f;
   --color-rule: #cfc9bc;
-  /* Le rouge posé sur l'encre (les sections sombres), 5,6:1 sur #141414. */
+  /* The red laid on ink (the dark sections), 5.6:1 on #141414. */
   --color-signal: #ff4f2e;
   /*
-   * Le rouge posé sur le papier : celui de l'app en mode clair, 4,96:1 sur le papier. #ff4f2e n'y donne que 2,78:1,
-   * sous les 3:1 qu'un élément graphique demande (WCAG 1.4.11).
+   * The red laid on paper: the app's own in light mode, 4.96:1 on paper. #ff4f2e only gives 2.78:1 there,
+   * below the 3:1 a graphical element needs (WCAG 1.4.11).
    */
   --color-signal-paper: #c02b08;
   /* The lifted card of the app: a hair lighter than the paper. */
   --color-card: #fbfaf7;
 
   /*
-   * Les polices de l'app d'abord : SF Pro et SF Mono sur les appareils Apple, où le site ne télécharge alors ni Inter
-   * ni JetBrains Mono (SiteDocument les charge sans préchargement). Ailleurs, Inter et JetBrains Mono par next/font.
-   * Archivo reste la police des titres.
+   * The app's fonts first: SF Pro and SF Mono on Apple devices, where the site then downloads neither Inter nor
+   * JetBrains Mono (SiteDocument loads them without preloading). Elsewhere, Inter and JetBrains Mono by next/font.
+   * Archivo remains the heading font.
    */
   --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, var(--font-jetbrains-mono), monospace;
@@ -31,8 +31,8 @@
 }
 
 /*
- * Un seul style de focus pour tout le site : un anneau d'encre sur le papier ; sur les sections d'encre
- * (.focus-on-ink), le rouge, 5,6:1 sur #141414. Le décalage se règle par élément avec --focus-offset.
+ * A single focus style for the whole site: an ink ring on paper; on the ink sections
+ * (.focus-on-ink), the red, 5.6:1 on #141414. The offset is set per element with --focus-offset.
  */
 .focus-ring:focus-visible {
   outline: 2px solid var(--focus-color, var(--color-ink));
@@ -242,8 +242,8 @@ html {
   }
 
   /*
-   * Le badge App Store n'attend pas le développement : entièrement visible à 0,6 s, avant le titre (vers 1,9 s).
-   * Un simple fondu, sans flou ni contraste : Apple interdit de modifier l'image du badge.
+   * The App Store badge does not wait for the print to develop: fully visible at 0.6 s, before the title (about 1.9 s).
+   * A plain fade, with no blur or contrast: Apple forbids altering the badge image.
    */
   .dev-badge {
     animation: dev-badge 0.35s ease-out 0.25s both;
@@ -450,7 +450,7 @@ html {
   mask-image: linear-gradient(to bottom, #000 38%, transparent 74%);
 }
 
-/* Le gris de fatigue du cadran (PulsePalette). */
+/* The dial's fatigue gray (PulsePalette). */
 :root {
   --color-fatigue: #6d6a64;
 }

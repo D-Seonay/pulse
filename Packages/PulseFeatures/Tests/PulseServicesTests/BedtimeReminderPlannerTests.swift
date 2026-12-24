@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Objectif 8 h, réveil 07:00 en semaine et 09:00 le week-end, rappel 30 minutes avant ; midi le vendredi 20 novembre 2026.
+/// Goal 8 h, wake-up 07:00 on weekdays and 09:00 on weekends, reminder 30 minutes before; noon on Friday, November 20, 2026.
 struct BedtimeReminderPlannerTests {
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-20T12:00")
@@ -14,8 +14,8 @@ struct BedtimeReminderPlannerTests {
         return SleepPlan(profile: profile, wokeUp: [], calendar: calendar)
     }
 
-    /// `nights` : les minutes endormies par jour de réveil (« 2026-11-20 ») ; `lastNight` : la nuit qui finit le jour de `now`.
-    /// `debts` : la dette des 7 nuits par jour de réveil.
+    /// `nights`: the minutes asleep per wake-up day (« 2026-11-20 »); `lastNight`: the night ending on the day of `now`.
+    /// `debts`: the 7-night debt per wake-up day.
     private func reminders(_ plan: SleepPlan? = nil, lastNight: Int? = nil, nights: [String: Int] = [:], debts: [String: Int] = [:],
                            sessions: [String: String] = [:], now: Date? = nil) -> [BedtimeReminder] {
         let now = now ?? self.now
@@ -27,7 +27,7 @@ struct BedtimeReminderPlannerTests {
                                                 calendar: calendar)
     }
 
-    /// À partir d'une heure, le rappel du soir parle de la dette des 7 nuits plutôt que de la nuit d'hier (#117).
+    /// From one hour on, the evening reminder talks about the 7-night debt rather than last night (#117).
     @Test func aSleepDebtOfAnHourOrMoreIsMentioned() {
         let withSession = reminders(lastNight: 370, debts: ["2026-11-20": 220], sessions: ["2026-11-21": "Push"])
         #expect(withSession.first?.body == "3 h 40 de retard sur 7 nuits et séance Push demain : vise tes 8 h.")
@@ -40,13 +40,13 @@ struct BedtimeReminderPlannerTests {
         #expect(planned.first?.body.hasPrefix("Nuit courte hier") == true)
     }
 
-    /// Une dette qui ne vient que de la nuit d'hier (1 h 50 sous l'objectif, 1 h 50 de dette) se dit « nuit courte ».
+    /// A debt that comes only from last night (1 h 50 under the goal, 1 h 50 of debt) is called « nuit courte ».
     @Test func aDebtMadeOfLastNightAloneKeepsTheShortNightText() {
         let planned = reminders(lastNight: 370, debts: ["2026-11-20": 110])
         #expect(planned.first?.body == "Nuit courte hier (6 h 10) : vise tes 8 h cette nuit.")
     }
 
-    /// « 2026-11-23 » pour le jour donné, en heure de Paris.
+    /// « 2026-11-23 » for the given day, in Paris time.
     private static func dayKey(_ date: Date) -> String {
         let parts = TestClock.calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
@@ -78,7 +78,7 @@ struct BedtimeReminderPlannerTests {
     }
 
     @Test func eveningsOutsideTheWindowAreSkippedNotTheOthers() {
-        // Réveil du week-end à 12:00 pour 6 h : coucher 05:45, rappel 05:15, hors fenêtre ; la semaine reste à 00:15.
+        // Weekend wake-up at 12:00 for 6 h: bedtime 05:45, reminder 05:15, outside the window; the week stays at 00:15.
         let planned = reminders(plan(goal: 360, weekday: 420, weekend: 720))
         #expect(planned.count == 5)
         #expect(!planned.map(\.evening).contains(evening("2026-11-20")))
@@ -123,7 +123,7 @@ struct BedtimeReminderPlannerTests {
     @Test func eachEveningAppearsOnce() {
         let evenings = reminders().map(\.evening)
         #expect(Set(evenings).count == evenings.count)
-        // Le rappel du vendredi sonne le samedi à 00:15 et reste celui du vendredi.
+        // The Friday reminder rings on Saturday at 00:15 and stays the Friday one.
         #expect(reminders().first?.evening == evening("2026-11-20"))
     }
 
@@ -152,7 +152,7 @@ struct BedtimeReminderPlannerTests {
         #expect(saturday?.body.contains("Nuit courte") == false)
     }
 
-    /// 20 minutes enregistrées ne font pas une « nuit courte (20 min) » : la nuit est incomplète, le rappel n'en parle pas (#197).
+    /// 20 recorded minutes do not make a « nuit courte (20 min) »: the night is incomplete, the reminder does not mention it (#197).
     @Test func anIncompleteNightIsNotCalledShort() {
         let planned = reminders(nights: ["2026-11-20": 20], now: TestClock.date("2026-11-20T12:00"))
         #expect(planned.first { $0.evening == evening("2026-11-20") }?.body.contains("Nuit courte") == false)

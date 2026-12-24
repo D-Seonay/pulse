@@ -1,6 +1,6 @@
 import Foundation
 
-/// Écriture CSV au format RFC 4180 : virgule, guillemets doublés, champ entouré si nécessaire, vide pour nil.
+/// CSV writing in RFC 4180 format: comma, doubled quotes, field wrapped if needed, empty for nil.
 public enum CSVWriter {
     public static func line(_ fields: [String?]) -> String {
         fields.map { escape($0 ?? "") }.joined(separator: ",")

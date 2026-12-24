@@ -28,7 +28,7 @@ private func roundTrip<T: Codable & Equatable>(_ value: T) throws -> Bool {
     #expect(profile.antiInterferenceRulesDisabled == [.noIntenseRunAfterHeavyLegs, .fullRestDay])
 
     profile.setRule(.fullRestDay, enabled: false)
-    #expect(profile.antiInterferenceRulesDisabled == [.noIntenseRunAfterHeavyLegs, .fullRestDay], "Pas de doublon")
+    #expect(profile.antiInterferenceRulesDisabled == [.noIntenseRunAfterHeavyLegs, .fullRestDay], "No duplicate")
 
     profile.setRule(.noIntenseRunAfterHeavyLegs, enabled: true)
     profile.setRule(.sameDayOrdering, enabled: true)

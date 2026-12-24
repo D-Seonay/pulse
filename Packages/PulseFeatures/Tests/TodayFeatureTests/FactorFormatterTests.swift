@@ -92,7 +92,7 @@ struct FactorFormatterTests {
         #expect(!displays[1].isMissing)
     }
 
-    /// Moins de 3 h enregistrées, facteur absent : la colonne dit « nuit incomplète », à l'écran comme à VoiceOver (#197).
+    /// Less than 3 h recorded, factor missing: the column says « nuit incomplète », on screen and in VoiceOver (#197).
     @Test func anIncompleteNightIsNamed() {
         let sleep = FactorFormatter.displays(for: recovery(asleep: 20, deep: nil, missing: [.sleep]))[0]
         #expect(sleep.isMissing && sleep.detail == "nuit incomplète")
@@ -140,7 +140,7 @@ struct FactorFormatterTests {
         #expect(FactorFormatter.marker(for: estimated) == "Estimé")
     }
 
-    // MARK: - Dalle d'un score estimé (#164)
+    // MARK: - Estimated score tile (#164)
 
     @Test func estimatedCardSaysWhereTheScoreComesFrom() {
         let estimated = recovery(asleep: nil, deep: nil, sdnn: nil, rhr: nil, missing: Factor.allCases, isEstimated: true)

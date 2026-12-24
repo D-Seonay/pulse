@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La fiche d'un complément, poussée depuis l'écran Compléments : sa dose et l'état du jour avec « Pris », comment il se prend,
-/// son stock, sa régularité sur 30 jours jour par jour, ses dernières prises et son conseil. « Modifier » ouvre le formulaire ;
-/// archivé (d'ici ou du formulaire), il quitte la liste et la fiche se ferme.
+/// A supplement's detail screen, pushed from the Supplements screen: its dose and today's state with « Pris », how it is
+/// taken, its stock, its 30-day regularity day by day, its latest intakes and its advice. « Modifier » opens the form;
+/// archived (from here or from the form), it leaves the list and the detail screen closes.
 public struct SupplementDetailView: View {
     private let model: SupplementsModel
     private let supplementID: UUID
@@ -46,12 +46,12 @@ public struct SupplementDetailView: View {
         .supplementArchiveConfirmation($archiving) { target in
             Task { await model.archive(target) }
         }
-        // Archivé ou disparu (une autre fenêtre, iCloud) : plus rien à montrer.
+        // Archived or gone (another window, iCloud): nothing left to show.
         .onChange(of: supplement == nil) { _, isGone in
             if isGone && model.hasLoaded { dismiss() }
         }
-        // Une prise, une décoche ou une modification change l'aperçu : l'historique suit. Une lecture remplacée par une plus
-        // récente (« Pris » puis « Annuler la prise ») est annulée : arrivée en retard, elle n'écrase pas la nouvelle (#291).
+        // An intake, an uncheck or an edit changes the overview: the history follows. A read replaced by a more recent one
+        // (« Pris » then « Annuler la prise ») is canceled: arriving late, it does not overwrite the new one (#291).
         .task(id: model.overview) {
             let fresh = await model.history(for: supplementID)
             guard !Task.isCancelled, let fresh else { return }
@@ -76,7 +76,7 @@ public struct SupplementDetailView: View {
             .padding(.top, 8)
     }
 
-    // MARK: En-tête
+    // MARK: Header
 
     private func header(_ supplement: Supplement, item: SupplementDueItem?) -> some View {
         ObsidianCard {
@@ -108,7 +108,7 @@ public struct SupplementDetailView: View {
         .sensoryFeedback(.success, trigger: takes)
     }
 
-    /// « 75 kg × 0,1 g/kg = 7,5 g », ou le ratio seul sans poids connu.
+    /// « 75 kg × 0,1 g/kg = 7,5 g », or the ratio alone when no weight is known.
     private func perKgText(ratio: Double, unit: DoseUnit) -> String {
         SupplementText.perKgPreview(ratio: ratio, unit: unit, weightKg: model.weightKg, units: .current)
             ?? SupplementText.ratio(ratio, unit: unit)
@@ -119,7 +119,7 @@ public struct SupplementDetailView: View {
             .joined(separator: ", ")
     }
 
-    /// « Aujourd'hui », l'état du jour, et « Pris » ou « Annuler la prise » quand le complément est prévu.
+    /// « Aujourd'hui », today's state, and « Pris » or « Annuler la prise » when the supplement is due.
     private func todayRow(_ item: SupplementDueItem?) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -170,7 +170,7 @@ public struct SupplementDetailView: View {
         }
     }
 
-    // MARK: Prise
+    // MARK: Intake
 
     private func intakeSection(_ supplement: Supplement, item: SupplementDueItem?) -> some View {
         VStack(spacing: 8) {

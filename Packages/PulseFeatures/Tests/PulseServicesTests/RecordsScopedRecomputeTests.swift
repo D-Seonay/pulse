@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le recalcul limité aux exercices d'une séance qui s'ajoute (#214) donne exactement les records et les marques du recalcul
-/// complet : deux historiques jumeaux reçoivent les mêmes séances, l'un recalcule tout, l'autre les seuls exercices de la séance.
+/// The recompute limited to the exercises of a session being added (#214) gives exactly the records and marks of the full
+/// recompute: two twin histories receive the same sessions, one recomputes everything, the other only the session's exercises.
 struct RecordsScopedRecomputeTests {
     private static let now = TestClock.date("2026-12-01T09:00")
     private static let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -13,7 +13,7 @@ struct RecordsScopedRecomputeTests {
     private static let pullUp = ExerciseReference.content(id: "pull-up")
     private static let pecDeck = ExerciseReference.content(id: "pec-deck-machine")
 
-    /// Un historique, ses records et son service.
+    /// A history, its records and its service.
     private struct World {
         let reads = ReadCountingWorkoutRepository()
         let records = InMemoryPersonalRecordRepository()
@@ -24,7 +24,7 @@ struct RecordsScopedRecomputeTests {
                                      library: .bundled, now: { RecordsScopedRecomputeTests.now })
         }
 
-        /// Les records sans leur identifiant, tiré au hasard à chaque calcul.
+        /// The records without their identifier, drawn at random at each computation.
         func recordLines() async throws -> [String] {
             try await records.records(for: nil).map { record in
                 "\(record.exercise)|\(record.kind)|\(record.value)|\(record.weightKg ?? -1)|\(record.date.timeIntervalSince1970)|"
@@ -52,7 +52,7 @@ struct RecordsScopedRecomputeTests {
                               sets: ordered, createdAt: .t0, updatedAt: .t0)
     }
 
-    /// Une séance qui s'ajoute : recalcul complet d'un côté, recalcul de ses exercices de l'autre.
+    /// A session being added: full recompute on one side, recompute of its exercises on the other.
     private func finish(_ session: WorkoutSession) async throws {
         try await full.reads.save(session)
         _ = try await full.service.recomputeAll()
@@ -60,7 +60,7 @@ struct RecordsScopedRecomputeTests {
         _ = try await scoped.service.recompute(exercises: Set(session.sets.map(\.exercise)))
     }
 
-    /// Une suppression, une correction ou un import : recalcul complet des deux côtés, comme dans l'app.
+    /// A deletion, a correction or an import: full recompute on both sides, as in the app.
     private func recomputeEverything() async throws {
         _ = try await full.service.recomputeAll()
         _ = try await scoped.service.recomputeAll()
@@ -75,10 +75,10 @@ struct RecordsScopedRecomputeTests {
     @Test func theFirstRecordOfAnExerciseIsFounded() async throws {
         try await finish(Self.session("2026-11-02T08:00", [Self.set(Self.bench, 60, 5), Self.set(Self.squat, 100, 5)]))
         try await expectTheSameRecords()
-        // Charge max et 1RM estimé de chaque exercice ; un premier passage ne marque aucune série.
+        // Max load and estimated 1RM of each exercise; a first pass marks no set.
         #expect(try await scoped.records.records(for: nil).count == 4)
         #expect(try await scoped.reads.sessions(from: .distantPast, to: .distantFuture).flatMap(\.sets).allSatisfy { !$0.isPersonalRecord })
-        // Le squat arrive ensuite seul : les records du bench ne bougent pas.
+        // The squat comes next alone: the bench records do not move.
         try await finish(Self.session("2026-11-04T08:00", [Self.set(Self.squat, 105, 5)]))
         try await expectTheSameRecords()
         #expect(try await scoped.records.records(for: Self.bench).count == 2)
@@ -104,7 +104,7 @@ struct RecordsScopedRecomputeTests {
         try await scoped.reads.delete(id: record.id)
         try await recomputeEverything()
         try await expectTheSameRecords()
-        // 65 kg bat de nouveau le record, revenu à 60 kg.
+        // 65 kg beats the record again, back to 60 kg.
         let next = Self.session("2026-11-06T08:00", [Self.set(Self.bench, 65, 5)])
         try await finish(next)
         try await expectTheSameRecords()
@@ -117,13 +117,13 @@ struct RecordsScopedRecomputeTests {
                                                      Self.set(Self.bench, 60, 5)])
         try await finish(more)
         try await expectTheSameRecords()
-        // Ni charge max ni 1RM au poids du corps : la seule ligne est « 10 répétitions au poids du corps ».
+        // Neither max load nor 1RM at bodyweight: the only line is « 10 répétitions au poids du corps ».
         let pullUps = try await scoped.records.records(for: Self.pullUp)
         #expect(pullUps.map(\.kind) == [.repsAtWeight] && pullUps.first?.value == 10 && pullUps.first?.weightKg == 0)
     }
 
     @Test func poundsStoredToTheHundredthOfAKiloAreOneLoad() async throws {
-        // 150 lb saisis au clavier (68,0389 kg) puis proposés par le moteur (68,04 kg) : une seule charge (#196).
+        // 150 lb typed on the keyboard (68.0389 kg) then proposed by the engine (68.04 kg): a single load (#196).
         try await finish(Self.session("2026-11-02T08:00", [Self.set(Self.bench, 68.0389, 5)]))
         let again = Self.session("2026-11-04T08:00", [Self.set(Self.bench, 68.04, 6)])
         try await finish(again)
@@ -137,7 +137,7 @@ struct RecordsScopedRecomputeTests {
         try await finish(Self.session("2026-11-02T08:00", [Self.set(Self.bench, 60, 5), Self.set(Self.pecDeck, 40, 10)]))
         let later = Self.session("2026-11-10T08:00", [Self.set(Self.bench, 70, 5)])
         try await finish(later)
-        // L'import Hevy écrit une séance plus ancienne et plus lourde, puis recalcule tout.
+        // The Hevy import writes an older and heavier session, then recomputes everything.
         let imported = Self.session("2026-10-01T08:00", [Self.set(Self.bench, 80, 3), Self.set(Self.squat, 100, 5)], source: .hevy)
         try await full.reads.save(imported)
         try await scoped.reads.save(imported)
@@ -152,11 +152,11 @@ struct RecordsScopedRecomputeTests {
         try await finish(Self.session("2026-11-02T08:00", [Self.set(Self.bench, 60, 5)]))
         let later = Self.session("2026-11-10T08:00", [Self.set(Self.bench, 70, 5), Self.set(Self.squat, 100, 5)])
         try await finish(later)
-        // Une séance passée saisie après coup, plus lourde : le record du 10 n'en est plus un, le squat n'est pas touché.
+        // A past session entered after the fact, heavier: the record of the 10th is no longer one, the squat is not touched.
         try await finish(Self.session("2026-11-05T08:00", [Self.set(Self.bench, 75, 5)]))
         try await expectTheSameRecords()
         #expect(try await scoped.reads.session(id: later.id)?.sets.map(\.isPersonalRecord) == [false, false])
-        // Abandonnée, elle compte ; en cours, non.
+        // Abandoned, it counts; in progress, it does not.
         try await finish(Self.session("2026-11-12T08:00", [Self.set(Self.bench, 77.5, 5)], status: .abandoned))
         try await finish(Self.session("2026-11-13T08:00", [Self.set(Self.bench, 90, 5)], status: .inProgress))
         try await expectTheSameRecords()
@@ -176,7 +176,7 @@ struct RecordsScopedRecomputeTests {
             let source: SessionSource = step.isMultiple(of: 7) ? .hevy : .pulse
             try await finish(Self.session(String(format: "2026-11-%02dT%02d:%02d", day, 6 + step % 12, step), sets, source: source,
                                           status: status))
-            try await expectTheSameRecords("étape \(step)")
+            try await expectTheSameRecords("step \(step)")
         }
         #expect(try await scoped.records.records(for: nil).count > 20)
     }
@@ -193,7 +193,7 @@ struct RecordsScopedRecomputeTests {
     }
 }
 
-/// Un générateur déterministe (SplitMix64) : la même histoire à chaque exécution.
+/// A deterministic generator (SplitMix64): the same story at each run.
 private struct SeededGenerator: RandomNumberGenerator {
     private var state: UInt64
 

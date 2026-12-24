@@ -23,7 +23,7 @@ import Testing
     #expect(card.metrics.first?.label == "Durée")
     #expect(card.metrics.contains { $0.label == "Séries" && $0.value == "\(recap.workingSets)" })
     guard case .muscles(let levels) = card.visual else {
-        Issue.record("La carte d'une séance montre ses muscles.")
+        Issue.record("A session's card shows its muscles.")
         return
     }
     #expect(levels == MuscleIntensity.levels(weights: recap.muscleWeights))

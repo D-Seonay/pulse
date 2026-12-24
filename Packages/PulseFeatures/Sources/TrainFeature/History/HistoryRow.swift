@@ -2,12 +2,12 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Une séance de l'historique : titre et marques (« Hevy », « Abandonnée »), date et durée, séries, tonnage et records, puis
-/// les objectifs atteints quand la séance en avait.
+/// A session in the history: title and marks (« Hevy », « Abandonnée »), date and duration, sets, tonnage and records, then the goals
+/// reached when the session had any.
 struct HistoryRow: View {
     let line: HistoryLine
     let dateText: String
-    /// La date en toutes lettres, pour VoiceOver.
+    /// The date written out in full, for VoiceOver.
     let spokenDateText: String
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -32,7 +32,7 @@ struct HistoryRow: View {
         .accessibilityLabel(TrainText.historyRowSpoken(line, spokenDate: spokenDateText))
     }
 
-    /// Le titre, les marques et les records : sur une ligne, ou en colonne aux tailles d'accessibilité où le titre serait écrasé.
+    /// The title, marks and records: on one line, or in a column at accessibility sizes where the title would be squeezed.
     private var titleLine: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -69,7 +69,7 @@ struct HistoryRow: View {
     }
 }
 
-/// Une pastille de texte (« Hevy », « Abandonnée »).
+/// A text pill (« Hevy », « Abandonnée »).
 struct Badge: View {
     let text: String
     let color: Color

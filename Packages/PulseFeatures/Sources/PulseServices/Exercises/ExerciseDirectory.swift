@@ -2,11 +2,11 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// L'annuaire des exercices : le contenu embarqué et les exercices de l'utilisateur, résolus par `ExerciseReference`.
-/// Un exercice retiré ou archivé reste résoluble (les anciennes séries le nomment encore) mais n'est plus proposé.
+/// The exercise directory: the bundled content and the user's exercises, resolved by `ExerciseReference`.
+/// A removed or archived exercise can still be resolved (older sets still name it) but is no longer offered.
 public struct ExerciseDirectory: Sendable {
     private let byReference: [ExerciseReference: ExerciseInfo]
-    /// Les exercices proposés, dans l'ordre du contenu puis de la liste de l'utilisateur.
+    /// The exercises offered, in content order then in the user's list order.
     public let active: [ExerciseInfo]
 
     public init(library: ContentLibrary, userExercises: [UserExercise]) {
@@ -20,12 +20,12 @@ public struct ExerciseDirectory: Sendable {
         byReference[reference]
     }
 
-    /// Le nom français de l'exercice, ou `fallback` (le nom enregistré avec la série) pour une référence inconnue.
+    /// The French name of the exercise, or `fallback` (the name saved with the set) for an unknown reference.
     public func name(of reference: ExerciseReference, fallback: String) -> String {
         byReference[reference]?.name ?? fallback
     }
 
-    /// Ce que représente la charge saisie ; une charge externe pour une référence inconnue.
+    /// What the entered load stands for; an external load for an unknown reference.
     public func loadKind(of reference: ExerciseReference) -> LoadKind {
         byReference[reference]?.loadKind ?? .external
     }

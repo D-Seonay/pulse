@@ -6,7 +6,7 @@ extension ShareCardContent.Visual {
         return false
     }
 
-    /// Un chiffre au centre, avec ou sans trophée : il reste sur une photo (voilée), et prend sa propre hauteur sans fond.
+    /// One figure at the center, with or without a trophy: it stays on a photo (veiled), and takes its own height without a background.
     var isFigure: Bool {
         switch self {
         case .hero, .figure: true
@@ -15,7 +15,7 @@ extension ShareCardContent.Visual {
     }
 }
 
-/// Le chiffre d'un record, en très grand et fin, sous son étiquette mono.
+/// The figure of a record, very large and thin, under its mono label.
 struct ShareHeroView: View {
     let value: String
     let label: String
@@ -45,8 +45,8 @@ struct ShareHeroView: View {
     }
 }
 
-/// Un chiffre du bilan de l'année, en très grand et fin, sans trophée : le nombre en grand, son unité éventuelle en petit
-/// (« 412,3 » et « t »), sous lui son étiquette mono.
+/// A figure of the year recap, very large and thin, without a trophy: the number large, its optional unit small
+/// (« 412,3 » and « t »), its mono label under it.
 struct ShareFigureView: View {
     let value: String
     let label: String
@@ -84,8 +84,8 @@ struct ShareFigureView: View {
     }
 }
 
-/// L'hypnogramme de la carte, comme sur l'écran Nuit : les noms des rangées à gauche, un filet par rangée, chaque tranche en
-/// barre fine sur sa rangée, et un trait vertical qui relie une tranche à la suivante.
+/// The hypnogram of the card, as on the Night screen: the row names on the left, a hairline per row, each slice as a thin
+/// bar on its row, and a vertical line joining one slice to the next.
 struct ShareHypnogramView: View {
     let hypnogram: ShareCardHypnogram
     let ink: Color
@@ -140,21 +140,21 @@ struct ShareHypnogramView: View {
         }
     }
 
-    /// Du plus léger (l'éveil, en haut) au plus encré (le profond, en bas) : la profondeur se lit en contraste.
+    /// From the lightest (awake, at the top) to the most inked (deep, at the bottom): depth reads as contrast.
     static func opacity(row: Int, of count: Int) -> Double {
         guard count > 1 else { return 1 }
         return 0.45 + 0.55 * Double(row) / Double(count - 1)
     }
 }
 
-/// Le fond photo : l'image en plein cadre, assombrie en haut et surtout en bas pour que le texte blanc reste lisible, et une
-/// trame légère sur la partie sombre, la signature de la carte.
+/// The photo background: the image full frame, darkened at the top and especially at the bottom so the white text stays
+/// readable, and a light halftone on the dark part, the signature of the card.
 struct SharePhotoBackground: View {
     let photo: CGImage
     let size: CGSize
     let paper: Color
     let ink: Color
-    /// Un voile égal sur toute la photo, quand un texte se pose en son milieu (le chiffre d'un record).
+    /// An even veil over the whole photo, when text sits in its middle (the figure of a record).
     var isVeiled = false
 
     var body: some View {

@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetFeature
 import WidgetKit
 
-/// Le grand widget « Cette semaine » : planning, séance du jour, charge d'entraînement et séance de demain.
+/// The large « Cette semaine » widget: planning, today's session, training load and tomorrow's session.
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WeekWidgetContent.kind, provider: WeekTimelineProvider()) { entry in
@@ -22,18 +22,18 @@ private struct WeekWidgetEntryView: View {
 
     var body: some View {
         WeekWidgetLargeView(content: entry.content)
-            // Le planning de la semaine s'ouvre sur l'onglet Planning.
+            // The week's planning opens on the Planning tab.
             .widgetURL(AppLink.planning.url)
             .containerBackground(for: .widget) {
                 PulsePalette.surface
                     .pulseAppearance(for: .systemLarge)
             }
-            // Le seul format est le grand widget de l'écran d'accueil : dans l'apparence de l'app, comme les autres.
+            // The only family is the large Home Screen widget: in the app's appearance, like the others.
             .pulseAppearance(for: .systemLarge)
     }
 }
 
-#Preview("Grand Semaine", as: .systemLarge) {
+#Preview("Large Week", as: .systemLarge) {
     WeekWidget()
 } timeline: {
     WeekEntry(date: .now, content: .sample(at: .now, calendar: .current))

@@ -35,19 +35,19 @@ public actor SwiftDataPersonalRecordRepository: PersonalRecordRepository {
         try replace(try active(), with: records)
     }
 
-    /// Seuls les records enregistrés de ces exercices sont comparés : ceux des autres ne peuvent pas être supprimés ici.
+    /// Only the saved records of these exercises are compared: those of other exercises cannot be deleted here.
     public func replace(with records: [PersonalRecord], for exercises: Set<ExerciseReference>) throws {
         try replace(try active().filter { exercises.contains($0.toDomain().exercise) },
                     with: records.filter { exercises.contains($0.exercise) })
     }
 
-    /// Les records non supprimés, du plus ancien enregistrement au plus récent.
+    /// Records that are not deleted, from the oldest save to the most recent.
     private func active() throws -> [StoredPersonalRecord] {
         try modelContext.fetch(FetchDescriptor<StoredPersonalRecord>(
             predicate: #Predicate { $0.deletedAt == nil }, sortBy: [SortDescriptor(\.createdAt)]))
     }
 
-    /// Un record dont la clé existe dans `existing` garde son enregistrement, le reste de `existing` est marqué supprimé.
+    /// A record whose key exists in `existing` keeps its save, the rest of `existing` is marked deleted.
     private func replace(_ existing: [StoredPersonalRecord], with records: [PersonalRecord]) throws {
         let now = Date()
         var unmatched = Dictionary(grouping: existing, by: Key.init)
@@ -65,7 +65,7 @@ public actor SwiftDataPersonalRecordRepository: PersonalRecordRepository {
         try modelContext.saveOrRollback()
     }
 
-    /// Identité d'un record d'un recalcul à l'autre : la série, le type et la charge.
+    /// Identity of a record from one recompute to the next: the set, the type and the load.
     private struct Key: Hashable {
         let setID: UUID?
         let kind: String

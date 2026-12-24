@@ -1,22 +1,22 @@
 import Foundation
 import Synchronization
 
-/// Ce que Pulse ne fait qu'une fois par appareil. La valeur brute fait la clé retenue.
+/// What Pulse does only once per device. The raw value makes the stored key.
 public enum OnceEvent: String, Sendable, CaseIterable {
-    /// L'avis « notifications désactivées » au démarrage d'une séance, quand iOS refuse la notification de fin de repos.
+    /// The « notifications désactivées » notice when a session starts, when iOS refuses the end-of-rest notification.
     case notificationsDisabledNotice
-    /// La demande d'accès à Apple Santé : à l'onboarding (« Autoriser »), dans les Paramètres ou depuis la bannière du check-in.
+    /// The Apple Health access request: at onboarding (« Autoriser »), in Settings or from the check-in banner.
     case healthAccessRequest
 }
 
-/// Retient ce qui a déjà eu lieu une fois, d'un lancement à l'autre.
+/// Remembers what has already happened once, from one launch to the next.
 public protocol OnceLog: Sendable {
     func hasHappened(_ event: OnceEvent) -> Bool
     func record(_ event: OnceEvent)
 }
 
-/// Journal gardé dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
-/// Les clés vivent dans le domaine de la suite, que la suppression totale vide en entier.
+/// Log kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
+/// The keys live in the suite's domain, which the full deletion empties entirely.
 public final class UserDefaultsOnceLog: OnceLog {
     private let suiteName: String?
 
@@ -41,7 +41,7 @@ public final class UserDefaultsOnceLog: OnceLog {
     }
 }
 
-/// Journal en mémoire, pour les tests et les aperçus.
+/// In-memory log, for tests and previews.
 public final class InMemoryOnceLog: OnceLog {
     private let events: Mutex<Set<OnceEvent>>
 

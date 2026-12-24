@@ -3,8 +3,8 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Une semaine hybride : Push lundi, Pull mardi, jambes lourdes mercredi, fractionné jeudi, Push vendredi, repos le week-end
-/// (le dimanche obligatoire) ; la semaine du lundi 16 novembre 2026.
+/// A hybrid week: Push Monday, Pull Tuesday, heavy legs Wednesday, intervals Thursday, Push Friday, rest on the weekend
+/// (Sunday mandatory); the week of Monday, November 16, 2026.
 enum RuleFixtures {
     static let created = TestClock.date("2026-10-01T08:00")
     static let directory = ExerciseDirectory(library: .bundled, userExercises: [])
@@ -27,7 +27,7 @@ enum RuleFixtures {
         RoutineExercise(order: 0, exercise: .content(id: id), sets: sets, repsMin: 6, repsMax: 10, targetRPE: 8, restSeconds: 120)
     }
 
-    /// Une séance faite à `start` : des séries de travail de `exercises`, une par entrée.
+    /// A session done at `start`: working sets of `exercises`, one per entry.
     static func session(_ start: String, kind: SessionKind = .strength, exercises: [String] = ["bench-press-barbell"]) -> WorkoutSession {
         let date = TestClock.date(start)
         let sets = kind == .strength ? exercises.enumerated().map { index, id in
@@ -56,7 +56,7 @@ enum RuleFixtures {
         TestClock.date("\(text)T00:00")
     }
 
-    /// La ligne de la semaine datée qu'écrirait le service pour `line`.
+    /// The dated week line the service would write for `line`.
     static func scheduled(_ line: RuleLine) -> ScheduledDay {
         let kind: ScheduledDayKind = switch line.routine?.kind {
         case .strength: .strength

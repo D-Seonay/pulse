@@ -1,8 +1,8 @@
 import Foundation
 
-/// Un rappel de coucher ponctuel : un soir, une heure, un titre et un corps déjà écrits.
+/// A one-off bedtime reminder: one evening, one time, a title and a body already written.
 public struct BedtimeReminder: Sendable, Equatable {
-    /// Minuit local du soir concerné : un rappel qui sonne après minuit reste celui de la veille.
+    /// Local midnight of the evening concerned: a reminder that rings after midnight stays the previous day's.
     public var evening: Date
     public var fireDate: Date
     public var title: String
@@ -16,13 +16,13 @@ public struct BedtimeReminder: Sendable, Equatable {
     }
 }
 
-/// Planifie les rappels de coucher. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules bedtime reminders. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol BedtimeReminderScheduling: Sendable {
-    /// Remplace tous les rappels de coucher en attente par ceux-ci.
+    /// Replaces all pending bedtime reminders with these.
     func replaceBedtimeReminders(with reminders: [BedtimeReminder]) async
 }
 
-/// Doublure qui garde la dernière liste planifiée et compte les remplacements.
+/// Fake that keeps the last scheduled list and counts replacements.
 public actor StubBedtimeReminderScheduler: BedtimeReminderScheduling {
     public private(set) var reminders: [BedtimeReminder] = []
     public private(set) var replaceCount = 0

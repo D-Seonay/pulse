@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V16 avec un profil et ses douleurs permanentes : à l'ouverture en V17, le profil reste tel quel, aucune douleur en
-/// cours d'année n'apparaît, puis le dépôt des douleurs accepte un épisode.
+/// A V16 store with a profile and its permanent pains: on opening in V17, the profile stays as is, no pain
+/// during the year appears, then the pain repository accepts an episode.
 @Test func v16StoreOpensAsV17WithoutPainEpisodes() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -35,7 +35,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

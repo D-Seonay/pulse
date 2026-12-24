@@ -3,8 +3,8 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension DailyRecovery {
-    /// Le score mesuré avant le ressenti du matin : les sous-scores enregistrés, pondérés comme dans le calcul ; `nil` pour un
-    /// score estimé.
+    /// The score measured before the morning feeling: the stored sub-scores, weighted as in the computation; `nil` for an
+    /// estimated score.
     public var measuredScore: Double? {
         guard !isEstimated else { return nil }
         let present: [(factor: Factor, score: Double)] = Factor.allCases.compactMap { factor in
@@ -19,7 +19,7 @@ extension DailyRecovery {
         return present.isEmpty ? nil : RecoveryCalculator.weightedScore(present)
     }
 
-    /// Ce que le ressenti `checkIn` change à ce score mesuré ; `nil` pour un score estimé ou sans check-in.
+    /// What the feeling `checkIn` changes in this measured score; `nil` for an estimated score or without a check-in.
     public func feeling(_ checkIn: CheckIn?) -> FeelingAdjustment.Result? {
         guard let checkIn, let measuredScore else { return nil }
         return FeelingAdjustment.apply(measured: measuredScore, checkInScore: CheckInScorer.score(checkIn.answers))

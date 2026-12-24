@@ -1,22 +1,22 @@
 import Foundation
 
-/// Un passage partagé : plusieurs demandes rapprochées n'en lancent qu'un. Une livraison Apple Santé rappelle une fois par type
-/// observé (VFC, FC de repos, sommeil), presque au même instant : sans partage, trois passages du jour complets s'enchaînaient
-/// (#214). Une demande rejoint le passage qui n'a pas encore commencé ; s'il a déjà commencé, il a pu lire avant la nouveauté
-/// qu'elle annonce, et elle attend alors le suivant, que partagent toutes les demandes arrivées entre-temps. Chaque appelant
-/// revient quand un passage commencé après sa demande est fini.
+/// A shared run: several close requests start only one. An Apple Health delivery calls back once per observed type (HRV,
+/// resting heart rate, sleep), almost at the same moment: without sharing, three full day runs followed each other (#214).
+/// A request joins the run that has not started yet; if it has already started, it may have read before the news the
+/// request announces, so the request waits for the next one, shared by all requests that arrived meanwhile. Each caller
+/// returns when a run started after its request is finished.
 public actor SharedPass {
     private let delay: Duration
     private let shouldRun: @Sendable () async -> Bool
     private let operation: @Sendable () async -> Void
-    /// Le passage qui attend son tour : pas encore commencé, il se partage.
+    /// The run waiting for its turn: not started yet, it is shared.
     private var waiting: Task<Void, Never>?
-    /// Le dernier passage commencé ; le suivant attend sa fin.
+    /// The last run started; the next one waits for its end.
     private var running: Task<Void, Never>?
 
-    /// `delay` : le temps laissé aux demandes rapprochées pour rejoindre le passage avant qu'il ne commence. `shouldRun` est
-    /// relu au moment où le passage commence, pas à la demande : un passage resté en attente derrière un autre ne tourne pas si
-    /// sa raison d'être a disparu entre-temps (l'app revenue au premier plan). Ses appelants reviennent tout de même.
+    /// `delay`: the time left for close requests to join the run before it starts. `shouldRun` is read when the run starts, not
+    /// at the request: a run left waiting behind another does not run if its reason has gone meanwhile (the app came back to
+    /// the foreground). Its callers still return.
     public init(delay: Duration = .milliseconds(300), shouldRun: @escaping @Sendable () async -> Bool = { true },
                 operation: @escaping @Sendable () async -> Void) {
         self.delay = delay
@@ -24,7 +24,7 @@ public actor SharedPass {
         self.operation = operation
     }
 
-    /// Demande un passage et attend sa fin.
+    /// Requests a run and waits for its end.
     public func run() async {
         await pending().value
     }
@@ -34,7 +34,7 @@ public actor SharedPass {
         let previous = running
         let task = Task { [delay, shouldRun, operation] in
             await previous?.value
-            // Une attente interrompue ne retient pas le passage.
+            // An interrupted wait does not hold back the run.
             try? await Task.sleep(for: delay)
             self.begin()
             guard await shouldRun() else { return }
@@ -44,7 +44,7 @@ public actor SharedPass {
         return task
     }
 
-    /// Le passage commence : les demandes suivantes en attendront un autre.
+    /// The run starts: later requests will wait for another one.
     private func begin() {
         running = waiting
         waiting = nil

@@ -45,7 +45,7 @@ struct ActiveSessionServiceTests {
         let after = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
         let set = after.exercises[0].sets[0]
         #expect(set.weightKg == 60 && set.reps == 12 && !set.isEdited && set.completedAt == fixture.clock.now)
-        // Une seconde validation ne déplace pas l'heure ; dévalider l'efface.
+        // A second validation does not move the time; unvalidating clears it.
         fixture.clock.set("2026-11-02T08:01")
         let again = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
         #expect(again.exercises[0].sets[0].completedAt == TestClock.date("2026-11-02T08:00"))
@@ -64,7 +64,7 @@ struct ActiveSessionServiceTests {
         #expect(seeded[1].proposed == ProposedSet(weightKg: 40, reps: 10))
         #expect(seeded[1].weightKg == 40 && seeded[1].reps == 10 && !seeded[1].isEdited)
         #expect(seeded[2].weightKg == 45 && seeded[2].reps == 8 && seeded[2].isEdited)
-        // La deuxième série validée ne propage plus rien.
+        // The second validated set no longer propagates anything.
         _ = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[1].id, weightKg: 42.5))
         let second = try await service.apply(.validate(exercise: pecDeck.id, set: pecDeck.sets[1].id)).exercises[1].sets
         #expect(second[2].weightKg == 45 && second[2].proposed == pecDeck.sets[2].proposed)
@@ -85,14 +85,14 @@ struct ActiveSessionServiceTests {
         let set = edited.exercises[0].sets[0]
         #expect(set.weightKg == 62.5 && set.reps == 12 && set.isEdited && set.proposed.weightKg == 60)
         #expect(edited.exercises[0].sets[1] == bench.sets[1])
-        // Le RPE seul ne rend pas la série modifiée ; `.some(nil)` l'efface, `nil` le laisse.
+        // RPE alone does not make the set edited; `.some(nil)` clears it, `nil` leaves it.
         let rated = try await service.apply(.edit(exercise: bench.id, set: bench.sets[1].id, rpe: 8.5))
         #expect(rated.exercises[0].sets[1].rpe == 8.5 && !rated.exercises[0].sets[1].isEdited)
         let kept = try await service.apply(.edit(exercise: bench.id, set: bench.sets[1].id, reps: 6))
         #expect(kept.exercises[0].sets[1].rpe == 8.5 && kept.exercises[0].sets[1].reps == 6)
         let cleared = try await service.apply(.edit(exercise: bench.id, set: bench.sets[1].id, rpe: .some(nil)))
         #expect(cleared.exercises[0].sets[1].rpe == nil && cleared.exercises[0].sets[1].reps == 6)
-        // Une série modifiée garde ses valeurs à la validation.
+        // An edited set keeps its values at validation.
         let validated = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
         #expect(validated.exercises[0].sets[0].weightKg == 62.5)
     }
@@ -164,7 +164,7 @@ struct ActiveSessionServiceTests {
         let service = fixture.makeService()
         #expect(await service.current() == nil)
         await #expect(throws: ActiveSessionError.noSession) { try await service.apply(.skipRest) }
-        // Elle ne pourra jamais être reprise : le départ l'efface avec sa Live Activity et sa notification.
+        // It can never be resumed: the start clears it with its Live Activity and its notification.
         let session = try await service.start(ActiveSessionFixture.pushLaunch)
         #expect(try await fixture.stored() == session)
         #expect(try await fixture.store.load()?.id == session.id)
@@ -192,7 +192,7 @@ struct ActiveSessionServiceTests {
         #expect(try await fixture.stored() == session)
         #expect(await fixture.notifier.scheduled.isEmpty)
         #expect(await fixture.activity.states.count == 1)
-        // L'écriture revient : le geste rejoué passe.
+        // The write comes back: the replayed gesture goes through.
         await failing.setFailsOnSave(false)
         let validated = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
         #expect(try await fixture.stored() == validated)

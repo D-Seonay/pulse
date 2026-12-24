@@ -2,24 +2,24 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Les compléments du jour, vus par l'écran Compléments, la carte de l'accueil et celle du récap.
+/// Today's supplements, as seen by the Supplements screen, the Today tab card and the recap card.
 public struct SupplementOverview: Sendable, Equatable {
-    /// Minuit local du jour lu.
+    /// Local midnight of the day read.
     public var day: Date
-    /// Les compléments dus ce jour-là, par moment puis par heure.
+    /// The supplements due that day, by moment then by time.
     public var items: [SupplementDueItem]
-    /// Tous les compléments non archivés, par ordre, dus ou non ce jour-là.
+    /// All non-archived supplements, in order, due that day or not.
     public var supplements: [Supplement]
     public var regularity: [UUID: SupplementRegularity]
     public var advice: [SupplementAdvice]
-    /// Les compléments archivés, par ordre : ils peuvent revenir dans la liste.
+    /// The archived supplements, in order: they can come back in the list.
     public var archived: [Supplement]
-    /// L'heure habituelle d'endormissement, en minutes après minuit ; `nil` sous 5 nuits dans les 14 derniers jours.
+    /// The usual bedtime, in minutes after midnight; `nil` under 5 nights in the last 14 days.
     public var habitualBedtimeMinutes: Int?
-    /// Les compléments « au coucher » qui suivent les nuits, pour l'interrupteur du formulaire.
+    /// The « au coucher » supplements that follow the nights, for the form's switch.
     public var followingNights: Set<UUID>
-    /// Le poids des calculs (tendance, dernière pesée ou profil), en kilos ; `nil` sans poids connu. Il fait la dose des
-    /// compléments selon le poids (#182), déjà appliquée à `items`, `supplements` et `archived`.
+    /// The weight used for calculations (trend, latest weigh-in or profile), in kilograms; `nil` with no known weight. It sets the
+    /// dose of weight-based supplements (#182), already applied to `items`, `supplements` and `archived`.
     public var weightKg: Double?
 
     public init(day: Date, items: [SupplementDueItem], supplements: [Supplement], regularity: [UUID: SupplementRegularity],
@@ -43,7 +43,7 @@ public struct SupplementOverview: Sendable, Equatable {
     public var takenCount: Int { items.filter(\.isTaken).count }
     public var dueCount: Int { items.count }
 
-    /// La prochaine prise : le premier complément dû et non pris, par heure prévue puis par ordre.
+    /// The next intake: the first supplement that is due and not taken, by planned time then by order.
     public var next: SupplementDueItem? {
         items.filter { !$0.isTaken }.min { lhs, rhs in
             lhs.plannedMinutes != rhs.plannedMinutes ? lhs.plannedMinutes < rhs.plannedMinutes
@@ -51,55 +51,54 @@ public struct SupplementOverview: Sendable, Equatable {
         }
     }
 
-    /// Les compléments dont le stock suivi est au seuil d'alerte ou en dessous.
+    /// The supplements whose tracked stock is at the alert threshold or below.
     public var lowStock: [Supplement] {
         supplements.filter(\.isLowOnStock)
     }
 
-    /// Les compléments « autour de la séance » du jour, pour la carte du récap.
+    /// The « autour de la séance » supplements of the day, for the recap card.
     public var workoutItems: [SupplementDueItem] {
         items.filter { $0.moment == .workout }
     }
 }
 
 extension Supplement {
-    /// Le stock est suivi, a un seuil, et l'atteint.
+    /// The stock is tracked, has a threshold, and reaches it.
     public var isLowOnStock: Bool {
         guard let stockDoses, let lowStockThreshold else { return false }
         return stockDoses <= lowStockThreshold
     }
 }
 
-/// Le seul chemin vers les compléments (spec M5 §5) : lecture du jour, enregistrement, prise et décoche avec le stock et Apple
-/// Santé, rappels. Les prises et décoches passent l'une après l'autre par une même file : une notification et l'écran ne
-/// comptent jamais une prise deux fois.
+/// The only path to supplements (spec M5 §5): reading the day, saving, intake and uncheck with stock and Apple Health,
+/// reminders. Intakes and unchecks go one after the other through the same queue: a notification and the screen never count
+/// an intake twice.
 public final class SupplementService: Sendable {
-    /// Les prises non écrites dans Apple Santé sont réessayées sur 7 jours.
+    /// Intakes not written to Apple Health are retried over 7 days.
     static let healthRetryDays = 7
 
     let supplements: any SupplementRepository
     private let programs: any ProgramRepository
     private let profiles: any ProfileRepository
     private let workouts: any WorkoutRepository
-    /// La semaine datée : un déplacement du Planning change les jours d'entraînement des compléments (spec M6 §4).
+    /// The dated week: moving a day in Planning changes the training days of supplements (spec M6 §4).
     private let scheduledDays: (any ScheduledDayRepository)?
     private let reminders: (any SupplementReminderScheduling)?
     let health: (any SupplementHealthWriting)?
-    /// L'heure habituelle d'endormissement, lue dans le cache local d'Apple Santé ; `nil` : les compléments « au coucher » gardent
-    /// leur heure fixe.
+    /// The usual bedtime, read from the local Apple Health cache; `nil`: the « au coucher » supplements keep their fixed time.
     private let bedtime: HabitualBedtimeReader?
-    /// « Suivre mes nuits », par complément et par appareil.
+    /// « Suivre mes nuits », per supplement and per device.
     private let bedtimeStore: (any SupplementBedtimeStore)?
-    /// Les pesées, pour le poids des doses selon le poids (#182) ; `nil` : le poids du profil.
+    /// The weigh-ins, for the weight of weight-based doses (#182); `nil`: the profile weight.
     private let measurements: (any BodyMeasurementRepository)?
     let calendar: Calendar
     let now: @Sendable () -> Date
     let queue = SerialTaskQueue()
-    /// Ce que chaque prise de cette session a réellement retiré du stock quand ce n'est pas une dose entière (stock déjà à zéro,
-    /// ou moins d'une dose restante) : la décoche ne remonte que cela (#208). Gardé en mémoire seulement : après une relance,
-    /// une décoche remonte une dose, comme avant.
+    /// What each intake of this session actually removed from stock when it is not a whole dose (stock already at zero, or less
+    /// than one dose left): unchecking only puts back that amount (#208). Kept in memory only: after a relaunch, an uncheck puts
+    /// back one dose, as before.
     let stockTaken = Mutex<[UUID: Double]>([:])
-    /// La file des poses de rappels, distincte de celle des prises, et le rang du dernier calcul : seul celui-ci est posé.
+    /// The queue for posting reminders, separate from the intakes queue, and the rank of the last computation: only that one is posted.
     private let reminderPosts = SerialTaskQueue()
     private let reminderRank = Mutex(0)
 
@@ -122,9 +121,9 @@ public final class SupplementService: Sendable {
         self.now = now
     }
 
-    // MARK: - Lecture
+    // MARK: - Reading
 
-    /// Les compléments d'aujourd'hui, leur régularité et les conseils, la dose selon le poids calculée avec le poids du jour.
+    /// Today's supplements, their regularity and the tips, with the weight-based dose computed from today's weight.
     public func overview() async throws -> SupplementOverview {
         let weight = await currentWeightKg()
         let schedule = try await loadSchedule(weightKg: weight)
@@ -141,27 +140,27 @@ public final class SupplementService: Sendable {
                                   followingNights: schedule.followingNights, weightKg: weight)
     }
 
-    // MARK: - Enregistrement
+    // MARK: - Saving
 
-    /// Enregistre le complément, créé ou modifié, et replanifie les rappels. `followsNights` règle « Suivre mes nuits » sur cet
-    /// appareil (vrai seulement pour un complément « au coucher ») ; `nil` le laisse tel quel.
+    /// Saves the supplement, created or edited, and reschedules the reminders. `followsNights` sets « Suivre mes nuits » on this
+    /// device (true only for an « au coucher » supplement); `nil` leaves it as is.
     public func save(_ supplement: Supplement, followsNights: Bool? = nil) async throws {
         var stamped = supplement
         stamped.updatedAt = now()
         try await supplements.save(stamped)
-        // Après l'enregistrement : un échec ne laisse pas le réglage changé pour un complément resté tel quel.
+        // After saving: a failure does not leave the setting changed for a supplement that stayed as it was.
         if let followsNights {
             bedtimeStore?.setFollowsNights(followsNights && supplement.timing == .bedtime, for: supplement.id)
         }
         await rescheduleReminders()
     }
 
-    /// Archive le complément : il sort de la liste et des rappels, ses prises restent dans l'export.
+    /// Archives the supplement: it leaves the list and the reminders, its intakes stay in the export.
     public func archive(id: UUID) async throws {
         try await setArchived(true, id: id)
     }
 
-    /// Désarchive le complément : il revient dans la liste à sa place, et ses rappels sont replanifiés comme à la création.
+    /// Unarchives the supplement: it comes back in the list at its place, and its reminders are rescheduled as at creation.
     public func unarchive(id: UUID) async throws {
         try await setArchived(false, id: id)
     }
@@ -173,45 +172,45 @@ public final class SupplementService: Sendable {
         try await save(supplement)
     }
 
-    /// L'ordre d'un nouveau complément : après le dernier.
+    /// The order of a new supplement: after the last one.
     public func nextOrder() async throws -> Int {
         (try await supplements.supplements(includeArchived: true).map(\.order).max() ?? -1) + 1
     }
 
-    // MARK: - Prise
+    // MARK: - Intake
 
-    /// Coche le complément pour `day` (aujourd'hui par défaut). Faux s'il était déjà pris ce jour-là ou n'existe plus. La prise
-    /// est horodatée maintenant, ou à la dernière minute du jour quand l'action d'un rappel de la veille arrive après minuit.
+    /// Checks the supplement for `day` (today by default). False if it was already taken that day or no longer exists. The intake
+    /// is timestamped now, or at the last minute of the day when a reminder action from the day before arrives after midnight.
     @discardableResult
     public func take(supplementID: UUID, day: Date? = nil) async throws -> Bool {
-        // Le poids se lit une fois : il fait la dose de la prise et celle des rappels replanifiés.
+        // The weight is read once: it sets the dose of the intake and that of the rescheduled reminders.
         let weight = await currentWeightKg()
         let taken = try await queue.run { try await self.recordIntake(supplementID: supplementID, day: day, weightKg: weight) }
         if taken { await rescheduleReminders(weightKg: weight) }
         return taken
     }
 
-    /// Décoche le complément pour `day` : la dernière prise du jour est supprimée, avec son échantillon Apple Santé, et le
-    /// stock remonte de ce que la prise lui avait retiré : une dose, ou rien si le stock était déjà à zéro.
+    /// Unchecks the supplement for `day`: the last intake of the day is deleted, with its Apple Health sample, and the stock goes
+    /// back up by what the intake had removed from it: one dose, or nothing if the stock was already at zero.
     public func untake(supplementID: UUID, day: Date? = nil) async throws {
         let removed = try await queue.run { try await self.removeIntake(supplementID: supplementID, day: day) }
         if removed { await rescheduleReminders() }
     }
 
-    // MARK: - Rappels
+    // MARK: - Reminders
 
-    /// Recalcule tous les rappels des 14 prochains jours. Une lecture qui échoue laisse les rappels en place.
+    /// Recomputes all reminders for the next 14 days. A read that fails leaves the reminders in place.
     public func rescheduleReminders() async {
         await rescheduleReminders(weightKg: await currentWeightKg())
     }
 
-    /// Les rappels, avec le poids déjà lu. Le calcul passe par la file des prises (#216) : il ne lit jamais entre une prise et
-    /// son enregistrement. La pose des notifications, plus lente, se fait hors de cette file, dans la sienne : un « Pris »
-    /// touché pendant la pose n'attend pas. Seul le calcul le plus récent est posé : un calcul d'avant une prise ne repose pas
-    /// le rappel qu'elle vient de retirer.
+    /// The reminders, with the weight already read. The computation goes through the intakes queue (#216): it never reads between
+    /// an intake and its saving. Posting the notifications, which is slower, happens outside that queue, in its own: a « Pris »
+    /// tapped during posting does not wait. Only the most recent computation is posted: a computation from before an intake does
+    /// not post again the reminder it just removed.
     private func rescheduleReminders(weightKg: Double?) async {
         guard let reminders else { return }
-        // Les files ne lèvent que ce que lève l'opération, et celles-ci ne lèvent pas.
+        // The queues only throw what the operation throws, and these do not throw.
         let computed = try? await queue.run { () -> (rank: Int, reminders: [SupplementReminder])? in
             guard let schedule = try? await self.loadSchedule(weightKg: weightKg) else { return nil }
             let enabled = (try? await self.profiles.load())?.supplementRemindersEnabled ?? true
@@ -225,12 +224,11 @@ public final class SupplementService: Sendable {
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Les compléments, les prises des 30 derniers jours, les jours d'entraînement du programme actif avec les déplacements de la
-    /// semaine datée sur la régularité et les rappels, les séances des 60 derniers jours, et l'heure habituelle d'endormissement
-    /// des 14 dernières nuits (recalculée à chaque fois, jamais enregistrée). Les compléments selon le poids y ont la dose de
-    /// `weightKg`.
+    /// The supplements, the intakes of the last 30 days, the training days of the active program with the dated week's moves for
+    /// regularity and reminders, the sessions of the last 60 days, and the usual bedtime over the last 14 nights (recomputed
+    /// each time, never stored). Weight-based supplements get the dose of `weightKg`.
     func loadSchedule(weightKg: Double?) async throws -> SupplementSchedule {
         let now = now()
         let today = calendar.startOfDay(for: now)
@@ -252,15 +250,15 @@ public final class SupplementService: Sendable {
 }
 
 extension SupplementService {
-    /// Le poids des doses selon le poids : celui des autres calculs de Pulse (tendance des pesées des 30 derniers jours, sinon
-    /// la dernière pesée, sinon le poids du profil) ; sans dépôt de pesées, le poids du profil.
+    /// The weight for weight-based doses: the one used by the other Pulse calculations (weigh-in trend of the last 30 days,
+    /// otherwise the latest weigh-in, otherwise the profile weight); without a weigh-in repository, the profile weight.
     private func currentWeightKg() async -> Double? {
         guard let measurements else { return (try? await profiles.load())?.weightKg }
         return await ProfileWeightSync.currentWeight(measurements: measurements, profiles: profiles, now: now(), calendar: calendar)
     }
 
-    /// Les lignes de la semaine datée de `from` à la fin de l'horizon des rappels ; aucune si leur lecture échoue : les jours
-    /// suivent alors la semaine type.
+    /// The dated week rows from `from` to the end of the reminders horizon; none if reading them fails: the days then follow the
+    /// template week.
     private func overrides(from start: Date, today: Date) async -> [ScheduledDay] {
         guard let scheduledDays,
               let end = calendar.date(byAdding: .day, value: SupplementReminderPlanner.horizonDays + 1, to: today) else { return [] }

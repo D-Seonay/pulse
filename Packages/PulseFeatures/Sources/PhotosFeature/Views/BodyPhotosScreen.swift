@@ -4,10 +4,10 @@ import PulseServices
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// L'écran Photos de corps, poussé depuis Profil : l'en-tête (« Sur cet iPhone seulement… », la dernière prise), une rangée par
-/// jour avec les cases face, profil et dos, « Comparer avant / après », puis les réglages (verrou, rappel, export, tout
-/// supprimer). C'est la racine de la section : il porte le verrou, le cache et les présentations (ajout, visionneuse,
-/// comparaison, export), qu'il ferme toutes au reverrouillage.
+/// The Body photos screen, pushed from Profile: the header (« Sur cet iPhone seulement… », the last shot), one row per
+/// day with the front, side and back cells, « Comparer avant / après », then the settings (lock, reminder, export, delete
+/// all). It is the root of the section: it holds the lock, the cache and the presentations (add, viewer,
+/// comparison, export), which it closes all on relock.
 public struct BodyPhotosScreen: View {
     @State private var model: BodyPhotosModel
     @State private var adding: BodyPhotoAddRequest?
@@ -96,7 +96,7 @@ public struct BodyPhotosScreen: View {
         }
     }
 
-    // MARK: En-tête
+    // MARK: Header
 
     private var header: some View {
         ObsidianCard {
@@ -116,7 +116,7 @@ public struct BodyPhotosScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Liste
+    // MARK: List
 
     @ViewBuilder
     private var list: some View {
@@ -198,7 +198,7 @@ public struct BodyPhotosScreen: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    // L'indicateur ne se lit pas seul : l'export en cours est dit avec le bouton.
+                    // The indicator is not read alone: the export in progress is spoken with the button.
                     .accessibilityValue(model.isExporting ? String(localized: "Export en cours", bundle: .module) : "")
                     .disabled(model.days.isEmpty || model.isExporting || model.isAuthenticating)
                     note(PhotoText.exportNote)
@@ -223,15 +223,15 @@ public struct BodyPhotosScreen: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Couper le verrou demande Face ID : en cas d'échec, l'interrupteur revient sur sa position (la vue relit le modèle quand
-    /// `isAuthenticating` retombe).
+    /// Turning off the lock asks for Face ID: on failure, the switch goes back to its position (the view reads the model again when
+    /// `isAuthenticating` drops).
     private var lockBinding: Binding<Bool> {
         Binding(get: { model.isLockEnabled }, set: { on in Task { await model.setLockEnabled(on) } })
     }
 
     // MARK: Actions
 
-    /// « + » et l'état vide : la première pose qui manque aujourd'hui.
+    /// « + » and the empty state: the first pose missing today.
     private func addNext() {
         adding = BodyPhotoAddRequest.next(in: model.days, today: model.today, calendar: model.calendar)
     }
@@ -252,7 +252,7 @@ public struct BodyPhotosScreen: View {
         showsCompare = true
     }
 
-    /// Le sélecteur ne s'ouvre que si la section est toujours déverrouillée et à découvert ; sinon l'archive est abandonnée.
+    /// The picker only opens if the section is still unlocked and uncovered; otherwise the archive is discarded.
     private func startExport() {
         Task {
             guard let url = await model.exportArchive() else { return }
@@ -271,7 +271,7 @@ public struct BodyPhotosScreen: View {
         Task { await model.exportFinished(failed: failed) }
     }
 
-    /// Au reverrouillage, tout ce qui est présenté se ferme : feuille d'ajout, visionneuse, comparaison et sélecteur d'export.
+    /// On relock, everything presented closes: add sheet, viewer, comparison and export picker.
     private func closePresentations() {
         adding = nil
         viewed = nil
@@ -283,8 +283,8 @@ public struct BodyPhotosScreen: View {
     }
 }
 
-/// L'archive d'export des photos de corps, pour le sélecteur d'emplacement de Fichiers (jamais la feuille de partage). Elle ne
-/// se lit pas : Pulse ne fait que l'écrire. Le zip est lu d'un coup, avant que `exportFinished` ne supprime le fichier.
+/// The export archive of the body photos, for the location picker of Files (never the share sheet). It is not
+/// read: Pulse only writes it. The zip is read in one go, before `exportFinished` deletes the file.
 struct BodyPhotoArchive: FileDocument {
     static let readableContentTypes: [UTType] = [.zip]
 
@@ -304,7 +304,7 @@ struct BodyPhotoArchive: FileDocument {
 }
 
 #if DEBUG
-/// Prépare le modèle de l'aperçu, puis pousse l'écran.
+/// Prepares the preview model, then pushes the screen.
 private struct BodyPhotosPreviewHost: View {
     var lockEnabled = false
     var authentication = PreviewOwnerAuthentication()
@@ -322,20 +322,20 @@ private struct BodyPhotosPreviewHost: View {
     }
 }
 
-#Preview("Photos de corps") {
+#Preview("Body photos") {
     BodyPhotosPreviewHost()
 }
 
-#Preview("Photos de corps, accessibilité 3") {
+#Preview("Body photos, accessibility 3") {
     BodyPhotosPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Photos de corps, verrouillées") {
+#Preview("Body photos, locked") {
     BodyPhotosPreviewHost(lockEnabled: true, authentication: PreviewOwnerAuthentication(succeeds: false))
 }
 
-#Preview("Photos de corps, sans code") {
+#Preview("Body photos, no passcode") {
     BodyPhotosPreviewHost(authentication: PreviewOwnerAuthentication(available: false))
 }
 #endif

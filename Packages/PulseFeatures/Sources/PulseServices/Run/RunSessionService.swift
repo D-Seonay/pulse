@@ -1,36 +1,35 @@
 import Foundation
 import PulseDomain
 
-/// Mène une course : séance HealthKit, points GPS, distance et temps par km, annonces vocales, Live Activity, brouillon de reprise,
-/// rappel d'oubli et enregistrement final (spec V2a §4 et §5).
+/// Drives a run: HealthKit workout, GPS points, distance and time per km, voice announcements, Live Activity, resume draft,
+/// forgotten-run reminder and final save (spec V2a §4 and §5).
 ///
-/// L'horloge injectée décide des cadences (brouillon, Live Activity, oubli) ; les horodatages des points nourrissent le calcul de la
-/// distance. Les points et la FC arrivent par des flux consommés dans des tâches que le service garde et annule à la fin.
+/// The injected clock decides the rates (draft, Live Activity, forgotten run); the points' timestamps feed the distance
+/// computation. Points and heart rate arrive through streams consumed in tasks that the service keeps and cancels at the end.
 public actor RunSessionService {
-    /// Sans déplacement hors pause pendant ce temps, la course est sans doute oubliée.
+    /// With no movement outside pauses for this long, the run is probably forgotten.
     public static let forgottenAfter: TimeInterval = 30 * 60
-    /// Écart minimal entre deux écritures du brouillon au fil des points.
+    /// Minimum gap between two writes of the draft as points arrive.
     public static let draftInterval: TimeInterval = 10
-    /// Écart minimal entre deux mises à jour de la Live Activity au fil des points, hors passage d'un km.
+    /// Minimum gap between two Live Activity updates as points arrive, excluding a km crossing.
     public static let activityInterval: TimeInterval = 15
-    /// La cadence des tops pendant un fractionné guidé : un bloc en temps se termine à la seconde près, même sans point GPS. Une
-    /// fois le fractionné terminé, les tops reviennent à `draftInterval`.
+    /// The rate of ticks during a guided intervals session: a timed block ends to the second, even without a GPS point. Once
+    /// the intervals session is finished, ticks go back to `draftInterval`.
     public static let intervalTick: TimeInterval = 1
-    /// Sans point GPS pendant ce temps, le signal est tenu pour perdu : l'état repasse en recherche (issue #206).
+    /// With no GPS point for this long, the signal is considered lost: the state goes back to searching (issue #206).
     public static let signalLostAfter: TimeInterval = 10
-    /// La Live Activity est périmée si rien ne l'a mise à jour depuis ce temps : huit cadences de mise à jour, pour qu'un
-    /// ralentissement du système ne la dise pas interrompue à tort.
+    /// The Live Activity is stale if nothing has updated it for this long: eight update intervals, so that a system slowdown
+    /// does not wrongly report it as interrupted.
     public static let activityStaleAfter: TimeInterval = 120
-    /// Immobile, le système suspend les points et peut suspendre l'app (#291) : l'activité attend alors le rappel de course
-    /// oubliée avant de se dire interrompue.
+    /// While still, the system suspends points and can suspend the app (#291): the activity then waits for the forgotten-run
+    /// reminder before reporting itself interrupted.
     public static let stationaryActivityStaleAfter: TimeInterval = forgottenAfter
-    /// Sans localisation, rien ne garde l'app éveillée en arrière-plan et le chrono doit tourner seul (#291) : l'activité ne se
-    /// dit interrompue qu'après quatre heures sans mise à jour, au lieu de laisser une app tuée tourner jusqu'aux 8 h du système.
+    /// Without location, nothing keeps the app awake in the background and the timer must run on its own (#291): the
+    /// activity is reported interrupted only after four hours without update, not left running until the system's 8 hours.
     public static let unlocatedActivityStaleAfter: TimeInterval = 4 * 3_600
-    /// Les attentes avant chaque relance du flux de localisation fermé par le système : trois essais, puis la course continue
-    /// au temps.
+    /// The waits before each restart of the location stream closed by the system: three tries, then the run continues on time.
     static let locationRestartDelays: [TimeInterval] = [5, 15, 30]
-    /// Le rappel d'oubli n'est reprogrammé que si le dernier déplacement a avancé de plus que cela.
+    /// The forgotten-run reminder is rescheduled only if the last movement advanced by more than this.
     static let reminderStep: TimeInterval = 60
 
     let recorder: any RunWorkoutRecording
@@ -43,7 +42,7 @@ public actor RunSessionService {
     let tracks: any RunTrackRepository
     let profiles: any ProfileRepository
     let preferences: any RunPreferencesStore
-    /// Le cache des meilleurs segments, rempli dès la fin de la course depuis les points bruts et les pauses.
+    /// The cache of best segments, filled as soon as the run ends from the raw points and the pauses.
     let bestEfforts: (any RunBestEffortStore)?
     /// Anonymous usage statistics: a run started or saved (docs/analytics.md).
     let analytics: any AnalyticsTracking
@@ -51,27 +50,27 @@ public actor RunSessionService {
     let now: @Sendable () -> Date
     let calendar: Calendar
     let keepAliveTicks: @Sendable (TimeInterval) -> AsyncStream<Void>
-    /// L'attente avant une relance de la localisation ; les tests ne dorment pas.
+    /// The wait before a location restart; tests do not sleep.
     let restartDelay: @Sendable (TimeInterval) async -> Void
 
-    /// La course en cours dans ce processus.
+    /// The run in progress in this process.
     var run: ActiveRun?
-    /// Vrai pendant un départ ou un rattachement, que les autres appels n'interrompent pas.
+    /// True during a start or a reattachment, which other calls do not interrupt.
     var isTransitioning = false
     var pointTask: Task<Void, Never>?
     var heartRateTask: Task<Void, Never>?
     var keepAliveTask: Task<Void, Never>?
-    /// La relance de la localisation en attente, après la fermeture du flux par le système.
+    /// The pending location restart, after the system closed the stream.
     var locationRestartTask: Task<Void, Never>?
-    /// La cadence de la tâche de maintien en cours ; `nil` sans course.
+    /// The rate of the running keep-alive task; `nil` without a run.
     var keepAliveInterval: TimeInterval?
     var previewTask: Task<Void, Never>?
     var previewContinuation: AsyncStream<RunGPSQuality>.Continuation?
-    /// Avance à chaque arrêt de l'aperçu : un aperçu qui attendait le démarrage de la localisation sait qu'il a été arrêté.
+    /// Advances at each preview stop: a preview that was waiting for location to start knows it was stopped.
     var previewGeneration = 0
     var snapshotContinuation: AsyncStream<RunSnapshot>.Continuation?
 
-    /// Points, FC et tops traités depuis la création, pour que les tests attendent leur traitement sans délai arbitraire.
+    /// Points, heart rates and ticks handled since creation, so tests wait for their handling without an arbitrary delay.
     var handledPointCount = 0
     var handledHeartRateCount = 0
     var handledTickCount = 0
@@ -104,7 +103,7 @@ public actor RunSessionService {
         self.restartDelay = restartDelay
     }
 
-    /// Un top toutes les `interval` secondes, jusqu'à l'abandon du flux.
+    /// A tick every `interval` seconds, until the stream is dropped.
     public static func periodicTicks(every interval: TimeInterval) -> AsyncStream<Void> {
         AsyncStream { continuation in
             let task = Task {
@@ -119,10 +118,10 @@ public actor RunSessionService {
         }
     }
 
-    // MARK: Écran de course
+    // MARK: Run screen
 
-    /// Un seul abonné, l'écran de course : un nouvel appel termine le flux précédent. Le flux rend tout de suite l'état courant,
-    /// puis un état à chaque point, FC, pause ou reprise ; il se termine avec la course.
+    /// A single subscriber, the run screen: a new call ends the previous stream. The stream returns the current state right
+    /// away, then a state at each point, heart rate, pause or resume; it ends with the run.
     public func snapshots() -> AsyncStream<RunSnapshot> {
         snapshotContinuation?.finish()
         let (stream, continuation) = AsyncStream.makeStream(of: RunSnapshot.self, bufferingPolicy: .bufferingNewest(1))
@@ -135,14 +134,14 @@ public actor RunSessionService {
         run.map { snapshot(of: $0, at: now()) }
     }
 
-    // MARK: Écran de départ
+    // MARK: Start screen
 
-    /// Écran de départ : démarre la localisation et rend la qualité du signal (`ready` à ≤ 20 m) ; arrêtée par `start` ou
-    /// `cancelPreview()`. Avec la localisation refusée, le flux se termine aussitôt. L'aperçu ne garde pas la localisation en
-    /// arrière-plan : quitter l'app sur l'écran de départ n'affiche pas la flèche de localisation.
+    /// Start screen: starts location and returns the signal quality (`ready` at ≤ 20 m); stopped by `start` or
+    /// `cancelPreview()`. With location denied, the stream ends right away. The preview does not keep location in the
+    /// background: leaving the app on the start screen does not show the location arrow.
     ///
-    /// Un départ ou un rattachement pendant les attentes garde la localisation pour sa course : l'aperçu se termine sans la toucher.
-    /// Un arrêt pendant l'attente de l'autorisation (écran fermé) l'emporte : la localisation ne démarre pas après coup.
+    /// A start or a reattachment during the waits keeps location for its run: the preview ends without touching it.
+    /// A stop while waiting for authorization (screen closed) wins: location does not start afterward.
     public func gpsPreview() async -> AsyncStream<RunGPSQuality> {
         let (stream, continuation) = AsyncStream.makeStream(of: RunGPSQuality.self)
         await stopPreview()
@@ -155,8 +154,8 @@ public actor RunSessionService {
         continuation.yield(.searching)
         previewContinuation = continuation
         let points = await location.start(keepsRunningInBackground: false)
-        // Arrêté pendant l'attente (départ, annulation, autre aperçu) : celui qui l'a arrêté a aussi arrêté la localisation.
-        // Une course rattachée entre-temps a relancé la sienne, qui ne doit pas être arrêtée.
+        // Stopped while waiting (start, cancel, another preview): whoever stopped it also stopped location.
+        // A run reattached in the meantime restarted its own, which must not be stopped.
         guard generation == previewGeneration, run == nil else {
             if generation == previewGeneration { previewContinuation = nil }
             continuation.finish()
@@ -180,13 +179,13 @@ public actor RunSessionService {
         await stopPreview()
     }
 
-    /// Vrai si la localisation est permise, mais seulement approximative : aucun point n'est assez précis pour la distance.
+    /// True if location is allowed but only approximate: no point is accurate enough for the distance.
     public func isLocationApproximate() async -> Bool {
         guard await location.authorization() == .authorized else { return false }
         return await location.isAccuracyReduced()
     }
 
-    // MARK: Départ
+    // MARK: Start
 
     public func start(_ launch: RunLaunch) async throws -> RunSnapshot {
         guard run == nil, !isTransitioning else { throw RunSessionError.alreadyRunning }
@@ -199,7 +198,7 @@ public actor RunSessionService {
 
         let sessionID = UUID()
         let startedAt = now()
-        // Un refus de Santé ou un échec de la séance HealthKit laisse courir sans elle : la course reste enregistrée dans Pulse.
+        // A Health denial or a failed HealthKit workout lets the run go on without it: the run stays recorded in Pulse.
         var heartRates: AsyncStream<Double>?
         if canWriteHealth { heartRates = try? await recorder.start(sessionID: sessionID, at: startedAt) }
         var points: AsyncStream<RunLocationEvent>?
@@ -211,16 +210,16 @@ public actor RunSessionService {
         consume(points: points, heartRates: heartRates)
 
         await activity.start(activityState(of: active, at: startedAt))
-        // Un premier brouillon non écrit ne retient pas le départ : la sauvegarde suivante, 10 s plus tard, le réécrit en entier.
+        // A first draft that was not written does not hold back the start: the next save, 10 s later, rewrites it in full.
         do {
             try await drafts.save(draft)
         } catch {
-            logger.failure("Premier brouillon de course non enregistré", error)
+            logger.failure("First run draft not saved", error)
         }
-        // Pas de rappel d'oubli au départ : il attend le premier point retenu (voir `ActiveRun.watchesForgetting`).
+        // No forgotten-run reminder at start: it waits for the first retained point (see `ActiveRun.watchesForgetting`).
         publish()
         analytics.track(.runStarted(type: launch.runType?.rawValue ?? "free"))
-        // Le premier bloc d'un fractionné guidé est dit dès le départ.
+        // The first block of a guided intervals session is announced from the start.
         if preferences.announcesKilometres, let progress = active.intervalProgress(at: startedAt) {
             await announcer.announce(spokenText(.interval(progress)))
         }
@@ -253,9 +252,9 @@ public actor RunSessionService {
         active.builder.breakSegment()
         active.refreshSamples()
         active.generation += 1
-        // Le déplacement repart de la reprise : l'oubli ne se déclenche jamais juste après.
+        // Movement restarts from the resume: forgetting never triggers right after.
         active.lastResumeAt = date
-        // Le silence du GPS se compte depuis la reprise : en pause, rien n'en est déduit.
+        // GPS silence is counted from the resume: during a pause, nothing is inferred from it.
         if active.lastSignalAt != nil { active.lastSignalAt = date }
         active.reminderReference = date
         active.markDraftWritten(at: date)
@@ -268,11 +267,11 @@ public actor RunSessionService {
         publish()
     }
 
-    // MARK: Fractionné
+    // MARK: Intervals
 
-    /// « Bloc suivant » : termine maintenant le bloc `index` du fractionné, celui que l'écran affiche, et annonce le suivant. Le
-    /// geste est gardé dans le brouillon avec son bloc, pour que le bloc en cours survive à un crash. Sans effet si ce bloc est
-    /// déjà fini (l'écran avait une seconde de retard), en pause, pour une course libre ou à l'instant même où le bloc commence.
+    /// « Bloc suivant »: ends block `index` of the intervals session now, the one the screen shows, and announces the next. The
+    /// gesture is kept in the draft with its block, so the current block survives a crash. No effect if this block is already
+    /// finished (the screen was a second late), during a pause, for a free run, or at the very moment the block starts.
     public func skipIntervalBlock(index: Int) async {
         let date = now()
         guard var active = run, !active.isPaused, let current = active.intervalProgress(at: date)?.current,
@@ -291,10 +290,10 @@ public actor RunSessionService {
         publish()
     }
 
-    // MARK: Oubli
+    // MARK: Forgetting
 
-    /// Le dernier déplacement si la course n'a pas bougé depuis 30 min, hors pause ; `nil` sans localisation ou tant qu'aucun
-    /// point n'est retenu, le GPS ne disant alors rien du déplacement.
+    /// The last movement if the run has not moved for 30 min, excluding pauses; `nil` without location or while no point is
+    /// retained, since GPS then says nothing about movement.
     public func forgottenEnd() async -> Date? {
         guard let active = run, !active.isPaused, active.watchesForgetting else { return nil }
         let reference = active.movementReference
@@ -303,7 +302,7 @@ public actor RunSessionService {
 }
 
 extension RunSessionService {
-    // MARK: États
+    // MARK: States
 
     func publish() {
         guard let snapshot = current() else { return }
@@ -315,7 +314,7 @@ extension RunSessionService {
         snapshotContinuation = nil
     }
 
-    // MARK: Autorisations
+    // MARK: Authorizations
 
     func authorizeLocation() async -> RunLocationAuthorization {
         let state = await location.authorization()
@@ -327,8 +326,8 @@ extension RunSessionService {
         return access == .notDetermined ? await recorder.requestWriteAccess() : access
     }
 
-    /// Arrête l'aperçu. La génération avance même sans aperçu enregistré : un aperçu encore en attente de l'autorisation ne
-    /// démarre pas la localisation ensuite.
+    /// Stops the preview. The generation advances even without a registered preview: a preview still waiting for authorization
+    /// does not start location afterward.
     func stopPreview() async {
         previewGeneration += 1
         guard previewTask != nil || previewContinuation != nil else { return }
@@ -341,7 +340,7 @@ extension RunSessionService {
 
     // MARK: Tests
 
-    /// Attend que `points` points, `heartRates` FC et `ticks` tops aient été traités depuis la création du service.
+    /// Waits until `points` points, `heartRates` heart rates and `ticks` ticks have been handled since the service was created.
     func waitUntilHandled(points: Int = 0, heartRates: Int = 0, ticks: Int = 0) async {
         let waiter = HandledWaiter(points: points, heartRates: heartRates, ticks: ticks)
         guard !isReached(waiter) else { return }

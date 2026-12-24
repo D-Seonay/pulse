@@ -65,7 +65,7 @@ struct HealthActivitiesTests {
         #expect(loads.map(\.date) == [TestClock.date("2026-11-18T07:00")])
         let notDone = HealthActivities.loadSessions(of: [watch], excluding: [planned], ownBundleIdentifier: nil, birthDate: nil,
                                                     calendar: calendar)
-        #expect(notDone.count == 1, "Une séance qui n'est ni terminée ni abandonnée n'écarte rien")
+        #expect(notDone.count == 1, "A session that is neither finished nor abandoned sets nothing aside")
     }
 
     @Test func aWorkoutWithoutDurationUsesItsDatesAndAnEmptyOneIsSkipped() {

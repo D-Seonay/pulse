@@ -2,10 +2,10 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// La proposition d'une semaine de décharge (spec M6 §10) : le ratio qui reste haut, ce que la décharge change, et deux choix.
+/// The deload week offer (spec M6 §10): the ratio that stays high, what the deload changes, and two choices.
 struct DeloadOfferCard: View {
     let offer: DeloadOffer
-    /// L'échec de l'enregistrement du choix, juste au-dessus des boutons.
+    /// The failure to save the choice, right above the buttons.
     var errorMessage: String?
     let onDecide: (Bool) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -30,7 +30,7 @@ struct DeloadOfferCard: View {
             }
         }
         .accessibilityIdentifier(TodayIdentifiers.deloadOffer)
-        // Le message apparaît sous le focus, sur la carte qui reste là : l'annonce suit son changement.
+        // The message appears under the focus, on the card that stays there: the announcement follows its change.
         .pulseAnnounceError(errorMessage)
     }
 
@@ -43,8 +43,8 @@ struct DeloadOfferCard: View {
             """, bundle: .module)
     }
 
-    /// Côte à côte, empilés aux tailles d'accessibilité. La décharge est ce que Pulse recommande (spec M6 §10 : la charge reste
-    /// haute deux jours de suite) : elle est le bouton plein, « Pas cette fois » reste secondaire.
+    /// Side by side, stacked at accessibility sizes. The deload is what Pulse recommends (spec M6 §10: the load stays
+    /// high two days in a row): it is the filled button, « Pas cette fois » stays secondary.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: PulseSpacing.sm))

@@ -4,7 +4,7 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Le choix « Aucune » des douleurs : une pilule de plus que les zones du domaine, qui les efface.
+/// The « Aucune » choice for pains: one more pill than the domain's areas, which clears them.
 enum PainChoice: Hashable {
     case area(PainArea)
     case none
@@ -13,14 +13,14 @@ enum PainChoice: Hashable {
         areas.isEmpty ? [.none] : Set(areas.map(PainChoice.area))
     }
 
-    /// « Aucune » touchée alors que des zones sont cochées les efface ; une zone touchée décoche « Aucune ».
+    /// « Aucune » tapped while areas are checked clears them; an area tapped unchecks « Aucune ».
     static func areas(from selection: Set<PainChoice>, previous: [PainArea]) -> [PainArea] {
         if selection.contains(.none), !previous.isEmpty { return [] }
         return PainArea.allCases.filter { selection.contains(.area($0)) }
     }
 }
 
-/// Un jour de la semaine suggérée d'un modèle, pour l'aperçu L à D de sa carte.
+/// One day of a template's suggested week, for the M to S preview on its card.
 struct WeekPreviewDay: Equatable {
     enum Kind: Equatable {
         case strength
@@ -33,8 +33,8 @@ struct WeekPreviewDay: Equatable {
 }
 
 enum ProgramWeekPreview {
-    /// Sept jours, du lundi au dimanche, lus sur le programme tel que l'adoption le donne : séances glissées hors des repos
-    /// imposés, sorties du curseur ajoutées. Un jour sans séance ou à l'identifiant inconnu est un repos.
+    /// Seven days, Monday to Sunday, read from the program as adoption gives it: sessions moved off the imposed rests, outings
+    /// from the slider added. A day without a session or with an unknown identifier is a rest.
     static func days(of program: Program) -> [WeekPreviewDay] {
         let kindsByID = Dictionary(program.days.map { ($0.id, $0.kind) }, uniquingKeysWith: { first, _ in first })
         return Weekday.allCases.map { weekday in
@@ -44,25 +44,25 @@ enum ProgramWeekPreview {
         }
     }
 
-    /// Le nombre de séances réellement placées dans la semaine.
+    /// The number of sessions actually placed in the week.
     static func sessionCount(_ days: [WeekPreviewDay]) -> Int {
         days.filter { $0.kind != .rest }.count
     }
 
-    /// « PPL 3 jours, 3 séances de musculation, Lundi : musculation, … » : la ligne d'un modèle lue d'un seul élément.
+    /// « PPL 3 jours, 3 séances de musculation, Lundi : musculation, … »: a template's row read as a single element.
     static func choiceLabel(for choice: ProgramChoice) -> String {
         [choice.template.name.localized, OnboardingCopy.weekSummary(strength: choice.plan.strength, runs: choice.plan.runs),
          accessibilityLabel(for: choice.plan.week)].joined(separator: ", ")
     }
 
-    /// « Lundi : musculation, mardi : repos, … », lu par VoiceOver à la place des sept initiales.
+    /// « Lundi : musculation, mardi : repos, … », read by VoiceOver in place of the seven initials.
     static func accessibilityLabel(for days: [WeekPreviewDay]) -> String {
         days.map { "\($0.weekday.onboardingName) : \($0.kind.localizedName)" }.joined(separator: ", ")
     }
 }
 
 extension WeekPreviewDay.Kind {
-    /// Le pictogramme qui double la couleur de l'aperçu : un haltère, un coureur ; `nil` pour un repos, tracé en pointillés.
+    /// The pictogram that doubles the preview's color: a dumbbell, a runner; `nil` for a rest, drawn dashed.
     var systemImage: String? {
         switch self {
         case .strength: "dumbbell.fill"
@@ -81,7 +81,7 @@ extension WeekPreviewDay.Kind {
 }
 
 extension Weekday {
-    /// L'initiale du jour dans la langue de l'app (« M » pour mardi comme pour mercredi en français, « T » et « W » en anglais).
+    /// The day's initial in the app's language (« M » for Tuesday as for Wednesday in French, « T » and « W » in English).
     var onboardingInitial: String { localizedInitial() }
 
     var onboardingName: String {
@@ -108,19 +108,19 @@ extension PainArea {
     }
 }
 
-/// Une ligne de « Ta ligne de base » : « Variabilité cardiaque — 54 ms ± 9 », ou la VFC qui attend sa ligne de base.
+/// A row of « Ta ligne de base »: « Variabilité cardiaque — 54 ms ± 9 », or the HRV waiting for its baseline.
 struct BaselineRow: Equatable {
     let title: String
     let value: String
     let deviation: String?
-    /// Vrai pour la VFC dont la ligne de base n'existe pas encore : le texte explique l'attente au lieu de donner une mesure.
+    /// True for the HRV whose baseline does not exist yet: the text explains the wait instead of giving a measure.
     var isPending = false
 
-    /// Le nombre de nuits avec SDNN valide qu'il faut pour que la VFC compte dans le score (`HRVBaseline.minimumNights`).
+    /// The number of nights with a valid SDNN needed for HRV to count in the score (`HRVBaseline.minimumNights`).
     static let hrvNightsNeeded = 5
 
-    /// Les seules lignes pour lesquelles la ligne de base a une valeur. Un score mesuré sans VFC (`recovery.missingFactors`)
-    /// qui n'a pas encore ses 5 nuits garde sa ligne VFC, en attente : « ligne de base en cours, 3 sur 5 nuits ».
+    /// Only the rows for which the baseline has a value. A measured score without HRV (`recovery.missingFactors`) that does
+    /// not yet have its 5 nights keeps its HRV row, pending: « ligne de base en cours, 3 sur 5 nuits ».
     static func rows(from baseline: BaselineSummary, recovery: DailyRecovery? = nil) -> [BaselineRow] {
         var rows: [BaselineRow] = []
         if let nights = pendingHRVNights(recovery) {
@@ -145,7 +145,7 @@ struct BaselineRow: Equatable {
         return rows
     }
 
-    /// Les nuits comptées pour la VFC quand le score mesuré s'est passé d'elle faute de ligne de base ; sinon `nil`.
+    /// The nights counted for HRV when the measured score did without it for lack of a baseline; otherwise `nil`.
     static func pendingHRVNights(_ recovery: DailyRecovery?) -> Int? {
         guard let recovery, !recovery.isEstimated, recovery.missingFactors.contains(.hrv),
               case .calibrating(let nights) = recovery.calibration, nights < hrvNightsNeeded else { return nil }
@@ -161,15 +161,15 @@ struct BaselineRow: Equatable {
     }
 }
 
-/// La carte « Aujourd'hui » du premier score : la séance prévue, puis ce que le score y change.
+/// The « Aujourd'hui » card of the first score: the planned session, then what the score changes in it.
 struct TodayPreview: Equatable {
     let title: String
     let lines: [String]
 }
 
 enum OnboardingCopy {
-    /// La séance du jour et ce que le score y change : les raisons des ajustements du moteur, ou « rien à alléger ». Un jour de
-    /// repos nomme la prochaine séance. Sans programme (« Je construis le mien ») ou sans plan lu : pas de carte.
+    /// Today's session and what the score changes in it: the reasons for the engine's adjustments, or « rien à alléger ». A rest
+    /// day names the next session. Without a program (« Je construis le mien ») or without a plan read: no card.
     static func todayPreview(plan: PlannedDay?, recovery: DailyRecovery) -> TodayPreview? {
         switch plan {
         case nil, .noProgram:
@@ -187,9 +187,8 @@ enum OnboardingCopy {
         }
     }
 
-    /// « 2 séances de musculation et 1 sortie » : la semaine d'un modèle, telle que son adoption la donnera (à l'écran des
-    /// objectifs, celle du modèle recommandé : `OnboardingModel.weekProposal`). Une part à zéro n'est pas écrite ; une semaine
-    /// sans place le dit.
+    /// « 2 séances de musculation et 1 sortie »: a template's week, as its adoption will give it (on the goals screen, that of
+    /// the recommended template: `OnboardingModel.weekProposal`). A part at zero is not written; a week with no place says so.
     static func weekSummary(strength: Int, runs: Int) -> String {
         let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
         let runsPart = String(localized: "\(runs) sorties", bundle: .module)
@@ -201,22 +200,22 @@ enum OnboardingCopy {
         }
     }
 
-    /// Le titre des modèles dont la semaine tient dans les séances par semaine demandées.
+    /// The title of the templates whose week fits in the requested sessions per week.
     static func fittingProgramsTitle(sessions: Int) -> String {
         String(localized: "Dans tes \(sessions) séances par semaine", bundle: .module)
     }
 
-    /// Le titre des modèles qui comptent seuls plus de séances que demandé.
+    /// The title of the templates that alone have more sessions than requested.
     static var largerProgramsTitle: String {
         String(localized: "Demandent plus de séances", bundle: .module)
     }
 
-    /// « Adopter Full Body » : le bouton dit quel programme il adopte.
+    /// « Adopter Full Body »: the button says which program it adopts.
     static func adoptTitle(programName: String) -> String {
         String(localized: "Adopter \(programName)", bundle: .module)
     }
 
-    /// « 1 routine reste hors de la semaine : tu pourras la placer plus tard. » ; `nil` quand toutes les routines sont placées.
+    /// « 1 routine reste hors de la semaine : tu pourras la placer plus tard. »; `nil` when all routines are placed.
     static func unplacedRoutines(_ count: Int) -> String? {
         switch count {
         case ...0: nil
@@ -225,10 +224,10 @@ enum OnboardingCopy {
         }
     }
 
-    /// Pourquoi le check-in remplace le score mesuré : Apple Santé ignoré à l'écran 2, ou pas assez de nuits pour la ligne de base.
-    /// Apple Santé ignoré, l'accès se demandera depuis Pulse (« Connecter Apple Santé », dans les Paramètres) : iOS ne liste pas
-    /// l'app dans Réglages › Santé tant qu'elle ne l'a jamais demandé. Accès demandé, il a pu être refusé sans que HealthKit le
-    /// dise : la phrase dit où le vérifier, comme les Paramètres.
+    /// Why the check-in replaces the measured score: Apple Health skipped on screen 2, or not enough nights for the baseline.
+    /// Apple Health skipped, access will be requested from Pulse (« Connecter Apple Santé », in Settings): iOS does not list
+    /// the app in Settings › Health until it has been asked. Access requested, it may have been denied without HealthKit
+    /// saying so: the sentence says where to check it, like Settings.
     static func calibrationExplanation(healthSkipped: Bool) -> String {
         if healthSkipped {
             return String(
@@ -247,8 +246,8 @@ enum OnboardingCopy {
             bundle: .module)
     }
 
-    /// La phrase sous l'interrupteur de la notification du matin : rien tant qu'il est allumé ; éteint, où la rallumer ; refusée
-    /// par iOS, le refus en plus, au lieu de le passer sous silence.
+    /// The sentence under the morning notification switch: nothing while it is on; when off, where to turn it back on; when
+    /// iOS denied it, the denial too, instead of passing over it in silence.
     static func notificationNote(isOn: Bool, declined: Bool) -> String? {
         guard !isOn else { return nil }
         return declined
@@ -256,7 +255,7 @@ enum OnboardingCopy {
             : String(localized: "Activable plus tard dans Profil › Paramètres.", bundle: .module)
     }
 
-    /// « Estimé » pour un score issu du check-in, « En calibration (9 nuits) » tant que la ligne de base VFC se construit.
+    /// « Estimé » for a score from the check-in, « En calibration (9 nuits) » while the HRV baseline is being built.
     static func marker(for recovery: DailyRecovery) -> String? {
         if recovery.isEstimated { return String(localized: "Estimé", bundle: .module) }
         if case .calibrating(let nights) = recovery.calibration {
@@ -267,13 +266,13 @@ enum OnboardingCopy {
 
     // MARK: - VoiceOver
 
-    /// L'unité d'une mesure saisie, pour la dire après le titre du champ.
+    /// The unit of an entered measure, to say it after the field's title.
     enum MeasureUnit: Equatable {
         case centimeters
         case kilograms
         case pounds
 
-        /// L'unité du poids saisi : celle de l'app.
+        /// The unit of the entered weight: the app's.
         init(weightIn units: PulseUnits) {
             self = units.weightUnit == .lb ? .pounds : .kilograms
         }
@@ -288,18 +287,18 @@ enum OnboardingCopy {
         }
     }
 
-    /// Le poids du profil (en kilos) tel que le champ le montre, dans l'unité de l'app ; `nil` sans poids.
+    /// The profile weight (in kilos) as the field shows it, in the app's unit; `nil` without weight.
     static func displayedBodyWeight(_ kilograms: Double?, units: PulseUnits) -> Double? {
         kilograms.map { units.editableWeight(kilograms: $0) }
     }
 
-    /// Le poids tapé dans l'unité de l'app, ramené en kilos pour le profil ; `nil` efface le poids.
+    /// The weight typed in the app's unit, converted to kilos for the profile; `nil` clears the weight.
     static func storedBodyWeight(_ displayed: Double?, units: PulseUnits) -> Double? {
         displayed.map { units.kilograms(displayed: $0) }
     }
 
-    /// « Entre une taille entre 100 et 250 centimètres. » : les bornes des Paramètres (`HeightLimits`). En pieds et pouces, les
-    /// menus ramènent déjà la taille dans ces bornes.
+    /// « Entre une taille entre 100 et 250 centimètres. »: the bounds of Settings (`HeightLimits`). In feet and inches, the
+    /// menus already keep the height within these bounds.
     static var invalidHeightMessage: String {
         let range = HeightLimits.centimeters
         let low = Int(range.lowerBound)
@@ -307,9 +306,9 @@ enum OnboardingCopy {
         return String(localized: "Entre une taille entre \(low) et \(high) centimètres.", bundle: .module)
     }
 
-    /// « Entre un poids entre 20 et 400 kilos. », « … entre 45 et 881 livres. » : les bornes d'une pesée
-    /// (`BodyService.weightRange`) dans l'unité du champ, arrondies vers l'intérieur en livres, pour qu'une valeur annoncée valide
-    /// le soit vraiment.
+    /// « Entre un poids entre 20 et 400 kilos. », « … entre 45 et 881 livres. »: the bounds of a weigh-in
+    /// (`BodyService.weightRange`) in the field's unit, rounded inward in pounds, so that a value announced as valid really
+    /// is.
     static func invalidWeightMessage(units: PulseUnits) -> String {
         let range = BodyService.weightRange
         let low = units.displayedWeightNumber(units.displayedWeight(kilograms: range.lowerBound).rounded(.up), maxFractionDigits: 0)
@@ -319,15 +318,15 @@ enum OnboardingCopy {
         return String(localized: "Entre un poids entre \(low) et \(high) \(name).", bundle: .module)
     }
 
-    /// « Ton score est prêt : 58 sur 100, fatigue modérée », suivi de « estimé » pour un score issu du check-in.
+    /// « Ton score est prêt : 58 sur 100, fatigue modérée », followed by « estimé » for a score from the check-in.
     static func scoreReadyAnnouncement(recovery: DailyRecovery) -> String {
         var text = String(localized: "Ton score est prêt : \(scoreSummary(recovery))", bundle: .module)
         if recovery.isEstimated { text += ", " + estimatedWord }
         return text
     }
 
-    /// « Ta récupération ce matin : 58 sur 100, fatigue modérée, estimé » : le titre, la jauge, la catégorie et la pastille
-    /// d'état lus d'un seul élément. Une ligne de base en construction se dit « en calibration, 9 nuits ».
+    /// « Ta récupération ce matin : 58 sur 100, fatigue modérée, estimé »: the title, gauge, category and status pill read as
+    /// a single element. A baseline under construction is said « en calibration, 9 nuits ».
     static func scoreAccessibility(recovery: DailyRecovery) -> String {
         var text = String(localized: "Ta récupération ce matin : \(scoreSummary(recovery))", bundle: .module)
         if recovery.isEstimated {
@@ -340,12 +339,12 @@ enum OnboardingCopy {
         return text
     }
 
-    /// « Taille, en centimètres », « Poids actuel, en kilos » : l'unité du champ, que l'écran affiche à côté de la saisie.
+    /// « Taille, en centimètres », « Poids actuel, en kilos »: the field's unit, which the screen shows next to the input.
     static func measureLabel(title: String, unit: MeasureUnit) -> String {
         String(localized: "\(title), en \(unit.spokenName)", bundle: .module)
     }
 
-    /// « 3 séances par semaine » pour la pilule « 3 ».
+    /// « 3 séances par semaine » for the « 3 » pill.
     static func sessionsPerWeekLabel(_ count: Int) -> String {
         let sessions = PulseSpoken.count(count, singular: String(localized: "séance", bundle: .module),
                                          plural: String(localized: "séances", bundle: .module))
@@ -356,7 +355,7 @@ enum OnboardingCopy {
         String(localized: "estimé", bundle: .module)
     }
 
-    /// « 58 sur 100, fatigue modérée » : le score arrondi et borné à 0…100, puis la catégorie en minuscules.
+    /// « 58 sur 100, fatigue modérée »: the score rounded and clamped to 0…100, then the category in lowercase.
     private static func scoreSummary(_ recovery: DailyRecovery) -> String {
         let score = recovery.score.isFinite ? Int(min(max(recovery.score, 0), 100).rounded()) : 0
         let category = recovery.category.localizedName.lowercased()

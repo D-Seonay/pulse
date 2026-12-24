@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les entraînements qu'Apple Santé apporte à Pulse : les courses et les vélos enregistrés par la montre (spec M6 §3).
+/// The workouts Apple Health brings to Pulse: the runs and bike rides recorded by the watch (spec M6 §3).
 public enum WorkoutSignal: String, Sendable, CaseIterable {
     case run
     case ride
@@ -20,35 +20,35 @@ public enum WorkoutSignal: String, Sendable, CaseIterable {
     }
 }
 
-/// Lecture ancrée des entraînements d'Apple Santé. Implémenté par `PulseHealth` ; à part de `HealthSampleSource` pour que les
-/// sources qui ne lisent que les nuits n'aient rien à fournir.
+/// Anchored read of Apple Health workouts. Implemented by `PulseHealth`; separate from `HealthSampleSource` so that sources
+/// that only read nights have nothing to provide.
 public protocol HealthWorkoutSource: Sendable {
-    /// Ce qui a changé pour un type d'entraînement depuis `anchor`, en ne regardant que ceux commencés après `start`. Chaque
-    /// entraînement ajouté porte son début, sa fin, sa durée, sa distance et sa fréquence cardiaque moyenne quand Apple Santé les a.
+    /// What changed for a workout type since `anchor`, looking only at those started after `start`. Each added workout carries its
+    /// start, end, duration, distance and average heart rate when Apple Health has them.
     func workoutChanges(of signal: WorkoutSignal, since anchor: Data?, from start: Date) async throws -> HealthSampleChanges
 
-    /// Ce qui a changé depuis `anchor` pour les entraînements autres que course et vélo, commencés après `start`. Chaque
-    /// entraînement ajouté est de type `.otherWorkout`, sa famille (`WorkoutFamily.rawValue`) dans `value`.
+    /// What changed since `anchor` for workouts other than run and bike, started after `start`. Each added workout is of type
+    /// `.otherWorkout`, its family (`WorkoutFamily.rawValue`) in `value`.
     func otherWorkoutChanges(since anchor: Data?, from start: Date) async throws -> HealthSampleChanges
 }
 
-/// Une source qui ne lit pas les autres entraînements.
+/// A source that does not read other workouts.
 public struct OtherWorkoutsUnsupported: Error, Equatable {
     public init() {}
 }
 
 extension HealthWorkoutSource {
-    /// Par défaut, une source ne lit pas les autres entraînements : la lecture échoue et le cache reste tel quel.
+    /// By default, a source does not read other workouts: the read fails and the cache stays as it is.
     public func otherWorkoutChanges(since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
         throw OtherWorkoutsUnsupported()
     }
 }
 
-/// Ce qu'Apple Santé sait du parcours d'une course : ses échantillons de distance et, quand il existe, son tracé
-/// (`HKWorkoutRoute`). Lu le temps du calcul du meilleur segment, jamais gardé.
+/// What Apple Health knows about a run's route: its distance samples and, when there is one, its track
+/// (`HKWorkoutRoute`). Read for the time of the best segment calculation, never kept.
 public struct HealthRunPath: Sendable, Equatable {
     public var distances: [RunDistanceSample]
-    /// Vide si la course n'a pas de tracé, ou si ses échantillons de distance suffisent : il n'est alors pas lu.
+    /// Empty if the run has no track, or if its distance samples are enough: it is then not read.
     public var route: [RunTrackPoint]
 
     public init(distances: [RunDistanceSample] = [], route: [RunTrackPoint] = []) {
@@ -57,9 +57,9 @@ public struct HealthRunPath: Sendable, Equatable {
     }
 }
 
-/// Lecture du parcours d'une course d'Apple Santé, pour son meilleur segment sur 5 km, 10 km et semi. Implémenté par
+/// Reads a run's route from Apple Health, for its best segment over 5 km, 10 km and half marathon. Implemented by
 /// `PulseHealth`.
 public protocol HealthRunPathSource: Sendable {
-    /// Le parcours de l'entraînement d'identifiant `healthKitUUID` ; `nil` s'il n'est plus dans Apple Santé.
+    /// The route of the workout with identifier `healthKitUUID`; `nil` if it is no longer in Apple Health.
     func runPath(healthKitUUID: String) async throws -> HealthRunPath?
 }

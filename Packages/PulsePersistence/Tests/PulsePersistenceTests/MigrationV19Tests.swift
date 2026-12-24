@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V18 avec les réglages d'un exercice : à l'ouverture en V19, ils restent, sans favori, puis l'exercice passe en
-/// favori et le relit.
+/// A V18 store with the settings of an exercise: on opening in V19, they stay, with no favorite, then the exercise becomes a
+/// favorite and reads it back.
 @Test func v18StoreOpensAsV19KeepingSettingsAndAcceptsAFavorite() async throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

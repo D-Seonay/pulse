@@ -4,8 +4,8 @@ import PulseLocaleTesting
 import PulseServices
 import Testing
 
-/// La dose selon le poids (#182) côté service : le dernier poids connu fait la dose de l'écran, des rappels, de chaque prise et
-/// d'Apple Santé ; sans poids, la dernière dose enregistrée reste.
+/// The dose by weight (#182) on the service side: the latest known weight sets the dose of the screen, reminders, each intake and
+/// Apple Health; with no weight, the last recorded dose stays.
 struct SupplementDosePerKgServiceTests {
     private typealias Fixture = SupplementFixtures
     private let repository = InMemorySupplementRepository()
@@ -58,8 +58,8 @@ struct SupplementDosePerKgServiceTests {
         #expect(body.hasPrefix(SupplementText.dose(7.5, unit: .gram)))
     }
 
-    /// La prise garde la dose de son jour : l'historique ne bouge pas quand le poids change. Le poids est celui des autres calculs
-    /// de Pulse, la tendance (moyenne des pesées des 7 derniers jours) : 75 puis 85 kg font 80 kg.
+    /// The intake keeps the dose of its day: the history does not move when the weight changes. The weight is the one of Pulse's other
+    /// calculations, the trend (average of the weigh-ins of the last 7 days): 75 then 85 kg make 80 kg.
     @Test func eachIntakeKeepsTheDoseComputedWhenItWasTaken() async throws {
         try await weigh(75, at: "2026-11-19T07:30")
         let supplement = creatine()
@@ -85,7 +85,7 @@ struct SupplementDosePerKgServiceTests {
         #expect(await health.saved.values.map(\.intakeID) == [intake.id])
     }
 
-    /// Une écriture Santé réessayée plus tard écrit la dose de la prise, pas celle du nouveau poids.
+    /// A Health write retried later writes the dose of the intake, not the one of the new weight.
     @Test func aRetriedHealthWriteKeepsTheDoseOfTheIntake() async throws {
         try await weigh(75, at: "2026-11-19T07:30")
         await health.setFailsOnSave(true)
@@ -130,7 +130,7 @@ struct SupplementDosePerKgServiceTests {
     }
 }
 
-/// L'aperçu du calcul dans le formulaire, en kilos et en livres, et le ratio écrit.
+/// The calculation preview in the form, in kilos and pounds, and the written ratio.
 struct SupplementDosePerKgTextTests {
     @Test func previewInKilograms() {
         let units = PulseUnits(weightUnit: .kg)
@@ -138,7 +138,7 @@ struct SupplementDosePerKgTextTests {
         #expect(SupplementText.perKgPreview(ratio: 3, unit: .mg, weightKg: 74.84, units: units) == "74,8 kg × 3 mg/kg = 220 mg")
     }
 
-    /// Le ratio reste par kilo : en livres, le poids est aussi donné en kilos, celui du calcul.
+    /// The ratio stays per kilo: in pounds, the weight is also given in kilos, the one used for the calculation.
     @Test func previewInPoundsShowsTheKilograms() {
         let units = PulseUnits(weightUnit: .lb)
         #expect(SupplementText.perKgPreview(ratio: 0.1, unit: .gram, weightKg: 74.84, units: units)
@@ -160,7 +160,7 @@ struct SupplementDosePerKgTextTests {
         #expect(SupplementText.ratio(0.2, unit: .ml) == "0,2 ml/kg")
     }
 
-    /// Un petit ratio garde ses chiffres significatifs : jamais « 0 g/kg ».
+    /// A small ratio keeps its significant digits: never « 0 g/kg ».
     @Test func aSmallRatioKeepsItsSignificantDigits() {
         #expect(SupplementText.ratio(0.0005, unit: .gram) == "0,0005 g/kg")
         #expect(SupplementText.ratioNumber(0.000_012_3) == "0,0000123")
@@ -170,7 +170,7 @@ struct SupplementDosePerKgTextTests {
         #expect(SupplementText.ratioNumber(2_500) == "2500")
     }
 
-    /// Une dose trop petite pour être affichée n'a pas d'aperçu : le formulaire propose une unité plus petite.
+    /// A dose too small to display has no preview: the form suggests a smaller unit.
     @Test func noPreviewForADoseTooSmallToDisplay() {
         #expect(SupplementText.perKgPreview(ratio: 0.002, unit: .gram, weightKg: 70, units: PulseUnits(weightUnit: .kg)) == nil)
     }
@@ -184,8 +184,8 @@ struct SupplementDosePerKgTextTests {
     }
 }
 
-/// Le poids des doses se lit sur une fenêtre bornée (30 jours), l'historique complet seulement en repli, et une seule fois par
-/// coche.
+/// The weight for doses is read over a bounded window (30 days), the full history only as a fallback, and only once per
+/// check.
 struct SupplementDosePerKgWeightReadTests {
     private let repository = InMemorySupplementRepository()
     private let measurements = RecordingBodyMeasurementRepository()
@@ -228,7 +228,7 @@ struct SupplementDosePerKgWeightReadTests {
         #expect(await !measurements.reads.contains(.distantPast))
     }
 
-    /// Sans pesée récente, la dernière pesée, même ancienne, reste le poids : l'historique complet est lu en repli.
+    /// With no recent weigh-in, the latest weigh-in, even an old one, stays the weight: the full history is read as a fallback.
     @Test func anOldWeighInIsStillFoundInTheFullHistory() async throws {
         try await measurements.add(80, at: "2026-08-01T07:30")
         try await service.save(creatine())
@@ -238,7 +238,7 @@ struct SupplementDosePerKgWeightReadTests {
     }
 }
 
-/// Des pesées en mémoire qui notent le début de chaque lecture.
+/// In-memory weigh-ins that note the start of each read.
 actor RecordingBodyMeasurementRepository: BodyMeasurementRepository {
     private let base = InMemoryBodyMeasurementRepository()
     private(set) var reads: [Date] = []

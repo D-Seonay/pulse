@@ -1,11 +1,11 @@
 import Foundation
 
-/// Le RPE d'une course ou d'un vélo lu d'Apple Santé, estimé depuis la fréquence cardiaque moyenne (spec M6 §3).
+/// The RPE of a run or a ride read from Apple Health, estimated from the average heart rate (spec M6 §3).
 public enum EstimatedRPE {
-    /// La FC max retenue sans date de naissance.
+    /// The max heart rate used without a birth date.
     static let defaultMaxHeartRate = 190.0
 
-    /// FC max de Tanaka : 208 − 0,7 × âge ; `defaultMaxHeartRate` sans date de naissance.
+    /// Tanaka max heart rate: 208 - 0.7 × age; `defaultMaxHeartRate` without a birth date.
     public static func maxHeartRate(birthDate: Date?, at date: Date, calendar: Calendar) -> Double {
         guard let birthDate, let age = calendar.dateComponents([.year], from: birthDate, to: date).year, age > 0 else {
             return defaultMaxHeartRate
@@ -13,8 +13,8 @@ public enum EstimatedRPE {
         return 208 - 0.7 * Double(age)
     }
 
-    /// 2 jusqu'à 50 % de la FC max, puis +1 par 10 points jusqu'à 60 %, +1 par 5 points jusqu'à 95 %, 10 au-delà ; arrondi au
-    /// demi-point. `nil` sans fréquence cardiaque.
+    /// 2 up to 50% of max heart rate, then +1 per 10 points up to 60%, +1 per 5 points up to 95%, 10 beyond; rounded to the
+    /// half point. `nil` without a heart rate.
     public static func rpe(averageHeartRate: Double?, maxHeartRate: Double) -> Double? {
         guard let averageHeartRate, averageHeartRate > 0, maxHeartRate > 0 else { return nil }
         let share = averageHeartRate / maxHeartRate

@@ -4,13 +4,13 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La tuile Musculation (opale) et la tuile Course (obsidienne), côte à côte, empilées aux tailles d'accessibilité.
+/// The Strength tile (opal) and the Run tile (obsidian), side by side, stacked at accessibility sizes.
 struct TrainTiles: View {
     let model: TrainModel
     let onOpenToday: () -> Void
-    /// Lance la séance du jour ; `nil` quand il n'y a pas de séance de musculation à lancer aujourd'hui.
+    /// Starts today's session; `nil` when there is no strength session to start today.
     let onStart: (() -> Void)?
-    /// Lance la course du jour, ou une course libre sans course aujourd'hui.
+    /// Starts today's run, or a free run when there is no run today.
     var onStartRun: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -21,7 +21,7 @@ struct TrainTiles: View {
         layout {
             StrengthTile(subtitle: model.strengthSubtitle, spokenSubtitle: model.strengthSubtitleSpoken,
                          onOpenToday: onOpenToday, onStart: onStart)
-            // Un seul gros bouton noir à l'écran : « Courir » ne l'est que le jour d'une course, où il n'y a pas de « Démarrer ».
+            // Only one big black button on the screen: « Courir » is one only on a run day, when there is no « Démarrer ».
             RunTile(subtitle: model.runSubtitle, startLabel: model.runStartLabel, isMainAction: model.runLaunchIsPlanned,
                     onStart: onStartRun)
         }
@@ -31,7 +31,7 @@ struct TrainTiles: View {
     }
 }
 
-/// La séance de musculation du jour : toucher la tuile ouvre l'accueil, « Démarrer » lance la séance (un bouton à part).
+/// Today's strength session: tapping the tile opens Today, « Démarrer » starts the session (a separate button).
 private struct StrengthTile: View {
     let subtitle: String
     let spokenSubtitle: String
@@ -72,14 +72,14 @@ private struct StrengthTile: View {
     }
 }
 
-/// La course du jour ou la prochaine, d'après la semaine datée. « Courir » lance celle d'aujourd'hui, ou une course libre quand elle
-/// tombe un autre jour : la tuile informe, le bouton à part lance.
+/// Today's run or the next one, from the dated week. « Courir » starts today's, or a free run when it falls on another
+/// day: the tile informs, the separate button starts.
 private struct RunTile: View {
     /// « Sortie facile · aujourd'hui », « Fractionné · prévue demain », « Sortie longue · prévue samedi ».
     let subtitle: String
-    /// Ce que le bouton lance, dit à VoiceOver.
+    /// What the button starts, spoken to VoiceOver.
     let startLabel: String
-    /// La course est la séance du jour : son bouton est le bouton principal de l'écran ; sinon il est secondaire.
+    /// The run is today's session: its button is the main button of the screen; otherwise it is secondary.
     let isMainAction: Bool
     let onStart: () -> Void
 
@@ -120,7 +120,7 @@ private extension RunTile {
 }
 
 extension Weekday {
-    /// Le jour en toutes lettres et en minuscules, pour une phrase : « mercredi ».
+    /// The day written out in full and in lowercase, for a sentence: « mercredi ».
     var trainName: String {
         switch self {
         case .monday: String(localized: "lundi", bundle: .module)

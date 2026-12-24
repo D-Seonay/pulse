@@ -1,7 +1,7 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// « Ce que le score prend en compte » : nuits de la ligne de base VFC, origine de la FC au repos, dette de sommeil.
+/// « Ce que le score prend en compte »: nights of the HRV baseline, origin of the resting heart rate, sleep debt.
 struct WhyDetailsSection: View {
     let details: [String]
 

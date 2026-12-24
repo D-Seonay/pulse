@@ -1,23 +1,23 @@
 import Foundation
 import HealthKit
 
-/// Réveille l'app quand Apple Santé reçoit une nouvelle nuit, VFC ou fréquence de repos, même app fermée.
-/// `HKHealthStore` est thread-safe ; l'état propre (requêtes en cours, action au réveil) est protégé par un verrou,
-/// d'où `@unchecked Sendable`.
+/// Wakes the app when Apple Health receives a new night, HRV or resting heart rate, even with the app closed.
+/// `HKHealthStore` is thread-safe; the own state (running queries, wake action) is protected by a lock, hence
+/// `@unchecked Sendable`.
 public final class HealthKitBackgroundDelivery: @unchecked Sendable {
     private let store: HKHealthStore
     private let lock = NSLock()
     private var queries: [HKObserverQuery] = []
     private var onChange: (@Sendable () async -> Void)?
-    /// Une requête a reçu une erreur (accès pas encore accordé) : HealthKit l'a arrêtée.
+    /// A query received an error (access not granted yet): HealthKit stopped it.
     private var hasFailed = false
 
     public init(reader: HealthKitReader) {
         store = reader.store
     }
 
-    /// Lance une requête d'observation par type observé et active la livraison immédiate en arrière-plan.
-    /// À chaque réveil, `onChange` est attendu, puis HealthKit est prévenu que la livraison est traitée.
+    /// Starts one observer query per observed type and enables immediate background delivery.
+    /// On each wake, `onChange` is awaited, then HealthKit is told that the delivery was handled.
     public func start(onChange: @escaping @Sendable () async -> Void) {
         lock.withLock {
             self.onChange = onChange
@@ -25,14 +25,14 @@ public final class HealthKitBackgroundDelivery: @unchecked Sendable {
         }
     }
 
-    /// À rappeler une fois l'accès à Apple Santé accordé : sur une installation neuve, les requêtes lancées au démarrage,
-    /// avant l'autorisation, ont échoué et HealthKit les a arrêtées. Sans effet si `start` n'a pas été appelé.
+    /// To call again once Apple Health access is granted: on a fresh install, the queries started at launch, before the
+    /// authorization, failed and HealthKit stopped them. No effect if `start` was not called.
     public func restart() {
         lock.withLock { register() }
     }
 
-    /// Au retour au premier plan : relance les requêtes si HealthKit en a arrêté une, par exemple parce que l'accès à Apple
-    /// Santé a été accordé plus tard dans Réglages (spec M4 §20). Sans effet sinon : chaque relance provoque une lecture.
+    /// On return to the foreground: restarts the queries if HealthKit stopped one, for example because Apple Health access
+    /// was granted later in Settings (spec M4 §20). No effect otherwise: each restart triggers a read.
     public func restartIfStopped() {
         lock.withLock {
             guard hasFailed else { return }
@@ -40,7 +40,7 @@ public final class HealthKitBackgroundDelivery: @unchecked Sendable {
         }
     }
 
-    /// Remplace les requêtes en cours. Appelé sous le verrou.
+    /// Replaces the running queries. Called under the lock.
     private func register() {
         guard let onChange else { return }
         hasFailed = false
@@ -48,7 +48,7 @@ public final class HealthKitBackgroundDelivery: @unchecked Sendable {
         queries = HealthKitTypes.observed.map { type in
             let query = HKObserverQuery(sampleType: type, predicate: nil) { [weak self] _, completion, error in
                 let done = CompletionBox(completion)
-                // Une erreur (autorisation pas encore donnée, données protégées) ne porte aucune nouveauté à lire.
+                // An error (authorization not given yet, protected data) carries nothing new to read.
                 guard error == nil else {
                     self?.markFailed()
                     done.call()
@@ -60,13 +60,13 @@ public final class HealthKitBackgroundDelivery: @unchecked Sendable {
                 }
             }
             store.execute(query)
-            // Sans l'autorisation ou le droit d'arrière-plan, l'activation échoue : les lectures au premier plan restent, et
-            // l'échec est noté (#216), sinon rien ne dirait pourquoi le score du matin n'arrive plus app fermée.
+            // Without the authorization or the background right, enabling fails: foreground reads remain, and the failure is
+            // logged (#216), otherwise nothing would say why the morning score no longer arrives with the app closed.
             store.enableBackgroundDelivery(for: type, frequency: .immediate) { enabled, error in
                 if let error {
-                    logger.failure("Livraison Apple Santé en arrière-plan non activée", error)
+                    logger.failure("Apple Health background delivery not enabled", error)
                 } else if !enabled {
-                    logger.notice("Livraison Apple Santé en arrière-plan refusée")
+                    logger.notice("Apple Health background delivery refused")
                 }
             }
             return query
@@ -80,7 +80,7 @@ extension HealthKitBackgroundDelivery {
     }
 }
 
-/// Le gestionnaire de fin de HealthKit n'est pas `Sendable` ; il est appelé une seule fois, après `onChange`.
+/// The HealthKit completion handler is not `Sendable`; it is called only once, after `onChange`.
 private final class CompletionBox: @unchecked Sendable {
     private let completion: HKObserverQueryCompletionHandler
 

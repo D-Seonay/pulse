@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les textes dits de l'onglet Profil : poids, records, badges, Apple Santé, graphique du poids et annonces. Jamais « kg »,
-/// « reps », « FC », « tiret », « point médian » ni un mois abrégé.
+/// The spoken texts of the Profile tab: weight, records, badges, Apple Health, weight chart and announcements. Never « kg »,
+/// « reps », « FC », « tiret », « point médian » nor an abbreviated month.
 private enum Spoken {
     static let calendar = ProfileTestClock.calendar
     static let today = ProfileTestClock.now
@@ -15,7 +15,7 @@ private enum Spoken {
     }
 }
 
-// MARK: - Poids
+// MARK: - Weight
 
 struct ProfileWeightSpokenTests {
     @Test func weightsAreSpokenInKilos() {
@@ -65,7 +65,7 @@ struct ProfileWeightSpokenTests {
         #expect(text.hasPrefix("Poids et corps, "))
         #expect(text.contains("tendance sur 7 jours"))
         #expect(text.contains("masse grasse 17,5 pour cent, le 18 novembre"))
-        for banned in ["kg", "·", "nov.", "−"] { #expect(!text.contains(banned), "« \(banned) » dans \(text)") }
+        for banned in ["kg", "·", "nov.", "−"] { #expect(!text.contains(banned), "« \(banned) » in \(text)") }
     }
 
     @Test func weightCardWithoutWeighInGivesTheReason() {
@@ -84,7 +84,7 @@ struct ProfileWeightSpokenTests {
     }
 }
 
-// MARK: - Graphique du poids
+// MARK: - Weight chart
 
 struct WeightChartSpokenTests {
     private func day(_ month: Int, _ dayOfMonth: Int, _ kilos: Double) -> WeightDay {
@@ -115,7 +115,7 @@ struct WeightChartSpokenTests {
     }
 }
 
-// MARK: - Records et badges
+// MARK: - Records and badges
 
 struct ProfileRecordSpokenTests {
     private func lift(kind: RecordKind = .estimatedOneRepMax, value: Double = 120, date: Date = Spoken.date(10, 28)) -> StrengthRecordLine {
@@ -170,7 +170,7 @@ struct ProfileRecordSpokenTests {
     }
 }
 
-// MARK: - Tuiles et en-tête
+// MARK: - Tiles and header
 
 struct ProfileHeaderSpokenTests {
     @Test func morningScoreIsSpokenOutOfOneHundred() {
@@ -202,7 +202,7 @@ struct ProfileHeaderSpokenTests {
     }
 }
 
-// MARK: - Paramètres
+// MARK: - Settings
 
 @MainActor
 struct SettingsSpokenTests {
@@ -241,7 +241,7 @@ struct SettingsSpokenTests {
     }
 
     @Test func sleepSettingsAreSpokenInWords() {
-        #expect(ProfileText.clockSpoken(minutes: 420) == "7 heures", "Un réveil choisi à 07:00")
+        #expect(ProfileText.clockSpoken(minutes: 420) == "7 heures", "A wake-up time chosen at 07:00")
         #expect(ProfileText.followsNightsSpoken(habitual: 420) == "Selon mes nuits, 7 heures")
         #expect(ProfileText.followsNightsSpoken(habitual: nil) == "Selon mes nuits")
         #expect(ProfileText.sleepGoalSpoken(minutes: 450) == "7 heures 30 minutes")
@@ -256,13 +256,13 @@ struct SettingsSpokenTests {
     @Test func settingsErrorsHaveNoAbbreviations() {
         for error in [SettingsError.invalidHeight, .invalidIncrement, .invalidRest, .invalidDeadline, .invalidPlates, .noProfile] {
             let message = SettingsModel.message(for: error)
-            for banned in [" cm", " kg", " s.", " h "] { #expect(!message.contains(banned), "« \(banned) » dans \(message)") }
+            for banned in [" cm", " kg", " s.", " h "] { #expect(!message.contains(banned), "« \(banned) » in \(message)") }
         }
         #expect(WeightModel.invalidWeightMessage == "Entre un poids entre 20 et 400 kilos.")
     }
 }
 
-// MARK: - Annonces
+// MARK: - Announcements
 
 @MainActor
 struct ProfileAnnouncementTests {

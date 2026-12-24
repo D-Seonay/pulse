@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un dépôt de douleurs dont l'enregistrement peut échouer ; les suppressions passent.
+/// A pain repository whose save can fail; deletions go through.
 private actor SaveFailingPainRepository: PainEpisodeRepository {
     struct Failure: Error {}
     let base = InMemoryPainEpisodeRepository()
@@ -27,8 +27,8 @@ private actor SaveFailingPainRepository: PainEpisodeRepository {
     }
 }
 
-/// Les épisodes en double d'une même zone (#277) : guéris ensemble ou sur deux appareils, corrigés vers une autre zone, et une
-/// correction qui échoue.
+/// Duplicate episodes of the same area (#277): healed together or on two devices, corrected to another area, and a
+/// correction that fails.
 struct PainMergeTests {
     private let clock = MutableClock("2026-11-10T08:00")
 
@@ -43,7 +43,7 @@ struct PainMergeTests {
         return PainService(repository: repository, library: .bundled, calendar: TestClock.calendar, now: { clock.now })
     }
 
-    /// Deux épisodes actifs fermés ensemble par « Guéri » : Profil › Douleurs passées n'en montre qu'un.
+    /// Two active episodes closed together by « Guéri »: Profile › Past pains shows only one.
     @Test func twoEpisodesHealedTogetherShowAsOne() async throws {
         let repository = InMemoryPainEpisodeRepository()
         let pains = service(repository)
@@ -58,8 +58,8 @@ struct PainMergeTests {
         #expect(try await repository.episodes().count == 2)
     }
 
-    /// Guéris sur deux appareils à deux jours d'écart : un seul épisode, du début le plus ancien à la guérison la plus tardive.
-    /// Deux épisodes qui ne se chevauchent pas restent deux, et une autre zone reste à part.
+    /// Healed on two devices two days apart: a single episode, from the earliest start to the latest healing. Two episodes
+    /// that do not overlap stay two, and another area stays apart.
     @Test func overlappingHealedEpisodesOfAZoneMergeAndOthersStay() async throws {
         let repository = InMemoryPainEpisodeRepository(episodes: [
             episode(started: "2026-10-28T08:00", healed: "2026-11-05T08:00"),
@@ -73,11 +73,11 @@ struct PainMergeTests {
         #expect(shoulder.healedAt == TestClock.date("2026-11-07T08:00"))
         #expect(episodes.contains { $0.area == .shoulders && $0.startedAt == TestClock.date("2026-09-01T08:00") })
         #expect(episodes.contains { $0.area == .knees })
-        // Du plus récent au plus ancien début.
+        // From the most recent start to the oldest.
         #expect(episodes.map(\.startedAt) == episodes.map(\.startedAt).sorted(by: >))
     }
 
-    /// Supprimer la ligne fusionnée de l'historique supprime les deux épisodes guéris qu'elle réunit.
+    /// Deleting the merged history row deletes the two healed episodes it joins.
     @Test func deletingAMergedHealedEpisodeDeletesBoth() async throws {
         let repository = InMemoryPainEpisodeRepository(episodes: [
             episode(started: "2026-10-28T08:00", healed: "2026-11-05T08:00"),
@@ -89,7 +89,7 @@ struct PainMergeTests {
         #expect(try await repository.episodes().isEmpty)
     }
 
-    /// Corriger la zone d'un épisode fusionné : un seul épisode reste, dans la nouvelle zone.
+    /// Correcting the area of a merged episode: a single episode remains, in the new area.
     @Test func correctingTheZoneOfAMergedEpisodeKeepsOneEpisode() async throws {
         let repository = InMemoryPainEpisodeRepository(episodes: [episode(started: "2026-10-28T08:00"),
                                                                   episode(started: "2026-10-30T08:00")])
@@ -102,7 +102,7 @@ struct PainMergeTests {
         #expect(try await pains.episodes().filter { $0.isActive && $0.area == .shoulders }.isEmpty)
     }
 
-    /// Une correction qui ne s'enregistre pas ne supprime rien : les deux épisodes restent.
+    /// A correction that does not save deletes nothing: both episodes stay.
     @Test func aFailedCorrectionDeletesNothing() async throws {
         let repository = SaveFailingPainRepository()
         try await repository.save(episode(started: "2026-10-28T08:00"))

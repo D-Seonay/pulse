@@ -2,7 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Les six vues Stats d'une période, construites depuis une seule lecture des dépôts.
+/// The six Stats views of a period, built from a single read of the repositories.
 public struct StatsSnapshot: Sendable, Equatable {
     public var period: StatsPeriod
     public var load: LoadStats
@@ -24,9 +24,9 @@ public struct StatsSnapshot: Sendable, Equatable {
     }
 }
 
-/// Lit les dépôts une fois (séances de tout l'historique, scores depuis la période précédente, records, exercices perso), puis
-/// confie le calcul aux fonctions pures de `Stats` (spec M7 §4 et §11). Rien n'est stocké : une séance corrigée ou importée se
-/// retrouve au prochain `snapshot`.
+/// Reads the repositories once (sessions of the whole history, scores since the previous period, records, custom exercises),
+/// then hands the computation to the pure functions of `Stats` (spec M7 §4 and §11). Nothing is stored: a corrected or imported
+/// session shows up again at the next `snapshot`.
 public struct StatsService: Sendable {
     let profiles: any ProfileRepository
     let programs: any ProgramRepository
@@ -37,11 +37,11 @@ public struct StatsService: Sendable {
     let library: ContentLibrary
     let calendar: Calendar
     let now: @Sendable () -> Date
-    /// Les meilleurs segments des courses Pulse, calculés au passage du jour ; sans cache, les records restent à l'allure moyenne.
+    /// The best segments of the Pulse runs, computed during the day's run; without a cache, the records stay at the mean pace.
     let runEfforts: (any RunBestEffortStore)?
-    /// Les autres entraînements d'Apple Santé, comptés dans le ratio de charge ; sans eux, seules les séances comptent.
+    /// The other Apple Health workouts, counted in the load ratio; without them, only the sessions count.
     let activities: HealthActivities?
-    /// Les réglages par exercice : un RPE coupé sur la fiche est masqué du RPE moyen. Sans eux, tous les RPE comptent.
+    /// The per-exercise settings: an RPE turned off on the detail screen is hidden from the mean RPE. Without them, all RPEs count.
     let exerciseSettings: (any ExerciseSettingsRepository)?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, workouts: any WorkoutRepository,
@@ -68,16 +68,16 @@ public struct StatsService: Sendable {
         let end = period.interval(now: now, calendar: calendar).end
         let profile = try await profiles.load()
         let program = try await activeProgram(of: profile)
-        // Toutes les séances : la meilleure série remonte à tout l'historique.
+        // All the sessions: the best set goes back to the whole history.
         let sessions = try await workouts.sessions(from: .distantPast, to: end)
-        // Les scores de la période et de celle d'avant, pour les comparaisons des tuiles.
+        // The scores of the period and of the one before, for the tile comparisons.
         let previousStart = period.previousInterval(now: now, calendar: calendar).start
         let scores = try await recoveries.dailyRecoveries(from: previousStart, to: end)
         let personalRecords = try await records.records(for: nil)
-        // Les exercices archivés restent connus : une ancienne séance peut encore les nommer.
+        // Archived exercises stay known: an old session can still name them.
         let directory = ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
 
-        // Le masquage n'est pas essentiel : des réglages illisibles laissent l'écran s'afficher, tous les RPE comptés.
+        // Hiding is not essential: unreadable settings let the screen display, with all RPEs counted.
         let rpeHidden = ((try? await exerciseSettings?.all()) ?? []).rpeDisabledExercises
         let efforts = await runEfforts?.all() ?? [:]
         let extraLoad = await activities?.loadSessions(from: .distantPast, to: end, excluding: sessions) ?? []
@@ -107,7 +107,7 @@ public struct StatsService: Sendable {
                                       now: now, calendar: calendar, runEfforts: efforts))
     }
 
-    /// Le programme actif du profil, comme `PlanningService`.
+    /// The profile's active program, like `PlanningService`.
     private func activeProgram(of profile: UserProfile?) async throws -> Program? {
         guard let id = profile?.activeProgramID else { return nil }
         return try await programs.program(id: id)

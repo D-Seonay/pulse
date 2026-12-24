@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Suppression totale (spec M2 §7.2) : magasin, photos de corps et leur export, instantané du widget, préférences, exports et
-/// fichier GPX à partager, puis Apple Santé sur demande, puis notifications.
+/// Total erasure (spec M2 §7.2): store, body photos and their export, widget snapshot, preferences, exports and shareable GPX
+/// file, then Apple Health on request, then notifications.
 public struct SwiftDataEraser: DataEraser {
     private let container: ModelContainer
     private let defaultsSuite: String?
@@ -16,11 +16,11 @@ public struct SwiftDataEraser: DataEraser {
     private let bodyPhotoExportDirectory: URL?
     private let runGPXDirectory: URL?
 
-    /// `defaultsSuite` nil : `UserDefaults.standard` ; `defaultsDomain` : le domaine à vider (identifiant du bundle, ou la suite).
-    /// `widgets` : l'instantané du widget et de l'écran verrouillé, effacé avec le magasin.
-    /// `bodyPhotos` : le dépôt de fichiers des photos de corps, hors du magasin, vidé juste après lui.
-    /// `bodyPhotoExportDirectory` : le dossier de l'archive d'export des photos de corps, supprimé avec elles.
-    /// `runGPXDirectory` : le dossier du fichier GPX d'une course à partager (un tracé, donc des positions), supprimé avec les
+    /// `defaultsSuite` nil: `UserDefaults.standard`; `defaultsDomain`: the domain to clear (bundle identifier, or the suite).
+    /// `widgets`: the widget and Lock Screen snapshot, erased with the store.
+    /// `bodyPhotos`: the file repository of the body photos, outside the store, emptied right after it.
+    /// `bodyPhotoExportDirectory`: the folder of the body photo export archive, deleted with them.
+    /// `runGPXDirectory`: the folder of the GPX file of a run to share (a track, so positions), deleted with the
     /// exports.
     public init(container: ModelContainer, defaultsSuite: String?, defaultsDomain: String, healthEraser: any HealthErasing,
                 notifications: (any NotificationCanceling)?, widgets: (any WidgetPublishing)?, exportsDirectory: URL,
@@ -37,7 +37,7 @@ public struct SwiftDataEraser: DataEraser {
         self.runGPXDirectory = runGPXDirectory
     }
 
-    /// Une erreur de l'effacement des photos de corps ou d'Apple Santé est relancée après que tout le reste a été fait.
+    /// An error from erasing the body photos or Apple Health is rethrown after everything else has been done.
     public func eraseEverything(options: EraseOptions) async throws {
         try await StoreWiper(modelContainer: container).wipeAll()
         var bodyPhotosError: (any Error)?

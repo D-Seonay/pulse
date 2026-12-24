@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Le bilan d'un bloc fini (#247), sur la carte de fin de bloc de l'accueil : les séances faites pendant ses semaines et les
-/// records battus.
+/// The recap of a finished block (#247), on the Today tab end-of-block card: the sessions done during its weeks and the
+/// records beaten.
 public struct BlockReview: Sendable, Equatable {
     public var programID: UUID
     public var block: TrainingBlock
-    /// Les séances du programme terminées pendant le bloc.
+    /// The program's sessions completed during the block.
     public var sessionsDone: Int
-    /// Les séries marquées record dans les séances terminées pendant le bloc, tous programmes confondus.
+    /// The sets marked as records in the sessions completed during the block, all programs combined.
     public var records: Int
 
     public init(programID: UUID, block: TrainingBlock, sessionsDone: Int, records: Int) {
@@ -19,17 +19,17 @@ public struct BlockReview: Sendable, Equatable {
         self.records = records
     }
 
-    /// La clé qui retient « Plus tard » pour ce bloc-là : un bloc relancé a une autre clé, sa propre carte.
+    /// The key that remembers « Plus tard » for this block: a restarted block has another key, its own card.
     public var dismissalKey: String { BlockReviewer.dismissalKey(programID: programID, block: block) }
 }
 
-/// Le bilan à proposer, une fois les semaines du bloc passées.
+/// The recap to offer, once the block's weeks have passed.
 public enum BlockReviewer {
-    /// La carte reste proposée trois semaines après la fin du bloc ; ensuite, l'éditeur de programme suffit pour en relancer un.
+    /// The card stays offered for three weeks after the block ends; after that, the program editor is enough to start a new one.
     public static let offerDays = 21
 
-    /// La fenêtre des séances à lire pour le bilan : du premier lundi au lundi qui suit la dernière semaine ; `nil` quand le
-    /// programme n'a pas de bloc fini depuis moins de trois semaines.
+    /// The window of sessions to read for the recap: from the first Monday to the Monday after the last week; `nil` when the
+    /// program has no block finished less than three weeks ago.
     public static func window(program: Program?, now: Date, calendar: Calendar) -> DateInterval? {
         guard let block = program?.block, case .finished(let end)? = block.position(on: now, calendar: calendar),
               let start = block.start(calendar: calendar),
@@ -37,7 +37,7 @@ public enum BlockReviewer {
         return DateInterval(start: start, end: end)
     }
 
-    /// Le bilan du bloc fini de `program` à partir des séances de sa fenêtre (`window`) ; `nil` hors de la fenêtre d'offre.
+    /// The recap of the finished block of `program` from the sessions of its window (`window`); `nil` outside the offer window.
     public static func review(program: Program?, sessions: [WorkoutSession], now: Date, calendar: Calendar) -> BlockReview? {
         guard let program, let block = program.block, let window = window(program: program, now: now, calendar: calendar) else {
             return nil
@@ -53,13 +53,13 @@ public enum BlockReviewer {
     }
 }
 
-/// Retient les bilans de bloc écartés (« Plus tard ») sur l'accueil.
+/// Remembers the block recaps dismissed (« Plus tard ») on the Today tab.
 public protocol BlockReviewDismissals: Sendable {
     func isDismissed(_ key: String) -> Bool
     func dismiss(_ key: String)
 }
 
-/// Refus gardé dans `UserDefaults`. Une seule clé suffit : seul le dernier bloc fini du programme actif est proposé.
+/// Dismissal kept in `UserDefaults`. One key is enough: only the last finished block of the active program is offered.
 public final class UserDefaultsBlockReviewDismissals: BlockReviewDismissals {
     private let suiteName: String?
 
@@ -82,7 +82,7 @@ public final class UserDefaultsBlockReviewDismissals: BlockReviewDismissals {
     }
 }
 
-/// Refus en mémoire, pour les tests et les aperçus.
+/// In-memory dismissal, for tests and previews.
 public final class InMemoryBlockReviewDismissals: BlockReviewDismissals {
     private let dismissed = Mutex<String?>(nil)
 

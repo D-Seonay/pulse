@@ -2,16 +2,16 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Dixième version (journal) : le modèle synchronisé `StoredJournalEntry`, une entrée par jour civil (tags du soir et note) ;
-/// aucun modèle existant ne change (migration légère). Pas de contrainte d'unicité : CloudKit les refuse.
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Tenth version (journal): the synced model `StoredJournalEntry`, one entry per civil day (evening tags and note);
+/// no existing model changes (lightweight migration). No uniqueness constraint: CloudKit refuses them.
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV10: VersionedSchema {
     public static let versionIdentifier = Schema.Version(10, 0, 0)
 
-    /// Les 18 modèles synchronisés, figés en V11 : `StoredProfile` (barres et ancienneté) et `StoredExerciseSettings` (barre,
-    /// RPE, progression et objectif à long terme), qui changent en V11, par leur copie figée ; le programme, ses jours, leurs
-    /// exercices et le tracé de course, qui changent en V12, par leur copie figée en V11.
+    /// The 18 synced models, frozen in V11: `StoredProfile` (bars and experience) and `StoredExerciseSettings` (bar, RPE,
+    /// progression and long-term target), which change in V11, by their frozen copy; the program, its days, their exercises
+    /// and the run track, which change in V12, by their frozen copy in V11.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV10.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self,
@@ -24,7 +24,7 @@ public enum PulseSchemaV10: VersionedSchema {
         StoredJournalEntry.self
     ]
 
-    /// Les 9 modèles locaux, figés en V11.
+    /// The 9 local models, frozen in V11.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -37,7 +37,7 @@ public enum PulseSchemaV10: VersionedSchema {
 }
 
 extension PulseSchemaV10 {
-    /// Copie figée de `StoredProfile` en V10 (inchangée depuis la V8) : ne pas modifier.
+    /// Frozen copy of `StoredProfile` in V10 (unchanged since V8): do not modify.
     @Model
     public final class StoredProfile {
         public var id: UUID = UUID()
@@ -83,7 +83,7 @@ extension PulseSchemaV10 {
         public init() {}
     }
 
-    /// Copie figée de `StoredExerciseSettings` en V10 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredExerciseSettings` in V10 (unchanged since V3): do not modify.
     @Model
     public final class StoredExerciseSettings {
         public var id: UUID = UUID()

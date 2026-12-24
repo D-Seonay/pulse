@@ -6,7 +6,7 @@ import PulseServices
 @testable import SupplementsFeature
 import Testing
 
-/// La fiche d'un complément : ses textes, l'historique des 30 jours et le complément relu après une prise ou un archivage.
+/// The detail screen of a supplement: its texts, 30-day history and the supplement reread after an intake or archive.
 @MainActor
 struct SupplementsDetailTests {
     private static let calendar: Calendar = {
@@ -15,7 +15,7 @@ struct SupplementsDetailTests {
         return calendar
     }()
 
-    /// Vendredi 20 novembre 2026, 9:00.
+    /// Friday, November 20, 2026, 9:00.
     private let now = DateComponents(calendar: Self.calendar, timeZone: Self.calendar.timeZone, year: 2026, month: 11, day: 20,
                                      hour: 9).date!
 
@@ -52,7 +52,7 @@ struct SupplementsDetailTests {
                           isWorkoutFinished: workoutFinished)
     }
 
-    // MARK: Textes
+    // MARK: Texts
 
     @Test func todaySaysWhenItWasTakenOrIsDue() {
         let creatine = supplement()
@@ -70,12 +70,12 @@ struct SupplementsDetailTests {
         #expect(SupplementsModel.scheduleText(supplement(), item: nil) == "Heure fixe · 8:00")
         let bed = supplement(timing: .bedtime, minutes: 22 * 60 + 30)
         #expect(SupplementsModel.scheduleText(bed, item: nil) == "Au coucher · 22:30")
-        // Dû aujourd'hui, l'heure du coucher est celle du jour : elle suit les nuits.
+        // Due today, the bedtime is that of the day: it follows the nights.
         #expect(SupplementsModel.scheduleText(bed, item: item(bed, plannedMinutes: 22 * 60 + 50)) == "Au coucher · 22:50")
         #expect(SupplementsModel.scheduleText(supplement(timing: .beforeWorkout, minutes: nil), item: nil) == "Avant la séance")
     }
 
-    /// Issue #268 : en anglais américain, les heures se lisent sur 12 h (« 8:04 PM »), pas sur 24 h.
+    /// Issue #268: in US English, times read on a 12-hour clock (« 8:04 PM »), not 24-hour.
     @Test func timesFollowTheRegionClockInEnglish() {
         let creatine = supplement()
         let texts = AppLanguage.inEnglish {
@@ -117,10 +117,10 @@ struct SupplementsDetailTests {
             == "jeudi 19 novembre, 21 heures 4, 5 grammes")
     }
 
-    // MARK: Historique
+    // MARK: History
 
     @Test func historyCoversThirtyDaysOldestFirstWithDueAndTakenDays() async throws {
-        // Lundi, mercredi et vendredi ; pris aujourd'hui (vendredi) et lundi, et un mardi hors programme.
+        // Monday, Wednesday and Friday; taken today (Friday) and Monday, and a Tuesday off the schedule.
         let creatine = supplement(days: .custom, weekdays: [.monday, .wednesday, .friday])
         let intakes = [intake(creatine, daysAgo: 0), intake(creatine, daysAgo: 4, hour: 7), intake(creatine, daysAgo: 3),
                        intake(creatine, daysAgo: 45)]
@@ -138,7 +138,7 @@ struct SupplementsDetailTests {
         #expect(!tuesday.isDue && tuesday.isTaken)
         let wednesday = history.days[history.days.count - 3]
         #expect(wednesday.isDue && !wednesday.isTaken)
-        // Les prises de la fenêtre, la plus récente d'abord ; celle d'il y a 45 jours n'y est pas.
+        // The intakes in the window, most recent first; the one from 45 days ago is not there.
         #expect(history.intakes.map(\.id) == [intakes[0].id, intakes[2].id, intakes[1].id])
     }
 

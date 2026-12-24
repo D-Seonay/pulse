@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un dépôt de profil où les deux premières lectures se croisent : chacune attend que l'autre ait lu avant de rendre son profil,
-/// comme deux écritures « lecture, modification, enregistrement » qui s'entrelacent. Au bout d'une seconde, une lecture seule
-/// repart quand même (aucun blocage si une seule écriture lit). `update` passe tel quel au dépôt en mémoire.
+/// A profile repository where the first two reads cross: each waits for the other to have read before returning its
+/// profile, like two « lecture, modification, enregistrement » writes that interleave. After one second, a lone read goes ahead anyway (no
+/// blocking if only one write reads). `update` goes through as is to the in-memory repository.
 private actor CrossingProfileRepository: ProfileRepository {
     let inner = InMemoryProfileRepository()
     private var reads = 0
@@ -46,7 +46,7 @@ private actor CrossingProfileRepository: ProfileRepository {
     }
 }
 
-/// Deux écritures de champs différents du profil qui se croisent gardent chacune leur champ (issue #72).
+/// Two writes of different profile fields that cross each keep their own field (issue #72).
 struct ProfileUpdateCrossingTests {
     private let now = TestClock.date("2026-11-21T12:00")
 

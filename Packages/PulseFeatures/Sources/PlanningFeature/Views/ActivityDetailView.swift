@@ -4,9 +4,9 @@ import PulseDomain
 import RunFeature
 import SwiftUI
 
-/// Le détail d'une course ou d'un vélo lu d'Apple Santé (spec M6 §7) : mesures, RPE et note modifiables. Une course Pulse
-/// ajoute la section « Tracé » : la carte du parcours, les temps par kilomètre et l'export GPX. Tant qu'une correction n'est
-/// pas enregistrée, le retour cède la place à « Annuler », qui demande confirmation avant d'abandonner.
+/// The detail of a run or a ride read from Apple Health (spec M6 §7): measures, editable RPE and note. A Pulse run
+/// adds the « Tracé » section: the route map, the times per kilometer and the GPX export. As long as a correction is
+/// not saved, the back button gives way to « Annuler », which asks for confirmation before discarding.
 struct ActivityDetailView: View {
     @State private var model: ActivityDetailModel
     @State private var confirmsDiscard = false
@@ -17,8 +17,8 @@ struct ActivityDetailView: View {
         _model = State(initialValue: model)
     }
 
-    /// La carte du tracé, l'allure de chaque effort d'un fractionné guidé, puis les temps par kilomètre ; chacun n'apparaît que
-    /// s'il y a de quoi le montrer.
+    /// The route map, the pace of each effort of a guided interval session, then the times per kilometer; each one only appears
+    /// if there is something to show.
     private func routeSection(_ track: RunTrack) -> some View {
         Section {
             if !track.points.isEmpty {
@@ -113,7 +113,7 @@ struct ActivityDetailView: View {
         .navigationTitle(model.session?.title ?? String(localized: "Course", bundle: .module))
         .pulseInlineTitle()
         .pulseAnnounceError(model.errorMessage)
-        // Le retour, et son geste, abandonneraient le RPE et la note sans rien dire.
+        // The back button, and its gesture, would discard the RPE and the note without saying anything.
         .navigationBarBackButtonHidden(model.hasChanges)
         .toolbar {
             if model.hasChanges {
@@ -131,7 +131,7 @@ struct ActivityDetailView: View {
             Button(String(localized: "Continuer à modifier", bundle: .module), role: .cancel) {}
         }
         .task { await model.load() }
-        // Une feuille (partage, photos) ne fait pas disparaître le détail : seul le retour, ou un écran poussé, retire le fichier.
+        // A sheet (share, photos) does not make the detail disappear: only going back, or a pushed screen, removes the file.
         .onDisappear { model.discardGPXFile() }
     }
 }

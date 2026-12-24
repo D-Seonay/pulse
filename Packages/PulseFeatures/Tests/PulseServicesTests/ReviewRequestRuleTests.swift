@@ -2,7 +2,7 @@ import Foundation
 import PulseServices
 import Testing
 
-/// La demande de note : à partir de la 5e séance terminée ou après un record, au plus une fois par version.
+/// The review request: from the 5th completed session or after a record, at most once per version.
 struct ReviewRequestRuleTests {
     private func ask(_ sessions: Int, record: Bool = false, version: String? = "1.0.4", last: String? = nil) -> Bool {
         ReviewRequestRule.shouldAsk(completedSessions: sessions, hasNewRecord: record, appVersion: version,
@@ -38,7 +38,7 @@ struct ReviewRequestRuleTests {
         #expect(await prompt.claim(hasNewRecord: false) { 5 })
         #expect(store.lastRequestedVersion == "1.0.4")
         #expect(await !prompt.claim(hasNewRecord: true) { 6 })
-        // La version suivante peut redemander.
+        // The next version can ask again.
         #expect(await ReviewPrompt(store: store, appVersion: "1.0.5").claim(hasNewRecord: false) { 6 })
     }
 
@@ -65,7 +65,7 @@ struct ReviewRequestRuleTests {
     }
 }
 
-/// Compte les appels du comptage des séances.
+/// Counts the calls of the session count.
 private actor Counter {
     private(set) var value = 0
 

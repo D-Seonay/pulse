@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'éditeur d'une routine (spec M4 §11.2) : son nom, la durée estimée, puis ses exercices, réordonnables, chacun avec ses
-/// réglages. Les modifications forment un brouillon, enregistré par « Enregistrer » et abandonné, après confirmation, à la sortie.
-/// À présenter dans une pile de navigation : l'écran fournit lui-même « Annuler » et « Enregistrer » et se ferme seul.
+/// The editor of a routine (spec M4 §11.2): its name, the estimated duration, then its exercises, reorderable, each with its
+/// settings. Changes form a draft, saved by « Enregistrer » and discarded, after confirmation, on exit.
+/// To present in a navigation stack: the screen provides « Annuler » and « Enregistrer » itself and closes itself.
 public struct RoutineEditorView: View {
     @State private var model: RoutineEditorModel
     @State private var expanded: UUID?
@@ -14,12 +14,12 @@ public struct RoutineEditorView: View {
     @State private var confirmsDiscard = false
     @State private var isSaving = false
     @State private var errorMessage: String?
-    /// Vrai quand l'aperçu veut le premier exercice déplié à l'ouverture.
+    /// True when the preview wants the first exercise expanded on open.
     private var expandsFirstExercise = false
     @Environment(\.dismiss) private var dismiss
 
     #if DEBUG
-    /// La même vue, avec son premier exercice déplié : pour les aperçus.
+    /// The same view, with its first exercise expanded: for previews.
     func expandingFirstExercise(_ expands: Bool) -> RoutineEditorView {
         var copy = self
         copy.expandsFirstExercise = expands
@@ -27,7 +27,7 @@ public struct RoutineEditorView: View {
     }
     #endif
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The model is kept by the screen: the first one received wins, as `@State` does.
     public init(model: RoutineEditorModel) {
         _model = State(initialValue: model)
     }
@@ -86,7 +86,7 @@ public struct RoutineEditorView: View {
         }
     }
 
-    /// La lecture a échoué : le message et de quoi réessayer, plutôt qu'un indicateur sans fin.
+    /// The read failed: the message and a way to retry, rather than an endless indicator.
     private func loadFailure(_ message: String) -> some View {
         VStack(spacing: 12) {
             Text(message)
@@ -195,7 +195,7 @@ public struct RoutineEditorView: View {
         }
     }
 
-    /// Ajoute les exercices choisis après avoir relu ceux de l'utilisateur, au cas où l'un vienne d'être créé.
+    /// Adds the chosen exercises after reloading the user's ones, in case one was just created.
     private func pick(_ references: [ExerciseReference]) {
         isPicking = false
         Task {
@@ -204,7 +204,7 @@ public struct RoutineEditorView: View {
         }
     }
 
-    /// Déplace l'exercice d'un cran, pour VoiceOver.
+    /// Moves the exercise by one step, for VoiceOver.
     private func move(_ index: Int, by offset: Int) {
         let target = index + offset
         guard model.day.exercises.indices.contains(target) else { return }
@@ -213,7 +213,7 @@ public struct RoutineEditorView: View {
 }
 
 private extension View {
-    /// Le mode « Réordonner » : les poignées de déplacement apparaissent sur iOS ; sur Mac, les lignes se déplacent sans mode.
+    /// The « Réordonner » mode: the drag handles appear on iOS; on Mac, rows move without a mode.
     func reordering(_ isActive: Bool) -> some View {
         #if os(iOS)
         environment(\.editMode, .constant(isActive ? .active : .inactive))

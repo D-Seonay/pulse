@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// L'état d'une séance en cours. Il est écrit en JSON dans `ActiveSessionSnapshot.payload` après chaque changement
-/// (spec M4 §16) ; `formatVersion` permet de refuser un format que cette version ne sait pas lire.
+/// The state of a session in progress. It is written as JSON in `ActiveSessionSnapshot.payload` after each change
+/// (spec M4 §16); `formatVersion` lets us refuse a format this version cannot read.
 public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     public static let currentFormat = 1
 
@@ -16,18 +16,18 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     public var routineDayID: UUID?
     public var appliedAdjustments: [SessionAdjustment]
     public var refusedAdjustments: [SessionAdjustment]
-    /// La règle de hausse du jour : elle sert encore aux exercices ajoutés en séance, après une relance.
+    /// The day's increase rule: it still serves the exercises added during the session, after a relaunch.
     public var policy: ProgressionPolicy
     public var exercises: [LiveExercise]
     public var rest: LiveRest?
-    /// La fin d'une séance passée saisie après coup (spec M4 §19.4) : ni repos, ni notification, ni Live Activity, et
-    /// l'historique lu est celui d'avant `startedAt`. `nil` en direct ; optionnel, une séance enregistrée avant M4c se relit sans.
+    /// The end of a past session entered after the fact (spec M4 §19.4): no rest, no notification, no Live Activity, and the
+    /// history read is the one before `startedAt`. `nil` when live; optional, a session saved before M4c is read without it.
     public var pastEndedAt: Date?
-    /// Le facteur des charges externes proposées au lancement : 0,9 pendant une semaine de décharge (spec M6 §10). Il vaut
-    /// aussi pour les exercices ajoutés ou remplacés en séance. `nil` vaut 1 ; optionnel, une séance enregistrée avant se relit.
+    /// The factor of the external loads proposed at launch: 0.9 during a deload week (spec M6 §10). It also applies to the
+    /// exercises added or replaced during the session. `nil` means 1; optional, a session saved before is read without it.
     public var loadFactor: Double?
-    /// Pendant une décharge, son début : les charges des exercices ajoutés ou remplacés partent des séances d'avant, comme
-    /// celles du lancement, pour que la baisse de 10 % ne se cumule pas. `nil` hors décharge.
+    /// During a deload, its start: the loads of the added or replaced exercises start from the sessions before it, like those
+    /// of the launch, so that the 10% drop does not stack. `nil` outside a deload.
     public var deloadStartedAt: Date?
 
     public init(formatVersion: Int = LiveSession.currentFormat, id: UUID = UUID(), title: String, startedAt: Date,
@@ -52,41 +52,41 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         self.deloadStartedAt = deloadStartedAt
     }
 
-    /// Vrai pour une séance passée saisie après coup.
+    /// True for a past session entered after the fact.
     public var isPastEntry: Bool { pastEndedAt != nil }
 
-    /// L'historique que la séance lit : celui d'avant son début pour une séance passée, tout l'historique en direct.
+    /// The history the session reads: the one before its start for a past session, the whole history when live.
     public var historyLimit: Date { isPastEntry ? startedAt : .distantFuture }
 
-    /// L'historique d'où partent les charges proposées aux exercices ajoutés ou remplacés : `historyLimit`, ramené au début de
-    /// la décharge pendant une décharge.
+    /// The history the loads proposed to added or replaced exercises start from: `historyLimit`, brought back to the start of
+    /// the deload during a deload.
     public var proposalHistoryLimit: Date { min(historyLimit, deloadStartedAt ?? .distantFuture) }
 
-    /// Le facteur des charges proposées aux exercices ajoutés ou remplacés : celui du lancement.
+    /// The factor of the loads proposed to added or replaced exercises: the launch's.
     public var addedLoadFactor: Double { loadFactor ?? 1 }
 
-    /// Les exercices déjà dans la séance et ceux qu'un remplacement en a retirés : changer d'exercice ne les repropose pas.
+    /// The exercises already in the session and those a replacement removed from it: changing exercise does not offer them again.
     public var usedExercises: Set<ExerciseReference> {
         Set(exercises.map(\.exercise) + exercises.compactMap(\.replacedExercise))
     }
 
-    /// Les séries de travail prévues, échauffement exclu.
+    /// The planned working sets, warm-up excluded.
     public var plannedWorkingSets: Int {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.setType != .warmup }.count }
     }
 
-    /// Les séries de travail validées.
+    /// The validated working sets.
     public var doneWorkingSets: Int {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.setType != .warmup && $0.completedAt != nil }.count }
     }
 
-    /// Vrai dès qu'une série est validée, échauffement compris : c'est ce qu'une séance terminée ou abandonnée enregistre. Sans
-    /// aucune, il n'y a rien à enregistrer (issue #205).
+    /// True as soon as a set is validated, warm-up included: that is what a finished or abandoned session saves. With none,
+    /// there is nothing to save (issue #205).
     public var hasValidatedSet: Bool {
         exercises.contains { $0.sets.contains { $0.completedAt != nil } }
     }
 
-    /// Le tonnage des séries validées (spec M4 §8.2).
+    /// The tonnage of the validated sets (spec M4 §8.2).
     public var tonnageKg: Double {
         exercises.reduce(0) { total, exercise in
             let done = exercise.sets.filter { $0.completedAt != nil }.map { set in
@@ -97,12 +97,12 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         }
     }
 
-    /// La première série non validée, dans l'ordre de la séance : `nil` quand il n'en reste aucune.
+    /// The first unvalidated set, in session order: `nil` when none is left.
     public var nextSet: (exerciseIndex: Int, setIndex: Int)? {
         nextSet(after: nil)
     }
 
-    /// La série validée le plus tard, `nil` tant qu'aucune ne l'est.
+    /// The set validated last, `nil` while none is.
     public var lastCheckedSet: (exerciseIndex: Int, setIndex: Int)? {
         var last: (position: (exerciseIndex: Int, setIndex: Int), completedAt: Date)?
         for position in orderedSets {
@@ -112,19 +112,19 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         return last?.position
     }
 
-    /// La première série non validée qui suit `position` dans l'ordre de la séance, en reprenant au début après la dernière
-    /// (spec M4 §15.2) ; sans `position`, la première non validée.
+    /// The first unvalidated set after `position` in session order, starting over from the beginning after the last
+    /// (spec M4 §15.2); without `position`, the first unvalidated one.
     public func nextSet(after position: (exerciseIndex: Int, setIndex: Int)?) -> (exerciseIndex: Int, setIndex: Int)? {
         let order = orderedSets
         let start = position.flatMap { position in order.firstIndex { $0 == position } }.map { $0 + 1 } ?? 0
         return (order[start...] + order[..<start]).first { exercises[$0.exerciseIndex].sets[$0.setIndex].completedAt == nil }
     }
 
-    /// Toutes les séries dans l'ordre de la séance. Un exercice seul garde ses séries dans leur ordre. Les exercices d'un même
-    /// super set font d'abord leurs échauffements, exercice par exercice, puis alternent leurs séries de travail : A1, B1, A2,
-    /// B2… Un tour apparie les séries de même rang parmi les séries de travail, pas de même rang brut (issue #203). Un
-    /// remplaçant entré en cours de route reprend au tour de l'exercice remplacé (`roundOffset`) ; ses échauffements passent
-    /// juste avant sa première série de travail, pas avant les tours déjà faits.
+    /// All sets in session order. A single exercise keeps its sets in their order. The exercises of the same superset do their
+    /// warm-ups first, exercise by exercise, then alternate their working sets: A1, B1, A2, B2… A round pairs the sets of the
+    /// same rank among the working sets, not of the same raw rank (issue #203). A replacement that came in midway resumes at
+    /// the round of the replaced exercise (`roundOffset`); its warm-ups go right before its first working set, not before the
+    /// rounds already done.
     private var orderedSets: [(exerciseIndex: Int, setIndex: Int)] {
         var order: [(exerciseIndex: Int, setIndex: Int)] = []
         var start = 0
@@ -158,20 +158,20 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         return order
     }
 
-    /// Les tours du super set déjà faits avant la première série de travail de l'exercice : 0, sauf pour un remplaçant.
-    /// Borné des deux côtés : une valeur négative ou énorme, lue d'un JSON abîmé, ne casse ni ne ralentit l'ordre des séries.
+    /// The superset rounds already done before the exercise's first working set: 0, except for a replacement. Bounded on both
+    /// sides: a negative or huge value, read from a damaged JSON, neither breaks nor slows the order of the sets.
     private func roundOffset(of exerciseIndex: Int) -> Int {
         min(max(0, exercises[exerciseIndex].roundOffset ?? 0), Self.maxRoundOffset)
     }
 
-    /// Aucun super set ne fait autant de tours.
+    /// No superset has that many rounds.
     static let maxRoundOffset = 100
 
     private func isWorking(_ setIndex: Int, of exerciseIndex: Int) -> Bool {
         exercises[exerciseIndex].sets[setIndex].setType != .warmup
     }
 
-    /// L'exercice seul, ou les exercices voisins du même super set.
+    /// The single exercise, or the neighboring exercises of the same superset.
     func block(containing index: Int) -> Range<Int> {
         guard let group = exercises[index].supersetGroup else { return index..<(index + 1) }
         var start = index
@@ -181,14 +181,14 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         return start..<end
     }
 
-    /// Le tour d'une série dans son super set : son rang parmi les séries de travail de l'exercice. `nil` pour un échauffement,
-    /// qui passe avant le premier tour.
+    /// The round of a set in its superset: its rank among the exercise's working sets. `nil` for a warm-up, which comes before
+    /// the first round.
     func round(ofSet setIndex: Int, in exerciseIndex: Int) -> Int? {
         guard isWorking(setIndex, of: exerciseIndex) else { return nil }
         return roundOffset(of: exerciseIndex) + exercises[exerciseIndex].sets[..<setIndex].count(where: { $0.setType != .warmup })
     }
 
-    /// Vrai quand la série de travail du tour `round` reste à faire sur l'exercice ; faux s'il n'a pas autant de séries.
+    /// True when the working set of round `round` is still to do on the exercise; false if it does not have that many sets.
     func isRoundPending(_ round: Int, in exerciseIndex: Int) -> Bool {
         let working = exercises[exerciseIndex].sets.filter { $0.setType != .warmup }
         let rank = round - roundOffset(of: exerciseIndex)
@@ -199,7 +199,7 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         try JSONEncoder().encode(self)
     }
 
-    /// Rend `nil` pour un format inconnu ou un JSON illisible : l'appelant propose alors d'abandonner la séance.
+    /// Returns `nil` for an unknown format or an unreadable JSON: the caller then offers to abandon the session.
     public static func decode(_ data: Data) -> LiveSession? {
         struct Header: Decodable { var formatVersion: Int }
         guard let header = try? JSONDecoder().decode(Header.self, from: data), header.formatVersion == currentFormat else {
@@ -218,50 +218,48 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     public var isBarbell: Bool
     public var incrementKg: Double
     public var supersetGroup: Int?
-    /// Le repos de la routine, avec le supplément du jour.
+    /// The routine's rest, with the day's extra.
     public var restSeconds: Int
     public var rpeCap: Double?
-    /// Ce que le jour a changé, ou la raison de la hausse (spec M4 §14.3).
+    /// What the day changed, or the reason for the increase (spec M4 §14.3).
     public var dayNote: String?
     /// « Dernière fois 70 × 5 · 5 ».
     public var lastTimeText: String?
-    /// La même chose dite à VoiceOver : « Dernière fois : 70 kilos, 5 répétitions, puis 5 répétitions ». Optionnel : une
-    /// séance enregistrée avant M8 se relit sans.
+    /// The same thing said to VoiceOver: « Dernière fois : 70 kilos, 5 répétitions, puis 5 répétitions ». Optional: a session
+    /// saved before M8 is read without it.
     public var lastTimeSpoken: String?
     /// How many sets `lastTimeText` sums up. Optional: a session saved before decodes without it and keeps its line.
     public var lastTimeSetCount: Int?
     public var note: String?
     public var sets: [LiveSet]
-    /// L'échauffement automatique de l'exercice, pour le recalculer quand la première charge de travail change ; `nil` quand
-    /// Pulse ne l'échauffe pas. Optionnel : une séance enregistrée avant M4c se relit sans.
+    /// The exercise's automatic warm-up, to recompute it when the first working load changes; `nil` when Pulse does not warm it
+    /// up. Optional: a session saved before M4c is read without it.
     public var warmupPlan: LiveWarmupPlan?
-    /// L'exercice que celui-ci remplace depuis le menu « Remplacer », et pourquoi (spec M4 §19.3). Optionnels, comme
-    /// `warmupPlan`.
+    /// The exercise this one replaces from the « Remplacer » menu, and why (spec M4 §19.3). Optional, like `warmupPlan`.
     public var replacedExercise: ExerciseReference?
     public var replacementReason: ReplacementReason?
-    /// La baisse des charges du jour (reprise après une pause, échecs répétés), tant qu'elle n'est pas remise. Optionnelle :
-    /// une séance enregistrée avant se relit sans.
+    /// The day's load drop (return after a break, repeated failures), as long as it is not restored. Optional: a session saved
+    /// before is read without it.
     public var loadDrop: LiveLoadDrop?
-    /// La barre de l'exercice, retenue ou devinée, s'il se charge en disques (issue #153). Optionnelle, comme `loadDrop`.
+    /// The exercise's bar, saved or guessed, if it is loaded with plates (issue #153). Optional, like `loadDrop`.
     public var barType: BarType?
-    /// Faux quand l'exercice ne demande pas le RPE (issue #153) ; `nil` le demande, comme une séance enregistrée avant.
+    /// False when the exercise does not ask for the RPE (issue #153); `nil` asks for it, like a session saved before.
     public var rpeEnabled: Bool?
-    /// L'objectif à long terme de la fiche (issue #150), figé au lancement s'il n'était pas encore atteint : la série qui
-    /// l'atteint porte sa marque. Optionnel : une séance enregistrée avant se relit sans.
+    /// The long-term goal of the detail screen (issue #150), frozen at launch if not yet reached: the set that reaches it
+    /// carries its mark. Optional: a session saved before is read without it.
     public var longTermGoal: LongTermGoal?
-    /// Pour un remplaçant entré dans un super set en cours : les tours que l'exercice remplacé avait déjà faits. Sa première
-    /// série de travail est celle du tour suivant, pas du premier. `nil` vaut 0 ; optionnel, comme `loadDrop`.
+    /// For a replacement that entered a superset in progress: the rounds the replaced exercise had already done. Its first
+    /// working set is the one of the next round, not the first. `nil` means 0; optional, like `loadDrop`.
     public var roundOffset: Int?
-    /// Faux pour une machine de cardio : la série n'a pas de colonne de charge. `nil` la montre, comme une séance enregistrée
-    /// avant.
+    /// False for a cardio machine: the set has no load column. `nil` shows it, like a session saved before.
     public var tracksLoad: Bool?
 
-    /// Vrai quand la ligne de série montre la case du RPE.
+    /// True when the set row shows the RPE field.
     public var asksRPE: Bool {
         rpeEnabled ?? true
     }
 
-    /// Vrai quand la ligne de série montre la case de la charge.
+    /// True when the set row shows the load field.
     public var showsLoad: Bool {
         tracksLoad ?? true
     }
@@ -308,10 +306,10 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
-/// Comment l'échauffement d'un exercice se calcule (spec M4 §8.3) : l'arrondi de ses charges et le nombre maximal de séries.
+/// How an exercise's warm-up is computed (spec M4 §8.3): the rounding of its loads and the maximum number of sets.
 public struct LiveWarmupPlan: Sendable, Equatable, Codable {
     public var rounding: WeightRounding
-    /// `warmupSetCount` des réglages de l'exercice ; `nil` garde toutes les séries.
+    /// `warmupSetCount` of the exercise's settings; `nil` keeps all sets.
     public var maxCount: Int?
 
     public init(rounding: WeightRounding, maxCount: Int?) {
@@ -320,29 +318,28 @@ public struct LiveWarmupPlan: Sendable, Equatable, Codable {
     }
 }
 
-/// Une série en séance. Tant que `isEdited` est faux, `weightKg`, `reps` et `durationSeconds` valent la proposition.
+/// A set in a session. As long as `isEdited` is false, `weightKg`, `reps` and `durationSeconds` equal the proposal.
 public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var setType: SetType
-    /// La même série la dernière fois : « 70 × 5 ».
+    /// The same set the last time: « 70 × 5 ».
     public var previous: String?
-    /// La même chose dite à VoiceOver : « 70 kilos, 5 répétitions ». Optionnel : une séance enregistrée avant M8 se relit
-    /// sans.
+    /// The same thing said to VoiceOver: « 70 kilos, 5 répétitions ». Optional: a session saved before M8 is read without it.
     public var previousSpoken: String?
     public var proposed: ProposedSet
-    /// L'objectif du jour, figé au lancement de la séance (Overload, `SPEC.md` §7.10) : la proposition de Pulse pour une série
-    /// de travail d'un exercice déjà fait. `nil` au premier passage sur l'exercice, pour une série ajoutée en séance et pour un
-    /// échauffement. Il ne suit ni la proposition qui change en séance (charge reportée, série suivante préremplie), ni le
-    /// type de la série. Optionnel : une séance en cours enregistrée avant se relit sans objectif.
+    /// The day's goal, frozen at the start of the session (Overload, `SPEC.md` §7.10): Pulse's proposal for a working set of
+    /// an exercise already done. `nil` the first time on the exercise, for a set added during the session and for a warm-up.
+    /// It follows neither the proposal that changes during the session (carried load, prefilled next set) nor the set's type.
+    /// Optional: a session in progress saved before is read without a goal.
     public var goal: ProposedSet?
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
-    /// La distance d'une série de cardio, en mètres, toujours tapée à la main : Pulse ne la propose pas. Optionnelle : une
-    /// séance enregistrée avant se relit sans.
+    /// The distance of a cardio set, in meters, always typed by hand: Pulse does not propose it. Optional: a session saved
+    /// before is read without it.
     public var distanceMeters: Double?
     public var rpe: Double?
-    /// Vrai quand une valeur a été changée à la main.
+    /// True when a value was changed by hand.
     public var isEdited: Bool
     public var completedAt: Date?
 
@@ -365,14 +362,14 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
         self.goal = goal
     }
 
-    /// Une série qui prend les valeurs de sa proposition.
+    /// A set that takes the values of its proposal.
     public init(proposed: ProposedSet, previous: String?, previousSpoken: String? = nil) {
         self.init(previous: previous, previousSpoken: previousSpoken, proposed: proposed, weightKg: proposed.weightKg,
                   reps: proposed.reps, durationSeconds: proposed.durationSeconds)
     }
 }
 
-/// Le chrono de repos en cours.
+/// The rest timer in progress.
 public struct LiveRest: Sendable, Equatable, Codable {
     public var startedAt: Date
     public var endsAt: Date

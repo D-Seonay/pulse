@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Une semaine du pilier de série : ses séances comptées face à l'objectif.
+/// A week of the streak pillar: its counted sessions against the goal.
 public struct StreakWeek: Sendable, Equatable, Identifiable {
-    /// Le lundi de la semaine, à minuit.
+    /// The Monday of the week, at midnight.
     public var weekStart: Date
     public var count: Int
     public var target: Int
@@ -24,17 +24,17 @@ public struct StreakWeek: Sendable, Equatable, Identifiable {
 
     public var isSuccess: Bool { count >= target }
 
-    /// La part de l'objectif atteinte, entre 0 et 1.
+    /// The share of the goal reached, between 0 and 1.
     public var progress: Double {
         target > 0 ? min(1, Double(count) / Double(target)) : 1
     }
 }
 
-/// La série : les semaines réussies d'affilée et le pilier des dernières semaines (spec M6 §5).
+/// The streak: successful weeks in a row and the pillar of the last weeks (spec M6 §5).
 public struct StreakSummary: Sendable, Equatable {
-    /// Les semaines réussies consécutives jusqu'à la semaine dernière, plus la semaine en cours si elle est déjà réussie.
+    /// The consecutive successful weeks up to last week, plus the current week if it is already successful.
     public var streak: Int
-    /// Les `pillarWeeks` dernières semaines, de la plus ancienne à la semaine en cours.
+    /// The last `pillarWeeks` weeks, from the oldest to the current week.
     public var weeks: [StreakWeek]
 
     public init(streak: Int, weeks: [StreakWeek]) {
@@ -45,12 +45,12 @@ public struct StreakSummary: Sendable, Equatable {
     public var currentWeek: StreakWeek? { weeks.last }
 }
 
-/// La plus longue suite de semaines réussies de l'historique.
+/// The longest run of successful weeks in the history.
 public struct BestStreak: Sendable, Equatable {
     public var weeks: Int
-    /// Le lundi de la première semaine de la suite.
+    /// The Monday of the run's first week.
     public var firstWeek: Date
-    /// Le lundi de sa dernière semaine.
+    /// The Monday of its last week.
     public var lastWeek: Date
 
     public init(weeks: Int, firstWeek: Date, lastWeek: Date) {
@@ -61,22 +61,21 @@ public struct BestStreak: Sendable, Equatable {
 }
 
 public enum WeekStreak {
-    /// La hauteur du pilier.
+    /// The height of the pillar.
     public static let pillarWeeks = 12
 
-    /// L'objectif de la semaine : les séances de la semaine type du programme, sinon les jours d'entraînement du profil ; au
-    /// moins 1.
+    /// The week's goal: the sessions of the program's template week, otherwise the profile's training days; at least 1.
     public static func target(program: Program?, profile: UserProfile?) -> Int {
         max(1, program?.sessionsPerWeek ?? profile?.trainingDaysPerWeek ?? 1)
     }
 
-    /// Une séance de musculation terminée, de toute source, ou une course : le vélo et la marche ne comptent pas.
+    /// A finished strength session, from any source, or a run: bike and walking do not count.
     public static func counts(_ session: WorkoutSession) -> Bool {
         session.status == .completed && (session.kind == .strength || session.kind == .run)
     }
 
-    /// `historyStart` : la fin de l'onboarding ou la première séance, la plus ancienne des deux ; la série ne remonte pas
-    /// avant sa semaine. `breaks`: the user's training breaks; a week they touch that misses its target is skipped, neither
+    /// `historyStart`: the end of the onboarding or the first session, the older of the two; the streak does not go back before
+    /// its week. `breaks`: the user's training breaks; a week they touch that misses its target is skipped, neither
     /// counted nor breaking the streak.
     public static func summary(sessions: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
                                calendar: Calendar, breaks: [TrainingBreak] = []) -> StreakSummary {
@@ -99,7 +98,7 @@ public enum WeekStreak {
         return StreakSummary(streak: streak, weeks: weeks)
     }
 
-    /// Les séances comptées de chaque semaine, par lundi.
+    /// The counted sessions of each week, by Monday.
     static func weeklyCounts(sessions: [WorkoutSession], calendar: Calendar) -> [Date: Int] {
         var perWeek = [Date: Int]()
         for session in sessions where counts(session) {
@@ -108,8 +107,8 @@ public enum WeekStreak {
         return perWeek
     }
 
-    /// La plus longue suite de semaines réussies depuis la semaine de `historyStart` ; la semaine en cours compte si elle est
-    /// déjà réussie. À égalité, la suite la plus récente l'emporte ; `nil` sans début d'historique ou sans semaine réussie.
+    /// The longest run of successful weeks since the week of `historyStart`; the current week counts if it is already
+    /// successful. On a tie, the most recent run wins; `nil` with no history start or no successful week.
     /// A week touched by a training break that misses its target is skipped: the run goes on across it.
     public static func best(sessions: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
                             calendar: Calendar, breaks: [TrainingBreak] = []) -> BestStreak? {

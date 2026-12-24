@@ -7,10 +7,10 @@ import SupplementsFeature
 import SwiftUI
 import TrainFeature
 
-/// Le récap de fin de séance (spec M4 §17, maquette `recap`) : le bilan, les records battus, les muscles travaillés, l'effort
-/// global ressenti, la note, puis « Enregistrer », « Enregistrer sans évaluer l'effort » (l'effort proposé) et « Revenir à la
-/// séance ». Il n'a pas de bouton de fermeture : on en sort en enregistrant, ou en revenant à la séance tant que rien n'est
-/// écrit. `onSaved` est appelé une fois la séance écrite ; `onResume`, s'il est donné, rouvre la séance.
+/// The end-of-session recap (spec M4 §17, mockup `recap`): the summary, the records beaten, the muscles worked, the overall
+/// perceived effort, the rating, then « Enregistrer », « Enregistrer sans évaluer l'effort » (the suggested effort) and
+/// « Revenir à la séance ». It has no close button: you leave it by saving, or by going back to the session as long as
+/// nothing is written. `onSaved` is called once the session is written; `onResume`, if given, reopens the session.
 public struct RecapView: View {
     private let model: RecapModel
     private let calendar: Calendar
@@ -79,7 +79,7 @@ public struct RecapView: View {
         Binding(get: { model.isExplainingHealth }, set: { if !$0 { model.cancelHealthExplanation() } })
     }
 
-    /// Le refus d'écrire dans Apple Santé, dit sans bloquer.
+    /// The refusal to write to Apple Health, said without blocking.
     private var healthDeniedNote: some View {
         Label {
             Text(String(localized: """
@@ -93,7 +93,7 @@ public struct RecapView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Bilan
+    // MARK: Recap
 
     private func header(_ recap: SessionRecap) -> some View {
         VStack(spacing: PulseSpacing.xs) {
@@ -154,7 +154,7 @@ public struct RecapView: View {
         .accessibilityValue(spoken.value)
     }
 
-    /// « Objectifs atteints : 4/5 exercices » : les exercices qui ont atteint l'objectif du jour sur chacune de leurs séries.
+    /// « Objectifs atteints : 4/5 exercices »: the exercises that reached the day's goal on each of their sets.
     private func goalsLine(_ text: String, spoken: String?) -> some View {
         Label {
             Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(PulsePalette.text)
@@ -198,12 +198,12 @@ public struct RecapView: View {
         }
     }
 
-    // MARK: Effort et note
+    // MARK: Effort and rating
 
     private func effort() -> some View {
         card(title: String(localized: "Effort global ressenti", bundle: .module), detail: model.effortText,
                      detailIsSpoken: false) {
-            // La même échelle que le RPE d'une série et l'effort d'une course : dix cases de 56 pt, sur deux lignes.
+            // The same scale as the RPE of a set and the effort of a run: ten boxes of 56 pt, on two lines.
             ScalePills(options: Self.effortOptions,
                        selection: Binding(get: { model.rpe }, set: { if let value = $0 { model.rpe = value } }),
                        groupLabel: String(localized: "Effort global ressenti", bundle: .module),
@@ -283,9 +283,9 @@ public struct RecapView: View {
     }
 }
 
-// La carte commune du récap, hors du corps du type pour qu'il reste court.
+// The recap's shared card, outside the type body so it stays short.
 extension RecapView {
-    /// `detailIsSpoken` est faux quand le détail double ce que VoiceOver dit déjà ailleurs (l'échelle d'effort, l'unité des barres).
+    /// `detailIsSpoken` is false when the detail repeats what VoiceOver already says elsewhere (effort scale, bar unit).
     private func card(title: String, detail: String? = nil, detailIsSpoken: Bool = true,
                       @ViewBuilder content: () -> some View) -> some View {
         let layout = typeSize.isAccessibilitySize
@@ -313,10 +313,10 @@ extension RecapView {
     }
 }
 
-// Le plateau confirmé par la séance : un signal discret, après les muscles, avec le calcul et les pistes.
+// The plateau confirmed by the session: a discreet signal, after the muscles, with the calculation and the leads.
 extension RecapView {
     private func plateaus(_ notices: [PlateauNotice]) -> some View {
-        // Un seul exercice : son nom dans le titre. Plusieurs : chacun avec son calcul et sa variante, puis les pistes une fois.
+        // A single exercise: its name in the title. Several: each with its calculation and its variant, then the leads once.
         let single = notices.count == 1 ? notices.first : nil
         let title = single.map { String(localized: "Plateau possible : \($0.exerciseName)", bundle: .module) }
             ?? String(localized: "Plateaux possibles", bundle: .module)
@@ -331,10 +331,10 @@ extension RecapView {
     }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
 extension RecapView {
-    /// Les dix cases de l'effort global : « 7 », que VoiceOver dit « 7 sur 10, dur ».
+    /// The ten boxes of the overall effort: « 7 », which VoiceOver says as « 7 sur 10, dur ».
     static var effortOptions: [ScalePills<Int>.Option] {
         RecapModel.rpeRange.map { value in
             ScalePills.Option(value: value, label: "\(value)", spokenLabel: RecapModel.effortSpoken(value),
@@ -342,7 +342,7 @@ extension RecapView {
         }
     }
 
-    /// « 1 sur 2 », les compléments de la séance déjà pris.
+    /// « 1 sur 2 », the session supplements already taken.
     static func supplementsDetail(_ overview: SupplementOverview) -> String {
         let items = overview.workoutItems
         return String(localized: "\(items.filter(\.isTaken).count) sur \(items.count)", bundle: .module)
@@ -356,7 +356,7 @@ extension RecapView {
         return title.isEmpty ? date : "\(title) · \(date)"
     }
 
-    /// « Record », « Records » ; sans record, « Record » au singulier comme la maquette.
+    /// « Record », « Records »; without a record, « Record » in the singular like the mockup.
     nonisolated static func recordsTitle(_ count: Int) -> String {
         count > 1 ? String(localized: "Records", bundle: .module) : String(localized: "Record", bundle: .module)
     }
@@ -373,7 +373,7 @@ extension RecapView {
     }
 }
 
-/// « Objectif à long terme atteint : Développé couché à la barre, 100 kg × 5 », avec le drapeau d'arrivée de la ligne de série.
+/// « Objectif à long terme atteint : Développé couché à la barre, 100 kg × 5 », with the finish flag of the set line.
 private struct RecapLongTermGoalLine: View {
     let reached: ReachedLongTermGoal
 

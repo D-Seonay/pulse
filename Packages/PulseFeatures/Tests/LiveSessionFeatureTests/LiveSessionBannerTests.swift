@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// La séance que le bandeau « Reprendre la séance » montre (`bannerSession`) reste juste, d'où que vienne la série validée.
+// The session that the « Reprendre la séance » banner shows (`bannerSession`) stays correct, wherever the set comes from.
 
 @MainActor @Test func theBannerFollowsASetValidatedOnTheSessionScreen() async throws {
     let fixture = LiveFixture()
@@ -14,7 +14,7 @@ import Testing
     let model = coordinator.model()
     await model.tap(set: model.session.exercises[0].sets[0].id)
     coordinator.minimize()
-    // La séance du bandeau est celle du modèle ouvert : la série validée et son repos y sont, sans relire le service.
+    // The banner's session is the open model's: the validated set and its rest are in it, without rereading the service.
     let banner = try #require(coordinator.bannerSession)
     #expect(banner == model.session)
     #expect(banner.doneWorkingSets == 1)
@@ -29,7 +29,7 @@ import Testing
     _ = coordinator.model()
     coordinator.minimize()
     #expect(coordinator.bannerSession?.doneWorkingSets == 0)
-    // « Valider » de la Live Activity passe par le service, puis l'app relit la séance (`refresh`).
+    // « Valider » on the Live Activity goes through the service, then the app rereads the session (`refresh`).
     let target = try #require(coordinator.bannerSession?.activityValidation)
     _ = try await fixture.service.validateFromActivity(set: target.set)
     await coordinator.refresh()

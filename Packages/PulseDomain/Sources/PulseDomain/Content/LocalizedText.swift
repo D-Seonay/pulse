@@ -1,6 +1,6 @@
 import Foundation
 
-/// Un texte localisé : le français est obligatoire, l'anglais facultatif (spec M2 §4.1).
+/// A localized text: French is required, English is optional (spec M2 §4.1).
 public struct LocalizedText: Sendable, Equatable, Codable {
     public var fr: String
     public var en: String?
@@ -10,7 +10,7 @@ public struct LocalizedText: Sendable, Equatable, Codable {
         self.en = en
     }
 
-    /// Le texte dans la langue de l'app : l'anglais quand l'app est en anglais et qu'il existe, le français sinon.
+    /// The text in the app's language: English when the app is in English and it exists, French otherwise.
     public var localized: String { localized(for: PulseLocale.current) }
 
     public func localized(for locale: Locale) -> String {
@@ -19,7 +19,7 @@ public struct LocalizedText: Sendable, Equatable, Codable {
     }
 }
 
-/// Une liste de textes localisée (consignes, erreurs fréquentes).
+/// A localized list of texts (instructions, common mistakes).
 public struct LocalizedList: Sendable, Equatable, Codable {
     public var fr: [String]
     public var en: [String]?
@@ -29,7 +29,7 @@ public struct LocalizedList: Sendable, Equatable, Codable {
         self.en = en
     }
 
-    /// La liste dans la langue de l'app : l'anglaise quand l'app est en anglais et qu'elle existe, la française sinon.
+    /// The list in the app's language: the English one when the app is in English and it exists, the French one otherwise.
     public var localized: [String] { localized(for: PulseLocale.current) }
 
     public func localized(for locale: Locale) -> [String] {

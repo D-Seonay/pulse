@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Dépôt de mesures en mémoire, même sémantique que le dépôt SwiftData : `delete` est une suppression logique.
+/// In-memory measurement repository, same semantics as the SwiftData repository: `delete` is a soft delete.
 public actor InMemoryBodyMeasurementRepository: BodyMeasurementRepository {
     private var stored: [UUID: BodyMeasurement] = [:]
     private var deletedIDs: Set<UUID> = []
@@ -23,7 +23,7 @@ public actor InMemoryBodyMeasurementRepository: BodyMeasurementRepository {
         stored[measurement.id] = measurement
     }
 
-    /// Suppression logique : la mesure reste stockée mais n'est plus renvoyée.
+    /// Soft delete: the measurement stays stored but is no longer returned.
     public func delete(id: UUID) async throws {
         if stored[id] != nil {
             deletedIDs.insert(id)

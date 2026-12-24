@@ -2,7 +2,7 @@ import Foundation
 @testable import PulsePersistence
 import Testing
 
-/// Un rapport MetricKit réduit, au format de `MXDiagnosticPayload.jsonRepresentation()`.
+/// A reduced MetricKit report, in the format of `MXDiagnosticPayload.jsonRepresentation()`.
 private func payload(crashes: Int = 0, hangs: [String] = [], launches: [String] = [], cpu: Int = 0) -> Data {
     let metadata: [String: Any] = [
         "appVersion": "1.0.4", "appBuildVersion": "7", "osVersion": "iPhone OS 26.1 (23B85)", "deviceType": "iPhone17,1"
@@ -33,7 +33,7 @@ private func temporaryDirectory() -> URL {
     FileManager.default.temporaryDirectory.appendingPathComponent("pulse-diagnostics-\(UUID().uuidString)", isDirectory: true)
 }
 
-/// Une horloge qui avance d'une seconde à chaque lecture, à partir du 25 novembre 2026 à 9 h UTC.
+/// A clock that advances one second on each read, starting November 25, 2026 at 09:00 UTC.
 private final class SteppingClock: @unchecked Sendable {
     private let lock = NSLock()
     private var current = Date(timeIntervalSince1970: 1_795_597_200)
@@ -125,7 +125,7 @@ private final class SteppingClock: @unchecked Sendable {
         #expect(files.count == 3)
     }
 
-    /// Au-delà de la limite, un plantage reste plus longtemps qu'un blocage ou un lancement lent plus récent.
+    /// Beyond the limit, a crash stays longer than a hang or a more recent slow launch.
     @Test func crashesAreKeptBeforeHangsAndSlowLaunches() async throws {
         let directory = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

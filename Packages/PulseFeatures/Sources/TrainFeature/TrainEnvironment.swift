@@ -3,8 +3,8 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Tout ce dont l'onglet « Séance » a besoin du dehors : le profil et son programme, les scores enregistrés, les séances,
-/// les exercices et leurs réglages, les records, l'import Hevy, le contenu, la séance en cours et l'horloge.
+/// Everything the « Séance » tab needs from outside: the profile and its program, the saved scores, the sessions, the
+/// exercises and their settings, the records, the Hevy import, the content, the session in progress and the clock.
 public struct TrainEnvironment: Sendable {
     public var profiles: any ProfileRepository
     public var programs: any ProgramRepository
@@ -17,20 +17,20 @@ public struct TrainEnvironment: Sendable {
     public var importer: HevyImporter
     public var library: ContentLibrary
     public var activeSession: ActiveSessionService
-    /// La semaine datée : ses déplacements changent la séance du jour (spec M6 §4) ; `nil` : la semaine type seule.
+    /// The dated week: its moves change the day's session (spec M6 §4); `nil`: the template week alone.
     public var scheduledDays: (any ScheduledDayRepository)?
-    /// Les photos des séances ; `nil` : aucune section Photos (aperçus, tests, séances sans photos).
+    /// The session photos; `nil`: no Photos section (previews, tests, sessions without photos).
     public var sessionPhotos: SessionPhotoService?
-    /// Le cache des meilleurs segments des courses, d'où vient l'allure cible d'une course lancée avec les sorties récentes ;
-    /// `nil` : seules les sorties entières comptent.
+    /// The cache of the best run segments, where the target pace of a run started from recent outings comes from;
+    /// `nil`: only whole outings count.
     public var runEfforts: (any RunBestEffortStore)?
     public var calendar: Calendar
     public var now: @Sendable () -> Date
-    /// Appelé après une écriture que d'autres onglets affichent : une séance supprimée ou corrigée, un import Hevy, le type de
-    /// charge d'un exercice perso changé. La racine de l'app relit alors ses onglets (#207) ; rien par défaut.
+    /// Called after a write that other tabs display: a deleted or corrected session, a Hevy import, a custom exercise's load
+    /// type changed. The app root then rereads its tabs (#207); nothing by default.
     public var onDataChanged: DataChangeHandler
-    /// Les douleurs en cours d'année (#245) : la séance du jour lancée d'ici écarte, comme l'accueil, les exercices qui
-    /// sollicitent une zone douloureuse. `nil` : la séance du jour telle que prévue.
+    /// Current pains over the year (#245): the day's session started from here drops, like Today, the exercises that work a
+    /// painful area. `nil`: the day's session as planned.
     public var pains: PainService?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, recovery: any RecoveryRepository,

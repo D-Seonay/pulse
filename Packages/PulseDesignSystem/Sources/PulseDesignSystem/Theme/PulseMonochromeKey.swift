@@ -1,8 +1,8 @@
 import SwiftUI
 
 public extension EnvironmentValues {
-    /// Vrai quand le système aplatit les couleurs : widget teinté ou transparent, écran verrouillé, StandBy la nuit. Les composants
-    /// dessinent alors à l'encre du premier plan, et seules la forme et l'opacité distinguent ce que la couleur distinguait.
-    /// L'extension des widgets le pose d'après `widgetRenderingMode` ; faux partout ailleurs.
+    /// True when the system flattens colors: tinted or clear widget, Lock Screen, StandBy at night. Components then draw in
+    /// foreground ink, and only shape and opacity tell apart what color used to tell apart.
+    /// The widgets extension sets it from `widgetRenderingMode`; false everywhere else.
     @Entry var pulseMonochrome: Bool = false
 }

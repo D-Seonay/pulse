@@ -7,10 +7,10 @@ import SupplementsFeature
 import SwiftUI
 import TipKit
 
-/// Les écrans de la cible app que l'onglet Profil pousse, rangés à part pour garder `MainTabView` sous la longueur permise.
+/// The app target screens that the Profile tab pushes, kept apart to keep `MainTabView` under the allowed length.
 extension MainTabView {
-    /// Les écrans de la cible app que l'onglet Profil pousse : le diagnostic Apple Santé (Paramètres), la confirmation de
-    /// suppression et, en Debug seulement, l'écran « Données » (Mes données).
+    /// The app target screens that the Profile tab pushes: the Apple Health diagnostics (Settings), the erase
+    /// confirmation and, in Debug only, the « Données » screen (My Data).
     var profileScreens: ProfileAppScreens {
         let dependencies = dependencies
         return ProfileAppScreens(
@@ -20,13 +20,13 @@ extension MainTabView {
             reviewTips: { await PulseTips.review(Self.allTips) })
     }
 
-    /// Le diagnostic Apple Santé, lu à l'ouverture : poussé depuis les Paramètres, ou en feuille depuis l'accueil.
+    /// The Apple Health diagnostics, read on opening: pushed from Settings, or as a sheet from Today.
     static func healthDiagnosticsScreen(dependencies: AppDependencies) -> HealthDiagnosticsView {
         HealthDiagnosticsView(model: HealthDiagnosticsModel(dependencies: dependencies, today: dependencies.now()))
     }
 
-    /// « Vérifier l'accès » du check-in de l'accueil (« Pas de données de nuit ») : le même diagnostic que les Paramètres, en
-    /// feuille ; la croix la referme.
+    /// « Vérifier l'accès » of the Today check-in (« Pas de données de nuit »): the same diagnostics as Settings, as a
+    /// sheet; the cross closes it.
     var healthDiagnosticsSheet: some View {
         NavigationStack {
             Self.healthDiagnosticsScreen(dependencies: dependencies)
@@ -38,12 +38,12 @@ extension MainTabView {
         }
     }
 
-    /// Les astuces des gestes cachés de toutes les features, que « Revoir les astuces » remet en jeu (issue #100).
+    /// The tips for the hidden gestures of all features, which « Revoir les astuces » puts back in play (issue #100).
     static var allTips: [any Tip] {
         LiveSessionTips.all + SupplementsTips.all + PlanningTips.all + StatsTips.all
     }
 
-    /// L'écran de debug « Données » (données d'exemple, inspection des tables) n'existe pas en Release (spec M7 §16).
+    /// The « Données » debug screen (sample data, table inspection) does not exist in Release (spec M7 §16).
     var dataDebugScreen: (() -> AnyView)? {
         #if DEBUG
         let dependencies = dependencies

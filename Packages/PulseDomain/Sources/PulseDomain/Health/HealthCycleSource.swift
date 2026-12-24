@@ -1,14 +1,14 @@
 import Foundation
 
-/// Lecture des règles notées dans Apple Santé (flux menstruel), pour le réglage « Tenir compte de mon cycle » (#243).
-/// Implémenté par `PulseHealth` ; à part de `HealthSampleSource` : le flux menstruel n'est demandé qu'à qui allume le réglage,
-/// et lu à la demande, sans cache ni ancre. Rien de ce qui est lu ne quitte l'iPhone.
+/// Reads the periods logged in Apple Health (menstrual flow), for the « Tenir compte de mon cycle » setting (#243).
+/// Implemented by `PulseHealth`; separate from `HealthSampleSource`: menstrual flow is only requested from whoever turns the
+/// setting on, and read on demand, with no cache or anchor. Nothing that is read leaves the iPhone.
 public protocol HealthCycleSource: Sendable {
-    /// Demande la lecture du flux menstruel seul : la feuille d'iOS ne montre que lui. HealthKit ne dit jamais si elle est
-    /// accordée ; l'appel échoue seulement si Apple Santé n'est pas disponible.
+    /// Requests read access to menstrual flow only: the iOS sheet shows only that. HealthKit never says whether it is granted; the
+    /// call only fails if Apple Health is unavailable.
     func requestMenstrualFlowAuthorization() async throws
 
-    /// Les jours où des règles sont notées entre `from` et `to` (un flux renseigné, « aucun » exclu), datés du début de chaque
-    /// échantillon. Vide sans donnée ou si la lecture est refusée.
+    /// The days when periods are logged between `from` and `to` (a flow is set, « aucun » excluded), dated at the start of each
+    /// sample. Empty without data or if reading is denied.
     func menstrualFlowDays(from: Date, to: Date) async throws -> [Date]
 }

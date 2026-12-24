@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Mercredi 18 novembre 2026, 6 h : un profil sans montre, onboardé le 1er novembre, réveil en semaine à 7 h.
+/// Wednesday, November 18, 2026, 6:00: a profile with no watch, onboarded on November 1, weekday wake-up at 7:00.
 struct CheckInReminderServiceTests {
     private let calendar = TestClock.calendar
     private let profiles = InMemoryProfileRepository()
@@ -83,7 +83,7 @@ struct CheckInReminderServiceTests {
         clock.set("2026-11-18T08:20")
         await service().reschedule()
         #expect(await scheduler.reminders.first?.day == TestClock.date("2026-11-19T00:00"))
-        #expect(await scheduler.clearedDelivered == false, "Le rappel de 7 h reste dans le centre de notifications")
+        #expect(await scheduler.clearedDelivered == false, "The 7:00 reminder stays in the notification center")
     }
 
     @Test func turningTheReminderOffClearsTheDeliveredOne() async throws {
@@ -97,7 +97,7 @@ struct CheckInReminderServiceTests {
         try await setUp()
         #expect(await service().answer(.good, day: TestClock.date("2026-11-17T00:00")) == false)
         #expect(try await savedAnswers().isEmpty)
-        #expect(await scheduler.replaceCount == 1, "Les rappels sont tout de même replanifiés, et leur suite prolongée")
+        #expect(await scheduler.replaceCount == 1, "The reminders are rescheduled all the same, and their series extended")
         #expect(await scheduler.reminders.first?.day == TestClock.date("2026-11-18T00:00"))
     }
 

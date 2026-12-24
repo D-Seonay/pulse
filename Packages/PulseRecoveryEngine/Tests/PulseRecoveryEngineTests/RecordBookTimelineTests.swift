@@ -3,8 +3,8 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// Les records battus séance par séance (`RecordBook.Result.sessionRecords`) : paliers de 1 à 12 répétitions et gain sur le
-/// meilleur résultat d'avant la séance.
+/// Records beaten session by session (`RecordBook.Result.sessionRecords`): tiers from 1 to 12 reps and the gain over the
+/// best result from before the session.
 struct RecordBookTimelineTests {
     private let t0 = TestCalendar.day(2026, 11, 2)
     private let day1 = TestCalendar.day(2026, 10, 1)
@@ -34,7 +34,7 @@ struct RecordBookTimelineTests {
     }
 
     @Test func tiersCountAtLeastTheirReps() {
-        // 100 × 6 compte pour 1, 3 et 5 répétitions, pas pour 8.
+        // 100 × 6 counts for 1, 3 and 5 reps, not for 8.
         let entries = timeline([session(on: day1, [(90, 5)]), session(on: day2, [(100, 6)])])
         let second = entries.first { $0.date == day2 }
         #expect(RecordBook.repTiers == [1, 3, 5, 8, 10, 12])
@@ -44,7 +44,7 @@ struct RecordBookTimelineTests {
             #expect(beaten(second, .weightAtReps(reps))?.gain == 10)
         }
         #expect(beaten(second, .weightAtReps(8)) == nil)
-        // La charge max battue à 100 kg dit déjà « à 1 rep » : pas de palier 1 en double.
+        // The max load beaten at 100 kg already says « à 1 rep »: no duplicate tier 1.
         #expect(beaten(second, .maxWeight)?.value == 100)
         #expect(beaten(second, .weightAtReps(1)) == nil)
     }
@@ -95,12 +95,12 @@ struct RecordBookTimelineTests {
         let third = session(on: day3, [(97.5, 5)])
         #expect(timeline([first, second, third]).allSatisfy { $0.date != day3 })
 
-        // Sans la deuxième séance, la troisième bat 90 kg.
+        // Without the second session, the third beats 90 kg.
         let withoutSecond = timeline([first, third]).first { $0.date == day3 }
         #expect(beaten(withoutSecond, .weightAtReps(5))?.value == 97.5)
         #expect(beaten(withoutSecond, .weightAtReps(5))?.previous == 90)
 
-        // La deuxième séance corrigée à 95 kg : la troisième bat 95 kg.
+        // The second session corrected to 95 kg: the third beats 95 kg.
         var corrected = second
         corrected.sets[0].actualWeightKg = 95
         let afterEdit = timeline([first, corrected, third]).first { $0.date == day3 }

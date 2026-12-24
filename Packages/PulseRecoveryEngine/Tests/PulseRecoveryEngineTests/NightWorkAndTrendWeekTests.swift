@@ -3,15 +3,15 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// Le sommeil fini après midi (travail de nuit) et la semaine de la tendance (#216).
+/// Sleep ending after noon (night work) and the trend week (#216).
 @Suite struct NightWorkAndTrendWeekTests {
     let day = TestCalendar.day(2026, 11, 20)
     let next = TestCalendar.day(2026, 11, 21)
     let d = TestCalendar.date
     let calendar = TestCalendar.paris
 
-    /// Couché à 7 h après une nuit de travail, levé à 14 h : les phases finies après midi continuent le même sommeil, elles
-    /// appartiennent à la nuit du jour, et à elle seule.
+    /// In bed at 07:00 after a night of work, up at 14:00: the stages ending after noon continue the same sleep, they belong
+    /// to the day's night, and to it alone.
     @Test func sleepRunningPastNoonStaysInTheNightOfTheDay() {
         let sleep = [SleepInterval(start: d(2026, 11, 20, 7, 0), end: d(2026, 11, 20, 9, 0), stage: .core),
                      .init(start: d(2026, 11, 20, 9, 0), end: d(2026, 11, 20, 11, 30), stage: .deep),
@@ -26,20 +26,20 @@ import Testing
         #expect(NightWindow.retainedAsleep(for: next, in: sleep, calendar: calendar).isEmpty)
     }
 
-    /// Une nuit ordinaire suivie d'une sieste l'après-midi : la sieste, à plus d'une heure du réveil, ne rejoint pas la nuit ; le
-    /// score du matin ne bouge pas dans la journée.
+    /// An ordinary night followed by an afternoon nap: the nap, more than an hour after waking, does not join the night; the
+    /// morning score does not move during the day.
     @Test func anAfternoonNapStaysOutOfTheNight() {
         let nightSleep = [SleepInterval(start: d(2026, 11, 19, 23, 0), end: d(2026, 11, 20, 7, 0), stage: .core)]
         let nap = SleepInterval(start: d(2026, 11, 20, 14, 0), end: d(2026, 11, 20, 15, 0), stage: .core)
         #expect(NightWindow.retainedAsleep(for: day, in: nightSleep + [nap], calendar: calendar) == nightSleep)
-        // Une grasse matinée finie à 11 h 30 puis une sieste à 13 h : plus d'une heure d'écart, deux sommeils.
+        // A lie-in ending at 11:30 then a nap at 13:00: more than an hour apart, two sleeps.
         let lateMorning = [SleepInterval(start: d(2026, 11, 20, 2, 0), end: d(2026, 11, 20, 11, 30), stage: .core)]
         let earlyNap = SleepInterval(start: d(2026, 11, 20, 13, 0), end: d(2026, 11, 20, 13, 40), stage: .core)
         #expect(NightWindow.retainedAsleep(for: day, in: lateMorning + [earlyNap], calendar: calendar) == lateMorning)
     }
 
-    /// Le sommeil qui se prolonge jusqu'à 18 h et au-delà reste coupé là où commence la fenêtre de la nuit suivante : aucun
-    /// intervalle ne compte dans deux nuits.
+    /// Sleep that extends to 18:00 and beyond stays cut where the next night's window begins: no
+    /// interval counts in two nights.
     @Test func noIntervalBelongsToTwoNights() {
         let sleep = [SleepInterval(start: d(2026, 11, 20, 10, 0), end: d(2026, 11, 20, 11, 45), stage: .core),
                      .init(start: d(2026, 11, 20, 11, 45), end: d(2026, 11, 20, 17, 30), stage: .deep),
@@ -50,8 +50,8 @@ import Testing
         #expect(tomorrow == [sleep[2]])
     }
 
-    /// Un sommeil sans phases, en un seul intervalle (iPhone seul) : commencé dans la fenêtre de la nuit et fini après midi, il
-    /// appartient à la nuit du jour, et à elle seule.
+    /// A sleep without stages, in a single interval (iPhone only): started in the night window and ended after noon, it
+    /// belongs to the day's night, and to it alone.
     @Test func aSingleIntervalRunningPastNoonBelongsToTheDay() {
         for (start, end) in [(d(2026, 11, 20, 7, 0), d(2026, 11, 20, 14, 0)), (d(2026, 11, 19, 23, 0), d(2026, 11, 20, 12, 30))] {
             let sleep = [SleepInterval(start: start, end: end, stage: .asleepUnspecified)]
@@ -60,15 +60,15 @@ import Testing
             let night = NightAggregator(calendar: calendar).night(for: day, sdnn: [], restingHeartRate: [], sleep: sleep)
             #expect(night.sleep?.asleepMinutes == Int(end.timeIntervalSince(start) / 60))
         }
-        // Commencé après midi, ou fini à 18 h et au-delà : pas la nuit du jour.
+        // Started after noon, or ended at 18:00 and beyond: not the day's night.
         let afternoon = [SleepInterval(start: d(2026, 11, 20, 12, 30), end: d(2026, 11, 20, 17, 0), stage: .asleepUnspecified)]
         #expect(NightWindow.retainedAsleep(for: day, in: afternoon, calendar: calendar).isEmpty)
         let long = [SleepInterval(start: d(2026, 11, 20, 9, 0), end: d(2026, 11, 20, 18, 30), stage: .asleepUnspecified)]
         #expect(NightWindow.retainedAsleep(for: day, in: long, calendar: calendar).isEmpty)
     }
 
-    /// Une nuit ordinaire puis une sieste commencée avant midi, plus d'une heure après le réveil : la sieste reste hors de la
-    /// nuit, le total de la nuit ne bouge pas.
+    /// An ordinary night then a nap started before noon, more than an hour after waking: the nap stays out of the
+    /// night, the night's total does not move.
     @Test func aLateMorningNapAfterAnOrdinaryNightStaysOut() {
         let nightSleep = [SleepInterval(start: d(2026, 11, 19, 23, 0), end: d(2026, 11, 20, 7, 0), stage: .asleepUnspecified)]
         let nap = SleepInterval(start: d(2026, 11, 20, 11, 30), end: d(2026, 11, 20, 12, 30), stage: .asleepUnspecified)
@@ -77,7 +77,7 @@ import Testing
         #expect(night.sleep?.asleepMinutes == 480)
     }
 
-    // MARK: - Semaine de la tendance
+    // MARK: - Trend week
 
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
 
@@ -88,8 +88,8 @@ import Testing
                               createdAt: date, updatedAt: date)
     }
 
-    /// Un calendrier américain commence sa semaine le dimanche : les semaines de la tendance restent du lundi au dimanche,
-    /// comme la série et le planning. Samedi 21 et dimanche 22 novembre 2026 : la même semaine ; lundi 23 : la suivante.
+    /// A US calendar starts its week on Sunday: the trend weeks stay Monday to Sunday, like the streak and Planning.
+    /// Saturday 21 and Sunday 22 November 2026: the same week; Monday 23: the next one.
     @Test func trendWeeksRunMondayToSundayWhateverTheCalendar() {
         var american = Calendar(identifier: .gregorian)
         american.timeZone = calendar.timeZone
@@ -102,7 +102,7 @@ import Testing
         let weekly = StrengthTrend.weeklyPoints(sessions: sessions, exercise: bench, calendar: american)
         #expect(weekly.map(\.weekStart) == [TestCalendar.day(2026, 11, 16), TestCalendar.day(2026, 11, 23)])
         #expect(weekly.first?.oneRepMaxKg == OneRepMax.brzycki(weightKg: 90, reps: 5))
-        // Avec un calendrier qui commence déjà le lundi, rien ne change.
+        // With a calendar that already starts on Monday, nothing changes.
         #expect(weekly == StrengthTrend.weeklyPoints(sessions: sessions, exercise: bench, calendar: french))
     }
 }

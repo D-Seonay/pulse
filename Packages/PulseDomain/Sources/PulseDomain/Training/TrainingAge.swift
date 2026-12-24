@@ -1,6 +1,6 @@
 import Foundation
 
-/// L'ancienneté en musculation (issue #150), facultative : elle fixe le début de l'entraînement de la tendance projetée.
+/// Strength training experience (issue #150), optional: it sets the start of training for the projected trend.
 public enum TrainingAge: String, Sendable, Codable, CaseIterable {
     case starting
     case underSixMonths
@@ -9,7 +9,7 @@ public enum TrainingAge: String, Sendable, Codable, CaseIterable {
     case twoToFiveYears
     case overFiveYears
 
-    /// La durée forfaitaire retenue, en mois : 0, 3, 9, 18, 42 (3 ans et demi) et 72 (6 ans).
+    /// The flat duration used, in months: 0, 3, 9, 18, 42 (3.5 years) and 72 (6 years).
     public var months: Int {
         switch self {
         case .starting: 0
@@ -21,8 +21,8 @@ public enum TrainingAge: String, Sendable, Codable, CaseIterable {
         }
     }
 
-    /// Le niveau en musculation qui s'en déduit : l'ancienneté est la seule question posée. Moins d'un an : débutant ; 1 à
-    /// 2 ans : intermédiaire ; 2 ans et plus : confirmé (2 à 5 ans comptent 42 mois forfaitaires, au-delà de 3 ans).
+    /// The strength level derived from it: experience is the only question asked. Under a year: beginner; 1 to 2 years:
+    /// intermediate; 2 years and more: advanced (2 to 5 years count as a flat 42 months, beyond 3 years).
     public var strengthLevel: TrainingLevel {
         switch self {
         case .starting, .underSixMonths, .sixToTwelveMonths: .beginner

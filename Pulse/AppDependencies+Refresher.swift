@@ -6,12 +6,12 @@ import PulseServices
 import SwiftData
 
 extension AppDependencies {
-    /// Les dépôts que lit le passage du jour.
+    /// The repositories the day's pass reads.
     struct RefresherStores {
         var profiles: any ProfileRepository
         var programs: any ProgramRepository
         var recovery: any RecoveryRepository
-        /// Le dépôt brut, doublons compris : celui de `WorkoutHistory`. Les règles anti-interférence lisent les séances sans eux.
+        /// The raw repository, duplicates included: that of `WorkoutHistory`. The anti-interference rules read the sessions without them.
         var storedWorkouts: any WorkoutRepository
         var scheduledDays: any ScheduledDayRepository
         var userExercises: any UserExerciseRepository
@@ -19,30 +19,30 @@ extension AppDependencies {
         var healthCache: any HealthSampleCache
         var activity: any DayActivityLog
         var planning: PlanningService
-        /// Le magasin : le déplacement des valeurs Apple Santé et les tracés des courses Pulse (meilleurs segments) le lisent.
+        /// The store: moving the Apple Health values and the Pulse run tracks (best efforts) read it.
         var container: ModelContainer
-        /// Le cache des meilleurs segments, le même que celui de la course : ses écritures passent par un seul acteur.
+        /// The best efforts cache, the same as the run's: its writes go through a single actor.
         var runBestEfforts: any RunBestEffortStore
-        /// Les douleurs en cours d'année : la séance du jour écarte les exercices qui sollicitent une zone douloureuse (#245).
+        /// Ongoing pains: the day's session drops the exercises that load a painful area (#245).
         var pains: PainService
     }
 
-    /// Le seul service des douleurs en cours d'année (#245), sur le magasin synchronisé.
+    /// The only service for ongoing pains (#245), on the synced store.
     static func makePains(_ wiring: Wiring, container: ModelContainer, content: ContentLibrary) -> PainService {
         PainService(repository: SwiftDataPainEpisodeRepository(modelContainer: container), library: content,
                     calendar: wiring.calendar, now: wiring.now)
     }
 
-    /// Le passage du jour : les nuits, puis les courses et les vélos quand la source Apple Santé sait les lire (spec M6 §3), le
-    /// poids et la masse grasse (spec M7 §14), les meilleurs segments des courses (Pulse et Apple Santé), les règles
-    /// anti-interférence (§9), et la série et la semaine publiées avec l'instantané du widget (§11).
+    /// The day's pass: the nights, then the runs and the bike rides when the Apple Health source can read them (spec M6 §3),
+    /// weight and body fat (spec M7 §14), the best efforts of runs (Pulse and Apple Health), the anti-interference
+    /// rules (§9), and the streak and the week published with the widget snapshot (§11).
     static func makeRefresher(_ wiring: Wiring, stores: RefresherStores, scores: DailyScoreService,
                               cycle: CycleTracking?) -> DayRefresher {
         let calendar = wiring.calendar
         let workouts = DeduplicatingWorkoutRepository(base: stores.storedWorkouts)
         let workoutHistory = (wiring.healthSource as? any HealthWorkoutSource).map { source in
-            // Le dépôt brut : les séances importées doivent rester visibles pour être alignées, doublons compris. Les entraînements
-            // que Pulse a écrits dans Apple Santé ne sont pas réimportés.
+            // The raw repository: imported sessions must stay visible to be aligned, duplicates included. Workouts
+            // that Pulse wrote to Apple Health are not imported again.
             WorkoutHistory(source: source, cache: stores.healthCache, workouts: stores.storedWorkouts, profiles: stores.profiles,
                            windows: UserDefaultsHealthReadWindowStore(suiteName: wiring.defaultsSuite), calendar: calendar,
                            ownBundleIdentifier: Bundle.main.bundleIdentifier)
@@ -69,8 +69,8 @@ extension AppDependencies {
             pains: stores.pains, cycle: cycle, calendar: calendar, now: wiring.now)
     }
 
-    /// « Tenir compte de mon cycle » (#243) : le réglage gardé dans la suite de préférences que la suppression totale vide, et
-    /// les règles lues par la source Apple Santé de l'app (le scénario en mode démo). Sans Apple Santé, le réglage n'est pas offert.
+    /// « Tenir compte de mon cycle » (#243): the setting kept in the preferences suite that the full deletion clears, and
+    /// the rules read by the app's Apple Health source (the scenario in demo mode). Without Apple Health, the setting is not offered.
     static func makeCycle(_ wiring: Wiring) -> CycleTracking? {
         guard !(wiring.healthSource is UnavailableHealthSource),
               let source = wiring.healthSource as? any HealthCycleSource else { return nil }

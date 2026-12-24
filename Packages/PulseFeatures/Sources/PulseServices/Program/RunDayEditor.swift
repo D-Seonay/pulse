@@ -2,14 +2,14 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// L'objectif d'un jour de course : aucun, une durée ou une distance, jamais les deux (comme `RunTarget`).
+/// The goal of a run day: none, a duration or a distance, never both (like `RunTarget`).
 public enum RunGoal: Sendable, Equatable {
     case none
     case minutes(Int)
     case kilometres(Double)
 }
 
-/// La forme d'un objectif de course, sans sa valeur : ce que l'éditeur fait choisir d'abord.
+/// The shape of a run goal, without its value: what the editor has the user pick first.
 public enum RunGoalKind: Sendable, Equatable, CaseIterable {
     case none
     case duration
@@ -26,19 +26,19 @@ extension RunGoal {
     }
 }
 
-/// Les bornes que l'éditeur impose à l'objectif d'un jour de course, et ses valeurs de départ.
+/// The bounds the editor imposes on a run day's goal, and its starting values.
 public enum RunDayRules {
     public static let minutes = 10...240
     public static let minutesStep = 5
     public static let kilometres = 1.0...60.0
     public static let kilometresStep = 1.0
-    /// Le type d'une course ajoutée d'un seul geste.
+    /// The type of a run added in one gesture.
     public static let defaultType = RunType.easy
-    /// La durée et la distance proposées quand on passe d'un objectif à l'autre.
+    /// The duration and the distance offered when switching from one goal to the other.
     public static let defaultMinutes = 30
     public static let defaultKilometres = 5.0
 
-    /// 30 min pour une sortie facile ou un fractionné, 1 h pour une sortie longue.
+    /// 30 min for an easy run or intervals, 1 h for a long run.
     public static func defaultGoal(for type: RunType) -> RunGoal {
         switch type {
         case .easy, .intervals: .minutes(defaultMinutes)
@@ -46,7 +46,7 @@ public enum RunDayRules {
         }
     }
 
-    /// L'objectif ramené dans ses bornes.
+    /// The goal clamped to its bounds.
     public static func clamped(_ goal: RunGoal) -> RunGoal {
         switch goal {
         case .none: .none
@@ -56,24 +56,24 @@ public enum RunDayRules {
     }
 }
 
-/// Crée et modifie un jour de course sans l'enregistrer : chaque fonction rend une copie du jour.
+/// Creates and edits a run day without saving it: each function returns a copy of the day.
 public enum RunDayEditor {
-    /// Un jour de course prêt à courir : nommé d'après son type, avec l'objectif donné ou celui de son type.
+    /// A run day ready to go: named after its type, with the given goal or the one for its type.
     public static func make(type: RunType = RunDayRules.defaultType, goal: RunGoal? = nil, order: Int) -> RoutineDay {
         let day = RoutineDay(order: order, name: type.localizedName, kind: .run, runType: type)
         return setGoal(goal ?? RunDayRules.defaultGoal(for: type), in: day)
     }
 
-    /// L'objectif enregistré ; si un jour porte une durée et une distance, la durée l'emporte, comme à l'affichage.
+    /// The saved goal; if a day carries a duration and a distance, the duration wins, as in the display.
     public static func goal(of day: RoutineDay) -> RunGoal {
         if let minutes = day.runTargetMinutes { return .minutes(minutes) }
         if let kilometres = day.runTargetKm { return .kilometres(kilometres) }
         return .none
     }
 
-    /// Change le type. Le jour prend le nom du nouveau type : une course n'a pas d'autre nom à l'écran. L'objectif reste, sauf
-    /// pour un fractionné, qui devient guidé (`IntervalWorkout.standard`, sans objectif) ; quitter le fractionné retire ses blocs
-    /// et rend l'objectif du nouveau type s'il n'en restait pas.
+    /// Changes the type. The day takes the new type's name: a run has no other name on screen. The goal stays, except for
+    /// intervals, which become guided (`IntervalWorkout.standard`, no goal); leaving intervals removes their blocks and
+    /// restores the new type's goal if none was left.
     public static func setType(_ type: RunType, in day: RoutineDay) -> RoutineDay {
         guard day.runType != type else { return day }
         var result = day
@@ -86,8 +86,8 @@ public enum RunDayEditor {
         return result
     }
 
-    /// Guide la course par les blocs d'un fractionné, ramenés dans leurs bornes : ils remplacent l'objectif. `nil` retire les
-    /// blocs et rend l'objectif du type, pour que la course reste guidée par quelque chose.
+    /// Guides the run by the blocks of an intervals workout, clamped to their bounds: they replace the goal. `nil` removes the
+    /// blocks and restores the type's goal, so the run stays guided by something.
     public static func setIntervals(_ intervals: IntervalWorkout?, in day: RoutineDay) -> RoutineDay {
         guard let intervals else {
             var result = day
@@ -100,7 +100,7 @@ public enum RunDayEditor {
         return result
     }
 
-    /// Fixe l'objectif, ramené dans les bornes de `RunDayRules` : une durée efface la distance, et inversement.
+    /// Sets the goal, clamped to the bounds of `RunDayRules`: a duration clears the distance, and the other way round.
     public static func setGoal(_ goal: RunGoal, in day: RoutineDay) -> RoutineDay {
         var result = day
         result.runTargetMinutes = nil
@@ -113,8 +113,8 @@ public enum RunDayEditor {
         return result
     }
 
-    /// Le jour de course remis d'aplomb : un type, un seul objectif dans ses bornes, aucun exercice ; des blocs dans leurs bornes
-    /// pour un fractionné guidé, qui n'a alors pas d'objectif, et aucun bloc pour un autre type.
+    /// The run day put back in shape: one type, a single goal within its bounds, no exercise; blocks within their bounds
+    /// for guided intervals, which then have no goal, and no blocks for any other type.
     static func normalized(_ day: RoutineDay) -> RoutineDay {
         var result = setGoal(goal(of: day), in: day)
         result.runType = day.runType ?? RunDayRules.defaultType

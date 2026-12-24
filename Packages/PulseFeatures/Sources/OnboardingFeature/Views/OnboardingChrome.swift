@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Titre et sous-titre d'un écran d'onboarding (`.ob-title`).
+/// Title and subtitle of an onboarding screen (`.ob-title`).
 struct OnboardingTitle: View {
     let title: String
     var subtitle: String?
@@ -23,7 +23,7 @@ struct OnboardingTitle: View {
     }
 }
 
-/// Titre d'une section d'un écran (`.section-title`).
+/// Title of a section of a screen (`.section-title`).
 struct OnboardingSectionTitle: View {
     let text: String
 
@@ -40,7 +40,7 @@ struct OnboardingSectionTitle: View {
     }
 }
 
-/// Une ligne d'information : pastille d'icône, titre, détail (`.perm`).
+/// An information row: icon pill, title, detail (`.perm`).
 struct OnboardingInfoRow: View {
     let systemImage: String
     let title: String
@@ -63,8 +63,8 @@ struct OnboardingInfoRow: View {
     }
 }
 
-/// Un champ du formulaire : son libellé au-dessus, sa saisie dans un cadre (`.field`). Le contrôle porte le même libellé
-/// pour VoiceOver (champ, sélecteur ou groupe de pilules) : le titre visible n'est pas lu une seconde fois.
+/// A form field: its label above, its input in a frame (`.field`). The control carries the same label for VoiceOver (field,
+/// picker or group of pills): the visible title is not read a second time.
 struct OnboardingField<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
@@ -80,7 +80,7 @@ struct OnboardingField<Content: View>: View {
     }
 }
 
-/// Un sélecteur segmenté, qui devient un menu aux tailles d'accessibilité : ses segments tronqueraient leurs libellés.
+/// A segmented picker, which becomes a menu at accessibility sizes: its segments would truncate their labels.
 private struct AdaptiveSegmentedPicker: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -94,12 +94,12 @@ private struct AdaptiveSegmentedPicker: ViewModifier {
 }
 
 extension View {
-    /// Segmenté, ou menu aux tailles d'accessibilité.
+    /// Segmented, or menu at accessibility sizes.
     func adaptiveSegmentedPicker() -> some View {
         modifier(AdaptiveSegmentedPicker())
     }
 
-    /// Le cadre d'une saisie : fond `surface`, bord `line`.
+    /// The frame of an input: `surface` background, `line` border.
     func onboardingInput() -> some View {
         let shape = RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous)
         return padding(.horizontal, 14)
@@ -110,7 +110,7 @@ extension View {
 }
 
 extension OnboardingModel {
-    /// Un champ du profil lu comme optionnel pour `ChoicePills` ; une valeur `nil` écrite est ignorée.
+    /// A profile field read as optional for `ChoicePills`; a `nil` value written is ignored.
     func optionalBinding<Value>(_ keyPath: WritableKeyPath<UserProfile, Value>) -> Binding<Value?> {
         Binding(
             get: { self.profile[keyPath: keyPath] },
@@ -121,8 +121,8 @@ extension OnboardingModel {
     }
 }
 
-/// Le squelette d'un écran : contenu défilant, pied collé en bas avec le bouton principal et le message d'erreur. Aux tailles
-/// d'accessibilité le pied descend à la fin du contenu : collé, il occuperait la moitié de l'écran sans défiler.
+/// The skeleton of a screen: scrolling content, footer pinned at the bottom with the main button and the error message. At
+/// accessibility sizes the footer moves to the end of the content: pinned, it would take half the screen without scrolling.
 struct OnboardingScreen<Content: View, Footer: View>: View {
     let errorMessage: String?
     @ViewBuilder let content: Content
@@ -208,8 +208,8 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
     }
 }
 
-/// Un bouton dont l'action est asynchrone : pendant l'action, il montre un indicateur et passe inactif, une seconde touche est
-/// ignorée.
+/// A button whose action is asynchronous: during the action it shows an indicator and goes inactive, a second tap is
+/// ignored.
 struct OnboardingButton<Style: ButtonStyle>: View {
     let title: String
     let identifier: String
@@ -241,14 +241,14 @@ struct OnboardingButton<Style: ButtonStyle>: View {
         .accessibilityIdentifier(identifier)
     }
 
-    /// L'encre du bouton : celle de l'accent sur le bouton principal, le texte ailleurs.
+    /// The ink of the button: the accent's on the main button, the text's elsewhere.
     private var spinnerColor: Color {
         style is PrimaryButtonStyle ? Color(PulsePalette.accent(for: theme).accentInk) : PulsePalette.text
     }
 }
 
-/// Une carte de choix unique : titre, détail, coche (`.opt`). La sélectionnée se reconnaît à sa coche
-/// (`OnboardingSelectionMark`), comme les modèles de l'écran « Ton programme ».
+/// A single-choice card: title, detail, check (`.opt`). The selected one is recognized by its check
+/// (`OnboardingSelectionMark`), like the templates on the « Ton programme » screen.
 struct OnboardingOptionCard: View {
     let systemImage: String
     let title: String
@@ -294,8 +294,8 @@ struct OnboardingOptionCard: View {
     }
 }
 
-/// La marque d'un choix unique, la même sur tout l'onboarding : une coche pleine d'accent quand le choix est pris, un rond vide
-/// sinon. La forme dit la sélection sans compter sur la couleur ; VoiceOver l'entend par le trait `isSelected` du bouton.
+/// The mark of a single choice, the same across onboarding: a filled accent check when the choice is taken, an empty circle
+/// otherwise. The shape says the selection without relying on color; VoiceOver hears it through the button's `isSelected` trait.
 struct OnboardingSelectionMark: View {
     let isSelected: Bool
     @Environment(\.pulseTheme) private var theme

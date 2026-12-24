@@ -1,7 +1,7 @@
 import PulseDomain
 
-/// Applique le tableau de la catégorie de récupération à un jour du programme (spec V1 §6.5, spec M3 §9.3).
-/// Les exercices gardent leur ordre et leur identité : seuls `sets`, `targetRPE` et `restSeconds` changent.
+/// Applies the recovery category table to a program day (spec V1 §6.5, spec M3 §9.3).
+/// Exercises keep their order and identity: only `sets`, `targetRPE` and `restSeconds` change.
 public enum SessionAdjuster {
     public static let normalExtraRestSeconds = 15
     public static let fatigueExtraRestSeconds = 45
@@ -72,9 +72,9 @@ public enum SessionAdjuster {
         }
     }
 
-    /// L'échange contre une sortie facile. Un fractionné guidé n'a pas d'objectif de durée : la sortie facile prend sa durée
-    /// estimée (échauffement, efforts, récupérations et retour au calme, un effort en distance compté à 6 min/km), dans la raison
-    /// et dans `value` (minutes). Un fractionné non guidé garde son objectif : la sortie facile a la même durée.
+    /// The swap for an easy run. Guided intervals have no duration target: the easy run takes their estimated duration (warm-up,
+    /// efforts, recoveries and cool-down, a distance effort counted at 6 min/km), in the reason and in `value` (minutes). Unguided
+    /// intervals keep their target: the easy run has the same duration.
     private static func easyRunInstead(of day: RoutineDay) -> SessionAdjustment {
         guard let intervals = day.runIntervals else {
             return SessionAdjustment(kind: .swapIntervalsForEasy,
@@ -86,8 +86,8 @@ public enum SessionAdjuster {
                                  value: Double(minutes))
     }
 
-    /// Un fractionné guidé d'au moins deux répétitions en perd 20 %, arrondi, et au moins une : 8 → 6, 6 → 5, 2 → 1. Le reste
-    /// du fractionné ne change pas. `nil` sans fractionné guidé ou avec une seule répétition : il est alors échangé.
+    /// Guided intervals of at least two reps lose 20% of them, rounded, and at least one: 8 → 6, 6 → 5, 2 → 1. The rest of the
+    /// intervals does not change. `nil` without guided intervals or with a single rep: the day is then swapped instead.
     private static func lighterIntervals(_ day: RoutineDay) -> AdjustedSession? {
         guard var intervals = day.runIntervals?.clamped, intervals.repetitions >= 2 else { return nil }
         let before = intervals.repetitions
@@ -100,13 +100,13 @@ public enum SessionAdjuster {
                                                                              value: Double(-removed))])
     }
 
-    /// Une sortie longue ne descend jamais sous ces planchers (min, km) : en dessous, ce n'est plus une sortie longue.
+    /// A long run never goes below these floors (min, km): below them, it is no longer a long run.
     public static let longRunFloorMinutes = 30
     public static let longRunFloorKm = 5.0
 
-    /// Une sortie longue perd 20 % de son objectif : les minutes arrondies à 5, les kilomètres à 0,5, jamais sous les planchers
-    /// (60 → 50 min, 15 → 12 km, 35 → 30 min). Les deux objectifs, s'il y en a deux, raccourcissent ensemble. `value` : les
-    /// minutes visées, ou à défaut les kilomètres. `nil` sans objectif, ou si l'objectif est déjà au plancher.
+    /// A long run loses 20% of its target: minutes rounded to 5, kilometers to 0.5, never below the floors (60 → 50 min,
+    /// 15 → 12 km, 35 → 30 min). Both targets, if there are two, shorten together. `value`: the target minutes, or the kilometers
+    /// if there are none. `nil` without a target, or if the target is already at the floor.
     private static func shorterLongRun(_ day: RoutineDay) -> AdjustedSession? {
         var adjusted = day
         var details: [String] = []

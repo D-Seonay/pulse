@@ -2,16 +2,16 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// La baisse des charges proposée à un exercice (`LoadDropRule`) : la ligne qui l'explique sur la carte, et les charges de la
-/// dernière fois, que « Remettre » reprend d'un geste. Ce n'est qu'une proposition.
+/// The load drop proposed for an exercise (`LoadDropRule`): the line that explains it on the card, and the loads of the
+/// last time, which « Remettre » restores in one gesture. It is only a proposal.
 public struct LiveLoadDrop: Sendable, Equatable, Codable {
     /// « Reprise après 5 semaines : −15 % ».
     public var text: String
-    /// Les propositions sans la baisse, série de travail par série de travail : la charge de la dernière fois (décharge en
-    /// cours comprise), jamais la hausse qu'elle aurait value, et les répétitions proposées.
+    /// The proposals without the drop, working set by working set: the load of the last time (current deload included), never
+    /// the increase it would have earned, and the proposed reps.
     public var originalSets: [ProposedSet]
-    /// Les séries de travail planifiées, dans l'ordre de `originalSets` : « Remettre » retrouve chaque série par son identité,
-    /// même après une série supprimée. `nil` : relue d'avant, la série *n* reprend la proposition *n*.
+    /// The planned working sets, in the order of `originalSets`: « Remettre » finds each set by its identity, even after a set
+    /// was deleted. `nil`: read from before, set *n* takes proposal *n*.
     public var setIDs: [UUID]?
 
     public init(text: String, originalSets: [ProposedSet], setIDs: [UUID]? = nil) {
@@ -20,14 +20,14 @@ public struct LiveLoadDrop: Sendable, Equatable, Codable {
         self.setIDs = setIDs
     }
 
-    /// Ce que « Remettre » repose sur la série `id`, à la place `position` parmi les séries de travail.
+    /// What « Remettre » puts back on the set `id`, at the place `position` among the working sets.
     func original(for id: UUID, position: Int) -> ProposedSet? {
         let index = setIDs.map { $0.firstIndex(of: id) } ?? position
         guard let index, originalSets.indices.contains(index) else { return nil }
         return originalSets[index]
     }
 
-    /// La charge d'avant la baisse quand toutes les séries la partagent : le « 80 kg » de « Remettre 80 kg ».
+    /// The load before the drop when all sets share it: the « 80 kg » of « Remettre 80 kg ».
     public var originalWeightKg: Double? {
         let weights = Set(originalSets.compactMap(\.weightKg))
         return weights.count == 1 ? weights.first : nil
@@ -35,20 +35,20 @@ public struct LiveLoadDrop: Sendable, Equatable, Codable {
 }
 
 extension LiveSessionPlanner {
-    /// Ce que le planificateur lit des dernières séances d'un exercice : la pause depuis la dernière fois, les échecs répétés,
-    /// la séance d'avant la dernière fois et la note à reprendre. `recent` va de la plus récente à la plus ancienne, décharges
-    /// comprises.
+    /// What the planner reads from the last sessions of an exercise: the break since the last time, the repeated failures, the
+    /// session before the last time and the note to carry over. `recent` goes from the most recent to the oldest, deloads
+    /// included.
     struct Recall {
         var recent: [RecentExerciseSession]
         var start: Date
         var calendar: Calendar
 
-        /// Les jours de calendrier depuis la dernière séance avec l'exercice, comptés comme le plateau, `nil` sans aucune.
+        /// The calendar days since the last session with the exercise, counted like the plateau, `nil` with none.
         var daysSinceLast: Int? {
             recent.first.map { LoadDropRule.calendarDays(from: $0.startedAt, to: start, calendar: calendar) }
         }
 
-        /// La note de la dernière séance avec l'exercice : la séance suivante la reprend, modifiable.
+        /// The note of the last session with the exercise: the next session carries it over, editable.
         var pinnedNote: String? { recent.first?.note }
 
         func drop(for exercise: RoutineExercise, tracksDuration: Bool, plateau: Bool, painReturn: Bool = false,
@@ -58,13 +58,13 @@ extension LiveSessionPlanner {
                               illnessReturn: illnessReturn)
         }
 
-        /// Les séries de la séance hors décharge d'avant celle de `lastSets` (« la dernière fois », retrouvée par ses séries),
-        /// vides sans elle : elles disent si un maximum fait à un RPE dur a déjà été confirmé (`LoadProgression`).
+        /// The sets of the non-deload session before the one of `lastSets` (« la dernière fois », found by its sets), empty without
+        /// it: they say whether a max done at a hard RPE was already confirmed (`LoadProgression`).
         func sets(before lastSets: [WorkoutSet]) -> [WorkoutSet] {
             Self.sessionBefore(lastSets, in: recent)?.sets ?? []
         }
 
-        /// La séance hors décharge d'avant celle de `lastSets` dans `recent`, `nil` sans elle.
+        /// The non-deload session before the one of `lastSets` in `recent`, `nil` without it.
         static func sessionBefore(_ lastSets: [WorkoutSet], in recent: [RecentExerciseSession]) -> RecentExerciseSession? {
             let undeloaded = recent.filter { !$0.isDeloaded }
             guard !lastSets.isEmpty, let index = undeloaded.firstIndex(where: { $0.sets.map(\.id) == lastSets.map(\.id) }),
@@ -74,9 +74,9 @@ extension LiveSessionPlanner {
     }
 
     // swiftlint:disable function_parameter_count
-    /// Les séries proposées avec la baisse du jour, s'il y en a une : seulement pour une charge externe, et seulement quand
-    /// elle baisse plus que la décharge en cours (`loadFactor`), qui sinon suffit. `proposed` : les séries déjà passées par la
-    /// décharge. « Remettre » reprend leurs répétitions avec la charge de la dernière fois (`restoredSets`).
+    /// The proposed sets with the day's drop, if there is one: only for an external load, and only when it drops more than the
+    /// current deload (`loadFactor`), which otherwise is enough. `proposed`: the sets already passed through the deload.
+    /// « Remettre » restores their reps with the load of the last time (`restoredSets`).
     static func applyingDrop(_ drop: LoadDrop?, to proposed: [ProposedSet], routineExercise: RoutineExercise,
                              lastSets: [WorkoutSet], loadKind: LoadKind, tracksDuration: Bool, incrementKg: Double,
                              rounding: WeightRounding, loadFactor: Double) -> (sets: [ProposedSet], drop: LiveLoadDrop?) {
@@ -90,10 +90,9 @@ extension LiveSessionPlanner {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Ce que « Remettre » repose : la série *n* reprend la charge de la série *n* de la dernière fois (la dernière série faute
-    /// de mieux), multipliée par la décharge en cours, avec les répétitions proposées. Si la dernière fois avait atteint le haut
-    /// de la fourchette, la hausse n'est pas reprise : « l'ancien poids », 80 kg, pas 82,5 kg. Une série sans charge de
-    /// référence garde sa proposition.
+    /// What « Remettre » puts back: set *n* takes the load of set *n* of the last time (the last set for lack of better),
+    /// multiplied by the current deload, with the proposed reps. If the last time had reached the top of the range, the
+    /// increase is not restored: « l'ancien poids », 80 kg, not 82.5 kg. A set without a reference load keeps its proposal.
     static func restoredSets(_ proposed: [ProposedSet], lastSets: [WorkoutSet], incrementKg: Double, rounding: WeightRounding,
                              loadFactor: Double) -> [ProposedSet] {
         proposed.enumerated().map { index, set in
@@ -109,11 +108,10 @@ extension LiveSessionPlanner {
 }
 
 extension WorkoutRepository {
-    /// Les dernières séances d'un exercice que lit le planificateur (`WorkoutRepository.recentSessions`) : au moins
-    /// `ActiveSessionService.recentSessionCount`, pour la pause et les échecs répétés, et assez pour atteindre la séance hors
-    /// décharge d'avant « la dernière fois » (`lastSets`), qui dit si un maximum fait à un RPE dur a déjà été confirmé. Après
-    /// une semaine de décharge, celle-ci est plus loin que les trois dernières séances : la lecture double jusqu'à elle, ou
-    /// jusqu'au bout de l'historique.
+    /// The last sessions of an exercise that the planner reads (`WorkoutRepository.recentSessions`): at least
+    /// `ActiveSessionService.recentSessionCount`, for the break and the repeated failures, and enough to reach the non-deload
+    /// session before « la dernière fois » (`lastSets`), which says whether a max done at a hard RPE was already confirmed. After
+    /// a deload week, it is farther back than the last three sessions: the read doubles until it, or to the end of the history.
     public func planningSessions(for exercise: ExerciseReference, startedBefore date: Date,
                                  lastSets: [WorkoutSet]) async throws -> [RecentExerciseSession] {
         var limit = ActiveSessionService.recentSessionCount

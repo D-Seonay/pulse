@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La taille du profil. En centimètres, un champ qui s'écrit à la validation ou quand il perd le focus ; dans une région au
-/// système américain ou britannique, deux menus, pieds et pouces (issue #195). La taille reste stockée en centimètres.
+/// The profile height. In centimeters, a field written on validation or when it loses focus; in a region with the US or
+/// British system, two menus, feet and inches (issue #195). The height stays stored in centimeters.
 struct SettingsHeightRow: View {
     let model: SettingsModel
     let heightCm: Double?
@@ -31,7 +31,7 @@ struct SettingsHeightRow: View {
         }
     }
 
-    /// « 178 », « 178,5 » ; vide sans taille.
+    /// « 178 », « 178,5 »; empty without a height.
     static func height(_ centimeters: Double?) -> String {
         centimeters.map { PulseFormat.decimal($0, maxFractionDigits: 1) } ?? ""
     }

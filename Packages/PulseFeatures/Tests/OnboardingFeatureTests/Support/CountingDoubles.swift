@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Synchronization
 
-/// Un compteur d'appels partageable entre les tâches.
+/// A call counter that can be shared between tasks.
 final class CallCounter: Sendable {
     private let value = Mutex(0)
 
@@ -14,7 +14,7 @@ final class CallCounter: Sendable {
     }
 }
 
-/// Un barrage : les lectures qui l'attendent restent suspendues jusqu'à `open()`.
+/// A gate: the reads waiting on it stay suspended until `open()`.
 actor Gate {
     private var isOpen: Bool
     private var waiters: [CheckedContinuation<Void, Never>] = []
@@ -35,7 +35,7 @@ actor Gate {
     }
 }
 
-/// Une source Apple Santé qui compte les lectures de SDNN (une par lecture de nuits) et peut les retenir derrière un barrage.
+/// An Apple Health source that counts SDNN reads (one per night read) and can hold them behind a gate.
 struct CountingHealthSource: HealthSampleSource {
     let inner: any HealthSampleSource
     let reads = CallCounter()
@@ -63,7 +63,7 @@ struct CountingHealthSource: HealthSampleSource {
     }
 }
 
-/// Un dépôt de récupération qui compte les check-in enregistrés.
+/// A recovery repository that counts the check-ins saved.
 struct CountingRecoveryRepository: RecoveryRepository {
     let inner: any RecoveryRepository
     let checkInSaves = CallCounter()
@@ -90,7 +90,7 @@ struct CountingRecoveryRepository: RecoveryRepository {
     }
 }
 
-/// Un dépôt de programmes dont la suppression et la lecture échouent à la demande.
+/// A program repository whose delete and read fail on demand.
 actor FlakyProgramRepository: ProgramRepository {
     struct DeleteFailure: Error {}
     struct ReadFailure: Error {}

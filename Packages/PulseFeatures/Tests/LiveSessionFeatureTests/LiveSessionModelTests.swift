@@ -52,7 +52,7 @@ private func field(_ model: LiveSessionModel, exercise: Int = 0, set: Int, _ kin
     model.focus(field(model, set: 0, .weight))
     var inputs: [String] = []
     await model.keypadKey(.digit(7)) { before, after in
-        // Le tampon est déjà à jour, la série pas encore enregistrée.
+        // The buffer is already up to date, the set not yet saved.
         #expect(before == "62,5" && after == "7")
         #expect(model.session.exercises[0].sets[0].weightKg == 62.5)
         inputs.append(after)
@@ -103,10 +103,10 @@ private func field(_ model: LiveSessionModel, exercise: Int = 0, set: Int, _ kin
     await model.tap(set: sets[0])
     #expect(model.session.exercises[0].sets[0].completedAt != nil)
     #expect(model.focus == field(model, set: 1, .reps))
-    // Valider une autre série que celle du clavier ne le déplace pas.
+    // Validating a set other than the keypad's does not move it.
     await model.tap(set: sets[2])
     #expect(model.focus == field(model, set: 1, .reps))
-    // Plus de série ouverte après celle-ci : le clavier se ferme.
+    // No open set after this one: the keypad closes.
     await model.tap(set: sets[1])
     #expect(model.focus == nil)
 }
@@ -275,7 +275,7 @@ private func field(_ model: LiveSessionModel, exercise: Int = 0, set: Int, _ kin
     #expect(model.session.exercises[0].sets[0].reps == 9)
 }
 
-/// La fiche ouverte en séance fixe un objectif à long terme : à sa fermeture, la séance le reprend.
+/// The detail screen opened in a session sets a long-term goal: when it closes, the session picks it up.
 @MainActor @Test func closingTheSheetPicksUpAGoalSetDuringTheSession() async throws {
     let fixture = LiveFixture()
     try await fixture.seedBenchHistory()

@@ -6,34 +6,34 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Ce qui empêche d'enregistrer une séance comme routine.
+/// What prevents saving a session as a routine.
 public enum SessionDetailError: Error, Equatable, Sendable {
-    /// La séance est introuvable.
+    /// The session cannot be found.
     case missing
-    /// La séance n'a aucune série hors échauffement : il n'y a rien à reprendre.
+    /// The session has no set besides warm-ups: there is nothing to reuse.
     case nothingToSave
     /// The corrected start and end cannot be saved (`SessionCorrection.timesProblem(now:)`).
     case invalidTimes
 }
 
-/// L'objectif du jour d'une série enregistrée : atteint (✓), ou manqué avec ce qui était visé.
+/// The goal of the day for a recorded set: reached (✓), or missed with what was aimed for.
 public enum SessionSetGoal: Equatable, Sendable {
     case reached
-    /// `target` : « 80 × 10 », écrit comme la série ; `spokenTarget` : « 80 kilos, 10 répétitions ».
+    /// `target`: « 80 × 10 », written like the set; `spokenTarget`: « 80 kilos, 10 répétitions ».
     case missed(target: String, spokenTarget: String)
 }
 
-/// Une série du détail d'une séance.
+/// A set of the session detail screen.
 public struct SessionSetLine: Identifiable, Equatable, Sendable {
     public var id: UUID
-    /// « 70 × 5 », « 8 » sans charge, « 45 s » pour une série tenue.
+    /// « 70 × 5 », « 8 » without load, « 45 s » for a held set.
     public var text: String
     public var type: SetType
     public var rpe: Double?
     public var isRecord: Bool
-    /// La même série dite en mots : « 70 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 45 secondes ».
+    /// The same set said in words: « 70 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 45 secondes ».
     public var spokenText: String
-    /// `nil` sans objectif : échauffement, dégressive, premier passage, série tenue ou séance importée.
+    /// `nil` without a goal: warm-up, drop set, first pass, held set or imported session.
     public var goal: SessionSetGoal?
 
     public init(id: UUID, text: String, spokenText: String? = nil, type: SetType, rpe: Double?, isRecord: Bool,
@@ -48,15 +48,15 @@ public struct SessionSetLine: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Un exercice de la séance : sa note et ses séries, dans l'ordre.
+/// An exercise of the session: its note and its sets, in order.
 public struct SessionExerciseBlock: Identifiable, Equatable, Sendable {
     public var exercise: ExerciseReference
     public var name: String
     public var note: String?
     public var sets: [SessionSetLine]
-    /// « A1 », « A2 », « A3 » : le repère de l'exercice dans son super set, `nil` hors groupe.
+    /// « A1 », « A2 », « A3 »: the marker of the exercise in its superset, `nil` outside a group.
     public var supersetLabel: String?
-    /// « kg × rép. », « lb × rép. » : ce que disent les nombres des séries, une fois par exercice ; `nil` sans série chargée.
+    /// « kg × rép. », « lb × rép. »: what the numbers of the sets mean, once per exercise; `nil` without a loaded set.
     public var unitText: String?
 
     public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine], supersetLabel: String? = nil,
@@ -72,27 +72,27 @@ public struct SessionExerciseBlock: Identifiable, Equatable, Sendable {
     public var id: ExerciseReference { exercise }
 }
 
-/// Le détail d'une séance passée (spec M4 §12), avec « Enregistrer comme routine », la suppression et la correction (spec M6 §8).
+/// The detail of a past session (spec M4 §12), with « Enregistrer comme routine », deletion and correction (spec M6 §8).
 @MainActor
 @Observable
 public final class SessionDetailModel {
     public private(set) var session: WorkoutSession?
     public private(set) var blocks: [SessionExerciseBlock] = []
     public private(set) var muscleLevels: [MuscleMapRegion: Int] = [:]
-    /// Ce que VoiceOver lit pour la carte musculaire : « Muscles travaillés par la séance. Pectoraux, intensité forte. … ».
+    /// What VoiceOver reads for the muscle map: « Muscles travaillés par la séance. Pectoraux, intensité forte. … ».
     public private(set) var musclesSpokenText = ""
-    /// Vrai une fois la séance lue, qu'elle ait été trouvée ou non.
+    /// True once the session has been read, whether it was found or not.
     public private(set) var hasLoaded = false
     public private(set) var isMissing = false
     public private(set) var errorMessage: String?
-    /// La section Photos ; `nil` sans service des photos, ou pour une séance qui n'en accepte pas (Apple Santé). Créée une fois la
-    /// séance lue, et gardée : relire la séance (après une correction) ne vide pas la section.
+    /// The Photos section; `nil` without a photos service, or for a session that does not accept any (Apple Health). Created once the
+    /// session is read, and kept: reading the session again (after a correction) does not empty the section.
     public private(set) var photos: SessionPhotosModel?
 
     @ObservationIgnored let environment: TrainEnvironment
     @ObservationIgnored let sessionID: UUID
     @ObservationIgnored private(set) var directory: ExerciseDirectory
-    /// Les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8) : leurs RPE sont masqués des lignes, pas effacés.
+    /// The exercises whose detail screen turns RPE off (Overload, `SPEC.md` §7.8): their RPE is hidden from the rows, not erased.
     @ObservationIgnored private var rpeHidden: Set<ExerciseReference> = []
 
     public init(environment: TrainEnvironment, sessionID: UUID) {
@@ -101,12 +101,12 @@ public final class SessionDetailModel {
         directory = ExerciseDirectory(library: environment.library, userExercises: [])
     }
 
-    /// Relit la séance et les exercices de l'utilisateur. Si la lecture échoue, l'écran affiche une erreur.
+    /// Reads the session and the user's exercises again. If the read fails, the screen shows an error.
     public func load() async {
         do {
             let userExercises = try await environment.userExercises.all(includeArchived: true)
             directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
-            // Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+            // Hiding is not essential: unreadable settings let the detail screen display, RPE included.
             rpeHidden = ((try? await environment.exerciseSettings.all()) ?? []).rpeDisabledExercises
             session = try await environment.workouts.session(id: sessionID)
             isMissing = session == nil
@@ -127,13 +127,13 @@ public final class SessionDetailModel {
         return String(localized: "Muscles travaillés par la séance. \(summary)", bundle: .module)
     }
 
-    /// Vrai si la séance a au moins une série hors échauffement.
+    /// True if the session has at least one set besides warm-ups.
     public var canSaveAsRoutine: Bool {
         session?.sets.contains { $0.setType != .warmup } ?? false
     }
 
-    /// Ajoute la séance, reprise comme routine, au programme actif ; sans programme actif, dans un nouveau programme « Mon
-    /// programme » qui le devient. Rend le programme et la routine, que l'éditeur ouvre ensuite.
+    /// Adds the session, taken as a routine, to the active program; without an active program, to a new program « Mon
+    /// programme » that becomes active. Returns the program and the routine, which the editor then opens.
     public func saveAsRoutine() async throws -> (programID: UUID, dayID: UUID) {
         guard let session else { throw SessionDetailError.missing }
         guard canSaveAsRoutine else { throw SessionDetailError.nothingToSave }
@@ -153,12 +153,12 @@ public final class SessionDetailModel {
         return (program.id, dayID)
     }
 
-    /// Supprime la séance puis recalcule les records, qu'elle a pu établir, et supprime son entraînement Apple Santé
+    /// Deletes the session, then recomputes the records it may have set, and deletes its Apple Health workout
     /// (spec M4 §19.5).
     public func delete() async throws {
         let deleted = try await environment.workouts.session(id: sessionID)
         try await environment.workouts.delete(id: sessionID)
-        // La séance n'existe plus : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
+        // The session no longer exists: the other tabs reload, even if the records recompute fails afterwards.
         defer { environment.onDataChanged() }
         if let deleted { await environment.activeSession.health?.removeWorkout(of: deleted) }
         _ = try await environment.records.recomputeAll()
@@ -170,7 +170,7 @@ public final class SessionDetailModel {
         photos = nil
     }
 
-    /// « lundi 12 octobre 2026 à 18:00 », dans le calendrier de l'environnement.
+    /// « lundi 12 octobre 2026 à 18:00 », in the calendar of the environment.
     public var dateText: String {
         guard let date = session?.startedAt else { return "" }
         let day = environment.text(of: date) { $0.weekday(.wide).day().month(.wide).year() }
@@ -178,18 +178,18 @@ public final class SessionDetailModel {
         return String(localized: "\(day) à \(time)", bundle: .module)
     }
 
-    /// « 1 h 05 · 12 séries · 4 250 kg · 2 records » (les éléments inconnus ou nuls sont omis).
+    /// « 1 h 05 · 12 séries · 4 250 kg · 2 records » (unknown or zero items are omitted).
     public var summaryText: String {
         summary(spoken: false)
     }
 
-    /// « 1 heure 5 minutes, 12 séries, 4 250 kilos, 2 records » : `summaryText` dit en mots.
+    /// « 1 heure 5 minutes, 12 séries, 4 250 kilos, 2 records »: `summaryText` said in words.
     public var summarySpokenText: String {
         summary(spoken: true)
     }
 
-    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit
-    /// et les objectifs atteints.
+    /// What VoiceOver reads at the top of the detail screen: the date, the marks « importée de Hevy » and « abandonnée », then the
+    /// summary said aloud and the goals reached.
     public var headerSpokenText: String {
         guard let session else { return "" }
         var parts = [dateText]
@@ -215,10 +215,10 @@ public final class SessionDetailModel {
         return parts.joined(separator: spoken ? ", " : " · ")
     }
 
-    // MARK: - Partage
+    // MARK: - Sharing
 
-    /// La carte de partage de la séance : pour la musculation, durée, tonnage, séries et records avec la carte musculaire ; pour
-    /// une course ou une sortie, distance, durée et allure. `nil` tant que la séance n'est pas lue.
+    /// The share card of the session: for strength training, duration, tonnage, sets and records with the muscle map; for
+    /// a run or a ride, distance, duration and pace. `nil` while the session is not read.
     public var shareContent: ShareCardContent? {
         guard let session else { return nil }
         let day = environment.text(of: session.startedAt) { $0.weekday(.wide).day().month(.wide) }
@@ -254,7 +254,7 @@ public final class SessionDetailModel {
             subtitle: day, metrics: metrics, highlights: highlights, visual: muscleLevels.isEmpty ? .none : .muscles(muscleLevels))
     }
 
-    /// Une course ou une sortie vélo : la distance, la durée et l'allure (au km pour la course, en km/h pour le vélo).
+    /// A run or a bike ride: distance, duration and pace (per km for a run, in km/h for a bike ride).
     static func enduranceShareContent(of session: WorkoutSession, day: String) -> ShareCardContent {
         var metrics: [ShareCardMetric] = []
         let distance = session.distanceMeters.flatMap { $0 > 0 ? $0 : nil }
@@ -279,7 +279,7 @@ public final class SessionDetailModel {
         return ShareCardContent(eyebrow: kind, title: session.title.isEmpty ? kind : session.title, subtitle: day, metrics: metrics)
     }
 
-    /// « 5'29"/km » pour une course, « 24,5 km/h » pour une sortie vélo.
+    /// « 5'29"/km » for a run, « 24,5 km/h » for a bike ride.
     nonisolated static func speedText(of session: WorkoutSession, meters: Double, minutes: Int) -> String? {
         let units = PulseUnits.current
         if session.kind == .ride {
@@ -291,10 +291,10 @@ public final class SessionDetailModel {
         return units.pace(secondsPerKilometer: secondsPerKm)
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Le modèle de la section Photos de `session`, gardé s'il existe déjà ; `nil` sans service ou pour une séance qui n'accepte
-    /// pas de photos.
+    /// The model of the Photos section of `session`, kept if it already exists; `nil` without a service or for a session that does not
+    /// accept photos.
     private func makePhotos(for session: WorkoutSession?) -> SessionPhotosModel? {
         guard let session, SessionPhotoRules.acceptsPhotos(session), let service = environment.sessionPhotos else { return nil }
         return photos ?? SessionPhotosModel(service: service, sessionID: session.id, calendar: environment.calendar)
@@ -327,8 +327,8 @@ public final class SessionDetailModel {
         }
     }
 
-    /// Les exercices dans l'ordre de leur première série, chacun avec toutes ses séries, échauffement compris, et son repère
-    /// de super set (« A1 ») lu sur sa première série de travail.
+    /// The exercises in the order of their first set, each with all its sets, warm-ups included, and its superset marker
+    /// (« A1 ») read from its first working set.
     private func makeBlocks(of session: WorkoutSession) -> [SessionExerciseBlock] {
         var order: [ExerciseReference] = []
         var setsByExercise: [ExerciseReference: [WorkoutSet]] = [:]
@@ -357,8 +357,8 @@ public final class SessionDetailModel {
                               goal: Self.goal(of: set, loadKind: loadKind))
     }
 
-    /// « 70 × 5 » (la charge dans l'unité affichée) ; sans charge « 8 » ; une série tenue « 45 s », une série de cardio
-    /// « 20 min · 3,2 km » ; « — » sans rien de saisi.
+    /// « 70 × 5 » (the load in the displayed unit); without load « 8 »; a held set « 45 s », a cardio set
+    /// « 20 min · 3,2 km »; « — » when nothing was entered.
     static func text(of set: WorkoutSet, units: PulseUnits = .current) -> String {
         let weight = set.actualWeightKg ?? 0
         let load = units.weightNumber(weight, maxFractionDigits: 2)
@@ -374,7 +374,7 @@ public final class SessionDetailModel {
         return "—"
     }
 
-    /// 1 par série de travail pour un muscle principal, 0,5 pour un secondaire (spec M3 §6.3) ; une référence inconnue est ignorée.
+    /// 1 per working set for a primary muscle, 0.5 for a secondary one (spec M3 §6.3); an unknown reference is ignored.
     private func muscleWeights(of session: WorkoutSession) -> [Muscle: Double] {
         var weights: [Muscle: Double] = [:]
         for set in session.sets where set.setType != .warmup {
@@ -387,7 +387,7 @@ public final class SessionDetailModel {
 }
 
 extension SessionDetailModel {
-    /// Les exercices de la séance et leurs séries corrigeables, dans l'ordre, pour la feuille de correction.
+    /// The exercises of the session and their correctable sets, in order, for the correction sheet.
     public var correctableBlocks: [(name: String, setIDs: [UUID])] {
         blocks.compactMap { block in
             let ids = block.sets.filter { $0.type != .warmup }.map(\.id)

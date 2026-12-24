@@ -1,11 +1,11 @@
 import Foundation
 import PulseDomain
 
-/// Le favori d'un exercice, écrit dans `ExerciseSettings` : la bibliothèque et la fiche exercice s'en servent.
+/// The favorite flag of an exercise, written in `ExerciseSettings`: the library and the exercise detail screen use it.
 struct FavoriteStore {
     let settings: any ExerciseSettingsRepository
 
-    /// Met l'exercice en favori ou l'en retire, en gardant ses autres réglages ; rend le réglage enregistré.
+    /// Marks the exercise as a favorite or removes it, keeping its other settings; returns the saved setting.
     @discardableResult
     func save(_ favorite: Bool, for reference: ExerciseReference, now: Date) async throws -> ExerciseSettings {
         var current = try await settings.settings(for: reference)

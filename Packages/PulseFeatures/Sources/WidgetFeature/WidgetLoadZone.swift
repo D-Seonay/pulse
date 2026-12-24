@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// La zone du ratio de charge aiguë sur chronique, aux bornes d'`ACWRZone` du moteur (que les widgets ne lisent pas) :
-/// sous 0,8, jusqu'à 1,3, sous 1,5, au-delà.
+/// The zone of the acute to chronic load ratio, at the bounds of the engine's `ACWRZone` (which widgets do not read):
+/// under 0.8, up to 1.3, under 1.5, beyond.
 public enum WidgetLoadZone: Sendable, Equatable {
     case undertraining
     case optimal
@@ -21,7 +21,7 @@ public enum WidgetLoadZone: Sendable, Equatable {
         }
     }
 
-    /// La zone en toutes lettres, comme sur la carte de l'accueil.
+    /// The zone in full words, as on the Today card.
     public var text: String {
         switch self {
         case .undertraining: String(localized: "Sous-entraînement", bundle: .module)
@@ -33,8 +33,8 @@ public enum WidgetLoadZone: Sendable, Equatable {
 
     public var isOptimal: Bool { self == .optimal }
 
-    /// La couleur du texte de zone, celle de la pastille de la carte Charge de l'accueil : l'encre pour la zone optimale, le
-    /// gris pour une charge élevée, le seul signal pour le risque de blessure, l'ardoise pour le sous-entraînement.
+    /// The color of the zone text, the one on the pill of the Load card on Today: ink for the optimal zone, gray for a high load,
+    /// the only signal for injury risk, slate for undertraining.
     public var tint: Color {
         switch self {
         case .undertraining: PulsePalette.run

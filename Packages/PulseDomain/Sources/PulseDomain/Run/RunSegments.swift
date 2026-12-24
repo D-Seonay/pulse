@@ -1,10 +1,10 @@
 import Foundation
 
-/// Un instant d'une course : le temps écoulé depuis le départ et la distance cumulée à cet instant.
+/// A moment of a run: the time elapsed since the start and the cumulative distance at that moment.
 public struct RunSegmentSample: Sendable, Equatable {
-    /// En secondes depuis le départ (en mouvement quand les pauses sont connues).
+    /// In seconds since the start (moving time when the pauses are known).
     public var seconds: Double
-    /// Distance cumulée, en mètres ; ne décroît jamais.
+    /// Cumulative distance, in meters; never decreases.
     public var meters: Double
 
     public init(seconds: Double, meters: Double) {
@@ -13,12 +13,12 @@ public struct RunSegmentSample: Sendable, Equatable {
     }
 }
 
-/// La distance couverte entre deux instants, telle qu'Apple Santé l'enregistre pendant une course (un échantillon toutes les
-/// quelques secondes sur une montre).
+/// The distance covered between two moments, as Apple Health records it during a run (a sample every few seconds on a
+/// watch).
 public struct RunDistanceSample: Sendable, Equatable {
     public var start: Date
     public var end: Date
-    /// En mètres.
+    /// In meters.
     public var meters: Double
 
     public init(start: Date, end: Date, meters: Double) {
@@ -28,20 +28,20 @@ public struct RunDistanceSample: Sendable, Equatable {
     }
 }
 
-/// Le meilleur segment continu d'une course : la fenêtre glissante la plus rapide sur une distance donnée (5 km dans une sortie
-/// de 12 km, par exemple). Pur calcul, sur une suite d'instants (temps, distance cumulée).
+/// The best continuous segment of a run: the fastest sliding window over a given distance (5 km in a 12 km run, for example).
+/// Pure computation, on a series of moments (time, cumulative distance).
 public enum RunSegments {
-    /// Le temps le plus court, en secondes, pour couvrir `distance` mètres d'un seul tenant ; `nil` si la course est plus courte.
+    /// The shortest time, in seconds, to cover `distance` meters in one go; `nil` if the run is shorter.
     ///
-    /// Entre deux instants, la distance avance à vitesse constante : un bord de fenêtre qui tombe entre deux instants est
-    /// interpolé. Avec une distance linéaire par morceaux, la fenêtre la plus rapide a toujours un bord sur un instant : on essaie
-    /// donc chaque instant comme début, puis comme fin, en deux passes linéaires. Les instants doivent être rangés par temps.
+    /// Between two moments, the distance advances at constant speed: a window edge that falls between two moments is
+    /// interpolated. With a piecewise linear distance, the fastest window always has an edge on a moment: so each moment is tried
+    /// as a start, then as an end, in two linear passes. The moments must be sorted by time.
     public static func fastest(meters distance: Double, in samples: [RunSegmentSample]) -> Double? {
         guard distance > 0, let first = samples.first, let last = samples.last,
               last.meters - first.meters >= distance else { return nil }
         var best = Double.infinity
 
-        // Fenêtres qui commencent sur un instant : la fin est le premier moment où la distance atteint la cible.
+        // Windows that start on a moment: the end is the first moment where the distance reaches the target.
         var end = 0
         for start in samples.indices {
             let target = samples[start].meters + distance
@@ -52,7 +52,7 @@ public enum RunSegments {
             best = min(best, reached - samples[start].seconds)
         }
 
-        // Fenêtres qui finissent sur un instant : le début est le dernier moment où la distance valait encore la cible.
+        // Windows that end on a moment: the start is the last moment where the distance was still the target.
         var start = 0
         for end in samples.indices {
             let target = samples[end].meters - distance
@@ -64,19 +64,18 @@ public enum RunSegments {
         return best.isFinite ? best : nil
     }
 
-    /// L'instant où la distance vaut `meters`, entre deux instants qui l'encadrent (`lower.meters <= meters <= upper.meters`).
+    /// The moment where the distance equals `meters`, between two moments that bracket it (`lower.meters <= meters <= upper.meters`).
     private static func time(at meters: Double, from lower: RunSegmentSample, to upper: RunSegmentSample) -> Double {
         let span = upper.meters - lower.meters
         guard span > 0 else { return upper.seconds }
         return lower.seconds + (meters - lower.meters) / span * (upper.seconds - lower.seconds)
     }
 
-    /// Les instants d'un tracé enregistré : le temps depuis le premier point et la distance cumulée (haversine) point à point.
-    /// La relecture ne doit jamais rendre un segment plus rapide que la réalité :
-    /// - un pas plus rapide que `maxSpeed` (m/s) ne compte pas en distance : c'est un saut par-dessus une pause (en bus, en
-    ///   voiture) ou un point aberrant ;
-    /// - `totalMeters`, s'il est connu et plus court que le tracé, raccourcit la distance à celle de la séance (la distance
-    ///   parcourue pendant une pause n'y est pas) ; un tracé plus court que la séance n'est jamais rallongé.
+    /// The moments of a recorded track: the time since the first point and the cumulative distance (haversine) point to point.
+    /// Replay must never make a segment faster than reality:
+    /// - a step faster than `maxSpeed` (m/s) does not count in distance: it is a jump over a pause (by bus, by car) or an outlier;
+    /// - `totalMeters`, if known and shorter than the track, shortens the distance to that of the session (the distance covered
+    ///   during a pause is not in it); a track shorter than the session is never lengthened.
     public static func samples(from points: [RunTrackPoint], totalMeters: Double? = nil,
                                maxSpeed: Double = .infinity) -> [RunSegmentSample] {
         guard let origin = points.first?.timestamp else { return [] }
@@ -94,18 +93,18 @@ public enum RunSegments {
         guard let total = totalMeters, total > 0, cumulative > total else { return raw }
         let scale = total / cumulative
         var scaled = raw.map { RunSegmentSample(seconds: $0.seconds, meters: $0.meters * scale) }
-        // Raccourci, le dernier instant vaut exactement la distance de la séance : un arrondi ne la dépasse pas.
+        // When shortened, the last moment equals exactly the session distance: rounding does not exceed it.
         scaled[scaled.count - 1].meters = total
         return scaled
     }
 
     private static let earthRadius = 6_371_000.0
 
-    /// Les instants d'une course lue dans Apple Santé, depuis ses échantillons de distance : le temps depuis le début du premier
-    /// échantillon et la distance cumulée. Comme pour un tracé, la relecture ne rend jamais un segment plus rapide que la réalité :
-    /// - entre deux échantillons (une pause), la distance ne bouge pas mais le temps passe ;
-    /// - un échantillon qui chevauche le précédent (doublon d'une autre source) est écarté, comme un échantillon plus rapide que
-    ///   `maxSpeed` (m/s), sans durée ou sans distance positive.
+    /// The moments of a run read from Apple Health, from its distance samples: the time since the start of the first sample and
+    /// the cumulative distance. As for a track, replay never makes a segment faster than reality:
+    /// - between two samples (a pause), the distance does not move but time passes;
+    /// - a sample that overlaps the previous one (duplicate from another source) is dropped, like a sample faster than
+    ///   `maxSpeed` (m/s), with no duration or no positive distance.
     public static func samples(from distances: [RunDistanceSample], maxSpeed: Double = .infinity) -> [RunSegmentSample] {
         let sorted = distances.sorted { $0.start != $1.start ? $0.start < $1.start : $0.end < $1.end }
         var origin: Date?
@@ -119,7 +118,7 @@ public enum RunSegments {
             if let lastEnd, sample.start < lastEnd { continue }
             let first = origin ?? sample.start
             origin = first
-            // Le début de l'échantillon ouvre un nouvel instant, sauf s'il suit le précédent sans écart.
+            // The start of the sample opens a new moment, unless it follows the previous one with no gap.
             if sample.start != lastEnd {
                 result.append(RunSegmentSample(seconds: sample.start.timeIntervalSince(first), meters: cumulative))
             }
@@ -130,7 +129,7 @@ public enum RunSegments {
         return result
     }
 
-    /// Distance haversine entre deux points, en mètres.
+    /// Haversine distance between two points, in meters.
     static func meters(from origin: RunTrackPoint, to target: RunTrackPoint) -> Double {
         let latA = origin.latitude * .pi / 180
         let latB = target.latitude * .pi / 180

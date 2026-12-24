@@ -12,7 +12,7 @@ struct ProfileServiceTests {
         try await repositories.profiles.save(UserProfile(firstName: "Mathéo", restWeekdays: [.friday, .sunday],
                                                          onboardingCompletedAt: StatsFixtures.monday(ofWeek: 18),
                                                          activeProgramID: program.id))
-        // Trois semaines de 4 séances de musculation (la dernière est celle du 16 novembre, déjà réussie le jeudi).
+        // Three weeks of 4 strength sessions (the last is November 16, already done on Thursday).
         var sessions: [WorkoutSession] = []
         for week in 18...20 {
             for (offset, lifts) in [StatsFixtures.push, StatsFixtures.pull, StatsFixtures.legs, StatsFixtures.push].enumerated() {
@@ -41,7 +41,7 @@ struct ProfileServiceTests {
     @Test func summaryOnSmallHistory() async throws {
         let summary = try await repositories().profileService().summary()
 
-        // 4 + 4 + 4 séances comptées (la semaine en cours s'arrête au jeudi 20) ; le vélo ne compte pas.
+        // 4 + 4 + 4 sessions counted (the current week stops on Thursday the 20th); the bike does not count.
         #expect(summary.firstName == "Mathéo")
         #expect(summary.sessionsTotal == 12)
         #expect(summary.firstSession == StatsFixtures.day(0, ofWeek: 18))

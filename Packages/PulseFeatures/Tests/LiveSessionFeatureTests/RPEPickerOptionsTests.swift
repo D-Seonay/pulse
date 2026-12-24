@@ -1,11 +1,11 @@
 @testable import LiveSessionFeature
 import Testing
 
-/// Les cases du RPE par série : hors de `LiveSessionTextTests`, qui touche la limite de longueur de SwiftLint.
+/// The RPE boxes per set: out of `LiveSessionTextTests`, which touches the SwiftLint length limit.
 @Suite struct RPEPickerOptionsTests {
-    /// Sur le fil principal : `RPEPicker.options` y est isolé, et le lire ailleurs fait planter le processus de test.
+    /// On the main thread: `RPEPicker.options` is isolated there, and reading it elsewhere crashes the test process.
     @MainActor @Test func nineValuesThenClearWithTheirIdentifiers() {
-        // Neuf valeurs puis « — », avec les identifiants que les tests d'interface touchent.
+        // Nine values then « — », with the identifiers that the UI tests touch.
         #expect(RPEPicker.options.count == 10)
         #expect(RPEPicker.options[3].identifier == "live.rpe.7,5")
         #expect(RPEPicker.options.last?.value == .clear)

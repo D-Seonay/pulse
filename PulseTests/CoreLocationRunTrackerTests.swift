@@ -3,7 +3,7 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// Ce que le suivi tire d'une mise à jour de CoreLocation (issue #206) : « immobile » n'est pas « indisponible ».
+/// What tracking takes from a CoreLocation update (issue #206): « immobile » is not « indisponible ».
 @Suite struct CoreLocationRunTrackerTests {
     private let point = RunTrackPoint(timestamp: Date(timeIntervalSince1970: 1_793_000_000), latitude: 48.85, longitude: 2.35,
                                       altitude: nil, horizontalAccuracy: 5, verticalAccuracy: nil)

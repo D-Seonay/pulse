@@ -16,7 +16,7 @@ struct FitnessAgeTests {
 
     private static let now = date(2026, 12, 6)
 
-    /// Une mesure `daysAgo` jours avant `now`.
+    /// A measurement `daysAgo` days before `now`.
     private static func sample(_ value: Double, daysAgo: Int) -> TimedSample {
         TimedSample(date: calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now, value: value)
     }
@@ -25,7 +25,7 @@ struct FitnessAgeTests {
         FitnessAgeCalculator.estimate(samples: samples, sex: sex, birthDate: birthDate, now: Self.now, calendar: Self.calendar)
     }
 
-    // MARK: - Courbe de référence
+    // MARK: - Reference curve
 
     @Test(arguments: [(Sex.male, [47.6, 43.0, 38.8, 33.8, 29.4, 25.8]), (Sex.female, [37.6, 30.9, 27.9, 24.2, 20.7, 18.3])])
     func decadeMidpointsGiveTheirExactAge(sex: Sex, values: [Double]) {
@@ -37,16 +37,16 @@ struct FitnessAgeTests {
     }
 
     @Test func betweenTwoMidpointsTheAgeIsInterpolated() {
-        // Hommes, entre 25 ans (47,6) et 35 ans (43,0) : 45,3 est à mi-chemin, 46,68 à deux ans du premier.
+        // Men, between 25 years (47.6) and 35 years (43.0): 45.3 is halfway, 46.68 is two years from the first.
         #expect(FitnessAge(vo2Max: 45.3, sex: .male).years == 30)
         #expect(FitnessAge(vo2Max: 46.68, sex: .male).years == 27)
-        // Femmes, entre 45 ans (27,9) et 55 ans (24,2) : 26,05 est à mi-chemin.
+        // Women, between 45 years (27.9) and 55 years (24.2): 26.05 is halfway.
         #expect(FitnessAge(vo2Max: 26.05, sex: .female).years == 50)
         #expect(abs(FitnessAgeReference.vo2Max(atAge: 30, sex: .male) - 45.3) < 1e-9)
     }
 
     @Test func unspecifiedSexUsesTheMeanOfBothCurves() {
-        // Moyennes : 42,6 à 25 ans, 36,95 à 35 ans, 22,05 à 75 ans.
+        // Averages: 42.6 at 25, 36.95 at 35, 22.05 at 75.
         #expect(FitnessAge(vo2Max: 42.6, sex: .unspecified) == FitnessAge(years: 25))
         #expect(FitnessAge(vo2Max: 36.95, sex: .unspecified) == FitnessAge(years: 35))
         #expect(FitnessAge(vo2Max: 22.05, sex: .unspecified) == FitnessAge(years: 75))
@@ -54,7 +54,7 @@ struct FitnessAgeTests {
     }
 
     @Test func beyondTheEndsTheLastSlopeIsExtendedThenBounded() {
-        // Hommes : 0,46 par an avant 25 ans, 0,36 par an après 75 ans.
+        // Men: 0.46 per year before 25, 0.36 per year after 75.
         #expect(FitnessAge(vo2Max: 48.52, sex: .male) == FitnessAge(years: 23))
         #expect(FitnessAge(vo2Max: 24.72, sex: .male) == FitnessAge(years: 78))
         #expect(FitnessAge(vo2Max: 49.9, sex: .male) == FitnessAge(years: 20, bound: .lower))
@@ -74,7 +74,7 @@ struct FitnessAgeTests {
         }
     }
 
-    // MARK: - Mesures
+    // MARK: - Measurements
 
     @Test func theMedianOfTheLast90DaysIsKept() throws {
         let odd = try #require(estimate([Self.sample(40, daysAgo: 80), Self.sample(47.6, daysAgo: 10), Self.sample(43, daysAgo: 30)]))
@@ -93,21 +93,21 @@ struct FitnessAgeTests {
         #expect(estimate([Self.sample(43, daysAgo: 91), Self.sample(43, daysAgo: 400)]) == nil)
         #expect(estimate([Self.sample(43, daysAgo: 90)]) == nil)
         #expect(estimate([Self.sample(43, daysAgo: 89)]) != nil)
-        // Une mesure datée du futur ou sans valeur utilisable est écartée.
+        // A measurement dated in the future or without a usable value is dropped.
         #expect(estimate([Self.sample(43, daysAgo: -2), Self.sample(0, daysAgo: 2), Self.sample(.nan, daysAgo: 2)]) == nil)
     }
 
     @Test func theChangeComparesWithThe90DaysBefore() throws {
-        // Aujourd'hui 45,3 (30 ans) ; entre 90 et 180 jours en arrière 43,0 (35 ans). Deux mesures de chaque côté.
+        // Today 45.3 (30 years); between 90 and 180 days back 43.0 (35 years). Two measurements on each side.
         let recent = [Self.sample(45.3, daysAgo: 5), Self.sample(45.3, daysAgo: 40)]
         let better = try #require(estimate(recent + [Self.sample(43, daysAgo: 100), Self.sample(43, daysAgo: 179)]))
         #expect(better.change == -5)
-        // Rien entre 90 et 180 jours : pas d'évolution. Une mesure de plus de 180 jours ne compte pas.
+        // Nothing between 90 and 180 days: no change. A measurement older than 180 days does not count.
         let alone = try #require(estimate(recent + [Self.sample(43, daysAgo: 181), Self.sample(43, daysAgo: 200)]))
         #expect(alone.change == nil)
         let same = try #require(estimate(recent + [Self.sample(45.3, daysAgo: 120), Self.sample(45.3, daysAgo: 130)]))
         #expect(same.change == 0)
-        // Une borne atteinte, hier ou aujourd'hui : l'écart n'a pas de valeur exacte.
+        // A bound reached, yesterday or today: the gap has no exact value.
         let bounded = try #require(estimate([Self.sample(60, daysAgo: 5), Self.sample(60, daysAgo: 9), Self.sample(43, daysAgo: 120),
                                              Self.sample(43, daysAgo: 130)]))
         #expect(bounded.change == nil)
@@ -122,11 +122,11 @@ struct FitnessAgeTests {
     }
 
     @Test func theChangeNeedsThirtyDaysBetweenTheLatestMeasures() throws {
-        // Deux relevés à J−89 et J−91 ne sont pas « il y a trois mois » l'un de l'autre.
+        // Two readings at D−89 and D−91 are not « il y a trois mois » from each other.
         let close = try #require(estimate([Self.sample(44, daysAgo: 89), Self.sample(44, daysAgo: 88), Self.sample(44.5, daysAgo: 91),
                                            Self.sample(44.5, daysAgo: 95)]))
         #expect(close.change == nil)
-        // 29 jours entre les deux dernières mesures : rien ; 30 jours : l'évolution.
+        // 29 days between the last two measurements: nothing; 30 days: the change.
         let short = try #require(estimate([Self.sample(45.3, daysAgo: 62), Self.sample(45.3, daysAgo: 70), Self.sample(43, daysAgo: 91),
                                            Self.sample(43, daysAgo: 95)]))
         #expect(short.change == nil)
@@ -135,7 +135,7 @@ struct FitnessAgeTests {
         #expect(enough.change == -5)
     }
 
-    // MARK: - Âge civil
+    // MARK: - Chronological age
 
     @Test func theGapIsFitnessAgeMinusChronologicalAge() throws {
         let younger = try #require(estimate([Self.sample(45.3, daysAgo: 1)], birthDate: Self.date(1992, 3, 14)))
@@ -143,7 +143,7 @@ struct FitnessAgeTests {
         #expect(younger.gap == -4)
         let older = try #require(estimate([Self.sample(43, daysAgo: 1)], birthDate: Self.date(1993, 3, 14)))
         #expect(older.gap == 2)
-        // La moyenne des hommes de 34 ans : entre 47,6 (25 ans) et 43,0 (35 ans).
+        // The mean of 34-year-old men: between 47.6 (25 years) and 43.0 (35 years).
         #expect(abs((younger.referenceVO2Max ?? 0) - 43.46) < 1e-9)
     }
 
@@ -153,7 +153,7 @@ struct FitnessAgeTests {
         #expect(alone.chronologicalAge == nil)
         #expect(alone.gap == nil)
         #expect(alone.referenceVO2Max == nil)
-        // Une date de naissance dans le futur ne donne pas d'âge.
+        // A birth date in the future gives no age.
         let future = try #require(estimate([Self.sample(45.3, daysAgo: 1)], birthDate: Self.date(2030, 1, 1)))
         #expect(future.chronologicalAge == nil)
     }
@@ -172,16 +172,16 @@ struct FitnessAgeTests {
         func age(_ year: Int, _ month: Int, _ day: Int) -> Int? {
             FitnessAgeCalculator.chronologicalAge(birthDate: birth, now: Self.date(year, month, day), calendar: calendar)
         }
-        // Année commune : 21 ans jusqu'au 28 février, 22 ans le 1er mars.
+        // Common year: 21 years until 28 February, 22 years on 1 March.
         #expect(age(2026, 2, 28) == 21)
         #expect(age(2026, 3, 1) == 22)
-        // Année bissextile : l'anniversaire tombe le 29 février.
+        // Leap year: the birthday falls on 29 February.
         #expect(age(2028, 2, 28) == 23)
         #expect(age(2028, 2, 29) == 24)
     }
 
     @Test func aBoundOnlyGivesAGapOnItsOwnSide() throws {
-        // « 20 ans ou moins » pour une personne de 34 ans : au moins 14 ans de moins. Pour une personne de 19 ans : rien à dire.
+        // « 20 ans ou moins » for a 34-year-old: at least 14 years younger. For a 19-year-old: nothing to say.
         let young = try #require(estimate([Self.sample(60, daysAgo: 1)], birthDate: Self.date(1992, 3, 14)))
         #expect(young.age == FitnessAge(years: 20, bound: .lower))
         #expect(young.gap == -14)

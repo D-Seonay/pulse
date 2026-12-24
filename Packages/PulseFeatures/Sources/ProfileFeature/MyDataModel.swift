@@ -3,23 +3,23 @@ import Observation
 import PulseDesignSystem
 import PulseDomain
 
-/// L'état de l'écran Mes données (spec M7 §16) : ce que le téléphone stocke, l'état d'iCloud et les exports. La suppression
-/// totale, elle, reste dans l'écran de confirmation de l'app.
+/// The state of the My Data screen (spec M7 §16): what the phone stores, the iCloud state and the exports. The full
+/// deletion stays in the app's confirmation screen.
 @MainActor
 @Observable
 public final class MyDataModel {
-    /// Enregistrements par table ; une table absente n'a pas pu être comptée.
+    /// Records per table; a missing table could not be counted.
     public private(set) var counts: [StoreTable: Int] = [:]
     public private(set) var cloudStatus: CloudAccountStatus?
-    /// La dernière synchronisation iCloud réussie et la dernière erreur ; `nil` sans iCloud sur cet appareil.
+    /// The last successful iCloud sync and the last error; `nil` without iCloud on this device.
     public private(set) var syncStatus: CloudSyncStatus?
-    /// Le dernier export réussi, prêt pour la feuille de partage.
+    /// The last successful export, ready for the share sheet.
     public private(set) var shareURL: URL?
     public private(set) var isBusy = false
     public private(set) var errorMessage: String?
-    /// Une lecture ou un export raté de plus : la même erreur revue est annoncée à nouveau.
+    /// One more failed read or export: the same error seen again is announced again.
     public private(set) var failureCount = 0
-    /// Faux jusqu'à la première lecture : les comptes affichent « Pas encore lu » plutôt qu'un zéro.
+    /// False until the first read: the counts show « Pas encore lu » rather than a zero.
     public private(set) var hasRefreshed = false
 
     @ObservationIgnored private let environment: ProfileEnvironment
@@ -28,8 +28,8 @@ public final class MyDataModel {
         self.environment = environment
     }
 
-    /// Relit les comptes, l'état du compte iCloud et celui de la synchronisation. Une lecture qui échoue le dit et laisse les
-    /// comptes tels quels.
+    /// Reloads the counts, the iCloud account state and the sync state. A read that fails says so and leaves the counts as they
+    /// were.
     public func refresh() async {
         do {
             counts = try await environment.inspector.counts()
@@ -43,22 +43,22 @@ public final class MyDataModel {
         hasRefreshed = true
     }
 
-    /// La phrase de la synchronisation sous celle du compte ; `nil` quand il n'y a rien à dire.
+    /// The sync sentence under the account one; `nil` when there is nothing to say.
     public func syncText(now: Date) -> String? {
         CloudSyncText.status(syncStatus, account: cloudStatus, now: now)
     }
 
-    /// Tout en JSON.
+    /// Everything as JSON.
     public func exportJSON() async {
         await export { try await $0.exportJSON() }
     }
 
-    /// Tout en CSV, un fichier par table, zippé.
+    /// Everything as CSV, one file per table, zipped.
     public func exportCSV() async {
         await export { try await $0.exportCSVArchive() }
     }
 
-    /// Un export à la fois : un appel pendant un export est ignoré. Un export qui échoue ne laisse pas l'ancien fichier à partager.
+    /// One export at a time: a call during an export is ignored. A failed export does not leave the old file to share.
     private func export(_ work: (any DataExporter) async throws -> URL) async {
         guard !isBusy else { return }
         isBusy = true
@@ -73,20 +73,20 @@ public final class MyDataModel {
         }
     }
 
-    /// Le compte d'une table : « Pas encore lu » avant la première lecture, « — » pour une table qui n'a pas pu être comptée,
-    /// jamais un zéro inventé.
+    /// A table's count: « Pas encore lu » before the first read, « — » for a table that could not be counted, never an invented
+    /// zero.
     public static func countText(_ count: Int?, hasRefreshed: Bool) -> String {
         guard hasRefreshed else { return String(localized: "Pas encore lu", bundle: .module) }
         return count.map { PulseFormat.integer(Double($0), unit: nil) } ?? "\u{2014}"
     }
 
-    /// Ce que VoiceOver lit du compte : « indisponible » à la place du tiret.
+    /// What VoiceOver reads for the count: « indisponible » in place of the dash.
     public static func countSpoken(_ count: Int?, hasRefreshed: Bool) -> String {
         guard hasRefreshed, count == nil else { return countText(count, hasRefreshed: hasRefreshed) }
         return String(localized: "indisponible", bundle: .module)
     }
 
-    /// La phrase qui accompagne l'état du compte iCloud ; « Pas encore lu » avant la première lecture.
+    /// The sentence that goes with the iCloud account state; « Pas encore lu » before the first read.
     public static func cloudText(_ status: CloudAccountStatus?) -> String {
         switch status {
         case .available?: String(localized: """

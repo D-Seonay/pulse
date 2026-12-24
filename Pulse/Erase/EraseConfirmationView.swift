@@ -1,16 +1,15 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Confirmation de la suppression totale (spec M2 §7.1), ouverte depuis « Mes données » en production et depuis l'écran de
-/// debug « Données ». Un échec garde la feuille ouverte avec son message ; elle ne se ferme (et `onErased` ne part) qu'une
-/// fois tout supprimé.
+/// Confirmation of full deletion (spec M2 §7.1), opened from « Mes données » in production and from the « Données » debug screen.
+/// A failure keeps the sheet open with its message; it closes (and `onErased` fires) only once everything is deleted.
 struct EraseConfirmationView: View {
     static var confirmationWord: String {
-        String(localized: "SUPPRIMER", comment: "Mot à taper, en capitales, pour confirmer l'effacement de toutes les données")
+        String(localized: "SUPPRIMER", comment: "Word to type, in capitals, to confirm erasing all the data")
     }
 
     let model: DataDebugModel
-    /// Appelé après une suppression réussie, une fois la feuille fermée.
+    /// Called after a successful deletion, once the sheet is closed.
     let onErased: () async -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var includeAppleHealth = false

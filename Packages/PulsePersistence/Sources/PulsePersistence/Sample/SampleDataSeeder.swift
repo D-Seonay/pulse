@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Insère le jeu de données d'exemple de la spec M2 §6.3, via les dépôts. Ne dépend pas de `PulseContent`.
+/// Inserts the sample dataset of spec M2 §6.3, through the repositories. Does not depend on `PulseContent`.
 public struct SampleDataSeeder: Sendable {
     private let container: ModelContainer
     private let calendar: Calendar
@@ -16,7 +16,7 @@ public struct SampleDataSeeder: Sendable {
         let yesterday = now.addingTimeInterval(-86_400)
         try await SwiftDataProfileRepository(modelContainer: container).save(profile(now: now))
         var program = Program(template: Self.template, now: now)
-        // Un bloc de 6 semaines commencé la semaine d'avant (#247).
+        // A 6-week block started the week before (#247).
         program.block = TrainingBlock(weeks: 6, startingWeekOf: now.addingTimeInterval(-7 * 86_400), calendar: calendar)
         try await SwiftDataProgramRepository(modelContainer: container).save(program)
         try await SwiftDataUserExerciseRepository(modelContainer: container).save(userExercise(now: now))
@@ -34,7 +34,7 @@ public struct SampleDataSeeder: Sendable {
         try await SwiftDataJournalRepository(modelContainer: container, calendar: calendar)
             .save(JournalEntry(day: yesterday, tags: [.lateMeal, .stress], note: "Dîner tard après le travail", createdAt: now,
                                updatedAt: now))
-        // Une douleur au genou déjà guérie : présente dans l'export et l'historique du Profil, sans effet sur la séance du jour.
+        // A knee pain already healed: present in the export and in the Profile history, with no effect on the day's session.
         try await SwiftDataPainEpisodeRepository(modelContainer: container)
             .save(PainEpisode(area: .knees, intensity: .discomfort, startedAt: now.addingTimeInterval(-10 * 86_400),
                               lastAskedAt: now.addingTimeInterval(-4 * 86_400), healedAt: now.addingTimeInterval(-4 * 86_400),
@@ -46,7 +46,7 @@ public struct SampleDataSeeder: Sendable {
         try await SwiftDataHealthSampleCache(modelContainer: container).insert(cachedSamples(now: now))
     }
 
-    // MARK: - Entités
+    // MARK: - Entities
 
     static let template = ProgramTemplate(
         id: "sample", name: LocalizedText(fr: "PPL exemple"), summary: LocalizedText(fr: "Jeu de données d'exemple"),
@@ -80,7 +80,7 @@ public struct SampleDataSeeder: Sendable {
                      createdAt: now, updatedAt: now)
     }
 
-    /// Une séance Push : échauffement, 8 séries de travail dont un super set, une série ratée (8 prévues, 3 faites).
+    /// A Push session: warm-up, 8 working sets including a superset, one failed set (8 planned, 3 done).
     private func session(startedAt: Date, program: Program, now: Date) -> WorkoutSession {
         let plan = [
             Planned(id: "bench-press-barbell", name: "Développé couché à la barre", weight: 80, sets: 3),

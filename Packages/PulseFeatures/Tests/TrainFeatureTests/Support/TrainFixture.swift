@@ -6,7 +6,7 @@ import PulseRecoveryEngine
 import PulseServices
 @testable import TrainFeature
 
-/// Calendrier grégorien Europe/Paris en français ; lundi 2 novembre 2026, 9 h.
+/// Gregorian calendar Europe/Paris in French; Monday November 2, 2026, 9:00.
 enum TrainClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -15,7 +15,7 @@ enum TrainClock {
         return calendar
     }()
 
-    /// Un jour de novembre 2026.
+    /// A day of November 2026.
     static func date(day: Int, hour: Int) -> Date {
         date(month: 11, day: day, hour: hour)
     }
@@ -26,7 +26,7 @@ enum TrainClock {
     }
 }
 
-/// Une série à enregistrer dans une séance de test.
+/// A set to record in a test session.
 struct LoggedSet {
     var weightKg: Double
     var reps: Int
@@ -34,23 +34,23 @@ struct LoggedSet {
     var rpe: Double?
 }
 
-/// Les doublures de l'onglet Séance et l'environnement construit dessus.
+/// The fakes of the Session tab and the environment built on them.
 @MainActor
 struct TrainFixture {
     let profiles: any ProfileRepository
     let programs = InMemoryProgramRepository()
-    /// Les lignes de la semaine datée : un jour déplacé ou retiré s'y écrit.
+    /// The rows of the dated week: a moved or removed day is written there.
     let scheduled = InMemoryScheduledDayRepository(calendar: TrainClock.calendar)
     let recovery = InMemoryRecoveryRepository(calendar: TrainClock.calendar)
-    /// Les épisodes de douleur en cours d'année (#245) : l'environnement les lit par son `PainService`.
+    /// The pain episodes over the year (#245): the environment reads them through its `PainService`.
     let painEpisodes = InMemoryPainEpisodeRepository()
     let environment: TrainEnvironment
     let activeSession: ActiveSessionService
-    /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
+    /// The photo service, on an in-memory repository; the environment only receives it with `withPhotos`.
     let photos: SessionPhotoService
     let now: Date
 
-    /// `healthWriter` branche l'écriture dans Apple Santé sur la séance active ; sans lui, elle est indisponible.
+    /// `healthWriter` plugs the write to Apple Health into the active session; without it, it is unavailable.
     init(profiles: any ProfileRepository = InMemoryProfileRepository(), now: Date = TrainClock.date(day: 2, hour: 9),
          exerciseSettings: any ExerciseSettingsRepository = InMemoryExerciseSettingsRepository(),
          healthWriter: StubWorkoutHealthWriter? = nil, withPhotos: Bool = false) {
@@ -83,39 +83,39 @@ struct TrainFixture {
             pains: PainService(repository: painEpisodes, library: library, calendar: calendar, now: clock))
     }
 
-    /// Enregistre `program` et le rend actif.
+    /// Saves `program` and makes it active.
     func activate(_ program: Program) async throws {
         try await programs.save(program)
         try await profiles.save(UserProfile(firstName: "Mathéo", onboardingCompletedAt: now, activeProgramID: program.id,
                                             createdAt: now, updatedAt: now))
     }
 
-    /// Un score enregistré pour aujourd'hui, avec « Séance d'origine » choisie si `originalChosen`.
+    /// A score recorded for today, with « Séance d'origine » chosen if `originalChosen`.
     func scoreToday(_ category: RecoveryCategory, originalChosen: Bool? = nil) async throws {
         try await recovery.save(DailyRecovery(
             day: TrainClock.calendar.startOfDay(for: now), score: 72, category: category, isEstimated: false,
             calibration: .ready, originalSessionChosen: originalChosen, createdAt: now, updatedAt: now))
     }
 
-    /// Enregistre le check-in du jour, avec `pain` à « Courbatures et douleurs » (0 « Douleur aiguë » à 4).
+    /// Records today's check-in, with `pain` at « Courbatures et douleurs » (0 « Douleur aiguë » to 4).
     func checkInToday(pain: Int) async throws {
         let answers = CheckInAnswers(sleep: 4, pain: pain, motivation: 4)
         try await recovery.save(CheckIn(day: TrainClock.calendar.startOfDay(for: now), answers: answers,
                                         score: CheckInScorer.score(answers), createdAt: now, updatedAt: now))
     }
 
-    /// Enregistre un épisode de douleur actif sur `area`, commencé aujourd'hui.
+    /// Records an active pain episode on `area`, started today.
     func reportPain(_ area: PainArea, intensity: PainIntensity = .pain) async throws {
         try await painEpisodes.save(PainEpisode(area: area, intensity: intensity, startedAt: now, createdAt: now, updatedAt: now))
     }
 
-    /// Enregistre un profil dont les zones douloureuses sont `painAreas`.
+    /// Saves a profile whose painful areas are `painAreas`.
     func saveProfile(painAreas: [PainArea] = []) async throws {
         try await profiles.save(UserProfile(firstName: "Mathéo", painAreas: painAreas, onboardingCompletedAt: now,
                                             createdAt: now, updatedAt: now))
     }
 
-    /// Enregistre une séance terminée de musculation avec ces séries d'un seul exercice, dans l'ordre ; rend la séance.
+    /// Saves a finished strength session with these sets of a single exercise, in order; returns the session.
     @discardableResult
     func log(_ exercise: ExerciseReference = .content(id: "bench-press-barbell"), on date: Date, sets: [LoggedSet],
              status: SessionStatus = .completed, title: String = "Séance",
@@ -130,7 +130,7 @@ struct TrainFixture {
         return session
     }
 
-    /// Enregistre l'exercice perso `exercise`.
+    /// Saves the custom exercise `exercise`.
     func store(_ exercise: UserExercise) async throws {
         try await environment.userExercises.save(exercise)
     }

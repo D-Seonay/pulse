@@ -1,12 +1,12 @@
 import Foundation
 
-/// L'objectif à long terme d'un exercice (issue #150) : une performance visée, charge × répétitions, et sa date de fixation.
+/// The long-term goal of an exercise (issue #150): a target performance, load × reps, and the date it was set.
 public struct LongTermGoal: Sendable, Equatable, Codable {
     public static let repsRange = 1...12
 
     public var weightKg: Double
     public var reps: Int
-    /// Le moment où l'objectif a été fixé : seules les séries faites ensuite peuvent l'atteindre.
+    /// When the goal was set: only sets done afterwards can reach it.
     public var setAt: Date
 
     public init(weightKg: Double, reps: Int, setAt: Date) {
@@ -15,13 +15,13 @@ public struct LongTermGoal: Sendable, Equatable, Codable {
         self.setAt = setAt
     }
 
-    /// Une charge positive et de 1 à 12 répétitions, comme le 1RM estimé.
+    /// A positive load and 1 to 12 reps, like the estimated 1RM.
     public var isValid: Bool {
         weightKg > 0 && Self.repsRange.contains(reps)
     }
 
-    /// Vrai pour une série de travail (normale ou à l'échec) à au moins la charge et les répétitions visées, comme les records
-    /// (« à au moins N reps »). Échauffements et séries dégressives ne comptent pas, comme dans la tendance.
+    /// True for a working set (normal or to failure) at or above the target load and reps, like records (« à au moins N reps »).
+    /// Warm-ups and drop sets do not count, as in the trend.
     public func isReached(setType: SetType, weightKg: Double?, reps: Int?) -> Bool {
         guard setType == .working || setType == .failure else { return false }
         return (weightKg ?? 0) >= self.weightKg - 1e-9 && (reps ?? 0) >= self.reps

@@ -3,13 +3,13 @@ import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Une zone de répétitions des séries de travail chargées.
+/// A rep zone of the loaded working sets.
 public enum RepZone: String, CaseIterable, Sendable, Identifiable {
-    /// 1 à 5 répétitions.
+    /// 1 to 5 reps.
     case low
-    /// 6 à 12 répétitions.
+    /// 6 to 12 reps.
     case medium
-    /// 13 répétitions et plus.
+    /// 13 reps and more.
     case high
 
     public var id: String { rawValue }
@@ -48,9 +48,9 @@ public struct SetTypeCount: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Une routine et le nombre de séances faites avec elle sur la période.
+/// A routine and the number of sessions done with it over the period.
 public struct RoutineCount: Sendable, Equatable, Identifiable {
-    /// Le titre de sa séance la plus récente : une routine renommée garde son nom du moment.
+    /// The title of its most recent session: a renamed routine keeps its name of the moment.
     public var name: String
     public var sessions: Int
     let key: String
@@ -64,30 +64,29 @@ public struct RoutineCount: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La vue Séances (Overload, `SPEC.md` §7.6) : zones de répétitions, séries par type, RPE moyen et durée moyenne comparés à la
-/// période précédente, routines les plus faites, et taux d'objectifs atteints (§7.10). Les séances de musculation terminées de
-/// la période seulement ; les abandons, les courses et les vélos n'en font pas partie.
+/// The Sessions view (Overload, `SPEC.md` §7.6): rep zones, sets by type, mean RPE and mean duration compared with the previous
+/// period, most done routines, and rate of goals reached (§7.10). Only the finished strength sessions of the period; abandoned
+/// sessions, runs and bike rides are not part of it.
 public struct SessionStats: Sendable, Equatable {
-    /// Les zones de répétitions ne s'affichent qu'à partir de ce nombre de séances sur la période.
+    /// The rep zones only show from this number of sessions over the period.
     public static let minimumSessionsForZones = 3
     public static let maximumRoutines = 5
 
     public var sessionsInPeriod: Int
-    /// Les séances comptées sur la période précédente : sans série notée dedans, le RPE n'a pas d'écart, mais la période
-    /// existe.
+    /// The sessions counted over the previous period: without a rated set in it, the RPE has no gap, but the period exists.
     public var sessionsInPreviousPeriod: Int
-    /// Toujours trois zones, dans l'ordre de `RepZone.allCases`.
+    /// Always three zones, in the order of `RepZone.allCases`.
     public var repZones: [RepZoneCount]
-    /// Toujours quatre types : normale, échauffement, dégressive, échec.
+    /// Always four types: normal, warm-up, drop, failure.
     public var setTypes: [SetTypeCount]
-    /// Le RPE moyen des séries notées hors échauffement ; `nil` sans série notée sur la période. `previous` : celui de la
-    /// période précédente, `nil` sans série notée dedans.
+    /// The mean RPE of the rated non-warm-up sets; `nil` without a rated set over the period. `previous`: that of the previous
+    /// period, `nil` without a rated set in it.
     public var averageRPE: StatsComparison?
-    /// La durée moyenne des séances, en minutes ; `nil` sans séance chronométrée sur la période.
+    /// The mean duration of the sessions, in minutes; `nil` without a timed session over the period.
     public var averageMinutes: StatsComparison?
-    /// Les routines les plus faites, 5 au plus ; les séances libres sont regroupées sous leur titre.
+    /// The most done routines, 5 at most; free sessions are grouped under their title.
     public var routines: [RoutineCount]
-    /// Les exercices qui ont atteint leur objectif du jour sur ceux qui en avaient un, toutes séances de la période ajoutées.
+    /// The exercises that reached their goal of the day over those that had one, all sessions of the period added.
     public var goals: GoalTally
 
     public var showsRepZones: Bool { sessionsInPeriod >= Self.minimumSessionsForZones }
@@ -104,8 +103,8 @@ public struct SessionStats: Sendable, Equatable {
         self.goals = goals
     }
 
-    /// `rpeHidden` : les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8). Leurs RPE enregistrés sont masqués
-    /// du RPE moyen, pas effacés : réactivés, ils y reviennent.
+    /// `rpeHidden`: the exercises whose detail screen turns RPE off (Overload, `SPEC.md` §7.8). Their recorded RPEs are hidden from
+    /// the mean RPE, not erased: turned back on, they return to it.
     public static func make(sessions: [WorkoutSession], directory: ExerciseDirectory, period: StatsPeriod, now: Date,
                             calendar: Calendar, rpeHidden: Set<ExerciseReference> = []) -> SessionStats {
         let counted = sessions.filter { $0.kind == .strength && $0.status == .completed }
@@ -133,8 +132,8 @@ public struct SessionStats: Sendable, Equatable {
         value.map { StatsComparison(value: $0, previous: previous) }
     }
 
-    /// Les séries de travail chargées : hors échauffement, avec des répétitions, en charge externe ou lestées au poids du corps.
-    /// L'assistance et le poids du corps seul ne sont pas une charge.
+    /// The loaded working sets: non-warm-up, with reps, with an external load or weighted on bodyweight. Assistance and bodyweight
+    /// alone are not a load.
     private static func repZones(of sessions: [WorkoutSession], loadKind: (ExerciseReference) -> LoadKind) -> [RepZoneCount] {
         var counts: [RepZone: Int] = [:]
         for set in sessions.flatMap(\.sets) where set.setType != .warmup && (set.actualWeightKg ?? 0) > 0 {
@@ -156,7 +155,7 @@ public struct SessionStats: Sendable, Equatable {
         return rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count)
     }
 
-    /// La durée enregistrée, sinon l'écart entre le début et la fin ; une séance sans durée n'entre pas dans la moyenne.
+    /// The recorded duration, otherwise the gap between start and end; a session without a duration does not enter the mean.
     private static func averageMinutes(of sessions: [WorkoutSession]) -> Double? {
         let minutes = sessions.compactMap { session -> Double? in
             let minutes = session.durationMinutes ?? session.endedAt.map { $0.timeIntervalSince(session.startedAt) / 60 }
@@ -165,8 +164,8 @@ public struct SessionStats: Sendable, Equatable {
         return minutes.isEmpty ? nil : minutes.reduce(0, +) / Double(minutes.count)
     }
 
-    /// Une routine par jour de programme ; sans jour de programme (séance libre, import Hevy), par titre. Du plus grand nombre
-    /// de séances au plus petit ; à égalité, la plus récente d'abord.
+    /// One routine per program day; without a program day (free session, Hevy import), by title. From the largest number of
+    /// sessions to the smallest; on a tie, the most recent first.
     private struct RoutineGroup {
         var name: String
         var count = 0

@@ -1,16 +1,16 @@
 import Foundation
 import PulseDomain
 
-/// La semaine datée en mémoire, par jour civil comme le dépôt SwiftData (#210) : chaque ligne garde la clé de son jour
-/// (« 2026-11-27 ») et celle du jour d'origine d'un déplacement, lues dans `calendar` à l'enregistrement. `days(from:to:)` les
-/// relit à minuit de `calendar` : après `travel(to:)`, une séance placée, déplacée ou validée reste sur son jour. Une seule
-/// ligne par jour et par programme : celle qui tient son jour devant une ligne de règle, sinon la dernière enregistrée.
+/// The dated week in memory, by civil day like the SwiftData repository (#210): each row keeps the key of its day
+/// (« 2026-11-27 ») and that of the origin day of a move, read in `calendar` when saved. `days(from:to:)` reads them back at
+/// midnight of `calendar`: after `travel(to:)`, a session that was placed, moved or completed stays on its day. Only one row
+/// per day and per program: the one that holds its day over a rule row, otherwise the last one saved.
 public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
     private struct Row {
         var day: ScheduledDay
         var dayKey: String
         var movedFromDayKey: String?
-        /// L'ordre d'enregistrement : la ligne la plus récente d'un jour fait foi.
+        /// The save order: the most recent row of a day wins.
         var sequence: Int
     }
 
@@ -28,12 +28,12 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
         sequence = days.count
     }
 
-    /// L'appareil change de fuseau (ou de calendrier) : les lignes gardent leur jour civil.
+    /// The device changes time zone (or calendar): the rows keep their civil day.
     public func travel(to calendar: Calendar) {
         self.calendar = calendar
     }
 
-    /// Les lignes dont le jour civil, à minuit de `calendar`, tombe dans `[from, to)`, par jour puis par création.
+    /// The rows whose civil day, at midnight of `calendar`, falls in `[from, to)`, by day then by creation.
     public func days(from: Date, to: Date) async throws -> [ScheduledDay] {
         var latest: [String: Row] = [:]
         for row in stored.values {
@@ -51,9 +51,8 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
         .sorted { ($0.date, $0.createdAt, $0.id.uuidString) < ($1.date, $1.createdAt, $1.id.uuidString) }
     }
 
-    /// Enregistre la ligne sur son jour civil ; les autres lignes de ce jour et de ce programme devant lesquelles elle fait foi
-    /// sont retirées, comme la marque de suppression du dépôt SwiftData. `updatedAt` reste celui de l'appelant, pour que les
-    /// tests le comparent à leur horloge.
+    /// Saves the row on its civil day; the other rows of that day and that program that it wins over are removed, like the
+    /// deletion marker of the SwiftData repository. `updatedAt` stays the caller's, so that tests compare it to their clock.
     public func save(_ day: ScheduledDay) async throws {
         sequence += 1
         let row = Self.row(day, calendar: calendar, sequence: sequence)
@@ -68,8 +67,8 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
         stored[id] = nil
     }
 
-    /// Vrai quand `first` fait foi devant `second` : elle tient son jour (`holdsItsDay`) et pas l'autre ; then the one that
-    /// records what happened (`settlesItsDay`, #291) ; sinon la dernière enregistrée.
+    /// True when `first` wins over `second`: it holds its day (`holdsItsDay`) and the other does not; then the one that
+    /// records what happened (`settlesItsDay`, #291); otherwise the last one saved.
     private static func precedes(_ first: Row, _ second: Row) -> Bool {
         let (holds, otherHolds) = (first.day.holdsItsDay, second.day.holdsItsDay)
         if holds != otherHolds { return holds }

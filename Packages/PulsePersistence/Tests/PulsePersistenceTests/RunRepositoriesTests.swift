@@ -28,11 +28,11 @@ import Testing
     #expect(try await repo.track(for: track.id) == nil)
     let rows = try ModelContext(repo.modelContainer).fetch(FetchDescriptor<StoredRunTrack>())
     #expect(rows.count == 1 && rows.first?.deletedAt != nil)
-    // Seule la marque de suppression reste : jamais les coordonnées.
+    // Only the deletion mark stays: never the coordinates.
     #expect(rows.first?.points == nil && rows.first?.splits == nil && rows.first?.elevationGainMeters == nil)
     try await repo.delete(sessionID: UUID())   // sans effet
 
-    // Réenregistrer un tracé supprimé le fait revenir, sur la même ligne.
+    // Saving a deleted track again brings it back, on the same row.
     try await repo.save(track)
     #expect(try await repo.track(for: track.id)?.points == track.points)
     #expect(try ModelContext(repo.modelContainer).fetchCount(FetchDescriptor<StoredRunTrack>()) == 1)
@@ -48,7 +48,7 @@ import Testing
     try await store.save(second)
     #expect(try await store.load() == second)
     #expect(try ModelContext(store.modelContainer).fetchCount(FetchDescriptor<StoredRunDraft>()) == 1)
-    // Le même brouillon réécrit (toutes les 10 s) reste sur une seule ligne.
+    // The same draft rewritten (every 10 s) stays on a single row.
     second.points.append(Sample.runPoint(3))
     try await store.save(second)
     #expect(try await store.load() == second)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Calendrier grégorien Europe/Paris en français, et dates locales de Paris.
+/// Gregorian calendar for Europe/Paris in French, and local Paris dates.
 enum PhotosTestClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -10,7 +10,7 @@ enum PhotosTestClock {
         return calendar
     }()
 
-    /// `"2026-08-01T18:42"` lu en heure de Paris.
+    /// `"2026-08-01T18:42"` read as Paris time.
     static func date(_ text: String) -> Date {
         let formatter = DateFormatter()
         formatter.calendar = calendar

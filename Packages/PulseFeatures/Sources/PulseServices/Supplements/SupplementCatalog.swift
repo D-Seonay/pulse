@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Une suggestion du formulaire (spec M5 §10) : elle préremplit tout sauf la dose, que Pulse ne propose jamais.
+/// A suggestion of the form (spec M5 §10): it prefills everything except the dose, which Pulse never suggests.
 public struct SupplementSuggestion: Sendable, Equatable, Identifiable {
     public var id: String
     public var name: String
@@ -13,7 +13,7 @@ public struct SupplementSuggestion: Sendable, Equatable, Identifiable {
     public var healthType: SupplementHealthType?
 }
 
-/// Un conseil factuel sur le moment de prise (spec M5 §9), jamais sur la dose.
+/// A factual tip about the intake timing (spec M5 §9), never about the dose.
 public struct SupplementAdvice: Sendable, Equatable, Identifiable {
     public enum Kind: String, Sendable {
         case caffeineLate
@@ -25,15 +25,15 @@ public struct SupplementAdvice: Sendable, Equatable, Identifiable {
     public var kind: Kind
     public var title: String
     public var text: String
-    /// Le même conseil en court, sous la ligne du complément qu'il concerne : le nom est déjà écrit au-dessus.
+    /// The same tip, shortened, under the row of the supplement it concerns: the name is already written above.
     public var rowText: String
 
     public var id: Kind { kind }
 }
 
-/// Les suggestions courantes et les conseils de moment de prise.
+/// The common suggestions and the intake timing tips.
 public enum SupplementCatalog {
-    /// La caféine prise à partir de 16:00 peut réduire le sommeil profond.
+    /// Caffeine taken from 16:00 can reduce deep sleep.
     public static let caffeineCutoffMinutes = 16 * 60
 
     public static let suggestions: [SupplementSuggestion] = [
@@ -59,7 +59,7 @@ public enum SupplementCatalog {
                              timing: .fixedTime, timeOfDayMinutes: 8 * 60, days: .everyDay, healthType: nil)
     ]
 
-    /// Les conseils pour les compléments dus aujourd'hui, un par sorte, dans l'ordre des compléments.
+    /// The tips for the supplements due today, one per kind, in the order of the supplements.
     public static func advice(for items: [SupplementDueItem]) -> [SupplementAdvice] {
         var seen: Set<SupplementAdvice.Kind> = []
         return items.compactMap { item in
@@ -68,7 +68,7 @@ public enum SupplementCatalog {
         }
     }
 
-    /// Le conseil du complément, s'il en a un ; l'écran s'en sert pour l'écrire sous sa ligne.
+    /// The supplement's tip, if it has one; the screen uses it to write it under its row.
     public static func advice(for item: SupplementDueItem) -> SupplementAdvice? {
         let supplement = item.supplement
         let name = folded(supplement.name)
@@ -106,7 +106,7 @@ public enum SupplementCatalog {
         return nil
     }
 
-    /// En minuscules, sans accents.
+    /// Lowercase, without accents.
     static func folded(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "fr_FR")).lowercased()
     }

@@ -7,7 +7,7 @@ import PulseServices
 extension YearReviewText {
     // MARK: VoiceOver
 
-    /// Ce que VoiceOver lit d'une page : un seul élément, ses chiffres compris.
+    /// What VoiceOver reads for a page: a single element, figures included.
     static func spoken(_ page: YearReviewPage, review: YearReview, calendar: Calendar) -> String {
         let year = year(review.year)
         switch page {
@@ -67,23 +67,23 @@ extension YearReviewText {
         return parts.joined(separator: " ")
     }
 
-    // MARK: Lignes des pages
+    // MARK: Page lines
 
-    /// Une ligne chiffrée : la valeur (« 412,3 t ») et ce qu'elle compte (« soulevées »).
+    /// A line with a figure: the value (« 412,3 t ») and what it counts (« soulevées »).
     struct Line: Equatable {
         var value: String
         var label: String
     }
 
-    /// Les volumes non nuls : tonnage, course, vélo.
+    /// The non-zero volumes: tonnage, run, bike.
     static func volumeLines(_ review: YearReview) -> [Line] {
         guard let volume = review.volume else { return [] }
         var lines: [Line] = []
         if volume.tonnageKg > 0 {
-            // « 412,3 t soulevées », « 850 kg soulevés » : l'accord suit l'unité.
+            // « 412,3 t soulevées », « 850 kg soulevés »: the agreement follows the unit.
             let inTonnes = PulseUnits.current.weightUnit == .kg && volume.tonnageKg >= 1_000
-            let label = inTonnes ? String(localized: "soulevées", bundle: .module, comment: "Des tonnes soulevées")
-                : String(localized: "soulevés", bundle: .module, comment: "Des kilos ou des livres soulevés")
+            let label = inTonnes ? String(localized: "soulevées", bundle: .module, comment: "Tonnes lifted")
+                : String(localized: "soulevés", bundle: .module, comment: "Kilos or pounds lifted")
             lines.append(Line(value: tonnage(kilograms: volume.tonnageKg), label: label))
         }
         if volume.runMeters > 0 {
@@ -100,12 +100,12 @@ extension YearReviewText {
         count == 1 ? String(localized: "1 record battu", bundle: .module) : String(localized: "\(count) records battus", bundle: .module)
     }
 
-    /// « records battus » ou « record battu », sans le nombre.
+    /// « records battus » or « record battu », without the number.
     static func recordsBeatenWord(_ count: Int) -> String {
         count == 1 ? String(localized: "record battu", bundle: .module) : String(localized: "records battus", bundle: .module)
     }
 
-    /// Une ligne de la page Corps : le nom, la valeur d'un bout à l'autre et les deux mois (ou la phrase de l'âge de forme).
+    /// A line of the Body page: the name, the value from one end to the other and the two months (or the fitness age sentence).
     struct BodyLine: Equatable {
         var name: String
         var value: String
@@ -130,7 +130,7 @@ extension YearReviewText {
         return lines
     }
 
-    /// Les chiffres de la page de fin : séances, heures, records battus, record d'affilée.
+    /// The figures of the closing page: sessions, hours, records beaten, streak record.
     static func closingMetrics(_ review: YearReview) -> [Line] {
         var lines = [Line(value: "\(review.sessions)", label: sessionsWord(review.sessions)),
                      Line(value: hours(minutes: review.minutes), label: String(localized: "d'entraînement", bundle: .module))]
@@ -145,7 +145,7 @@ extension YearReviewText {
         return lines
     }
 
-    /// Les colonnes de la grille qui font la meilleure série, à mettre à la couleur du signal.
+    /// The grid columns that make the best streak, to set in the signal color.
     static func streakColumns(_ regularity: YearRegularity) -> Set<Int> {
         guard let streak = regularity.bestStreak else { return [] }
         return Set(regularity.weeks.indices.filter { index in
@@ -154,8 +154,8 @@ extension YearReviewText {
         })
     }
 
-    /// Les niveaux de la grille ; les jours de l'année encore à venir valent −1 (un point à peine visible), ceux d'avant la
-    /// première séance ou hors de l'année `nil` (rien).
+    /// The grid levels; days of the year still to come are -1 (a barely visible dot), those before the first session or
+    /// outside the year are `nil` (nothing).
     static func gridLevels(_ review: YearReview) -> [[Int?]] {
         review.regularity.weeks.map { week in week.map { $0.level ?? ($0.isUpcoming ? -1 : nil) } }
     }

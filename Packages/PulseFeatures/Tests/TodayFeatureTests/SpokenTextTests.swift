@@ -7,9 +7,9 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Les textes que VoiceOver lit sur l'accueil : des fonctions pures, sans tiret, sans « bpm », « kg » ni « tilde ».
+/// The texts VoiceOver reads on the home screen: pure functions, no dash, no « bpm », « kg » or « tilde ».
 struct SpokenTextTests {
-    // MARK: - Séance du jour
+    // MARK: - Session of the day
 
     private func summary(sets: Int = 19, minutes: Int = 55, rpe: Double = 8, muscles: [Muscle] = [.chest, .triceps, .frontDelts])
         -> SessionSummary {
@@ -40,7 +40,7 @@ struct SpokenTextTests {
         for forbidden in ["~", "RPE", "·", "min "] { #expect(!text.contains(forbidden)) }
     }
 
-    // MARK: - Séance faite
+    // MARK: - Session done
 
     @Test func doneCardSpokenStats() {
         let card = DoneCard(title: "Push", durationMinutes: 55, setCount: 18, tonnageKg: 6_420, recordCount: 2)
@@ -55,7 +55,7 @@ struct SpokenTextTests {
         #expect(none.spokenStats == "1 minute, 4 séries, 1 kilo")
     }
 
-    // MARK: - Charge
+    // MARK: - Load
 
     @Test func loadCardLabelNamesTheRatioAndTheZone() {
         let optimal = LoadCardContent.ratio(value: 1.12, valueText: "1,12", zoneTitle: "Zone optimale", advice: "")
@@ -65,7 +65,7 @@ struct SpokenTextTests {
         #expect(LoadCardContent.hidden.accessibilityLabel == nil)
     }
 
-    // MARK: - Signaux de « Pourquoi »
+    // MARK: - « Pourquoi » signals
 
     @Test func signalLabelSaysOutOfOneHundred() {
         #expect(WhyContent.Signal(title: "Sommeil", score: 56).accessibilityLabel == "Sommeil, 56 sur 100")
@@ -73,7 +73,7 @@ struct SpokenTextTests {
             == "Fréquence cardiaque au repos, 58 sur 100")
     }
 
-    // MARK: - Synchronisation
+    // MARK: - Sync
 
     @Test func syncLabelSaysTheTimeNaturally() {
         let calendar = TodayClock.calendar
@@ -84,7 +84,7 @@ struct SpokenTextTests {
             == "Synchro, 18 heures 30")
     }
 
-    /// Une synchro d'un autre jour dit son jour : elle ne passe pas pour celle du matin.
+    /// A sync from another day says its day: it does not pass for the morning one.
     @Test func syncLabelNamesTheDayWhenItIsNotToday() {
         let calendar = TodayClock.calendar
         let now = TodayClock.date("2026-11-02T09:00")
@@ -99,7 +99,7 @@ struct SpokenTextTests {
         #expect(TodayModel.syncDay(TodayClock.date("2026-10-30T08:00"), now: now, calendar: calendar, spoken: false) == "30 oct.")
     }
 
-    // MARK: - Annonce du score
+    // MARK: - Score announcement
 
     private func scored(_ score: Double, estimated: Bool = false) -> TodayScore {
         .scored(estimated ? WhyFixture.estimated(score: score) : WhyFixture.recovery(score: score))
@@ -120,10 +120,10 @@ struct SpokenTextTests {
     @Test func aScoreThatChangesIsAnnouncedOnlyWhenItDoes() {
         #expect(TodayModel.scoreAnnouncement(old: scored(58), new: scored(72))
             == "Score mis à jour : Récupération 72 sur 100, forme normale")
-        // Même note affichée et même catégorie : rien à dire.
+        // Same displayed score and same category: nothing to say.
         #expect(TodayModel.scoreAnnouncement(old: scored(58.2), new: scored(57.6)) == nil)
         #expect(TodayModel.scoreAnnouncement(old: scored(58), new: scored(58)) == nil)
-        // 64,6 s'affiche « 65 » mais reste une fatigue modérée : le passage à 65 change la note affichée et la catégorie.
+        // 64.6 displays as « 65 » but stays moderate fatigue: going to 65 changes the displayed score and the category.
         #expect(TodayModel.scoreAnnouncement(old: scored(64.6), new: scored(65))
             == "Score mis à jour : Récupération 65 sur 100, forme normale")
     }
@@ -142,20 +142,20 @@ struct SpokenTextTests {
             == "Récupération 58 sur 100, fatigue modérée, en calibration, 9 nuits")
     }
 
-    // MARK: - Mobilité
+    // MARK: - Mobility
 
     @Test func mobilityEndIsAnnouncedOnlyOnceOver() {
         #expect(MobilitySheet.finishedAnnouncement(isOver: false) == nil)
         #expect(MobilitySheet.finishedAnnouncement(isOver: true) == "Mobilité terminée")
     }
 
-    // MARK: - Noms des muscles
+    // MARK: - Muscle names
 
-    /// Le design system répète les noms de muscles du catalogue du contenu, sans en dépendre : cette garde les garde alignés.
+    /// The design system repeats the muscle names of the content catalog without depending on it: this guard aligns them.
     @Test(arguments: Muscle.allCases)
     func muscleMapSummaryUsesTheAppsMuscleNames(muscle: Muscle) {
         let text = MuscleMapSummary.text(levels: [muscle: .light])
-        #expect(text.hasPrefix(muscle.localizedName), "\(muscle) : « \(text) » ne commence pas par « \(muscle.localizedName) »")
+        #expect(text.hasPrefix(muscle.localizedName), "\(muscle): « \(text) » does not start with « \(muscle.localizedName) »")
     }
 
     @Test func muscleMapSummaryFollowsTheSessionWeights() {

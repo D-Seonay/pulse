@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les règles des douleurs en cours d'année (#245) : zones à ménager, question tous les trois jours, conseil de consulter,
-/// reprise allégée après la guérison.
+/// The rules for pains during the year (#245): areas to spare, a question every three days, advice to see a doctor, lighter
+/// resumption after healing.
 struct PainRulesTests {
     private let calendar = TestClock.calendar
 
@@ -27,7 +27,7 @@ struct PainRulesTests {
     @Test func theQuestionComesBackEveryThreeCalendarDays() {
         let fresh = episode(.shoulders, started: "2026-11-02T21:00")
         #expect(PainRules.followUpDue([fresh], now: date("2026-11-04T23:00"), calendar: calendar) == nil)
-        // Trois jours de calendrier, même si 72 heures ne sont pas tout à fait passées.
+        // Three calendar days, even if 72 hours have not quite passed.
         #expect(PainRules.followUpDue([fresh], now: date("2026-11-05T07:00"), calendar: calendar)?.id == fresh.id)
         let answered = PainRules.answering(fresh, with: .better, now: date("2026-11-05T07:00"))
         #expect(answered.isActive && answered.lastAskedAt == date("2026-11-05T07:00"))
@@ -69,9 +69,9 @@ struct PainRulesTests {
         }
         #expect(area([.shoulders], lastDone: "2026-10-20T08:00") == .shoulders)
         #expect(area([.shoulders], lastDone: nil) == .shoulders)
-        // Déjà refait depuis la guérison : la reprise a eu lieu.
+        // Already done again since healing: the resumption took place.
         #expect(area([.shoulders], lastDone: "2026-10-31T08:00") == nil)
-        // Un exercice qui ne sollicite pas la zone, une guérison trop ancienne, une zone de nouveau douloureuse : pas de reprise.
+        // An exercise that does not work the area, a healing too old, an area painful again: no resumption.
         #expect(area([.knees], lastDone: "2026-10-20T08:00") == nil)
         #expect(area([.shoulders], lastDone: "2026-10-20T08:00", at: date("2026-11-28T08:00")) == nil)
         #expect(area([.shoulders], lastDone: "2026-10-20T08:00", episodes: [healed, episode(.shoulders)]) == nil)

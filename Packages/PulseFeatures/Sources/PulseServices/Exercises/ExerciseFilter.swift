@@ -2,20 +2,20 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Les filtres de la bibliothèque : un groupe musculaire, un muscle précis, un ou plusieurs matériels, polyarticulaire ou
-/// isolé, un côté à la fois, les favoris seulement. Un critère vide laisse tout passer.
+/// The library filters: a muscle group, a specific muscle, one or more equipment types, compound or isolation, one side at
+/// a time, favorites only. An empty criterion lets everything through.
 public struct ExerciseFilter: Sendable, Equatable {
-    /// Polyarticulaire ou d'isolation.
+    /// Compound or isolation.
     public enum Kind: Sendable, Hashable, CaseIterable {
         case compound
         case isolation
     }
 
-    /// Le groupe d'au moins un muscle principal.
+    /// The group of at least one primary muscle.
     public var group: MuscleGroup?
-    /// Un muscle principal précis.
+    /// A specific primary muscle.
     public var muscle: Muscle?
-    /// Les matériels acceptés ; vide pour tous.
+    /// The accepted equipment; empty for all.
     public var equipment: Set<Equipment>
     public var kind: Kind?
     public var unilateralOnly: Bool
@@ -31,24 +31,24 @@ public struct ExerciseFilter: Sendable, Equatable {
         self.favoritesOnly = favoritesOnly
     }
 
-    /// Le nombre de critères posés en plus du groupe : le badge du bouton « Filtres ».
+    /// The number of criteria set besides the group: the badge of the « Filtres » button.
     public var refinementCount: Int {
         [muscle != nil, kind != nil, unilateralOnly, favoritesOnly].filter { $0 }.count + equipment.count
     }
 
-    /// Vrai quand aucun critère n'est posé, groupe compris.
+    /// True when no criterion is set, group included.
     public var isEmpty: Bool {
         group == nil && refinementCount == 0
     }
 
-    /// Vrai quand ni groupe ni muscle précis ne sont posés : la puce « Tous » est allumée. Un muscle choisi dans la feuille sans
-    /// groupe filtre déjà la liste, « Tous » ne doit pas paraître choisi.
+    /// True when neither a group nor a specific muscle is set: the « Tous » chip is lit. A muscle chosen in the sheet without a
+    /// group already filters the list, so « Tous » must not look selected.
     public var coversAllMuscles: Bool {
         group == nil && muscle == nil
     }
 
-    /// Change de groupe en oubliant le muscle précis s'il n'en fait pas partie. Sans groupe (« Tous »), le muscle est oublié
-    /// aussi : « Tous » ne doit pas paraître choisi pendant que la liste reste filtrée sur un muscle.
+    /// Changes the group and forgets the specific muscle if it is not part of it. With no group (« Tous »), the muscle is
+    /// forgotten too: « Tous » must not look selected while the list stays filtered on a muscle.
     public mutating func select(group: MuscleGroup?) {
         self.group = group
         guard let muscle else { return }

@@ -4,15 +4,15 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// Le minuteur de repos en plein écran (issue #184). Le modèle tient la demande d'ouverture (`isRestFullScreen`) ; la veille de
-// l'écran et l'orientation suivent la vie du plein écran à l'écran (`restFullScreenDidAppear`, `restFullScreenDidDisappear`,
-// appelés par la vue), pour qu'un plein écran jamais affiché ne change rien et qu'un plein écran resté affiché les garde.
+// The full-screen rest timer (issue #184). The model holds the opening request (`isRestFullScreen`); the screen wake lock
+// and the orientation follow the full screen's life on screen (`restFullScreenDidAppear`, `restFullScreenDidDisappear`,
+// called by the view), so that a full screen never shown changes nothing and a full screen left shown keeps them.
 
 @MainActor @Test func restFullScreenOpensOnlyDuringARestAndClosesOnDemand() async throws {
     let fixture = LiveFixture()
     try await fixture.seedBenchHistory()
     let model = try await fixture.startedModel()
-    // Pas de repos : rien ne s'ouvre.
+    // No rest: nothing opens.
     model.openRestFullScreen()
     #expect(!model.isRestFullScreen)
 
@@ -20,7 +20,7 @@ import Testing
     model.openRestFullScreen()
     model.openRestFullScreen()
     #expect(model.isRestFullScreen)
-    // La demande seule ne touche pas au téléphone : c'est l'apparition du plein écran.
+    // The request alone does not touch the phone: it is the full screen appearing.
     #expect(fixture.restScreen.presented.isEmpty)
     model.restFullScreenDidAppear()
     model.restFullScreenDidAppear()
@@ -28,7 +28,7 @@ import Testing
 
     model.closeRestFullScreen()
     #expect(!model.isRestFullScreen)
-    // Encore à l'écran pendant qu'il se ferme : l'écran reste allumé jusqu'à sa disparition.
+    // Still on screen while it closes: the screen stays on until it disappears.
     #expect(fixture.restScreen.presented == [true])
     model.restFullScreenDidDisappear()
     model.restFullScreenDidDisappear()
@@ -41,7 +41,7 @@ import Testing
     let model = try await fixture.startedModel()
     await model.tap(set: model.session.exercises[0].sets[0].id)
     let end = try #require(model.session.rest?.endsAt)
-    // Une demi-seconde avant la fin : le repos finirait pendant l'animation d'ouverture.
+    // Half a second before the end: the rest would end during the opening animation.
     fixture.clock.advance(by: end.timeIntervalSince(fixture.clock.now) - 0.5)
     model.openRestFullScreen()
     #expect(!model.isRestFullScreen)
@@ -55,17 +55,17 @@ import Testing
     try await fixture.seedBenchHistory()
     let model = try await fixture.startedModel()
     fixture.restScreen.opensAutomatically = true
-    // L'ouverture automatique part pendant qu'une autre présentation commence : le plein écran ne s'affiche pas.
+    // The automatic opening fires while another presentation starts: the full screen is not shown.
     await model.tap(set: model.session.exercises[0].sets[0].id)
     #expect(model.isRestFullScreen)
     #expect(fixture.restScreen.presented.isEmpty)
 
-    // Pendant l'animation d'ouverture, un toucher de l'anneau ne fait rien.
+    // During the opening animation, a tap on the ring does nothing.
     model.openRestFullScreen()
     #expect(model.isRestFullScreen)
     #expect(model.restFullScreenReopen == nil)
 
-    // Une seconde plus tard, toujours rien d'affiché : l'anneau retire la demande perdue et la refait au tour suivant.
+    // One second later, still nothing shown: the ring drops the lost request and makes it again on the next turn.
     fixture.clock.advance(by: 1)
     model.openRestFullScreen()
     #expect(!model.isRestFullScreen)
@@ -84,12 +84,12 @@ import Testing
     await model.tap(set: model.session.exercises[0].sets[0].id)
     model.openRestFullScreen()
     model.restFullScreenDidAppear()
-    // La fin du repos tombe pendant l'animation : la demande retombe, le plein écran est encore là.
+    // The end of the rest falls during the animation: the request drops back, the full screen is still there.
     model.didReachRestEnd()
     #expect(fixture.haptics.restEnded == 1)
     #expect(!model.isRestFullScreen)
     #expect(fixture.restScreen.presented == [true])
-    // Il part (✕, glissement ou fermeture par la vue) : la veille revient, et l'ouverture suivante marche.
+    // It leaves (✕, drag or closing by the view): the wake lock returns, and the next opening works.
     model.restFullScreenDidDisappear()
     #expect(fixture.restScreen.presented == [true, false])
     await model.restPlus30()
@@ -104,7 +104,7 @@ import Testing
     await model.tap(set: model.session.exercises[0].sets[0].id)
     model.openRestFullScreen()
     model.restFullScreenDidAppear()
-    // Fermé par `dismiss()` sans passer par le modèle : la disparition remet la demande à faux.
+    // Closed by `dismiss()` without going through the model: the disappearance resets the request to false.
     model.restFullScreenDidDisappear()
     #expect(!model.isRestFullScreen)
     model.openRestFullScreen()
@@ -139,7 +139,7 @@ import Testing
     await model.tap(set: model.session.exercises[0].sets[0].id)
     model.openRestFullScreen()
     await model.restPlus30()
-    // 30 s avant la fin : −30 s la ramène à maintenant, le repos s'arrête.
+    // 30 s before the end: −30 s brings it back to now, the rest stops.
     fixture.clock.set("2026-11-02T08:02")
     await RestBanner.restMinus30(on: model)
     #expect(model.session.rest == nil)
@@ -156,7 +156,7 @@ import Testing
     #expect(fixture.haptics.restEnded == 1)
     #expect(!model.isRestFullScreen)
 
-    // +30 s après la fin relance le repos : rouvert, il se referme à la nouvelle fin, sans vibrer une deuxième fois.
+    // +30 s after the end restarts the rest: reopened, it closes again at the new end, without vibrating a second time.
     await model.restPlus30()
     model.openRestFullScreen()
     #expect(model.isRestFullScreen)
@@ -171,7 +171,7 @@ import Testing
     let model = try await fixture.startedModel()
     let sets = model.session.exercises[0].sets.map(\.id)
 
-    // Réglage coupé (par défaut) : valider lance le repos, le bandeau seul le montre.
+    // Setting off (default): validating starts the rest, the banner alone shows it.
     await model.tap(set: sets[0])
     #expect(model.session.rest != nil)
     #expect(!model.isRestFullScreen)
@@ -181,7 +181,7 @@ import Testing
     await model.tap(set: sets[1])
     #expect(model.isRestFullScreen)
 
-    // Dévalider ne lance pas de repos : rien ne se rouvre.
+    // Unvalidating does not start a rest: nothing reopens.
     model.closeRestFullScreen()
     await model.tap(set: sets[1])
     #expect(!model.isRestFullScreen)
@@ -193,7 +193,7 @@ import Testing
     let model = try await fixture.startedModel()
     await model.tap(set: model.session.exercises[0].sets[0].id)
     model.openRestFullScreen()
-    // « Passer » sur la Live Activity : la séance relue n'a plus de repos.
+    // « Passer » on the Live Activity: the session read again has no rest.
     let stored = try await fixture.service.apply(.skipRest)
     model.sync(with: stored)
     #expect(!model.isRestFullScreen)
@@ -208,7 +208,7 @@ import Testing
     await model.tap(set: model.session.exercises[0].sets[0].id)
     model.openRestFullScreen()
     model.restFullScreenDidAppear()
-    // L'écran de séance part avec le plein écran : la veille revient sans attendre la disparition de la vue.
+    // The session screen leaves with the full screen: the wake lock returns without waiting for the view to disappear.
     coordinator.minimize()
     #expect(!model.isRestFullScreen)
     #expect(fixture.restScreen.presented == [true, false])

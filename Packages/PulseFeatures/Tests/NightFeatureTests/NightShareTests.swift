@@ -17,11 +17,11 @@ import Testing
     #expect(card.metrics.map(\.label) == ["Endormi", "Profond", "Paradoxal", "Léger"])
     #expect(card.metrics.map(\.value) == ["7 h 30", "1 h 30", "1 h", "5 h"])
     guard case .hypnogram(let hypnogram) = card.visual else {
-        Issue.record("Une nuit avec des phases dessine son hypnogramme.")
+        Issue.record("A night with stages draws its hypnogram.")
         return
     }
     #expect(hypnogram.rows == ["Éveil", "Paradoxal", "Léger", "Profond"])
-    // La tranche d'éveil après le réveil sort de la nuit : elle est écartée.
+    // The awake slice after waking is outside the night: it is dropped.
     #expect(hypnogram.bars.map(\.row) == [2, 3])
     #expect(hypnogram.bars.first?.start == 0)
     #expect(hypnogram.bars.last?.end == 1)

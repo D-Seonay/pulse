@@ -5,8 +5,8 @@ import WidgetKit
 
 /// The small home-screen widget for consistency (mock-up `ios-accueil`): flame, number of weeks, the week's dots with their
 /// weekday initials, and progress as « 3 sur 5 cette semaine ».
-/// Tout suit le `foregroundStyle` de l'environnement, points compris : l'extension pose l'encre du thème sur le dégradé, et le
-/// premier plan du système en mode teinté, transparent ou en veille. Le nombre et les points vont dans le groupe d'accent.
+/// Everything follows the environment's `foregroundStyle`, dots included: the extension puts the theme ink on the gradient, and the
+/// system foreground in tinted, clear or sleep mode. The number and the dots go in the accent group.
 public struct StreakWidgetSmallView: View {
     private let content: StreakWidgetContent
 
@@ -20,15 +20,15 @@ public struct StreakWidgetSmallView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `StreakWidgetSmallView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `StreakWidgetSmallView`: its `@ScaledMetric` values read the already capped size.
 struct StreakWidgetSmallViewBody: View {
     let content: StreakWidgetContent
 
-    /// L'anneau d'un jour à venir et le tiret du repos, à l'encre du premier plan (`.foreground`, jamais `Color.primary`, qui
-    /// ignorerait l'encre posée par l'extension) : 3,5:1 et plus d'un bout à l'autre du dégradé, dans les deux apparences.
+    /// The ring of an upcoming day and the rest dash, in the foreground ink (`.foreground`, never `Color.primary`, which would
+    /// ignore the ink set by the extension): 3.5:1 and more from one end of the gradient to the other, in both appearances.
     private static let upcomingRingOpacity = 0.6
     private static let restDashOpacity = 0.6
-    /// Le jour même : un disque pâle sous son anneau plein.
+    /// Today itself: a pale disc under its full ring.
     private static let todayFillOpacity = 0.35
 
     @ScaledMetric(relativeTo: .caption) private var headerSize = 12
@@ -137,7 +137,7 @@ struct StreakWidgetSmallViewBody: View {
     }
 }
 
-#Preview("Petit Streak Widget") {
+#Preview("Small Streak Widget") {
     let amber = PulsePalette.accent(for: .amber)
     StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .foregroundStyle(Color(amber.accentInk))
@@ -154,8 +154,8 @@ struct StreakWidgetSmallViewBody: View {
         .padding()
 }
 
-// Le premier plan du système, sans le dégradé : ce que l'extension pose en StandBy, teinté ou transparent.
-#Preview("Petit Streak Widget, monochrome sans fond") {
+// The system foreground, without the gradient: what the extension sets in StandBy, tinted or clear.
+#Preview("Small Streak Widget, monochrome without background") {
     StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .foregroundStyle(.primary)
         .padding(16)
@@ -164,7 +164,7 @@ struct StreakWidgetSmallViewBody: View {
         .environment(\.colorScheme, .dark)
 }
 
-#Preview("Petit Streak Widget, accessibilité 3") {
+#Preview("Small Streak Widget, accessibility 3") {
     let amber = PulsePalette.accent(for: .amber)
     StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)

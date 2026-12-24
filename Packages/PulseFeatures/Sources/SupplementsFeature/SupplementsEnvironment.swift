@@ -2,12 +2,12 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Tout ce dont les écrans des compléments ont besoin du dehors : le service des compléments, l'autorisation des notifications,
-/// les pesées et l'horloge.
+/// Everything the supplements screens need from outside: the supplement service, notification authorization, weigh-ins and
+/// the clock.
 public struct SupplementsEnvironment: Sendable {
     public var service: SupplementService
     public var notifications: any NotificationAuthorizing
-    /// Les pesées : une dose selon le poids sans poids connu propose d'en ajouter une (#182) ; `nil` : pas de saisie ici.
+    /// The weigh-ins: a weight-based dose with no known weight offers to add one (#182); `nil`: no entry here.
     public var body: BodyService?
     public var calendar: Calendar
     public var now: @Sendable () -> Date

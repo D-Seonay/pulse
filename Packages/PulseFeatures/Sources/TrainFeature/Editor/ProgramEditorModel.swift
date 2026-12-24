@@ -4,30 +4,30 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Ce qui empêche une modification de programme.
+/// What prevents a program change.
 public enum ProgramEditorError: Error, Equatable, Sendable {
-    /// Aucun programme actif à modifier.
+    /// No active program to modify.
     case noProgram
-    /// Pas de profil : le programme actif s'y inscrit.
+    /// No profile: the active program is recorded in it.
     case noProfile
     case unknownTemplate
     case unknownProgram
 }
 
-/// L'éditeur de programme (spec M4 §11.1) : le programme actif, ses routines, sa semaine type, les autres programmes et les
-/// modèles. Chaque modification est enregistrée tout de suite ; celles qui échouent lèvent une erreur et laissent l'état d'avant.
+/// The program editor (spec M4 §11.1): the active program, its routines, its typical week, the other programs and the
+/// templates. Each change is saved right away; those that fail throw an error and leave the previous state.
 @MainActor
 @Observable
 public final class ProgramEditorModel {
     static let defaultProgramName = String(localized: "Mon programme", bundle: .module)
 
-    /// Le programme actif, `nil` sans programme actif.
+    /// The active program, `nil` without an active program.
     public private(set) var program: Program?
-    /// Les autres programmes non archivés, qu'on peut rendre actifs.
+    /// The other programs that are not archived, which can be made active.
     public private(set) var otherPrograms: [Program] = []
     public let templates: [ProgramTemplate]
     public private(set) var errorMessage: String?
-    /// Les règles anti-interférence que le profil a désactivées (spec M6 §9).
+    /// The anti-interference rules that the profile has turned off (spec M6 §9).
     public private(set) var disabledRules: [AntiInterferenceRule] = []
 
     @ObservationIgnored private let environment: TrainEnvironment
@@ -37,7 +37,7 @@ public final class ProgramEditorModel {
         templates = environment.library.programTemplates
     }
 
-    /// Relit le profil et les programmes. Si une lecture échoue, l'éditeur garde son dernier état et affiche une erreur.
+    /// Reloads the profile and the programs. If a read fails, the editor keeps its last state and shows an error.
     public func load() async {
         do {
             try await reload()
@@ -47,18 +47,18 @@ public final class ProgramEditorModel {
         }
     }
 
-    // MARK: - Programme actif
+    // MARK: - Active program
 
     public func rename(_ name: String) async throws {
         try await update { ProgramEditor.rename($0, to: name, now: $1) }
     }
 
-    /// Place la routine ou la course `dayID` (ou un repos, si `nil`) sur `weekday`.
+    /// Puts the routine or run `dayID` (or a rest day, if `nil`) on `weekday`.
     public func assign(_ dayID: UUID?, to weekday: Weekday) async throws {
         try await update { ProgramEditor.assign(dayID, to: weekday, in: $0, now: $1) }
     }
 
-    /// Ajoute une routine vide en fin de programme et rend son identifiant.
+    /// Adds an empty routine at the end of the program and returns its identifier.
     @discardableResult
     public func addRoutine(named name: String) async throws -> UUID {
         var added: UUID?
@@ -71,7 +71,7 @@ public final class ProgramEditorModel {
         return added
     }
 
-    /// Ajoute une course en fin de programme, prête à courir (une sortie facile de 30 min), et rend son identifiant.
+    /// Adds a run at the end of the program, ready to run (an easy outing of 30 min), and returns its identifier.
     @discardableResult
     public func addRun() async throws -> UUID {
         var added: UUID?
@@ -84,39 +84,39 @@ public final class ProgramEditorModel {
         return added
     }
 
-    /// Copie la routine ou la course en fin de programme, nommée « … (copie) ».
+    /// Copies the routine or run at the end of the program, named « … (copie) ».
     public func duplicate(_ dayID: UUID) async throws {
         try await update { ProgramEditor.duplicateDay(id: dayID, in: $0, now: $1) }
     }
 
-    /// Retire la routine ou la course du programme et de la semaine type.
+    /// Removes the routine or run from the program and from the typical week.
     public func remove(_ dayID: UUID) async throws {
         try await update { ProgramEditor.removeDay(id: dayID, from: $0, now: $1) }
     }
 
-    // MARK: - Bloc
+    // MARK: - Block
 
-    /// La durée proposée pour un nouveau bloc.
+    /// The length offered for a new block.
     public static let defaultBlockWeeks = 6
 
-    /// Les lundis où un bloc peut commencer : celui de la semaine en cours, puis les huit suivants.
+    /// The Mondays where a block can start: the one of the current week, then the next eight.
     public var blockStartChoices: [Date] {
         let calendar = environment.calendar
         let monday = TrainingBlock.monday(of: environment.now(), calendar: calendar)
         return (0...8).compactMap { calendar.date(byAdding: .day, value: 7 * $0, to: monday) }
     }
 
-    /// Le lundi proposé pour un nouveau bloc : le lundi prochain.
+    /// The Monday offered for a new block: next Monday.
     public var defaultBlockStart: Date {
         TrainingBlock.nextMonday(after: environment.now(), calendar: environment.calendar)
     }
 
-    /// Le premier lundi du bloc du programme actif, en date ; `nil` sans bloc.
+    /// The first Monday of the block of the active program, as a date; `nil` without a block.
     public var blockStart: Date? {
         program?.block?.start(calendar: environment.calendar)
     }
 
-    /// La semaine du bloc en cours aujourd'hui ; `nil` sans bloc, avant son début ou après sa fin.
+    /// The week of the block in progress today; `nil` without a block, before its start or after its end.
     public var currentBlockWeek: BlockWeek? {
         guard case .running(let week)? = program?.block?.position(on: environment.now(), calendar: environment.calendar) else {
             return nil
@@ -124,7 +124,7 @@ public final class ProgramEditorModel {
         return week
     }
 
-    /// Organise le programme actif en bloc de `weeks` semaines (4 à 8) commençant la semaine de `start` (son lundi).
+    /// Organizes the active program into a block of `weeks` weeks (4 to 8) starting the week of `start` (its Monday).
     public func setBlock(weeks: Int, start: Date) async throws {
         let block = TrainingBlock(weeks: weeks, startingWeekOf: start, calendar: environment.calendar)
         try await update { ProgramEditor.setBlock(block, in: $0, now: $1) }
@@ -135,14 +135,14 @@ public final class ProgramEditorModel {
         environment.text(of: date) { $0.weekday(.wide).day().month(.wide) }
     }
 
-    /// « 6 semaines, dès le lundi 14 décembre » ; nul sans bloc.
+    /// « 6 semaines, dès le lundi 14 décembre »; nil without a block.
     public var blockSummary: String? {
         guard let block = program?.block, let start = blockStart else { return nil }
         let day = mondayText(start)
         return String(localized: "\(BlockText.duration(weeks: block.weeks)), dès le \(day)", bundle: .module)
     }
 
-    /// Où en est le bloc : « Semaine 3 / 6 · Accumulation », « Pas encore commencé », « Terminé ».
+    /// Where the block stands: « Semaine 3 / 6 · Accumulation », « Pas encore commencé », « Terminé ».
     public var blockDetail: String {
         switch program?.block?.position(on: environment.now(), calendar: environment.calendar) {
         case .running(let week): BlockText.weekLine(week)
@@ -161,15 +161,15 @@ public final class ProgramEditorModel {
             """, bundle: .module)
     }
 
-    /// Retire le bloc : la progression avance de nouveau séance par séance.
+    /// Removes the block: progression moves forward session by session again.
     public func removeBlock() async throws {
         try await update { ProgramEditor.setBlock(nil, in: $0, now: $1) }
     }
 
-    // MARK: - Règles anti-interférence
+    // MARK: - Anti-interference rules
 
-    /// Active ou désactive une règle anti-interférence. Elle s'applique, ou ses déplacements à venir disparaissent, au prochain
-    /// passage du jour.
+    /// Turns an anti-interference rule on or off. It applies, or its upcoming moves disappear, at the next
+    /// run of the day.
     public func setRule(_ rule: AntiInterferenceRule, enabled: Bool) async throws {
         let now = environment.now()
         let result = try await environment.profiles.update { profile in
@@ -180,9 +180,9 @@ public final class ProgramEditorModel {
         disabledRules = result.after.antiInterferenceRulesDisabled
     }
 
-    // MARK: - Programmes
+    // MARK: - Programs
 
-    /// Rend `programID` actif. Un programme inconnu ou archivé est refusé.
+    /// Makes `programID` active. An unknown or archived program is refused.
     public func activate(_ programID: UUID) async throws {
         _ = try await requireProfile()
         guard let target = try await environment.programs.program(id: programID), !target.isArchived else {
@@ -192,7 +192,7 @@ public final class ProgramEditorModel {
         try await reload()
     }
 
-    /// Copie le modèle `templateID`, adapté au matériel, aux zones douloureuses et aux jours de repos du profil, puis le rend actif.
+    /// Copies the template `templateID`, adapted to the equipment, the sore areas and the rest days of the profile, then makes it active.
     public func adopt(_ templateID: String) async throws {
         let profile = try await requireProfile()
         guard let template = environment.library.programTemplate(id: templateID) else { throw ProgramEditorError.unknownTemplate }
@@ -204,7 +204,7 @@ public final class ProgramEditorModel {
         try await reload()
     }
 
-    /// Crée un programme vide, nommé « Mon programme » si `name` est vide, puis le rend actif.
+    /// Creates an empty program, named « Mon programme » if `name` is empty, then makes it active.
     public func createEmpty(named name: String) async throws {
         _ = try await requireProfile()
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -214,7 +214,7 @@ public final class ProgramEditorModel {
         try await reload()
     }
 
-    /// Archive le programme. S'il était actif, plus aucun programme ne l'est : on en choisit un autre ensuite.
+    /// Archives the program. If it was active, no program is active anymore: another one is chosen afterward.
     public func archive(_ programID: UUID) async throws {
         guard var target = try await environment.programs.program(id: programID) else { throw ProgramEditorError.unknownProgram }
         let now = environment.now()
@@ -229,14 +229,14 @@ public final class ProgramEditorModel {
         try await reload()
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private func requireProfile() async throws -> UserProfile {
         guard let profile = try await environment.profiles.load() else { throw ProgramEditorError.noProfile }
         return profile
     }
 
-    /// Ne touche que le programme actif du profil : une autre écriture du profil pendant l'adoption est conservée.
+    /// Only touches the active program of the profile: another write to the profile during the adoption is kept.
     private func makeActive(_ programID: UUID) async throws {
         let now = environment.now()
         let result = try await environment.profiles.update { profile in
@@ -259,8 +259,8 @@ public final class ProgramEditorModel {
         otherPrograms = all.filter { $0.id != activeID }
     }
 
-    /// Applique `change` au programme actif et l'enregistre. L'état change avant l'écriture, pour que deux modifications
-    /// rapprochées s'enchaînent ; si l'écriture échoue, l'état d'avant revient.
+    /// Applies `change` to the active program and saves it. The state changes before the write, so that two close
+    /// changes chain; if the write fails, the previous state comes back.
     private func update(_ change: (Program, Date) -> Program) async throws {
         guard let current = program else { throw ProgramEditorError.noProgram }
         let updated = change(current, environment.now())

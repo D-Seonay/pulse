@@ -6,8 +6,8 @@ import SwiftUI
 import TodayFeature
 import TrainFeature
 
-/// La racine : écran de chargement, onboarding tant que le profil n'est pas terminé, puis les onglets ; un écran à part quand
-/// le stockage est indisponible. Dans l'apparence du profil (clair par défaut), sauf la séance en direct, toujours noire.
+/// The root: loading screen, onboarding until the profile is finished, then the tabs; a separate screen when the
+/// storage is unavailable. In the profile appearance (light by default), except the live session, always black.
 struct AppRootView: View {
     @State private var model: AppRootModel
     let router: AppRouter
@@ -21,11 +21,11 @@ struct AppRootView: View {
 
     var body: some View {
         content
-            // Clair, sombre ou celui du système, d'après le réglage du profil (issue #185). La séance en direct et son récap
-            // restent noirs quel que soit le choix (spec M4 §14.2) : ils imposent leur propre apparence.
+            // Light, dark or the system one, from the profile setting (issue #185). The live session and its recap stay black
+            // whatever the choice (spec M4 §14.2): they impose their own appearance.
             .windowAppearance(model.appearance)
             .tint(Color(PulsePalette.accent(for: model.theme).accent))
-            // En sombre, l'accent est presque blanc : les interrupteurs y prennent une piste grise, où leur bouton blanc se voit.
+            // In dark, the accent is almost white: switches get a gray track there, where their white knob shows.
             .toggleStyle(PulseSwitchToggleStyle())
             .environment(\.pulseTheme, model.theme)
             .environment(\.muscleMapFigure, model.muscleMapFigure)
@@ -36,9 +36,9 @@ struct AppRootView: View {
                 if phase == .active { model.dependencies.reportAppOpen() }
             }
             .onChange(of: scenePhase) { _, phase in
-                // En quittant l'app, Siri reçoit les noms des compléments, peut-être modifiés, pour « J'ai pris ma créatine ».
+                // When leaving the app, Siri receives the supplement names, maybe edited, for « J'ai pris ma créatine ».
                 if phase == .background { PulseShortcuts.updateAppShortcutParameters() }
-                // Chaque retour au premier plan relit la séance en cours, « Aujourd'hui » et « Séance », quel que soit l'onglet.
+                // Each return to the foreground reloads the session in progress, « Aujourd'hui » and « Séance », whatever the tab.
                 guard phase == .active else { return }
                 Task { await model.becameActive() }
             }
@@ -59,8 +59,8 @@ struct AppRootView: View {
                     .id(ObjectIdentifier(onboarding))
                     .onChange(of: onboarding.isFinished, initial: true) { _, finished in
                         guard finished else { return }
-                        // Après une suppression totale, les onglets repartent d'« Aujourd'hui ». Une demande « Séance du jour »,
-                        // « Pourquoi » ou de course faite pendant l'onboarding est oubliée : elle ne lance rien des minutes plus tard.
+                        // After a full erase, the tabs start again from « Aujourd'hui ». A « Séance du jour », « Pourquoi » or run request
+                        // made during onboarding is forgotten: it does not launch anything minutes later.
                         router.dropPendingRequests()
                         router.open(.today)
                         model.onboardingFinished()
@@ -81,7 +81,7 @@ struct AppRootView: View {
     }
 }
 
-/// Le temps de lire le profil : le fond de l'app et un indicateur discret.
+/// While the profile is being read: the app background and a discreet indicator.
 private struct LoadingView: View {
     var body: some View {
         ZStack {
@@ -93,7 +93,7 @@ private struct LoadingView: View {
 }
 
 #if DEBUG
-#Preview("Chargement, accessibilité 3") {
+#Preview("Loading, accessibility 3") {
     LoadingView()
         .dynamicTypeSize(.accessibility3)
 }

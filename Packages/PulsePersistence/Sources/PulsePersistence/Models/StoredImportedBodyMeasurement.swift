@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Mesure de poids ou de masse grasse importée d'Apple Health, gardée dans le magasin local : jamais synchronisée avec iCloud.
-/// `id` est une clé unique (le magasin local n'est pas soumis aux règles de CloudKit).
+/// Weight or body fat measurement imported from Apple Health, kept in the local store: never synced with iCloud.
+/// `id` is a unique key (the local store is not subject to the CloudKit rules).
 @Model
 public final class StoredImportedBodyMeasurement {
     @Attribute(.unique) public var id: UUID = UUID()

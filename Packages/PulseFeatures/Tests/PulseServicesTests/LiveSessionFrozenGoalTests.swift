@@ -4,9 +4,9 @@ import PulseRecoveryEngine
 @testable import PulseServices
 import Testing
 
-/// L'objectif du jour est figé au lancement de la séance (Overload, `SPEC.md` §7.10) : il ne suit ni une série ajoutée, ni un
-/// changement de type, ni le report d'une charge. Un premier passage sur l'exercice n'en a pas, quel que soit le genre de
-/// charge. Le 🎯 en séance, le récap et l'historique lisent le même objectif.
+/// The goal of the day is frozen when the session starts (Overload, `SPEC.md` §7.10): it follows neither an added set, nor a
+/// type change, nor a carried-over load. A first pass on the exercise has none, whatever the kind of load. The 🎯 in session,
+/// the recap and the history read the same goal.
 struct LiveSessionFrozenGoalTests {
     private typealias Fix = LiveFixtures
 
@@ -16,7 +16,7 @@ struct LiveSessionFrozenGoalTests {
                            history: sets.isEmpty ? [:] : [reference: sets], warmups: warmups)
     }
 
-    /// Saisit les valeurs données (aucune : la proposition), puis valide la série par le vrai chemin de la séance.
+    /// Enters the given values (none: the proposal), then validates the set through the real session path.
     private func validate(_ session: inout LiveSession, _ index: Int, weightKg: Double?? = nil, reps: Int?? = nil) {
         let exercise = session.exercises[0]
         let set = exercise.sets[index]
@@ -30,7 +30,7 @@ struct LiveSessionFrozenGoalTests {
         session.workoutSession(status: .completed, endedAt: .t2, overallRPE: nil, note: nil, savedAt: .t2)
     }
 
-    /// Le compte de l'historique et des stats, sur la séance telle qu'elle s'enregistre.
+    /// The count of the history and the stats, on the session as it is saved.
     private func tally(_ session: LiveSession) -> GoalTally {
         SessionGoals.tally(of: saved(session).sets, loadKind: Fix.directory.loadKind(of:))
     }
@@ -40,10 +40,10 @@ struct LiveSessionFrozenGoalTests {
         return exercise.sets.map(exercise.reachesGoal)
     }
 
-    // MARK: Premier passage
+    // MARK: First pass
 
     @Test func aFirstPassageWithAnExternalLoadHasNoGoalOnAnySet() {
-        // Première presse : 100 × 10, 100 × 10, 100 × 8. La série 1 sert de proposition aux suivantes, pas d'objectif.
+        // First press: 100 × 10, 100 × 10, 100 × 8. Set 1 serves as the proposal for the next ones, not as a goal.
         var live = session(Fix.pecDeck)
         validate(&live, 0, weightKg: 100, reps: 10)
         validate(&live, 1)
@@ -57,7 +57,7 @@ struct LiveSessionFrozenGoalTests {
     }
 
     @Test func aFirstPassageAssistedHasNoGoal() {
-        // Premières tractions assistées : 20 kg d'aide × 10. Pas « 0 kg d'aide × 8 » manqué.
+        // First assisted pull-ups: 20 kg of assistance × 10. Not a missed « 0 kg d'aide × 8 ».
         var live = session(Fix.assistedPullUp)
         #expect(live.exercises[0].loadKind == .assisted)
         validate(&live, 0, weightKg: 20, reps: 10)
@@ -66,7 +66,7 @@ struct LiveSessionFrozenGoalTests {
     }
 
     @Test func aFirstPassageAtBodyweightHasNoGoal() {
-        // Le bas de la fourchette proposé au premier passage n'est pas un objectif.
+        // The bottom of the range proposed on the first pass is not a goal.
         var live = session(Fix.pullUp)
         #expect(live.exercises[0].loadKind == .bodyweight)
         validate(&live, 0)
@@ -74,7 +74,7 @@ struct LiveSessionFrozenGoalTests {
         #expect(tally(live).isEmpty)
     }
 
-    // MARK: Objectif figé
+    // MARK: Frozen goal
 
     @Test func theGoalIsTheProposalAtLaunch() throws {
         var live = session(Fix.pecDeck, history: [(80, 10), (80, 10), (80, 10)])
@@ -88,7 +88,7 @@ struct LiveSessionFrozenGoalTests {
     }
 
     @Test func anAddedSetHasNoGoal() throws {
-        // 3 séries atteintes, puis une 4e en bonus à 80 × 6 : l'exercice reste atteint.
+        // 3 sets reached, then a 4th as a bonus at 80 × 6: the exercise stays reached.
         var live = session(Fix.pecDeck, history: [(80, 10), (80, 10), (80, 10)])
         for index in 0..<3 { validate(&live, index) }
         live.applyStructure(.addSet(exercise: live.exercises[0].id), now: .t1)
@@ -101,8 +101,8 @@ struct LiveSessionFrozenGoalTests {
     }
 
     @Test func anAddedSetDoesNotCountForTheMissRule() {
-        // Les 6 reps de la série ajoutée sont sous le bas de la fourchette (8) : sans objectif, elles ne comptent pas comme
-        // un échec. Deux séances pareilles ne baissent donc pas la charge.
+        // The 6 reps of the added set are below the bottom of the range (8): with no goal, they do not count as a failure.
+        // Two such sessions therefore do not lower the load.
         var live = session(Fix.pecDeck, history: [(80, 10), (80, 10), (80, 10)])
         for index in 0..<3 { validate(&live, index) }
         live.applyStructure(.addSet(exercise: live.exercises[0].id), now: .t1)
@@ -128,7 +128,7 @@ struct LiveSessionFrozenGoalTests {
     }
 
     @Test func aCarriedLoadKeepsTheGoalOfTheFollowingSets() {
-        // 70 kg au lieu de 80 sur la série 1 : les suivantes passent à 70 kg, l'objectif reste 80 kg.
+        // 70 kg instead of 80 on set 1: the following sets move to 70 kg, the goal stays 80 kg.
         var live = session(Fix.pecDeck, history: [(80, 10), (80, 10), (80, 10)])
         validate(&live, 0, weightKg: 70)
         validate(&live, 1)
@@ -140,7 +140,7 @@ struct LiveSessionFrozenGoalTests {
         #expect(tally(live) == GoalTally(reached: 0, total: 1))
     }
 
-    // MARK: Remplacement
+    // MARK: Replacement
 
     @Test func aReplacementWithHistoryHasItsOwnGoalAndOneWithoutHasNone() throws {
         let dumbbellBench = ExerciseReference.content(id: "bench-press-dumbbell")
@@ -157,13 +157,13 @@ struct LiveSessionFrozenGoalTests {
         #expect(estimated.sets.allSatisfy { $0.goal == nil })
     }
 
-    // MARK: Séance enregistrée
+    // MARK: Saved session
 
     @Test func theGoalSurvivesASnapshotAndAnOlderSnapshotStillDecodes() throws {
         let live = session(Fix.pecDeck, history: [(80, 10), (80, 10), (80, 10)])
         #expect(LiveSession.decode(try live.encoded()) == live)
 
-        // Une séance en cours enregistrée avant l'objectif figé se relit, sans objectif.
+        // A session in progress saved before the frozen goal is read back, with no goal.
         var json = try #require(try JSONSerialization.jsonObject(with: live.encoded()) as? [String: Any])
         var exercises = try #require(json["exercises"] as? [[String: Any]])
         var sets = try #require(exercises[0]["sets"] as? [[String: Any]])

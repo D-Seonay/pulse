@@ -9,7 +9,7 @@ import Testing
 struct HevyImportModelTests {
     private let fixture = TrainFixture()
     private let triceps = "Extension Triceps Poulie Haute"
-    /// Un nom que la table de correspondance ne connaît pas : l'import en propose la création.
+    /// A name that the mapping table does not know: the import offers to create it.
     private let unknown = "Curl Inventé Haltère"
 
     private var environment: TrainEnvironment { fixture.environment }
@@ -20,7 +20,7 @@ struct HevyImportModelTests {
         return model
     }
 
-    /// L'extrait, plus une série d'un exercice inconnu dans la séance « Pull ».
+    /// The excerpt, plus a set of an unknown exercise in the « Pull » session.
     private func readFixtureWithUnknownName() async -> HevyImportModel {
         let model = HevyImportModel(environment: environment)
         let extra = "\"Pull\",\"27 Oct 2026, 07:17\",\"27 Oct 2026, 07:59\",\"\",\"\(unknown)\",,\"\",0,\"normal\",12,10,,,"
@@ -67,7 +67,7 @@ struct HevyImportModelTests {
         let broken = HevyFixtures.csv.replacingOccurrences(of: "\"Pull\",\"27 Oct 2026, 07:17\",\"27 Oct 2026, 07:59\"",
                                                            with: "\"Pull\",\"27 Oct 2026\",\"27 Oct 2026, 07:59\"")
         await model.read(Data(broken.utf8))
-        guard case .failed(let message) = model.step else { Issue.record("lecture acceptée"); return }
+        guard case .failed(let message) = model.step else { Issue.record("read accepted"); return }
         #expect(message.hasPrefix("La date de la ligne"))
     }
 
@@ -81,13 +81,13 @@ struct HevyImportModelTests {
         let model = await readFixture()
         model.choose(.content(id: "triceps-pushdown-cable"), for: triceps)
         await model.start()
-        guard case .done(let result) = model.step else { Issue.record("import non terminé"); return }
+        guard case .done(let result) = model.step else { Issue.record("import not finished"); return }
         #expect(result.importedSessions == 2)
         #expect(result.createdExercises == 0)
         #expect(result.records > 0)
     }
 
-    /// Le cardio seul est annoncé au résumé ; le bilan dit aussi les séances restées sans exercice retenu.
+    /// Cardio alone is announced in the summary; the recap also says the sessions left with no exercise kept.
     @Test func sessionsLeftOutAreSaid() async {
         let model = HevyImportModel(environment: environment)
         let cardio = "\"Cardio\",\"4 nov. 2026, 10:00\",\"4 nov. 2026, 11:00\",\"\",\"Course\",,\"\",0,\"normal\",,,5,1800,"
@@ -98,7 +98,7 @@ struct HevyImportModelTests {
         model.choose(.ignore, for: triceps)
         model.choose(.ignore, for: "Avant Bras Poulie Barre Droite")
         await model.start()
-        guard case .done(let result) = model.step else { Issue.record("import non terminé"); return }
+        guard case .done(let result) = model.step else { Issue.record("import not finished"); return }
         #expect(result.importedSessions == 1)
         #expect(HevyImportModel.resultNotes(for: result)
                 == ["1 séance de cardio seul non importée", "1 séance sans exercice retenu non importée"])
@@ -124,7 +124,7 @@ struct HevyImportModelTests {
     @Test func importingCreatesTheDefaultCustomExercise() async throws {
         let model = await readFixtureWithUnknownName()
         await model.start()
-        guard case .done(let result) = model.step else { Issue.record("import non terminé"); return }
+        guard case .done(let result) = model.step else { Issue.record("import not finished"); return }
         #expect(result.createdExercises == 1)
         let created = try await environment.userExercises.all(includeArchived: false)
         #expect(created.map(\.name) == [unknown])
@@ -161,7 +161,7 @@ struct HevyImportModelTests {
         #expect(model.label(for: unknown) == unknown)
         #expect(model.customExerciseModel(for: unknown).isEditing)
         await model.start()
-        guard case .done(let result) = model.step else { Issue.record("import non terminé"); return }
+        guard case .done(let result) = model.step else { Issue.record("import not finished"); return }
         #expect(result.createdExercises == 1)
         #expect(try await environment.userExercises.all(includeArchived: false).count == 1)
     }

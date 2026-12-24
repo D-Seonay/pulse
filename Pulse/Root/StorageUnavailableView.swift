@@ -1,9 +1,9 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Quand le stockage n'a pas pu être ouvert ou lu : l'app le dit, au lieu de montrer l'onboarding sur un magasin vide, qui
-/// ferait croire que tout est perdu. « Réessayer » n'existe que si relire peut suffire ; sinon seule une relance de l'app
-/// rouvre le stockage.
+/// When the storage could not be opened or read: the app says so, instead of showing onboarding on an empty store,
+/// which would suggest that everything is lost. « Réessayer » only exists if reading again may be enough; otherwise
+/// only a relaunch of the app reopens the storage.
 struct StorageUnavailableView: View {
     static let contactEmail = "contact@seonay.com"
 
@@ -62,7 +62,7 @@ struct StorageUnavailableView: View {
         .padding(.top, 4)
     }
 
-    /// Ce qu'il reste à faire : relire quand c'est possible, sinon relancer l'app.
+    /// What is left to do: read again when possible, otherwise relaunch the app.
     static func advice(canRetry: Bool) -> String {
         if canRetry {
             String(localized: """
@@ -86,11 +86,11 @@ struct StorageUnavailableView: View {
 }
 
 #if DEBUG
-#Preview("Stockage indisponible") {
+#Preview("Storage unavailable") {
     StorageUnavailableView(canRetry: false) {}
 }
 
-#Preview("Stockage indisponible, lecture à refaire, accessibilité 3") {
+#Preview("Storage unavailable, read to redo, accessibility 3") {
     StorageUnavailableView(canRetry: true) {}
         .dynamicTypeSize(.accessibility3)
 }

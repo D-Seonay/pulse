@@ -8,7 +8,7 @@ private let bench = ExerciseReference.content(id: "bench-press-barbell")
 private let chestPress = ExerciseReference.content(id: "chest-press-machine")
 private let plank = ExerciseReference.content(id: "plank")
 
-/// Un dépôt de programmes qui échoue à la lecture tant que `isFailing` est vrai.
+/// A programs repository that fails on read as long as `isFailing` is true.
 private actor FlakyProgramRepository: ProgramRepository {
     enum Failure: Error { case unreadable }
 
@@ -36,7 +36,7 @@ private actor FlakyProgramRepository: ProgramRepository {
     func delete(id: UUID) async throws { try await base.delete(id: id) }
 }
 
-/// Deux réglages pour le même exercice, comme après une restauration iCloud : le plus ancien d'abord.
+/// Two settings for the same exercise, as after an iCloud restore: the oldest first.
 private struct DuplicatedSettingsRepository: ExerciseSettingsRepository {
     let older: ExerciseSettings
     let newer: ExerciseSettings
@@ -46,7 +46,7 @@ private struct DuplicatedSettingsRepository: ExerciseSettingsRepository {
     func save(_ settings: ExerciseSettings) async throws {}
 }
 
-/// Un programme actif de deux routines vides, « Push » et « Pull », et le modèle chargé sur « Push ».
+/// An active program of two empty routines, « Push » and « Pull », and the model loaded on « Push ».
 @MainActor
 private struct RoutineSetup {
     let fixture: TrainFixture
@@ -95,7 +95,7 @@ private struct RoutineSetup {
     #expect(saved.exercises.map(\.exercise) == [bench, chestPress])
     #expect(saved.exercises[0].restSeconds == 120)
     #expect(saved.exercises[0].setTargets?[1] == SetTarget(repsMin: 4, repsMax: 6))
-    // Les séries suivantes qui avaient l'ancienne fourchette la prennent ; la première reste.
+    // The following sets that had the old range take the new one; the first stays.
     #expect(saved.exercises[0].setTargets?[0] == SetTarget(repsMin: 8, repsMax: 12))
     #expect(saved.exercises[0].setTargets?[2] == SetTarget(repsMin: 4, repsMax: 6))
     #expect(saved.exercises[0].repsMin == 4)
@@ -150,7 +150,7 @@ private struct RoutineSetup {
     let one = model.estimatedMinutes
     model.add([chestPress, plank])
     #expect(model.estimatedMinutes > one)
-    // Un exercice tenu part sur 30 à 60 secondes.
+    // A held exercise starts at 30 to 60 seconds.
     #expect((model.day.exercises[2].repsMin, model.day.exercises[2].repsMax) == (30, 60))
     #expect(model.issues.isEmpty)
     model.setRange(SetTarget(repsMin: 0, repsMax: 700), at: 2)
@@ -203,7 +203,7 @@ private struct RoutineSetup {
     #expect(model.issues.isEmpty)
     model.setPerSetTargets(true, at: 0)
     #expect(model.day.exercises[0].setTargets?.count == 5)
-    // Avec une fourchette par série, la fourchette de l'exercice en découle : setRange ne la décale pas.
+    // With a range per set, the exercise's range follows from it: setRange does not shift it.
     model.setRange(SetTarget(repsMin: 1, repsMax: 2), at: 0)
     #expect((model.day.exercises[0].repsMin, model.day.exercises[0].repsMax) == (5, 8))
     model.setSets(2, at: 0)
@@ -216,7 +216,7 @@ private struct RoutineSetup {
     let setup = try await RoutineSetup()
     let model = await setup.model()
     model.add([bench])
-    // Sans réglage : le plus petit de l'incrément de l'exercice et de celui du profil.
+    // Without a setting: the smaller of the exercise's increment and the profile's.
     let initial = model.increment(for: bench)
     #expect(initial > 0)
     await model.setIncrement(1.3, for: bench)
@@ -225,12 +225,12 @@ private struct RoutineSetup {
     #expect(stored?.incrementKg == 1.25)
     await model.setIncrement(50, for: bench)
     #expect(model.increment(for: bench) == 20)
-    // Un autre éditeur relit le réglage.
+    // Another editor reads the setting back.
     let other = await setup.model()
     #expect(other.increment(for: bench) == 20)
 }
 
-/// Deux réglages du même exercice : l'éditeur garde le plus récent, comme `settings(for:)`.
+/// Two settings for the same exercise: the editor keeps the most recent, like `settings(for:)`.
 @MainActor @Test func duplicatedSettingsKeepTheLatest() async throws {
     let date = TrainClock.date(day: 1, hour: 9)
     let older = ExerciseSettings(exercise: bench, incrementKg: 5, createdAt: date, updatedAt: date)
@@ -264,7 +264,7 @@ private struct RoutineSetup {
     environment.programs = flaky
     let model = RoutineEditorModel(environment: environment, programID: setup.program.id, dayID: setup.push)
     await model.load()
-    // L'écran sort de l'indicateur : un message, ni routine lue ni routine introuvable.
+    // The screen leaves the spinner: a message, neither a routine read nor a routine not found.
     #expect(model.errorMessage != nil)
     #expect(!model.hasLoaded)
     #expect(!model.isMissing)

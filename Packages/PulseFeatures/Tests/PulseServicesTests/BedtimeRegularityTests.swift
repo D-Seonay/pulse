@@ -11,7 +11,7 @@ struct BedtimeRegularityTests {
     }
 
     @Test func regularityIsTheMeanGapToTheMedian() {
-        // Médiane 23:30 ; écarts 30, 0, 30, 0, 0 → 12 min → 10.
+        // Median 23:30; gaps 30, 0, 30, 0, 0 → 12 min → 10.
         let times = dates(["23:00", "23:30", "00:00", "23:30", "23:30"])
         #expect(BedtimeRegularity.minutes(fellAsleep: times, calendar: calendar) == 10)
     }

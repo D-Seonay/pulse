@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La carte « Aujourd'hui » du premier score : la séance prévue et ce que le score y change.
+/// The « Aujourd'hui » card of the first score: the planned session and what the score changes in it.
 @MainActor
 struct OnboardingTodayPreviewTests {
     private func recovery(adjustments: [SessionAdjustment] = []) -> DailyRecovery {
@@ -48,9 +48,9 @@ struct OnboardingTodayPreviewTests {
     @Test func theFirstScoreKnowsWhatTheAdoptedProgramPlansToday() async {
         let model = OnboardingFixture().makeModel()
         await OnboardingFixture.adoptRecommended(model)
-        // Le 2 novembre 2026 est un lundi : le modèle recommandé y place une séance de musculation.
+        // November 2, 2026 is a Monday: the recommended template places a strength session there.
         guard case .strength(let day) = model.todayPlan else {
-            Issue.record("Une séance de musculation était attendue, pas \(String(describing: model.todayPlan))")
+            Issue.record("A strength session was expected, not \(String(describing: model.todayPlan))")
             return
         }
         #expect(!day.name.isEmpty)

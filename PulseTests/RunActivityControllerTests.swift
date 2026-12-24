@@ -5,7 +5,7 @@ import PulseLiveActivity
 import Testing
 import WidgetFeature
 
-/// Le bloc en cours d'un fractionné passe à plat dans l'état de la Live Activity de course, et le widget le relit tel quel.
+/// The current block of an interval session is passed flat in the run Live Activity state, and the widget reads it back as is.
 @Suite struct RunActivityControllerTests {
     private static let start = Date(timeIntervalSince1970: 1_793_000_000)
 
@@ -27,7 +27,7 @@ import WidgetFeature
         #expect(fields.interval(isPaused: content.isPaused) == interval)
     }
 
-    /// Issue #206 : la date de péremption de l'état devient celle du contenu ActivityKit ; en pause, aucune.
+    /// Issue #206: the state's stale date becomes the ActivityKit content's; none when paused.
     @Test func staleDateFollowsTheState() {
         var running = state(interval: nil)
         running.staleDate = Self.start.addingTimeInterval(120)

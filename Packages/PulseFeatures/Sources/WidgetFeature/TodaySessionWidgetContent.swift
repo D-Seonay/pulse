@@ -2,8 +2,8 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les données affichées par le widget Séance du jour : titre, statut d'ajustement, métadonnées
-/// et cartographie musculaire.
+/// The data shown by the Today's Session widget: title, adjustment status, metadata
+/// and muscle map.
 public struct TodaySessionWidgetContent: Sendable, Equatable {
     public static let kind = "TodaySessionWidget"
 
@@ -20,8 +20,8 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
     public var isLightened: Bool
     public var isRest: Bool
     public var metaText: String
-    /// Le libellé de l'action du widget moyen : « Démarrer » sur le bouton qui lance la séance, « Ouvrir Pulse » sur la ligne qui
-    /// ouvre seulement l'app (jour de repos, séance pas encore prête).
+    /// The label of the medium widget action: « Démarrer » on the button that starts the session, « Ouvrir Pulse » on the row that
+    /// only opens the app (rest day, session not ready yet).
     public var actionText: String
     public var muscleLevels: [MuscleMapRegion: Int]
     public var accessoryTitle: String
@@ -29,13 +29,13 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
     public var accessoryDetail: String
     public var inlineText: String
     public var accessibilityLabel: String
-    /// La silhouette de la carte, celle du profil quand l'instantané la donne.
+    /// The figure of the map, the profile's when the snapshot provides it.
     public var muscleMapFigure: MuscleMapFigure
-    /// Faux sans instantané du jour : le widget invite à ouvrir l'app au lieu de montrer une séance.
+    /// False with no snapshot for today: the widget invites to open the app instead of showing a session.
     public var isReady: Bool
 
-    /// Vrai quand il y a une séance à lancer : le widget moyen montre alors un vrai bouton « Démarrer », qui lance la séance sans
-    /// passer par l'accueil. Sinon (repos, séance pas prête), une simple ligne « Ouvrir Pulse », sans air de bouton.
+    /// True when there is a session to start: the medium widget then shows a real « Démarrer » button, which starts the session
+    /// without going through Today. Otherwise (rest, session not ready), a plain « Ouvrir Pulse » row, with no button look.
     public var startsSession: Bool {
         isReady && !isRest
     }
@@ -72,7 +72,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
         self.isReady = isReady
     }
 
-    /// La séance de l'instantané du jour. Sans instantané du jour, le widget le dit au lieu d'inventer une séance.
+    /// Today's session from the snapshot. With no snapshot for today, the widget says so instead of inventing a session.
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> TodaySessionWidgetContent {
         guard let snapshot, calendar.isDate(snapshot.day, inSameDayAs: date) else { return notReady }
 
@@ -123,7 +123,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
         )
     }
 
-    /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
+    /// An example, for the widget gallery and the placeholder before the first load.
     public static func sample(at date: Date, calendar: Calendar) -> TodaySessionWidgetContent {
         let title = String(localized: "Pectoraux et triceps", bundle: .module)
         let meta = String(localized: "14 séries · 55 min · RPE 7,5", bundle: .module)
@@ -150,7 +150,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
         )
     }
 
-    /// Pas encore d'instantané du jour : l'app ne s'est pas ouverte aujourd'hui, ou n'a pas encore écrit la séance.
+    /// No snapshot for today yet: the app has not opened today, or has not written the session yet.
     static var notReady: TodaySessionWidgetContent {
         let title = String(localized: "Séance pas encore prête", bundle: .module)
         let hint = WidgetPlanningText.openToUpdate

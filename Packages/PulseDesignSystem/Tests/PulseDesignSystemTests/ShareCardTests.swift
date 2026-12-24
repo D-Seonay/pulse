@@ -41,7 +41,7 @@ private func content(title: String = "Push", metrics: [ShareCardMetric] = [], vi
 }
 
 @Test func routeFitsTheUnitSquareKeepingItsProportions() {
-    // 1 km vers l'est, 500 m vers le nord, à Paris : le tracé est deux fois plus large que haut.
+    // 1 km east, 500 m north, in Paris: the track is twice as wide as it is tall.
     let latitude = 48.85, metersPerDegree = 111_320.0
     let east = 1_000 / (metersPerDegree * cos(latitude * .pi / 180))
     let north = 500 / metersPerDegree
@@ -53,7 +53,7 @@ private func content(title: String = "Push", metrics: [ShareCardMetric] = [], vi
     let height = (ys.max() ?? 0) - (ys.min() ?? 0)
     #expect(abs(width - 1) < 0.001)
     #expect(abs(height - 0.5) < 0.01)
-    // Centré verticalement, le nord en haut : l'arrivée, au nord, est plus haute que le départ.
+    // Centered vertically, north at the top: the finish, to the north, is higher than the start.
     #expect(abs((ys.min() ?? 0) - 0.25) < 0.01)
     #expect(points[2].y < points[0].y)
 }
@@ -135,9 +135,9 @@ private func content(title: String = "Push", metrics: [ShareCardMetric] = [], vi
     #expect(image.width == 1_080)
 }
 
-// MARK: Sticker (sans fond)
+// MARK: Sticker (no background)
 
-/// Le pixel (`x`, `y`) de `image`, compté depuis le haut, en RGBA prémultiplié.
+/// The pixel (`x`, `y`) of `image`, counted from the top, in premultiplied RGBA.
 private func pixel(of image: CGImage, x: Int, y: Int) -> [UInt8] {
     var pixel: [UInt8] = [0, 0, 0, 0]
     pixel.withUnsafeMutableBytes { buffer in
@@ -149,7 +149,7 @@ private func pixel(of image: CGImage, x: Int, y: Int) -> [UInt8] {
     return pixel
 }
 
-/// L'opacité du pixel (`x`, `y`) de `image`, comptée depuis le haut.
+/// The opacity of the pixel (`x`, `y`) of `image`, counted from the top.
 private func alpha(of image: CGImage, x: Int, y: Int) -> UInt8 {
     pixel(of: image, x: x, y: y)[3]
 }
@@ -171,7 +171,7 @@ private func alpha(of image: CGImage, x: Int, y: Int) -> UInt8 {
         let image = try #require(ShareCardRenderer.stickerImage(content: card))
         #expect(image.width == 1_080)
         #expect(alpha(of: image, x: 0, y: 0) == 0)
-        // De l'encre quelque part : une ligne au premier tiers traverse le titre ou les chiffres.
+        // Ink somewhere: a row at the first third crosses the title or the numbers.
         let inked = (0..<image.height).contains { y in
             stride(from: 0, to: image.width, by: 8).contains { alpha(of: image, x: $0, y: y) > 0 }
         }
@@ -201,7 +201,7 @@ private func alpha(of image: CGImage, x: Int, y: Int) -> UInt8 {
 @Test func stickerMuscleMapIsDrawnInLightInk() throws {
     let card = content(visual: .muscles([.chest: 4]))
     let image = try #require(ShareCardRenderer.stickerImage(content: card))
-    // La silhouette occupe le milieu de l'image : la moyenne de ses pixels pleins doit être claire, pas noire.
+    // The figure fills the middle of the image: the average of its solid pixels must be light, not black.
     var total = 0, count = 0
     for y in stride(from: image.height * 35 / 100, to: image.height * 65 / 100, by: 6) {
         for x in stride(from: 0, to: image.width, by: 6) {

@@ -8,8 +8,8 @@ import UIKit
 
 // MARK: - Adaptation
 
-/// « Ajuster mes séances automatiquement ». Les règles anti-interférence suivent sur la page, dans leur propre section ; les
-/// pas de hausse de charge sont sur la page Matériel.
+/// « Ajuster mes séances automatiquement ». The anti-interference rules follow on the page, in their own section; the load
+/// increment steps are on the Equipment page.
 struct AdaptationSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.adaptationEnabled]
 
@@ -25,19 +25,19 @@ struct AdaptationSettingsSection: View {
     }
 }
 
-// MARK: - Séance
+// MARK: - Session
 
-/// L'échauffement automatique, le repos en plein écran, le repos par défaut, ses sons et celui des records (réglés par appareil).
+/// Automatic warm-up, full-screen rest, default rest, its sounds and the record sound (set per device).
 struct SessionSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps,
                                                     .recordSound]
-    /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger, en kilos ; en
-    /// livres, `ProfileUnits.plateChoices(units:)`. Ils se cochent sur la page Matériel.
+    /// The plates of the session's plate calculator (`PlateCalculatorSheet`), heaviest to lightest, in kilograms; in pounds,
+    /// `ProfileUnits.plateChoices(units:)`. They are ticked on the Equipment page.
     static let plateChoices: [Double] = ProfileUnits.plateChoices(units: PulseUnits(weightUnit: .kg))
 
     let model: SettingsModel
     let profile: UserProfile
-    /// Réglage de l'appareil, pas du profil : il tient à la façon de poser ce téléphone en salle.
+    /// A device setting, not a profile one: it depends on how this phone is placed in the gym.
     @AppStorage(LiveSessionPreferences.restFullScreenKey) private var restFullScreen = false
 
     var body: some View {
@@ -50,7 +50,7 @@ struct SessionSettingsSection: View {
                 SettingsToggle(title: String(localized: "Repos en plein écran automatiquement", bundle: .module),
                                isOn: $restFullScreen)
                     .accessibilityHint(restFullScreenNote)
-                // Lue par VoiceOver comme l'indice de l'interrupteur.
+                // Read by VoiceOver as the switch hint.
                 Text(restFullScreenNote)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
@@ -63,7 +63,7 @@ struct SessionSettingsSection: View {
                 ChoicePills(options: SettingsService.restChoices.map { ($0, PulseFormat.restDuration(seconds: $0)) },
                             selection: model.selection(profile.defaultRestSeconds) { $0.defaultRestSeconds = $1 },
                             groupLabel: group, spokenLabel: { ProfileText.restSpoken($0) })
-                // Le moteur ne prend ce repos que pour un exercice sans repos au catalogue ; les lignes de routine gardent le leur.
+                // The engine only applies this rest to an exercise with no rest in the catalog; routine rows keep their own.
                 Text(String(
                     localized: "S'applique aux exercices sans repos conseillé. Les exercices de ton programme gardent leur propre repos.",
                     bundle: .module))
@@ -78,7 +78,7 @@ struct SessionSettingsSection: View {
             SettingsToggle(title: String(localized: "Son des records", bundle: .module),
                            isOn: Binding(get: { model.recordSound }, set: { model.setRecordSound($0) }))
         } footer: {
-            // Le réglage ne coupe que le son joué dans l'app : la notification garde le sien, réglé dans iOS.
+            // The setting only mutes the sound played in the app: the notification keeps its own, set in iOS.
             Text(String(
                 localized: "Les sons respectent le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne.",
                 bundle: .module))
@@ -87,11 +87,11 @@ struct SessionSettingsSection: View {
     }
 }
 
-// MARK: - Matériel
+// MARK: - Equipment
 
-/// Le poids de chaque barre, les disques disponibles et les pas de hausse de charge : ce qu'on règle une fois, en arrivant dans
-/// une salle. Les barres vont de 2 à 40 kg par pas de 0,5 kg (de 5 à 90 lb par livre), les incréments de 0,5 à 10 kg par pas de
-/// 0,5 kg (de 1 à 25 lb en livres).
+/// The weight of each bar, the available plates and the load increment steps: what you set once, on arriving at a gym. Bars
+/// go from 2 to 40 kg in 0.5 kg steps (5 to 90 lb per pound), increments from 0.5 to 10 kg in 0.5 kg steps (1 to 25 lb in
+/// pounds).
 struct EquipmentSettingsSections: View {
     nonisolated static let settings: [SettingID] = [.barWeights, .availablePlates, .upperIncrement, .lowerIncrement]
 
@@ -131,15 +131,15 @@ struct EquipmentSettingsSections: View {
 
     private var units: PulseUnits { .current }
 
-    /// Le poids d'une barre du calculateur : « Barre EZ » et « 10 kg ». La barre de chaque exercice se choisit dans le
-    /// calculateur, elle est devinée d'après son matériel ou son nom.
+    /// The weight of one calculator bar: « Barre EZ » and « 10 kg ». Each exercise's bar is chosen in the calculator, guessed
+    /// from its equipment or its name.
     private func barStepper(_ bar: BarType) -> some View {
         stepper(bar.spokenName.prefix(1).uppercased() + bar.spokenName.dropFirst(),
                 value: model.weightBinding(profile.barWeightKg(for: bar), units: units) { $0.setBarWeightKg($1, for: bar) },
                 range: ProfileUnits.barRange(units: units), step: ProfileUnits.barStep(units: units))
     }
 
-    /// `value` est dans l'unité affichée. Le titre est le nom, la valeur dite (« 2,5 kilos ») suit chaque ajustement.
+    /// `value` is in the displayed unit. The title is the name, the spoken value (« 2,5 kilos ») follows each adjustment.
     private func stepper(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double) -> some View {
         Stepper(value: value, in: range, step: step) {
             AdaptiveRow { isLarge in
@@ -156,8 +156,8 @@ struct EquipmentSettingsSections: View {
         .frame(minHeight: 44)
     }
 
-    /// Chaque toucher écrit un changement, pas l'ensemble affiché : le disque basculé est ajouté ou retiré des disques stockés,
-    /// donc deux touchers rapprochés ne s'effacent pas. Un disque stocké absent des puces reste.
+    /// Each tap writes a change, not the displayed set: the toggled plate is added to or removed from the stored plates, so two
+    /// quick taps do not erase each other. A stored plate missing from the chips stays.
     private var plates: Binding<Set<Double>> {
         let shown = Set(profile.availablePlatesKg)
         return Binding(get: { shown }, set: { [model] newValue in
@@ -171,8 +171,8 @@ struct EquipmentSettingsSections: View {
     }
 }
 
-/// Le titre visible et les pastilles d'un choix ; VoiceOver lit `spoken` une fois, comme nom du groupe, et chaque pastille avec
-/// son unité.
+/// The visible title and the chips of a choice; VoiceOver reads `spoken` once, as the group name, and each chip with its
+/// unit.
 struct SettingsPillGroup<Content: View>: View {
     let title: String
     let spoken: String
@@ -189,10 +189,10 @@ struct SettingsPillGroup<Content: View>: View {
     }
 }
 
-// MARK: - Course
+// MARK: - Run
 
-/// Les annonces vocales de la course : une phrase à chaque kilomètre (ou mile), sur le haut-parleur ou le casque. Le réglage est celui de
-/// l'appareil, il ne suit pas le profil.
+/// The run's voice announcements: one sentence at each kilometer (or mile), on the speaker or the headphones. The setting is
+/// the device's, it does not follow the profile.
 struct RunSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.runAnnouncements]
 
@@ -211,10 +211,10 @@ struct RunSettingsSection: View {
 
 // MARK: - Notifications
 
-/// Le score du matin et son heure plafond, le rappel de check-in, les rappels de compléments, la fin de repos, le bilan de la
-/// semaine ; un lien vers les réglages d'iOS quand les notifications de Pulse y sont coupées.
+/// The morning score and its cutoff time, the check-in reminder, supplement reminders, end of rest, the week recap; a link to
+/// the iOS settings when Pulse notifications are turned off there.
 struct NotificationSettingsSection: View {
-    /// De 6 h à 12 h, par demi-heure.
+    /// From 6:00 to 12:00, in half-hour steps.
     static let deadlines = Array(stride(from: SettingsService.deadlineRange.lowerBound,
                                         through: SettingsService.deadlineRange.upperBound, by: 30))
     nonisolated static let settings: [SettingID] = [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime,
@@ -261,7 +261,7 @@ struct NotificationSettingsSection: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Sans heure choisie, 10 h (`MorningNotificationRule.defaultDeadlineMinutes`).
+    /// With no chosen time, 10:00 (`MorningNotificationRule.defaultDeadlineMinutes`).
     private var deadline: Binding<Int> {
         model.binding(profile.morningScoreDeadlineMinutes ?? MorningNotificationRule.defaultDeadlineMinutes) {
             $0.morningScoreDeadlineMinutes = $1
@@ -285,9 +285,9 @@ struct NotificationSettingsSection: View {
     }
 }
 
-// MARK: - Éléments communs
+// MARK: - Shared elements
 
-/// Un interrupteur de réglage, encre sur papier.
+/// A setting switch, ink on paper.
 struct SettingsToggle: View {
     let title: String
     let isOn: Binding<Bool>
@@ -303,7 +303,7 @@ struct SettingsToggle: View {
 }
 
 extension SettingsModel {
-    /// Le lien d'un réglage qui s'écrit dès qu'il change : `value` est la valeur affichée, `apply` l'écrit dans le profil.
+    /// Binding of a setting written as soon as it changes: `value` is the displayed value, `apply` writes it to the profile.
     func binding<Value: Sendable>(_ value: Value,
                                   apply: @escaping @Sendable (inout UserProfile, Value) -> Void) -> Binding<Value> {
         Binding(get: { value }, set: { newValue in
@@ -311,8 +311,8 @@ extension SettingsModel {
         })
     }
 
-    /// Le lien d'un pas de poids : il montre la valeur stockée (en kilos) dans l’unité affichée (au quart ou au dixième de livre), et
-    /// écrit la valeur choisie ramenée en kilos.
+    /// The binding of a weight step: it shows the stored value (in kilos) in the displayed unit (to the quarter or tenth of a
+    /// pound), and writes the chosen value converted back to kilos.
     func weightBinding(_ kilograms: Double, units: PulseUnits,
                        apply: @escaping @Sendable (inout UserProfile, Double) -> Void) -> Binding<Double> {
         Binding(get: { ProfileUnits.displayed(kilograms, units: units) }, set: { newValue in
@@ -321,14 +321,14 @@ extension SettingsModel {
         })
     }
 
-    /// Le lien d'un interrupteur de notification : allumé, il demande l'autorisation d'iOS si besoin (`setNotification`).
+    /// The binding of a notification switch: turned on, it asks iOS for permission if needed (`setNotification`).
     func notificationBinding(_ value: Bool, apply: @escaping @Sendable (inout UserProfile, Bool) -> Void) -> Binding<Bool> {
         Binding(get: { value }, set: { newValue in
             Task { await self.setNotification(newValue, apply: apply) }
         })
     }
 
-    /// Le même lien pour les puces à choix unique, qui lisent une valeur facultative : un `nil` est ignoré.
+    /// The same binding for single-choice chips, which read an optional value: a `nil` is ignored.
     func selection<Value: Sendable>(_ value: Value,
                                     apply: @escaping @Sendable (inout UserProfile, Value) -> Void) -> Binding<Value?> {
         Binding(get: { value }, set: { newValue in
@@ -339,7 +339,7 @@ extension SettingsModel {
 }
 
 extension UserProfile {
-    /// Ajoute ou retire un disque des disques disponibles ; `SettingsService` trie et filtre ensuite.
+    /// Adds or removes a plate from the available plates; `SettingsService` then sorts and filters.
     mutating func setPlate(_ plate: Double, available: Bool) {
         availablePlatesKg.removeAll { $0 == plate }
         if available { availablePlatesKg.append(plate) }

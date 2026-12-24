@@ -2,22 +2,22 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Ce qui se lit sur la ligne d'un complément en plus de sa dose : son conseil, dessous, et son stock bas.
+/// What reads on a supplement's row besides its dose: its advice, below, and its low stock.
 extension SupplementsModel {
-    /// Les conseils du jour rangés : chacun sous la ligne du complément qu'il concerne ; un conseil sans complément affiché
-    /// garde sa carte.
+    /// Today's advice sorted: each under the row of the supplement it concerns; advice with no displayed supplement keeps its
+    /// card.
     public var advicePlacement: AdvicePlacement {
         Self.placeAdvice(overview.advice, items: moments.flatMap(\.items))
     }
 
-    /// Où se lit chaque conseil : `rows` sous la ligne d'un complément (par identifiant), `loose` dans une carte à part.
+    /// Where each piece of advice reads: `rows` under a supplement's row (by identifier), `loose` in a separate card.
     public struct AdvicePlacement: Equatable, Sendable {
         public var rows: [UUID: SupplementAdvice] = [:]
         public var loose: [SupplementAdvice] = []
     }
 
-    /// Chaque conseil va sous le premier complément affiché qui le porte (les règles de `SupplementCatalog` ne changent pas) ;
-    /// sans complément affiché pour lui, il reste dans `loose`.
+    /// Each piece of advice goes under the first displayed supplement that carries it (the `SupplementCatalog` rules do not
+    /// change); with no displayed supplement for it, it stays in `loose`.
     static func placeAdvice(_ advice: [SupplementAdvice], items: [SupplementDueItem]) -> AdvicePlacement {
         var placement = AdvicePlacement()
         for entry in advice {
@@ -30,7 +30,7 @@ extension SupplementsModel {
         return placement
     }
 
-    /// « 4 doses restantes » sur la ligne d'un complément au stock bas ; `nil` sinon.
+    /// « 4 doses restantes » on the row of a low-stock supplement; `nil` otherwise.
     static func lowStockText(_ supplement: Supplement) -> String? {
         guard supplement.isLowOnStock, let stock = supplement.stockDoses else { return nil }
         let value = SupplementText.number(max(0, stock))

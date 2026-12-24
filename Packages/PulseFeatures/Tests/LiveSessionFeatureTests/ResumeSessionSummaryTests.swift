@@ -5,11 +5,11 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Ce que le bandeau « Reprendre la séance » montre selon l'état de la séance : avancement, repos, série suivante, texte dit.
+/// What the « Reprendre la séance » banner shows depending on the session state: progress, rest, next set, spoken text.
 @Suite struct ResumeSessionSummaryTests {
     private let start = LiveClock.date("2026-11-02T08:00")
 
-    /// Push : un échauffement et trois séries de développé couché, une série de gainage ; `done` séries de travail validées.
+    /// Push: one warm-up and three sets of bench press, one set of plank; `done` working sets completed.
     private func session(done: Int = 0, rest: LiveRest? = nil) -> LiveSession {
         var benchSets = [LiveSet(setType: .warmup, proposed: ProposedSet(weightKg: 40, reps: 8)),
                          LiveSet(proposed: ProposedSet(weightKg: 70, reps: 5), previous: nil),
@@ -48,7 +48,7 @@ import Testing
         #expect(summary.progressText == nil)
         #expect(summary.detailText == "1 h 05")
         #expect(summary.nextSetLine == nil)
-        // La première minute ne dit pas de durée.
+        // The first minute does not speak a duration.
         #expect(ResumeSessionSummary(session: empty, now: start.addingTimeInterval(20)).spokenValue == "Libre")
     }
 
@@ -59,7 +59,7 @@ import Testing
         #expect(summary.isResting)
         #expect(summary.restSecondsLeft == 48)
         #expect(abs(summary.restFraction - 47.2 / 120) < 0.001)
-        // La série suivante du bandeau de repos de la séance en direct, sans ses valeurs prévues ; VoiceOver les garde.
+        // The next set of the live session rest banner, without its planned values; VoiceOver keeps them.
         #expect(summary.nextSet == "Développé couché, série 4")
         #expect(RestBanner.nextSetText(in: resting) == "Développé couché, série 4 : 70 kg × 5")
         #expect(summary.nextSetLine == "Ensuite : Développé couché, série 4")

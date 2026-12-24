@@ -1,7 +1,7 @@
 import PulseContent
 import PulseDomain
 
-/// Devine les caractéristiques d'un exercice Hevy inconnu à partir de son nom, pour préremplir l'exercice perso à créer.
+/// Guesses the traits of an unknown Hevy exercise from its name, to prefill the custom exercise to create.
 public enum HevyNameGuesser {
     private struct Rule {
         let keywords: [String]
@@ -9,7 +9,7 @@ public enum HevyNameGuesser {
         let pattern: MovementPattern
     }
 
-    /// Dans l'ordre : le premier mot-clé trouvé dans le nom replié décide.
+    /// In order: the first keyword found in the folded name decides.
     private static let rules: [Rule] = [
         Rule(keywords: ["poignet", "avant bras", "wrist"], muscle: .forearms, pattern: .forearm),
         Rule(keywords: ["shrug"], muscle: .traps, pattern: .shoulderIsolation),
@@ -36,8 +36,8 @@ public enum HevyNameGuesser {
         Rule(keywords: ["planche", "plank"], muscle: .abs, pattern: .coreStability)
     ]
 
-    /// Matériel : premier groupe de mots-clés trouvé, dans cet ordre. Un « machine » écrit dans le nom l'emporte sur les mots
-    /// du poids du corps (« Machine Dips Assis » reste une machine).
+    /// Equipment: first keyword group found, in this order. A « machine » written in the name wins over the bodyweight
+    /// words (« Machine Dips Assis » stays a machine).
     private static let equipmentRules: [(keywords: [String], equipment: Equipment)] = [
         (["barre ez", "ez"], .ezBar),
         (["barre", "barbell"], .barbell),
@@ -65,7 +65,7 @@ public enum HevyNameGuesser {
             isUnilateral: ["un bras", "unilateral", "une jambe", "single"].contains { contains(words, $0) }, needsReview: true)
     }
 
-    /// Un mot-clé compte quand il commence un mot du nom (« abdo » trouve « abdominaux », « lateral » pas « unilateral »).
+    /// A keyword counts when it starts a word of the name (« abdo » finds « abdominaux », « lateral » not « unilateral »).
     private static func contains(_ words: String, _ keyword: String) -> Bool {
         words.contains(" " + keyword)
     }

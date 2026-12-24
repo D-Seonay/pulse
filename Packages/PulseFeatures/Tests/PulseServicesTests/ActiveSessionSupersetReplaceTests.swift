@@ -4,14 +4,14 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Remplacer un exercice en plein super set : le remplaçant reprend le rang de l'exercice remplacé dans le groupe. Les tours
-/// déjà faits comptent, et la série suivante, le repos et la Live Activity restent d'accord.
+/// Replacing an exercise in the middle of a superset: the replacement takes the rank of the replaced exercise in the group. The
+/// rounds already done count, and the next set, the rest and the Live Activity stay consistent.
 struct ActiveSessionSupersetReplaceTests {
     private typealias Fix = LiveFixtures
     private let fixture = ActiveSessionFixture()
     private static let dumbbellBench = ExerciseReference.content(id: "bench-press-dumbbell")
 
-    /// Bench (repos 120 s) et pec deck (75 s) en super set, trois séries chacun.
+    /// Bench (120 s rest) and pec deck (75 s) in a superset, three sets each.
     private func startSuperset() async throws -> (ActiveSessionService, LiveSession) {
         let service = fixture.makeService()
         let day = Fix.day([Fix.exercise(Fix.bench, order: 0, rest: 120, superset: 1),
@@ -30,13 +30,13 @@ struct ActiveSessionSupersetReplaceTests {
         return try await service.apply(.replaceExercise(exercise.id, with: replacement))
     }
 
-    /// Vrai quand la Live Activity annonce cette série de l'exercice : « Pec deck · série 2 ».
+    /// True when the Live Activity announces this set of the exercise: « Pec deck · série 2 ».
     private func announced(_ exercise: LiveExercise, set number: Int) async -> Bool {
         await fixture.activity.states.last?.nextSet?.hasPrefix("\(exercise.name) · série \(number)") == true
     }
 
-    /// Après A1 et B1, A est remplacé : A′ reprend au tour 2. Sa première série est la suivante partout, elle ne lance pas le
-    /// repos tant que B2 reste à faire, et B2 le lance.
+    /// After A1 and B1, A is replaced: A′ resumes at round 2. Its first set is the next one everywhere, it does not start the rest
+    /// while B2 is still to do, and B2 starts it.
     @Test func theReplacementResumesAtTheRoundOfTheOriginal() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -52,7 +52,7 @@ struct ActiveSessionSupersetReplaceTests {
         let state = try #require(await fixture.activity.states.last)
         #expect(state.nextSet?.hasPrefix("\(dumbbell.name) · série 1") == true)
 
-        // A′1 est la série du tour 2 : le repos attend B2.
+        // A′1 is the set of round 2: the rest waits for B2.
         let afterDumbbell = try await validate(service, dumbbell, 0)
         #expect(afterDumbbell.rest == nil)
         #expect(await announced(pecDeck, set: 2))
@@ -62,7 +62,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(await announced(dumbbell, set: 2))
     }
 
-    /// Les séries restantes se font dans l'ordre des tours : A′1, B2, A′2, B3.
+    /// The remaining sets are done in round order: A′1, B2, A′2, B3.
     @Test func theRemainingSetsAlternateFromTheCurrentRound() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -78,7 +78,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(order == [[1, 0], [2, 1], [1, 1], [2, 2]])
     }
 
-    /// L'échauffement du remplaçant passe juste avant sa première série de travail, pas avant les tours déjà faits.
+    /// The warmup of the replacement comes right before its first working set, not before the rounds already done.
     @Test func theWarmupOfTheReplacementComesBeforeItsFirstWorkingSet() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -97,7 +97,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(order == [[1, 0], [1, 1], [2, 1], [2, 2]])
     }
 
-    /// Remplacé avant sa série du tour, A′ fait encore le tour en cours : B1 fait, A′1 lance le repos du tour 1.
+    /// Replaced before its set of the round, A′ still does the current round: B1 done, A′1 starts the rest of round 1.
     @Test func aReplacementWithoutValidatedSetKeepsTheCurrentRound() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -111,7 +111,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(await announced(dumbbell, set: 2))
     }
 
-    /// Un second remplacement garde les tours des deux premiers : A1, B1, A′1, B2 faits, A″ reprend au tour 3.
+    /// A second replacement keeps the rounds of both: A1, B1, A′1, B2 done, A″ resumes at round 3.
     @Test func aSecondReplacementKeepsTheRoundsOfBoth() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -127,7 +127,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(pushUp.sets.count(where: { $0.setType != .warmup }) == 1)
         let next = try #require(again.nextSet(after: again.lastCheckedSet))
         #expect(next.exerciseIndex == 2)
-        // Sa série est celle du tour 3 : le repos attend B3, la dernière de la séance, qui n'en lance pas.
+        // Its set is the one of round 3: the rest waits for B3, the last of the session, which starts none.
         let last = try #require(pushUp.sets.firstIndex { $0.setType != .warmup })
         fixture.clock.set(date: fixture.clock.now.addingTimeInterval(30))
         let done = try await service.apply(.validate(exercise: pushUp.id, set: pushUp.sets[last].id))
@@ -135,7 +135,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(done.nextSet(after: done.lastCheckedSet).map { [$0.exerciseIndex, $0.setIndex] } == [3, 2])
     }
 
-    /// Un groupe de trois : après A1, B1, C1 et A2, remplacer B. B′ reprend au tour 2, entre A et C.
+    /// A group of three: after A1, B1, C1 and A2, replace B. B′ resumes at round 2, between A and C.
     @Test func aTriSetReplacementKeepsItsPlaceBetweenItsPartners() async throws {
         let service = fixture.makeService()
         let day = Fix.day([Fix.exercise(Fix.bench, order: 0, rest: 120, superset: 1),
@@ -152,7 +152,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(pushUp.roundOffset == 1)
         let next = try #require(replaced.nextSet(after: replaced.lastCheckedSet))
         #expect(next.exerciseIndex == 2 && next.setIndex == 0)
-        // B′1 est du tour 2 : le repos attend C2.
+        // B′1 is from round 2: the rest waits for C2.
         #expect(try await validate(service, pushUp, 0).rest == nil)
         #expect(try await validate(service, pullUp, 1).rest?.exerciseID == pullUp.id)
         replaced = try #require(try await fixture.stored())
@@ -164,7 +164,7 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(order == [[0, 2], [2, 1], [3, 2]])
     }
 
-    /// Le dernier exercice du groupe remplacé après A1, B1, A2 : B′ fait la série du tour 2, qui lance le repos du tour.
+    /// The last exercise of the group replaced after A1, B1, A2: B′ does the set of round 2, which starts the rest of the round.
     @Test func replacingTheLastExerciseOfTheGroupClosesTheCurrentRound() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -182,9 +182,9 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(await announced(bench, set: 3))
     }
 
-    // MARK: Format enregistré
+    // MARK: Stored format
 
-    /// Une séance enregistrée avant ce champ se relit sans lui, et le champ fait l'aller-retour.
+    /// A session saved before this field is read back without it, and the field round-trips.
     @Test func roundOffsetIsOptionalInTheStoredSession() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
@@ -195,7 +195,7 @@ struct ActiveSessionSupersetReplaceTests {
         let data = try replaced.encoded()
         #expect(LiveSession.decode(data) == replaced)
 
-        // Le même JSON sans le champ : c'est ce qu'une version d'avant a écrit.
+        // The same JSON without the field: this is what an earlier version wrote.
         var json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         var exercises = try #require(json["exercises"] as? [[String: Any]])
         #expect(exercises[1]["roundOffset"] as? Int == 1)
@@ -206,8 +206,8 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(old.exercises.map(\.id) == replaced.exercises.map(\.id))
     }
 
-    /// Un décalage illisible (négatif, ou énorme dans un JSON abîmé) est borné : l'ordre des séries reste calculable et
-    /// aucune série n'est perdue.
+    /// An unreadable offset (negative, or huge in a corrupted JSON) is clamped: the set order stays computable and
+    /// no set is lost.
     @Test func anOutOfRangeRoundOffsetIsClamped() async throws {
         let (service, session) = try await startSuperset()
         let (bench, pecDeck) = (session.exercises[0], session.exercises[1])

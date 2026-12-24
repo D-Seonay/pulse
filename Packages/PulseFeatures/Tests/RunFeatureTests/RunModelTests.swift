@@ -15,17 +15,17 @@ struct RunModelTests {
         coordinator.prepare(.free())
         let model = coordinator.model()
         #expect(model.locationNotice == nil)
-        // Au départ : le flux du signal se termine aussitôt, sans valeur.
+        // At the start: the signal stream ends right away, with no value.
         await model.watchGPS()
         #expect(model.locationNotice == "Localisation refusée : seul le temps est enregistré.")
-        // Pendant la course : l'état vient de la course.
+        // During the run: the state comes from the run.
         await model.start()
         #expect(model.snapshot?.locationDenied == true)
         #expect(model.locationNotice == "Localisation refusée : seul le temps est enregistré.")
     }
 
-    /// « Position exacte » coupée : l'écran l'explique au départ et pendant la course, au lieu de « Signal faible » seul, et
-    /// le retour dans l'app après les réglages relit la précision.
+    /// « Position exacte » turned off: the screen explains it at the start and during the run, instead of « Signal faible »
+    /// alone, and returning to the app after the settings rereads the accuracy.
     @Test func approximateLocationExplainsItself() async throws {
         let location = StubRunLocationTracker(accuracyReduced: true)
         let fixture = RunFeatureFixture(location: location)
@@ -46,7 +46,7 @@ struct RunModelTests {
         #expect(model.approximateNotice == nil)
     }
 
-    /// Localisation refusée : la ligne du refus suffit, la précision n'est pas expliquée en plus.
+    /// Location denied: the denial line is enough, the accuracy is not explained on top of it.
     @Test func deniedLocationIsNotCalledApproximate() async throws {
         let fixture = RunFeatureFixture(location: StubRunLocationTracker(state: .denied, accuracyReduced: true))
         let coordinator = fixture.coordinator()
@@ -117,14 +117,14 @@ struct RunModelTests {
         #expect(stored.overallRPE == 8)
         #expect(stored.note == "Jambes lourdes")
 
-        // « Pas évalué » : la séance repart sans RPE.
+        // « Pas évalué »: the session restarts without RPE.
         recap.rpe = nil
         recap.note = ""
         #expect(await recap.save())
         stored = try #require(try await fixture.workouts.session(id: sessionID))
         #expect(stored.overallRPE == nil)
         #expect(stored.note == nil)
-        // Enregistrer ferme la course.
+        // Saving closes the run.
         #expect(!coordinator.isPresented)
     }
 
@@ -162,7 +162,7 @@ struct RunModelTests {
         #expect(model.kilometerAnnouncement(from: 1_010, to: 1_200) == nil)
     }
 
-    /// Annonces vocales coupées : VoiceOver dit le premier bloc d'un fractionné guidé au départ, une seule fois, comme la voix.
+    /// Voice announcements off: VoiceOver says the first block of a guided intervals run once at the start, like the voice.
     @Test func voiceOverSaysTheFirstBlockWhenAnnouncementsAreOff() async throws {
         let fixture = RunFeatureFixture()
         let coordinator = fixture.coordinator()
@@ -172,7 +172,7 @@ struct RunModelTests {
         await model.start()
         let progress = try #require(model.snapshot?.interval)
         #expect(model.takeStartAnnouncement() == RunText.spokenText(for: .interval(progress)))
-        #expect(model.takeStartAnnouncement() == nil, "Une seule fois")
+        #expect(model.takeStartAnnouncement() == nil, "Only once")
     }
 
     @Test func voiceOverLeavesTheFirstBlockToTheVoice() async throws {

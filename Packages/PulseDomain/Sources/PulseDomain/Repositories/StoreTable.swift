@@ -1,4 +1,4 @@
-/// Les tables du magasin, dans l'ordre de l'export. Les cinq dernières sont locales, jamais exportées.
+/// The tables of the store, in export order. The last five are local, never exported.
 public enum StoreTable: String, Sendable, CaseIterable {
     case profile
     case programs
@@ -25,7 +25,7 @@ public enum StoreTable: String, Sendable, CaseIterable {
     case runDrafts
     case runHealthSummaries
 
-    /// Nom de fichier CSV, en snake_case.
+    /// CSV file name, in snake_case.
     public var fileName: String {
         rawValue.reduce(into: "") { result, character in
             if character.isUppercase {
@@ -37,7 +37,7 @@ public enum StoreTable: String, Sendable, CaseIterable {
         }
     }
 
-    /// Les tables qui entrent dans l'export JSON et CSV.
+    /// The tables that go into the JSON and CSV export.
     public static var exported: [StoreTable] {
         allCases.filter {
             ![.cachedHealthSamples, .healthQueryAnchors, .activeSessionSnapshots, .runDrafts, .runHealthSummaries].contains($0)

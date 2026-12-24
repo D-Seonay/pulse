@@ -3,13 +3,13 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le minuteur de repos en plein écran (issue #184), pour le lire de loin, téléphone posé au sol ou sur un banc : un très grand
-/// anneau et le temps restant (`RestRing`, le même que le bandeau), la série suivante, et de gros boutons −30 s, +30 s et
-/// Passer, qui passent par les mêmes gestes que le bandeau. Noir pur, comme la séance (spec M4 §14.2).
+/// The full-screen rest timer (issue #184), to read from afar, phone on the floor or on a bench: a very large
+/// ring and the time left (`RestRing`, the same as the banner), the next set, and big buttons −30 s, +30 s and
+/// Skip, which go through the same gestures as the banner. Pure black, like the session (spec M4 §14.2).
 ///
-/// Il se ferme par ✕, en glissant vers le bas, par le geste d'échappement de VoiceOver, et tout seul à la fin du repos, après la
-/// vibration (`LiveSessionModel.didReachRestEnd`). De son apparition à sa disparition, l'écran reste allumé et le paysage est
-/// permis (`RestScreenControl`). Il ne poste aucune annonce de début ou de fin : l'écran de séance, resté dessous, les poste une fois.
+/// It closes with ✕, by swiping down, by the VoiceOver escape gesture, and by itself at the end of the rest, after the
+/// vibration (`LiveSessionModel.didReachRestEnd`). From its appearance to its disappearance, the screen stays on and landscape is
+/// allowed (`RestScreenControl`). It posts no start or end announcement: the session screen, left underneath, posts them once.
 struct RestFullScreen: View {
     let model: LiveSessionModel
     @State private var dragOffset: CGFloat = 0
@@ -18,7 +18,7 @@ struct RestFullScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
 
-    /// Le glissement vers le bas qui ferme l'écran, en points.
+    /// The downward swipe that closes the screen, in points.
     static let dismissDistance: CGFloat = 120
 
     var body: some View {
@@ -28,8 +28,8 @@ struct RestFullScreen: View {
                 TimelineView(.periodic(from: rest.startedAt, by: 1)) { context in
                     let isOver = context.date >= rest.endsAt
                     content(rest: rest, now: context.date)
-                        // Le bandeau, couvert, peut ne plus se redessiner : le plein écran mène aussi le compte à rebours et la
-                        // fin du repos. Le modèle ne vibre qu'une fois par seconde et par repos.
+                        // The banner, covered, may no longer redraw: the full screen also drives the countdown and the
+                        // end of the rest. The model vibrates only once per second and per rest.
                         .onChange(of: isOver, initial: true) { _, over in
                             if over { model.didReachRestEnd() }
                         }
@@ -46,13 +46,13 @@ struct RestFullScreen: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(LiveSessionIdentifiers.restFullScreen)
         .accessibilityAction(.escape) { close() }
-        // La veille et l'orientation suivent le plein écran affiché, pas la demande du modèle.
+        // Sleep prevention and orientation follow the displayed full screen, not the model's request.
         .onAppear {
             model.restFullScreenDidAppear()
-            // La demande est retombée pendant l'animation d'ouverture (fin du repos) : on repart aussitôt.
+            // The request dropped during the opening animation (end of the rest): we leave right away.
             if !model.isRestFullScreen { dismiss() }
         }
-        // Une fermeture demandée par le modèle que SwiftUI aurait perdue pendant une animation : la vue se ferme elle-même.
+        // A close requested by the model that SwiftUI would have lost during an animation: the view closes itself.
         .onChange(of: model.isRestFullScreen) { _, requested in
             if !requested { dismiss() }
         }
@@ -60,11 +60,11 @@ struct RestFullScreen: View {
         .preferredColorScheme(.dark)
     }
 
-    // MARK: Mise en page
+    // MARK: Layout
 
-    /// En portrait, l'anneau, la série suivante puis les boutons en colonne ; téléphone à l'horizontale (plus large que haut),
-    /// l'anneau à gauche et le reste à droite. Le tout est centré sur la hauteur ; aux grandes tailles de texte, la page défile
-    /// plutôt que de rogner.
+    /// In portrait, the ring, the next set then the buttons in a column; phone horizontal (wider than tall),
+    /// the ring on the left and the rest on the right. The whole is centered on the height; at large text sizes, the page
+    /// scrolls rather than clipping.
     private func content(rest: LiveRest, now: Date) -> some View {
         GeometryReader { proxy in
             let size = proxy.size
@@ -97,7 +97,7 @@ struct RestFullScreen: View {
         }
     }
 
-    /// Le plus grand anneau qui laisse la place à la série suivante et aux boutons, moindre quand les boutons s'empilent.
+    /// The largest ring that leaves room for the next set and the buttons, smaller when the buttons stack.
     private func portraitDiameter(in size: CGSize) -> CGFloat {
         let share: CGFloat = typeSize.isAccessibilitySize ? 0.36 : 0.5
         return max(160, min(size.width - 48, size.height * share))
@@ -135,9 +135,9 @@ struct RestFullScreen: View {
         }
     }
 
-    // MARK: Boutons
+    // MARK: Buttons
 
-    /// Côte à côte s'ils tiennent, en colonne sinon, et toujours en colonne aux tailles d'accessibilité.
+    /// Side by side if they fit, in a column otherwise, and always in a column at accessibility sizes.
     @ViewBuilder
     private var buttons: some View {
         if typeSize.isAccessibilitySize {
@@ -182,7 +182,7 @@ struct RestFullScreen: View {
         .accessibilityIdentifier(identifier)
     }
 
-    // MARK: Fermer
+    // MARK: Close
 
     private var closeButton: some View {
         Button {
@@ -201,7 +201,7 @@ struct RestFullScreen: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.restFullScreenClose)
     }
 
-    /// La poignée du haut, qui dit qu'on peut glisser vers le bas pour revenir à la séance.
+    /// The handle at the top, which says you can swipe down to go back to the session.
     private var grabber: some View {
         Capsule()
             .fill(PulsePalette.text2.opacity(0.5))
@@ -211,7 +211,7 @@ struct RestFullScreen: View {
             .accessibilityHidden(true)
     }
 
-    /// Le plein écran suit le doigt vers le bas ; au-delà de `dismissDistance` (ou lancé), il se ferme, sinon il revient.
+    /// The full screen follows the finger downward; beyond `dismissDistance` (or flung), it closes, otherwise it comes back.
     private var dismissDrag: some Gesture {
         DragGesture(minimumDistance: 20)
             .onChanged { value in
@@ -229,8 +229,8 @@ struct RestFullScreen: View {
             }
     }
 
-    /// ✕, glissement et échappement ferment toujours : la demande retombe, et `dismiss()` ferme la vue même si le modèle
-    /// n'en demandait déjà plus.
+    /// ✕, swipe and escape always close: the request drops, and `dismiss()` closes the view even if the model
+    /// no longer requested it.
     private func close() {
         model.closeRestFullScreen()
         dismiss()
@@ -243,7 +243,7 @@ struct RestFullScreen: View {
 }
 
 extension View {
-    /// Le minuteur de repos en plein écran sur iPhone ; la feuille du Mac, où les tests tournent, n'a pas de plein écran.
+    /// The full-screen rest timer on iPhone; the Mac sheet, where the tests run, has no full screen.
     func restFullScreenCover(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> some View) -> some View {
         #if os(iOS)
         fullScreenCover(isPresented: isPresented, content: content)

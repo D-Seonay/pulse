@@ -11,12 +11,12 @@ struct AntiInterferenceTests {
     }
 
     @Test func heavyLegsNeedsMoreThanHalfOfTheWorkingSetsOnLegMuscles() {
-        #expect(HeavyLegs.isHeavy(Fixture.legs, directory: Fixture.directory), "10 séries de jambes sur 13")
+        #expect(HeavyLegs.isHeavy(Fixture.legs, directory: Fixture.directory), "10 leg sets out of 13")
         #expect(!HeavyLegs.isHeavy(Fixture.push, directory: Fixture.directory))
         let half = RoutineDay(order: 0, name: "Mixte", kind: .strength, exercises: [
             Fixture.exercise("back-squat-barbell", sets: 3), Fixture.exercise("bench-press-barbell", sets: 3)
         ])
-        #expect(!HeavyLegs.isHeavy(half, directory: Fixture.directory), "La moitié ne suffit pas")
+        #expect(!HeavyLegs.isHeavy(half, directory: Fixture.directory), "Half is not enough")
         let done = Fixture.session("2026-11-15T10:00",
                                    exercises: ["back-squat-barbell", "romanian-deadlift-barbell", "bench-press-barbell"])
         #expect(HeavyLegs.isHeavy(done, directory: Fixture.directory))
@@ -57,7 +57,7 @@ struct AntiInterferenceTests {
         var user = Fixture.scheduled(RuleLine(date: Fixture.day("2026-11-19"), routine: Fixture.intervals, reason: .user, text: ""))
         user.moveReasonText = nil
         let plan = AntiInterference.plan(Fixture.input(lines: [user]))
-        #expect(plan.lines.isEmpty, "L'utilisateur a choisi le fractionné du jeudi")
+        #expect(plan.lines.isEmpty, "The user chose Thursday's intervals")
         #expect(!plan.managedDates.contains(Fixture.day("2026-11-19")))
 
         let ran = AntiInterference.plan(Fixture.input(sessions: [Fixture.session("2026-11-19T07:00", kind: .run)],
@@ -91,12 +91,12 @@ struct AntiInterferenceTests {
         let long = (10...16).map { Fixture.night("2026-11-\($0)", asleepMinutes: 480) }
         #expect(!placesRest(Fixture.input(sessions: sessions, nights: long)))
         let few = (14...16).map { Fixture.night("2026-11-\($0)", asleepMinutes: 300) }
-        #expect(!placesRest(Fixture.input(sessions: sessions, nights: few)), "Il faut au moins 4 nuits")
+        #expect(!placesRest(Fixture.input(sessions: sessions, nights: few)), "At least 4 nights are needed")
         let rested = sessions.filter { !TestClock.calendar.isDate($0.startedAt, inSameDayAs: Fixture.day("2026-11-12")) }
         #expect(!placesRest(Fixture.input(sessions: rested, nights: short)))
     }
 
-    /// 7 nuits de 5 h sans phases : 62,5 contre l'objectif par défaut (sous 65), 83,3 contre un objectif de 6 h.
+    /// 7 nights of 5 h with no stages: 62.5 against the default goal (under 65), 83.3 against a 6 h goal.
     @Test func restDayRuleFollowsTheSleepGoal() {
         let sessions = (9...15).map { Fixture.session("2026-11-\($0)T18:00") }
         let short = (10...16).map { Fixture.night("2026-11-\($0)", asleepMinutes: 300) }
@@ -112,7 +112,7 @@ struct AntiInterferenceTests {
         let short = (13...19).map { Fixture.night("2026-11-\($0)", asleepMinutes: 300) }
         let plan = AntiInterference.plan(Fixture.input(sessions: sessions.filter { $0.startedAt < Fixture.day("2026-11-19") },
                                                        nights: short, now: "2026-11-19T07:00"))
-        #expect(plan.lines.map(\.reason) == [.antiInterferenceRestDay], "Le fractionné du jeudi devient le repos")
+        #expect(plan.lines.map(\.reason) == [.antiInterferenceRestDay], "Thursday's intervals become the rest day")
         #expect(plan.lines.first?.date == Fixture.day("2026-11-19"))
     }
 
@@ -138,7 +138,7 @@ struct AntiInterferenceTests {
         let short = (10...16).map { Fixture.night("2026-11-\($0)", asleepMinutes: 300) }
         var kept = Fixture.scheduled(RuleLine(date: Fixture.day("2026-11-16"), routine: Fixture.push, reason: .user, text: ""))
         kept.moveReasonText = nil
-        #expect(!placesRest(Fixture.input(lines: [kept], sessions: sessions, nights: short)), "Le repos ne glisse pas à mardi")
+        #expect(!placesRest(Fixture.input(lines: [kept], sessions: sessions, nights: short)), "The rest day does not slide to Tuesday")
     }
 
     @Test func aMoveKeepsBothDaysOnceOneIsPast() {
@@ -146,7 +146,7 @@ struct AntiInterferenceTests {
         let lines = plan.lines.map(Fixture.scheduled)
         let friday = AntiInterference.plan(Fixture.input(lines: lines, now: "2026-11-20T09:00"))
         #expect(friday.lines.isEmpty && !friday.managedDates.contains(Fixture.day("2026-11-21")),
-                "Le samedi garde la course partie du jeudi passé")
+                "Saturday keeps the run that left the past Thursday")
     }
 
     @Test func aMoveKeepsBothDaysOnceTheRunIsDone() {
@@ -159,14 +159,14 @@ struct AntiInterferenceTests {
         let ran = Fixture.session("2026-11-18T08:00", kind: .run)
         let after = AntiInterference.plan(Fixture.input(program: program, lines: plan.lines.map(Fixture.scheduled), sessions: [ran],
                                                         rest: [], now: "2026-11-18T12:00"))
-        #expect(after.lines.isEmpty && !after.managedDates.contains(Fixture.day("2026-11-22")), "Pas de seconde course dimanche")
+        #expect(after.lines.isEmpty && !after.managedDates.contains(Fixture.day("2026-11-22")), "No second run on Sunday")
     }
 
     @Test func aSessionThatDoesNotValidateTheDayLeavesItToTheRules() {
         let legs = Fixture.session("2026-11-19T07:00", exercises: ["back-squat-barbell", "leg-press-machine"])
         let plan = AntiInterference.plan(Fixture.input(sessions: [legs], now: "2026-11-19T09:00"))
         #expect(plan.lines.first?.date == Fixture.day("2026-11-19") && plan.lines.first?.routine == nil,
-                "Des jambes faites jeudi matin éloignent le fractionné du jeudi")
+                "Legs done on Thursday morning push Thursday's intervals away")
         #expect(plan.lines.last?.date == Fixture.day("2026-11-21"))
     }
 }

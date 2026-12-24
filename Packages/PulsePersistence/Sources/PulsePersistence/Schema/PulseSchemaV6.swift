@@ -1,14 +1,14 @@
 import Foundation
 import SwiftData
 
-/// Sixième version (V2b, photos) : la photo de séance synchronisée `StoredSessionPhoto` ; aucun modèle existant ne change
-/// (migration légère). Les photos de corps n'ont aucun modèle : elles vivent en fichiers protégés, hors de SwiftData.
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Sixth version (V2b, photos): the synced session photo `StoredSessionPhoto`; no existing model changes
+/// (lightweight migration). Body photos have no model: they live in protected files, outside SwiftData.
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV6: VersionedSchema {
     public static let versionIdentifier = Schema.Version(6, 0, 0)
 
-    /// Les 8 modèles locaux, figés en V7 : `StoredRecoveryReading`, qui gagne les minutes de phase en V7, par sa copie figée.
+    /// The 8 local models, frozen in V7: `StoredRecoveryReading`, which gains the stage minutes in V7, by its frozen copy.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -21,7 +21,7 @@ public enum PulseSchemaV6: VersionedSchema {
 }
 
 extension PulseSchemaV6 {
-    /// Copie figée de `StoredRecoveryReading` en V6 : ne pas modifier.
+    /// Frozen copy of `StoredRecoveryReading` in V6: do not modify.
     @Model
     public final class StoredRecoveryReading {
         @Attribute(.unique) public var day: Date = Date()

@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Un exercice de la séance, en lecture seule : son nom et l'unité de ses séries, sa note, puis ses séries.
+/// An exercise of the session, read-only: its name and the unit of its sets, its note, then its sets.
 struct SessionBlockSection: View {
     let block: SessionExerciseBlock
     /// Opens the exercise's sheet, on its progression.
@@ -31,8 +31,8 @@ struct SessionBlockSection: View {
     }
 }
 
-/// Le nom de l'exercice en titre, à l'encre principale et sans capitales forcées : c'est le contenu de l'écran. L'unité des
-/// séries (« kg × rép. ») se lit une fois à droite ; VoiceOver la dit déjà dans chaque série.
+/// The exercise name as a title, in primary ink and without forced capitals: it is the content of the screen. The unit of the sets
+/// (« kg × rép. ») is read once on the right; VoiceOver already says it in each set.
 private struct BlockHeader: View {
     let block: SessionExerciseBlock
 
@@ -71,8 +71,8 @@ private struct BlockHeader: View {
     }
 }
 
-/// Une série : « 70 × 5 », son type s'il n'est pas « de travail », l'objectif du jour (✓ atteint, ou « obj. 80 × 10 »
-/// discret quand il est manqué), son RPE et la mention de record.
+/// A set: « 70 × 5 », its type if it is not « de travail », the goal of the day (✓ reached, or a discreet « obj. 80 × 10 » when
+/// missed), its RPE and the record mention.
 private struct SetRow: View {
     let set: SessionSetLine
     /// « É » for a warm-up, else the set's number.

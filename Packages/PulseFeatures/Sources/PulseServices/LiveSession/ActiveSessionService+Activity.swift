@@ -1,12 +1,12 @@
 import Foundation
 import PulseDomain
 
-/// « Valider » de la Live Activity (écran verrouillé et Dynamic Island étendue) : coche la série suivante affichée, avec la charge
-/// et les répétitions proposées, sans ouvrir l'app. La séance réagit comme à la coche de l'écran de séance : repos lancé,
-/// notification, activité mise à jour.
+/// « Valider » of the Live Activity (Lock Screen and expanded Dynamic Island): checks the next set shown, with the proposed load
+/// and reps, without opening the app. The session reacts as to a check on the live session screen: rest started,
+/// notification, activity updated.
 extension ActiveSessionService {
-    /// Valide `setID` s'il est encore la série que l'activité propose. Une activité en retard sur la séance (série déjà cochée
-    /// dans l'app, autre série devenue la suivante, double appui) ne coche rien : rend `nil`, comme sans séance en cours.
+    /// Validates `setID` if it is still the set the activity proposes. An activity behind the session (set already checked
+    /// in the app, another set now next, double tap) checks nothing: returns `nil`, as with no session in progress.
     @discardableResult
     public func validateFromActivity(set setID: UUID) async throws -> LiveSession? {
         try await queue.run {
@@ -19,9 +19,9 @@ extension ActiveSessionService {
 }
 
 extension LiveSession {
-    /// La série que « Valider » de la Live Activity coche : la série suivante affichée par l'activité. `nil` pour une séance
-    /// passée (sans Live Activity), sans série à faire, ou quand une valeur manque (charge d'un exercice à charge externe,
-    /// répétitions ou durée) : l'écran de séance ouvrirait le clavier, l'écran verrouillé ne le peut pas.
+    /// The set that « Valider » of the Live Activity checks: the next set shown by the activity. `nil` for a past session
+    /// (without Live Activity), with no set to do, or when a value is missing (load of an external-load exercise,
+    /// reps or duration): the live session screen would open the keyboard, the Lock Screen cannot.
     public var activityValidation: (exercise: UUID, set: UUID)? {
         guard !isPastEntry, let next = nextSet(after: lastCheckedSet) else { return nil }
         let exercise = exercises[next.exerciseIndex]
@@ -32,8 +32,8 @@ extension LiveSession {
 }
 
 extension LiveSet {
-    /// Vrai quand la série se valide telle quelle : ses valeurs (la proposition tant qu'elle n'est pas modifiée) portent une
-    /// charge pour un exercice à charge externe, et des répétitions, ou une durée pour un exercice chronométré.
+    /// True when the set validates as is: its values (the proposal as long as it is not edited) carry a load for an
+    /// external-load exercise, and reps, or a duration for a timed exercise.
     func hasValuesToValidate(in exercise: LiveExercise) -> Bool {
         let weightKg = isEdited ? self.weightKg : proposed.weightKg
         if exercise.loadKind == .external, weightKg == nil { return false }

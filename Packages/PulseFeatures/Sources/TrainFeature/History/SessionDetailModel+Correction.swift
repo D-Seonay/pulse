@@ -4,7 +4,7 @@ import PulseServices
 
 /// The « Modifier » sheet of a past session: the correction to open, its times check, and the save (spec M6 §8).
 extension SessionDetailModel {
-    /// La correction à ouvrir, depuis la séance telle qu'enregistrée.
+    /// The correction to open, from the session as recorded.
     public func correction() -> SessionCorrection? {
         session.map(SessionCorrection.init(session:))
     }
@@ -20,7 +20,7 @@ extension SessionDetailModel {
         correction.timesChanged(from: session) ? correction.timesProblem(now: now) : nil
     }
 
-    /// Enregistre la séance corrigée, relue à l'instant, puis recalcule les records et relit le détail (spec M6 §8).
+    /// Saves the corrected session, re-read just now, then recomputes the records and reloads the detail screen (spec M6 §8).
     /// New times also rewrite the Apple Health workout, after the records, so a Health failure never blocks the correction.
     public func save(_ correction: SessionCorrection) async throws {
         guard let fresh = try await environment.workouts.session(id: sessionID) else { throw SessionDetailError.missing }
@@ -30,7 +30,7 @@ extension SessionDetailModel {
         let corrected = correction.applied(to: fresh, loadKind: directory.loadKind(of:), now: environment.now())
         guard corrected != fresh else { return }
         try await environment.workouts.save(corrected)
-        // La séance est corrigée : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
+        // The session is corrected: the other tabs reload, even if the records recompute fails afterwards.
         defer { environment.onDataChanged() }
         _ = try await environment.records.recomputeAll()
         // Re-read after the records pass: the rewrite stores the session, and must keep its record marks.

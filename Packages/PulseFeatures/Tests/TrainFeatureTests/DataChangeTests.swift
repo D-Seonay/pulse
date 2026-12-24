@@ -4,12 +4,12 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Compte les appels de `onDataChanged`, le rappel que la racine de l'app branche sur la relecture de ses onglets (#207).
+/// Counts the calls of `onDataChanged`, the callback that the app root plugs into the re-read of its tabs (#207).
 @MainActor
 final class ChangeCounter {
     private(set) var calls = 0
 
-    /// L'environnement de `fixture`, avec le rappel compté.
+    /// The environment of `fixture`, with the callback counted.
     func environment(of fixture: TrainFixture) -> TrainEnvironment {
         var environment = fixture.environment
         environment.onDataChanged = { [self] in calls += 1 }
@@ -17,7 +17,7 @@ final class ChangeCounter {
     }
 }
 
-/// Un dépôt de records qui refuse tout : le recalcul échoue.
+/// A records repository that refuses everything: the recomputation fails.
 private struct UnwritableRecords: PersonalRecordRepository {
     struct Failure: Error {}
 
@@ -37,7 +37,7 @@ struct DataChangeTests {
         let session = try await fixture.log(on: TrainClock.date(day: 1, hour: 18), sets: [LoggedSet(weightKg: 60, reps: 8)])
         let model = SessionDetailModel(environment: changes.environment(of: fixture), sessionID: session.id)
         await model.load()
-        #expect(changes.calls == 0, "Lire une séance ne change rien")
+        #expect(changes.calls == 0, "Reading a session changes nothing")
 
         try await model.delete()
         #expect(changes.calls == 1)
@@ -57,18 +57,18 @@ struct DataChangeTests {
         let model = HevyImportModel(environment: changes.environment(of: fixture))
         await model.read(Data(HevyFixtures.csv.utf8))
         model.choose(.content(id: "triceps-pushdown-cable"), for: "Extension Triceps Poulie Haute")
-        #expect(changes.calls == 0, "Lire le fichier n'importe rien")
+        #expect(changes.calls == 0, "Reading the file imports nothing")
 
         await model.start()
         guard case .done = model.step else {
-            Issue.record("import non terminé")
+            Issue.record("import not finished")
             return
         }
         #expect(changes.calls == 1)
     }
 
-    /// Le type de charge d'un exercice perso change ce que valent ses séries : les records sont recalculés, et les onglets qui
-    /// les montrent se relisent (#208).
+    /// The load type of a custom exercise changes what its sets are worth: the records are recomputed, and the tabs that
+    /// show them re-read (#208).
     @Test func changingTheLoadKindOfACustomExerciseRecomputesItsRecords() async throws {
         let exercise = userExercise(name: "Tractions machine")
         try await fixture.store(exercise)
@@ -82,18 +82,18 @@ struct DataChangeTests {
         let untouched = CustomExerciseModel(environment: changes.environment(of: fixture), draft: nil, editing: exercise)
         untouched.restSeconds = 150
         let renamed = try await untouched.save()
-        #expect(changes.calls == 0, "Sans changement du type de charge, rien à recalculer")
+        #expect(changes.calls == 0, "Without a change of load type, nothing to recompute")
         #expect(try await recordSets(of: reference) == before)
 
-        // De charge externe à assistance : 40 kg d'aide valent mieux que 60.
+        // From external load to assistance: 40 kg of help is better than 60.
         let model = CustomExerciseModel(environment: changes.environment(of: fixture), draft: nil, editing: renamed)
         model.loadKind = .assisted
         _ = try await model.save()
         #expect(changes.calls == 1)
-        #expect(try await recordSets(of: reference) != before, "Les records suivent le nouveau type de charge")
+        #expect(try await recordSets(of: reference) != before, "The records follow the new load type")
     }
 
-    /// L'exercice est enregistré même si le recalcul des records échoue : les onglets se relisent quand même.
+    /// The exercise is saved even if the records recomputation fails: the tabs re-read anyway.
     @Test func aFailedRecomputeStillTellsTheOtherTabs() async throws {
         let exercise = userExercise(name: "Tractions machine")
         try await fixture.store(exercise)
@@ -108,7 +108,7 @@ struct DataChangeTests {
         #expect(changes.calls == 1)
     }
 
-    /// Les séries qui portent un record de l'exercice, par type de record.
+    /// The sets that hold a record of the exercise, by record type.
     private func recordSets(of reference: ExerciseReference) async throws -> [String] {
         try await fixture.environment.personalRecords.records(for: reference)
             .map { "\($0.kind) \($0.value) \($0.setID?.uuidString ?? "-")" }

@@ -2,7 +2,7 @@
 import Foundation
 import PulseDomain
 
-/// Calendrier de Paris et nuits toutes faites pour les tests de l'écran Nuit.
+/// Paris calendar and ready-made nights for the Night screen tests.
 enum NightFixtures {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -15,7 +15,7 @@ enum NightFixtures {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
     }
 
-    /// Les échantillons d'une nuit qui se réveille le jour donné : 23 h → 7 h, 90 min de profond à 1 h.
+    /// The samples of a night that ends on the given day: 23:00 → 07:00, 90 min of deep sleep at 01:00.
     static func samples(wakingOn year: Int, _ month: Int, _ day: Int, now: Date) -> [CachedHealthSample] {
         let wake = date(year, month, day)
         let bedtime = calendar.date(byAdding: .hour, value: -1, to: wake)!
@@ -27,7 +27,7 @@ enum NightFixtures {
                 CachedHealthSample(kind: .sleep, start: deepEnd, end: wakeUp, sleepStage: .core, fetchedAt: now)]
     }
 
-    /// La nuit du 19 au 20 novembre : 23:10 → 06:50, 450 min dont 90 profond, 60 paradoxal, 300 léger, 10 d'éveil.
+    /// The night of November 19 to 20: 23:10 → 06:50, 450 min including 90 deep, 60 REM, 300 light, 10 awake.
     static func typicalNight(awakenings: Int = 1, hasStages: Bool = true, unspecified: Int = 0) -> NightSleep {
         NightSleep(day: date(2026, 11, 20), fellAsleep: date(2026, 11, 19, 23, 10), wokeUp: date(2026, 11, 20, 6, 50),
                    segments: [], otherBlocks: [], asleepMinutes: 450, deepMinutes: hasStages ? 90 : 0,

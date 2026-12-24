@@ -3,10 +3,10 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les textes de l'objectif de poids : la ligne de la carte et de l'écran Poids, l'étiquette de la courbe, et leurs versions
-/// lues par VoiceOver.
+/// The weight goal texts: the line of the card and of the Weight screen, the chart label, and their versions read by
+/// VoiceOver.
 extension ProfileText {
-    /// « Objectif 75 kg · encore 3,2 kg à perdre », « … à prendre », ou « Objectif 75 kg atteint ».
+    /// « Objectif 75 kg · encore 3,2 kg à perdre », « … à prendre », or « Objectif 75 kg atteint ».
     static func goalLine(_ goal: WeightGoal) -> String {
         let target = weight(goal.targetKg)
         if goal.isReached { return String(localized: "Objectif \(target) atteint", bundle: .module) }
@@ -17,7 +17,7 @@ extension ProfileText {
         }
     }
 
-    /// « objectif 75 kilos, encore 3,2 kilos à perdre », « … à prendre », ou « objectif 75 kilos atteint ».
+    /// « objectif 75 kilos, encore 3,2 kilos à perdre », « … à prendre », or « objectif 75 kilos atteint ».
     static func goalSpoken(_ goal: WeightGoal) -> String {
         let target = weightSpoken(goal.targetKg)
         if goal.isReached { return String(localized: "objectif \(target) atteint", bundle: .module) }
@@ -28,7 +28,7 @@ extension ProfileText {
         }
     }
 
-    /// « Objectif 75 kg » : sans tendance, l'objectif seul.
+    /// « Objectif 75 kg »: without a trend, the goal alone.
     static func goalTarget(_ kilograms: Double) -> String {
         String(localized: "Objectif \(weight(kilograms))", bundle: .module)
     }
@@ -38,13 +38,13 @@ extension ProfileText {
         String(localized: "objectif \(weightSpoken(kilograms))", bundle: .module)
     }
 
-    /// La ligne sous la tendance : l'écart quand il y a une tendance, l'objectif seul sinon ; `nil` sans objectif.
+    /// The line under the trend: the gap when there is a trend, the goal alone otherwise; `nil` without a goal.
     static func goalLine(target: Double?, current: Double?) -> String? {
         guard let target else { return nil }
         return WeightGoal(targetKg: target, currentKg: current).map(goalLine) ?? goalTarget(target)
     }
 
-    /// La même ligne, lue par VoiceOver.
+    /// The same line, read by VoiceOver.
     static func goalLineSpoken(target: Double?, current: Double?) -> String? {
         guard let target else { return nil }
         return WeightGoal(targetKg: target, currentKg: current).map(goalSpoken) ?? goalTargetSpoken(target)
@@ -55,7 +55,7 @@ extension ProfileText {
         String(localized: "Poids visé, en \(PulseSpoken.weightUnitName(units: units))", bundle: .module)
     }
 
-    /// Le poids visé dans le champ de l'écran Poids, dans l'unité de l'app : « 75 », « 165,5 » ; vide sans objectif.
+    /// The target weight in the Weight screen field, in the app's unit: « 75 », « 165,5 »; empty without a goal.
     static func goalFieldText(_ kilograms: Double?, units: PulseUnits = .current) -> String {
         kilograms.map { ProfileUnits.weightText(kilograms: $0, units: units) } ?? ""
     }

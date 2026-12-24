@@ -12,7 +12,7 @@ private extension Date {
 }
 
 private enum Fixtures {
-    /// L'entrée `bench-press-barbell` de la spec M2 §4.1, au format du contenu 1.1.0 (sans `tracksDuration`).
+    /// The `bench-press-barbell` entry of spec M2 §4.1, in the 1.1.0 content format (without `tracksDuration`).
     static let benchPressJSON = """
     {
       "id": "bench-press-barbell",
@@ -54,7 +54,7 @@ private enum Fixtures {
 }
 
 @Test func exerciseWithoutTracksDurationDecodesAsReps() throws {
-    // JSON d'un exercice du contenu sans la clé tracksDuration (format du contenu 1.1.0).
+    // JSON of a content exercise without the tracksDuration key (content format 1.1.0).
     let exercise = try JSONDecoder().decode(Exercise.self, from: Data(Fixtures.benchPressJSON.utf8))
     #expect(exercise.tracksDuration == false)
 }

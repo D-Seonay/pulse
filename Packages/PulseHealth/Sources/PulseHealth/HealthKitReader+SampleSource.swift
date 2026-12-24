@@ -2,13 +2,13 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// La lecture Apple Santé vue par le moteur et les fonctionnalités. Aucune valeur lue n'est journalisée.
+/// Apple Health reading as seen by the engine and the features. No value read is logged.
 extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySource {
     public func requestAuthorization() async throws {
         try await store.requestAuthorization(toShare: [], read: HealthKitTypes.read)
     }
 
-    /// Une requête ancrée par signal. Une ancre absente ou illisible donne une lecture complète des échantillons postérieurs à `start`.
+    /// One anchored query per signal. A missing or unreadable anchor gives a full read of the samples after `start`.
     public func changes(of signal: NightSignal, since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
         let queryAnchor = anchor.flatMap(Self.decodedAnchor)
         let dates = HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
@@ -27,7 +27,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
         }
     }
 
-    /// Chaque indice est lu à part : un refus ou une donnée absente laisse seulement ce champ vide.
+    /// Each hint is read separately: a refusal or missing data only leaves that field empty.
     public func profileHints() async throws -> HealthProfileHints {
         HealthProfileHints(
             sex: biologicalSex(),
@@ -38,7 +38,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
     }
 
     private func biologicalSex() -> Sex? {
-        guard let sex = logger.attempt("Lecture du sexe en échec", { try store.biologicalSex().biologicalSex }) else { return nil }
+        guard let sex = logger.attempt("Reading the sex failed", { try store.biologicalSex().biologicalSex }) else { return nil }
         switch sex {
         case .female: return .female
         case .male: return .male
@@ -49,7 +49,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
     }
 
     private func birthDate() -> Date? {
-        guard let components = logger.attempt("Lecture de la date de naissance en échec", { try store.dateOfBirthComponents() }) else {
+        guard let components = logger.attempt("Reading the date of birth failed", { try store.dateOfBirthComponents() }) else {
             return nil
         }
         return (components.calendar ?? Calendar(identifier: .gregorian)).date(from: components)
@@ -64,14 +64,14 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
         do {
             return try await descriptor.result(for: store).first?.quantity.doubleValue(for: unit)
         } catch {
-            logger.failure("Lecture de la dernière mesure en échec", error)
+            logger.failure("Reading the last measurement failed", error)
             return nil
         }
     }
 
-    // MARK: - Lectures ancrées
+    // MARK: - Anchored reads
 
-    /// Un échantillon quantitatif est daté de sa fin, comme dans les lectures par période de `HealthReading`.
+    /// A quantity sample is dated by its end, as in the period reads of `HealthReading`.
     private func quantityChanges(of kind: HealthSampleKind, _ identifier: HKQuantityTypeIdentifier, unit: HKUnit, scale: Double = 1,
                                  anchor: HKQueryAnchor?, dates: NSPredicate) async throws -> HealthSampleChanges {
         let descriptor = HKAnchoredObjectQueryDescriptor(
@@ -109,10 +109,10 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
             anchor: try NSKeyedArchiver.archivedData(withRootObject: newAnchor, requiringSecureCoding: true), isFullRead: isFullRead)
     }
 
-    // MARK: - Entraînements
+    // MARK: - Workouts
 
-    /// Les courses et les vélos commencés après `start` (spec M6 §3). La distance est celle de la discipline, la fréquence
-    /// cardiaque moyenne celle qu'Apple Santé a associée à l'entraînement : une montre tierce peut n'en fournir aucune.
+    /// Runs and rides started after `start` (spec M6 §3). The distance is the discipline's, the average heart rate
+    /// the one Apple Health tied to the workout: a third-party watch may provide none.
     public func workoutChanges(of signal: WorkoutSignal, since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
         let queryAnchor = anchor.flatMap(Self.decodedAnchor)
         let activity: HKWorkoutActivityType = signal == .run ? .running : .cycling
@@ -136,8 +136,8 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
                                 isFullRead: queryAnchor == nil)
     }
 
-    /// Les entraînements autres que course et vélo commencés après `start`, de toutes les apps, Pulse compris : c'est à la lecture
-    /// du cache que les siens sont écartés. La famille va dans `value`.
+    /// Workouts other than run and ride started after `start`, from all apps, Pulse included: its own are filtered out
+    /// when the cache is read. The family goes in `value`.
     public func otherWorkoutChanges(since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
         let queryAnchor = anchor.flatMap(Self.decodedAnchor)
         let sessions = HealthKitWorkoutFamily.sessionTypes.map { HKQuery.predicateForWorkouts(with: $0) }
@@ -160,10 +160,10 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
                                 isFullRead: queryAnchor == nil)
     }
 
-    // MARK: - Poids et masse grasse
+    // MARK: - Weight and body fat
 
-    /// Le poids en kilos et la masse grasse en pourcentage 0…100 (HealthKit la rend en fraction), par la même requête ancrée que
-    /// les nuits (spec M7 §14).
+    /// Weight in kilograms and body fat as a 0…100 percentage (HealthKit returns a fraction), through the same anchored
+    /// query as the nights (spec M7 §14).
     public func bodyChanges(of signal: BodySignal, since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
         let dates = HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
         switch signal {
@@ -176,9 +176,9 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
         }
     }
 
-    /// Une ancre illisible vaut une ancre absente : la lecture repart de zéro.
+    /// An unreadable anchor is the same as a missing one: the read starts again from zero.
     private static func decodedAnchor(_ data: Data) -> HKQueryAnchor? {
-        let anchor = logger.attempt("Ancre Apple Santé illisible") {
+        let anchor = logger.attempt("Apple Health anchor unreadable") {
             try NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
         }
         return anchor ?? nil

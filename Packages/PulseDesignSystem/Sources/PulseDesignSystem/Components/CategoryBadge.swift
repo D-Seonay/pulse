@@ -1,9 +1,9 @@
 import PulseDomain
 import SwiftUI
 
-/// Pastille de catégorie : un repère d'état et le nom, toujours écrit. Le repère est plein (bonne forme), à moitié plein
-/// (fatigue) ou plein du signal (surmenage), lisible sans la couleur. `marker` : « Estimé », « En calibration ».
-/// `onOpal` choisit les teintes lisibles sur la dalle tramée.
+/// Category badge: a state marker and the name, always written. The marker is full (good form), half full (fatigue) or full
+/// in the signal color (overreaching), legible without color. `marker`: « Estimé », « En calibration ».
+/// `onOpal` picks the tints that are legible on the halftone slab.
 public struct CategoryBadge: View {
     private let category: RecoveryCategory
     private let marker: String?
@@ -25,7 +25,7 @@ public struct CategoryBadge: View {
                 .textCase(.uppercase)
                 .tracking(1)
                 .foregroundStyle(category.tone == .critical ? color : PulsePalette.text)
-                // Le nom et son marqueur sont une valeur d'état : ils passent à la ligne au lieu d'être tronqués.
+                // The name and its marker are a state value: they wrap instead of being truncated.
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.leading, 9)
@@ -36,7 +36,7 @@ public struct CategoryBadge: View {
         .accessibilityLabel(text)
     }
 
-    /// Une capsule sur une ligne ; un rectangle arrondi quand le texte passe à la ligne, pour que les coins n'écrasent pas le texte.
+    /// A capsule on one line; a rounded rectangle when the text wraps, so the corners do not crush the text.
     @ViewBuilder
     private func chrome(color: Color) -> some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -56,7 +56,7 @@ public struct CategoryBadge: View {
     }
 }
 
-/// Le repère d'état : un rond plein, à moitié plein ou plein du signal entouré d'un halo.
+/// The state marker: a full dot, half full, or full in the signal color surrounded by a halo.
 struct StateMark: View {
     let tone: CategoryTone
     let color: Color
@@ -90,7 +90,7 @@ struct StateMark: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     VStack(alignment: .leading, spacing: 10) {
         CategoryBadge(category: .normal, marker: "En calibration (9 nuits)")
         CategoryBadge(category: .overreached, marker: "Estimé")
@@ -101,7 +101,7 @@ struct StateMark: View {
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Sur carte opale") {
+#Preview("On an opal card") {
     OpalCard {
         VStack(alignment: .leading, spacing: 10) {
             CategoryBadge(category: .optimal, onOpal: true)

@@ -1,9 +1,9 @@
 import PulseDomain
 import SwiftUI
 
-/// Les morceaux de la silhouette d'une illustration, du fond vers l'avant : bras et jambe de derrière, tronc et tête, jambe
-/// puis bras de devant. Chaque morceau est un seul tracé fait de formes (capsules effilées, cercles) toutes orientées dans le
-/// même sens : rempli avec la règle non nulle, il donne leur union, que la trame remplit d'un coup.
+/// The pieces of the figure of an illustration, from back to front: back arm and leg, torso and head, front leg then
+/// arm. Each piece is a single path made of shapes (tapered capsules, circles) all oriented the same way: filled with
+/// the non-zero rule, it gives their union, which the halftone fills in one go.
 struct IllustrationBodyPart {
     enum Depth {
         case far
@@ -25,7 +25,7 @@ struct IllustrationBodyPart {
     }
 }
 
-/// Les segments du corps, pour souligner les muscles principaux de l'exercice.
+/// The body segments, to highlight the main muscles of the exercise.
 enum IllustrationSegment: Hashable, CaseIterable {
     case torso
     case head
@@ -37,7 +37,7 @@ enum IllustrationSegment: Hashable, CaseIterable {
 }
 
 enum IllustrationBody {
-    /// Rayons des membres à leurs deux bouts, en unités de toile.
+    /// Limb radii at their two ends, in canvas units.
     private static let upperArmRadii = (2.5, 1.8)
     private static let forearmRadii = (1.75, 1.25)
     private static let handRadii = (1.25, 1.1)
@@ -46,7 +46,7 @@ enum IllustrationBody {
     private static let footRadii = (1.35, 0.85)
     private static let neckRadius = 1.6
 
-    /// Les morceaux dans l'ordre de dessin, en unités de toile.
+    /// The pieces in drawing order, in canvas units.
     static func parts(_ joints: PoseJoints, view: PoseView, torsoScale: Double, showsLegs: Bool) -> [IllustrationBodyPart] {
         let farDepth: IllustrationBodyPart.Depth = view == .side ? .far : .near
         var parts: [IllustrationBodyPart] = []
@@ -85,7 +85,7 @@ enum IllustrationBody {
         let (hip, knee) = (chain.root, chain.middle)
         let anklePoint = joints[chain.end]
         let toePoint = joints[chain.tip]
-        // De profil, le talon dépasse un peu derrière la cheville.
+        // In profile, the heel sticks out a little behind the ankle.
         let heel = view == .side ? point(anklePoint, toward: toePoint, distance: -1.1) : anklePoint
         return [
             IllustrationBodyPart(segment: .thigh, depth: depth, shapes: [
@@ -100,7 +100,7 @@ enum IllustrationBody {
         ]
     }
 
-    /// Le tronc : de profil, un dos qui se cambre et une poitrine ; de face, des épaules plus larges que la taille.
+    /// The torso: in profile, an arched back and a chest; from the front, shoulders wider than the waist.
     static func torso(_ joints: PoseJoints, view: PoseView, scale: Double) -> Path {
         let hip = joints[.hip]
         let neck = joints[.neck]
@@ -109,21 +109,21 @@ enum IllustrationBody {
         let axis = PosePoint(x: (neck.x - hip.x) / length, y: (neck.y - hip.y) / length)
         let across = PosePoint(x: -axis.y, y: axis.x)
         let outline = view == .side ? sideTorso : frontTorso
-        // Le tronc raccourci (vu depuis les pieds) garde son épaisseur : seule la hauteur se tasse.
+        // The shortened torso (seen from the feet) keeps its thickness: only the height shrinks.
         let unit = PoseProportions.torso * max(scale, 0.01)
         let points = outline.map { along, offset in
             PosePoint(x: hip.x + axis.x * along * unit + across.x * offset, y: hip.y + axis.y * along * unit + across.y * offset)
         }
-        // Même sens que les capsules (aire signée négative) : sinon le tronc et un bras qui le croise s'annuleraient.
+        // Same direction as the capsules (negative signed area): otherwise the torso and an arm crossing it would cancel out.
         return smoothClosed(signedArea(points) > 0 ? points.reversed() : points)
     }
 
-    /// L'aire signée d'un polygone (formule du lacet) : son signe dit le sens de parcours.
+    /// The signed area of a polygon (shoelace formula): its sign gives the direction of travel.
     static func signedArea(_ points: [PosePoint]) -> Double {
         zip(points, points.dropFirst() + points.prefix(1)).reduce(0) { $0 + $1.0.x * $1.1.y - $1.1.x * $1.0.y } / 2
     }
 
-    /// Profil du tronc : (part de la longueur, écart vers l'avant), du bas du dos à l'épaule puis de la poitrine au ventre.
+    /// Torso profile: (share of the length, forward offset), from the lower back to the shoulder then from the chest to the belly.
     private static let sideTorso: [(Double, Double)] = [
         (-0.08, -3.4), (0.12, -4.2), (0.42, -3.3), (0.72, -3.9), (0.93, -3.6), (1.06, -2.0),
         (1.07, 1.6), (0.93, 4.1), (0.74, 4.4), (0.56, 3.4), (0.34, 3.3), (0.12, 3.8), (-0.1, 2.6)
@@ -134,9 +134,9 @@ enum IllustrationBody {
         (1.06, 6.4), (0.9, 7.2), (0.66, 5.4), (0.42, 4.7), (0.14, 5.4), (-0.06, 5.2)
     ]
 
-    // MARK: Formes
+    // MARK: Shapes
 
-    /// Un cercle tracé dans le même sens que les capsules, pour que leur union se remplisse sans trou.
+    /// A circle drawn in the same direction as the capsules, so that their union fills without a hole.
     static func circle(_ center: PosePoint, _ radius: Double) -> Path {
         var path = Path()
         path.addLines(arc(center: center, radius: radius, from: 0, sweep: -2 * .pi))
@@ -144,7 +144,7 @@ enum IllustrationBody {
         return path
     }
 
-    /// Une capsule effilée : deux cercles reliés par leurs tangentes extérieures.
+    /// A tapered capsule: two circles joined by their outer tangents.
     static func capsule(_ start: PosePoint, _ startRadius: Double, _ end: PosePoint, _ endRadius: Double) -> Path {
         let distance = hypot(end.x - start.x, end.y - start.y)
         guard distance > abs(startRadius - endRadius) + 0.01 else {
@@ -175,7 +175,7 @@ enum IllustrationBody {
         return PosePoint(x: from.x + (to.x - from.x) / length * distance, y: from.y + (to.y - from.y) / length * distance)
     }
 
-    /// Une courbe fermée qui passe par chaque point (Catmull-Rom en courbes de Bézier).
+    /// A closed curve through every point (Catmull-Rom as Bezier curves).
     static func smoothClosed(_ points: [PosePoint]) -> Path {
         var path = Path()
         guard points.count > 2 else { return path }

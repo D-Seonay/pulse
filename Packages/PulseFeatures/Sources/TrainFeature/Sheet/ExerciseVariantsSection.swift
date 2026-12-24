@@ -3,7 +3,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Chaque prise ou variante, ce qu'elle change, et les muscles qu'elle met en avant dans la couleur des muscles principaux.
+/// Each grip or variant, what it changes, and the muscles it emphasizes in the primary muscles' color.
 struct ExerciseVariantsSection: View {
     let variants: [ExerciseVariant]
     @Environment(\.pulseTheme) private var theme

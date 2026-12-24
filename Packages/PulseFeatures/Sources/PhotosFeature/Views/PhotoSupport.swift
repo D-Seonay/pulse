@@ -7,7 +7,7 @@ import AppKit
 #endif
 
 extension Image {
-    /// L'image décodée depuis des octets (JPEG) ; `nil` si les octets ne sont pas une image.
+    /// The image decoded from bytes (JPEG); `nil` if the bytes are not an image.
     init?(photoData data: Data) {
         #if canImport(UIKit)
         guard let image = UIImage(data: data) else { return nil }
@@ -21,8 +21,8 @@ extension Image {
     }
 }
 
-/// Une vignette carrée : l'image remplit la case, rognée au centre ; sans image, un fond neutre. Avec `photoID` et `cache`, la
-/// vignette n'est décodée qu'une fois (les listes) ; sans eux, elle l'est à chaque passage (un aperçu seul à l'écran).
+/// A square thumbnail: the image fills the cell, cropped at the center; without an image, a neutral background. With `photoID` and
+/// `cache`, the thumbnail is decoded only once (lists); without them, it is decoded on each pass (a preview alone on screen).
 /// `aspectRatio` is width over height: 3/4 for body photos, so a full-length shot keeps its head and feet.
 struct PhotoSquare: View {
     let data: Data?
@@ -61,7 +61,7 @@ private struct PhotoAnnouncements: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // Le compteur change à chaque annonce : deux « Photo ajoutée » de suite se disent deux fois.
+            // The counter changes with each announcement: two « Photo ajoutée » in a row are spoken twice.
             .onChange(of: model.announcementSerial) {
                 if let text = model.announcement { PulseAnnouncement.post(text) }
             }
@@ -70,13 +70,13 @@ private struct PhotoAnnouncements: ViewModifier {
 }
 
 extension View {
-    /// Poste les annonces du modèle (« Photo ajoutée », « Photo supprimée ») et ses erreurs. À poser une fois par écran : la
-    /// section Photos ou le bouton de la séance live, pas les deux.
+    /// Posts the model announcements (« Photo ajoutée », « Photo supprimée ») and its errors. To set once per screen: the
+    /// Photos section or the live session button, not both.
     func photoAnnouncements(_ model: SessionPhotosModel) -> some View {
         modifier(PhotoAnnouncements(model: model))
     }
 
-    /// La visionneuse plein écran (une feuille sur Mac, où le plein écran n'existe pas).
+    /// The full screen viewer (a sheet on Mac, where full screen does not exist).
     @ViewBuilder
     func photoViewerCover<Item: Identifiable>(item: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> some View) -> some View {
         #if os(iOS)

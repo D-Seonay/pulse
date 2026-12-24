@@ -3,14 +3,14 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Un service de séance active sur des dépôts en mémoire, avec une horloge qu'on avance, partagé par les suites de la séance
-/// active. L'horloge part du lundi 2 novembre 2026 à 8 h.
+/// An active session service on in-memory repositories, with a clock that can be advanced, shared by the active session
+/// suites. The clock starts on Monday, November 2, 2026 at 8:00.
 struct ActiveSessionFixture {
     let clock = MutableClock("2026-11-02T08:00")
     let store: any ActiveSessionStore
     let memoryStore = InMemoryActiveSessionStore()
     let workouts = InMemoryWorkoutRepository()
-    /// Le dépôt de séances du service : `workouts`, ou une doublure posée dessus qui lève à la `failingWorkoutSaveAt`-ième écriture.
+    /// The service's session repository: `workouts`, or a fake on top of it that throws on the `failingWorkoutSaveAt`-th write.
     let workoutStore: any WorkoutRepository
     let profiles = InMemoryProfileRepository()
     let settings = InMemoryExerciseSettingsRepository()
@@ -18,7 +18,7 @@ struct ActiveSessionFixture {
     let notifier = StubRestTimerNotifier()
     let activity = StubSessionActivityController()
     let sessionPhotos = InMemorySessionPhotoRepository()
-    /// Les douleurs en cours d'année (#245) que lit le service.
+    /// The pains during the year (#245) that the service reads.
     let pains = InMemoryPainEpisodeRepository()
     /// The usage statistics the service reports.
     let analytics = RecordingAnalytics()
@@ -29,7 +29,7 @@ struct ActiveSessionFixture {
         workoutStore = failingWorkoutSaveAt.map { CountingWorkoutRepository(inner: workouts, failingAtSave: $0) } ?? workouts
     }
 
-    /// Un service neuf sur les mêmes dépôts : ce que l'app retrouve après une relance.
+    /// A new service on the same repositories: what the app finds after a relaunch.
     func makeService() -> ActiveSessionService {
         let clock = clock
         let records = RecordsService(workouts: workoutStore, records: InMemoryPersonalRecordRepository(), userExercises: userExercises,
@@ -43,7 +43,7 @@ struct ActiveSessionFixture {
                                     analytics: analytics)
     }
 
-    /// Une séance terminée la semaine dernière avec ces séries, dans l'ordre.
+    /// A session finished last week with these sets, in order.
     func seedHistory(_ sets: [WorkoutSet]) async throws {
         let ordered = sets.enumerated().map { index, set in
             var set = set
@@ -59,20 +59,20 @@ struct ActiveSessionFixture {
         try await profiles.save(UserProfile(restTimerNotificationEnabled: enabled, createdAt: .t0, updatedAt: .t0))
     }
 
-    /// La séance enregistrée, relue depuis le snapshot.
+    /// The recorded session, read back from the snapshot.
     func stored() async throws -> LiveSession? {
         guard let snapshot = try await store.load() else { return nil }
         return LiveSession.decode(snapshot.payload)
     }
 
-    /// Bench (repos 120 s, historique 60 × 12, 70 × 5, 70 × 5) puis pec deck (60 s, sans historique), un jour de fatigue :
-    /// bench en 2 séries 60 × 12 et 70 × 5, repos 165 s.
+    /// Bench (rest 120 s, history 60 × 12, 70 × 5, 70 × 5) then pec deck (60 s, no history), on a tired day:
+    /// bench in 2 sets 60 × 12 and 70 × 5, rest 165 s.
     static let pushLaunch = LiveFixtures.launch(
         LiveFixtures.day([LiveFixtures.exercise(LiveFixtures.bench, order: 0, rpe: 8, rest: 120),
                           LiveFixtures.exercise(LiveFixtures.pecDeck, order: 1, rpe: 7, rest: 60)]),
         .moderateFatigue)
 
-    /// Un service démarré sur `pushLaunch`, avec l'historique du bench.
+    /// A service started on `pushLaunch`, with the bench history.
     func startPush() async throws -> (ActiveSessionService, LiveSession) {
         try await seedHistory(LiveFixtures.rampingBench)
         let service = makeService()
@@ -80,7 +80,7 @@ struct ActiveSessionFixture {
     }
 }
 
-/// Un snapshot dont on peut faire échouer l'écriture.
+/// A snapshot whose write can be made to fail.
 actor FailingActiveSessionStore: ActiveSessionStore {
     private let inner = InMemoryActiveSessionStore()
     private var failsOnSave = false

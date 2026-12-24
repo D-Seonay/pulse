@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le plateau d'un exercice sur des séances fixées : le 1RM estimé (Brzycki) de la meilleure série de chaque séance, quatre
-/// séances comptées sans progrès et trois semaines au moins.
+/// The plateau of an exercise over fixed sessions: the estimated 1RM (Brzycki) of the best set of each session, four
+/// sessions counted without progress and at least three weeks.
 struct PlateauDetectorTests {
     private let now = TestClock.date("2026-11-20T18:00")
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -14,8 +14,8 @@ struct PlateauDetectorTests {
         TestClock.calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
     }
 
-    /// Une séance de bench il y a `daysAgo` jours : un échauffement, puis les séries `(charge, répétitions)`.
-    /// `planned` : la charge proposée ce jour-là sur chaque série de travail.
+    /// A bench session `daysAgo` days ago: a warm-up, then the sets `(charge, répétitions)`.
+    /// `planned`: the load proposed that day on each working set.
     private func session(_ daysAgo: Int, _ sets: [(Double, Int)], status: SessionStatus = .completed,
                          applied: [SessionAdjustment] = [], refused: [SessionAdjustment] = [],
                          planned: Double? = nil) -> WorkoutSession {
@@ -35,7 +35,7 @@ struct PlateauDetectorTests {
         PlateauDetector.plateau(for: bench, in: sessions, loadKind: loadKind, now: now, calendar: TestClock.calendar)
     }
 
-    /// 80 × 5 (90 kg estimés) il y a 30 jours, puis quatre séances qui n'en font pas plus en 4 semaines.
+    /// 80 × 5 (90 kg estimated) 30 days ago, then four sessions that do no more over 4 weeks.
     private var stalled: [WorkoutSession] {
         [session(37, [(77.5, 5)]), session(30, [(80, 5), (80, 4)]), session(23, [(80, 5)]), session(16, [(77.5, 6)]),
          session(9, [(80, 4)]), session(2, [(80, 5)])]
@@ -61,12 +61,12 @@ struct PlateauDetectorTests {
     @Test func fourSessionsInLessThanThreeWeeksAreNotAPlateau() {
         let sessions = [session(20, [(77.5, 5)]), session(18, [(80, 5)]), session(14, [(80, 5)]), session(10, [(80, 4)]),
                         session(6, [(77.5, 6)]), session(2, [(80, 5)])]
-        // Du meilleur (18 jours) à la dernière séance (2 jours) : 16 jours.
+        // From the best (18 days) to the last session (2 days): 16 days.
         #expect(plateau(sessions) == nil)
     }
 
     @Test func fatigueAndDeloadSessionsDoNotCount() throws {
-        // Le meilleur à 30 jours, puis deux séances comptées, une en fatigue (appliquée), une en décharge : pas encore de plateau.
+        // The best at 30 days, then two counted sessions, one under fatigue (applied), one in deload: no plateau yet.
         let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
         let partial = [session(37, [(77.5, 5)]), session(30, [(80, 5)]), session(25, [(80, 5)]),
                        session(20, [(70, 5)], applied: [fatigue]), session(15, [(72.5, 5)], applied: [deload]),
@@ -77,8 +77,8 @@ struct PlateauDetectorTests {
     }
 
     @Test func aReturnAfterAPauseRestartsTheCount() throws {
-        // Cinq semaines sans bench entre 77 et 42 jours. La séance de reprise, aux charges baissées, ne compte pas, et le
-        // meilleur d'avant la pause (85 × 5) n'est plus une référence.
+        // Five weeks without bench between 77 and 42 days. The resumption session, with lowered loads, does not count, and the
+        // best from before the break (85 × 5) is no longer a reference.
         let resumed = [session(84, [(77.5, 5)]), session(77, [(85, 5)]), session(42, [(72.5, 5)]), session(35, [(80, 5)]),
                        session(28, [(80, 4)]), session(21, [(77.5, 6)]), session(14, [(80, 5)])]
         #expect(plateau(resumed) == nil)
@@ -88,8 +88,8 @@ struct PlateauDetectorTests {
     }
 
     @Test func threeWeeksOffAreNotAReturnAnyMore() throws {
-        // Trois semaines sans bench (issue #149 : la reprise commence au-delà de quatre semaines) : la séance de 42 jours
-        // compte, et le meilleur d'avant (85 × 5) reste la référence.
+        // Three weeks without bench (issue #149: resumption starts beyond four weeks): the 42-day session counts, and the best
+        // from before (85 × 5) stays the reference.
         let worked = [session(70, [(77.5, 5)]), session(63, [(85, 5)]), session(42, [(72.5, 5)]), session(35, [(80, 5)]),
                       session(28, [(80, 4)]), session(21, [(77.5, 6)]), session(14, [(80, 5)])]
         let found = try #require(plateau(worked))
@@ -97,23 +97,23 @@ struct PlateauDetectorTests {
     }
 
     @Test func anOldReturnAfterTwoToFourWeeksStillRestartsTheCount() throws {
-        // Trois semaines sans bench, enregistrées avec l'ancien barème (#116) : la séance de 42 jours avait reçu −10 % (72,5 kg
-        // prévus après 85 kg). Ses charges ont été baissées exprès : elle reste une reprise, et le meilleur d'avant la pause
-        // n'est plus une référence.
+        // Three weeks without bench, recorded with the old scale (#116): the 42-day session had received −10% (72.5 kg planned
+        // after 85 kg). Its loads were lowered on purpose: it stays a resumption, and the best from before the break is no
+        // longer a reference.
         let resumed = [session(70, [(77.5, 5)]), session(63, [(85, 5)]), session(42, [(72.5, 5)], planned: 72.5),
                        session(35, [(80, 5)]), session(28, [(80, 4)]), session(21, [(77.5, 6)]), session(14, [(80, 5)])]
         #expect(plateau(resumed) == nil)
         let found = try #require(plateau(resumed + [session(7, [(80, 4)])]))
         #expect(found.bestDate == day(35) && found.excludedCount == 0)
-        // Les mêmes charges prévues que la dernière fois : pas une reprise.
+        // The same planned loads as last time: not a resumption.
         var kept = resumed
         kept[2] = session(42, [(72.5, 5)], planned: 85)
         #expect(try #require(plateau(kept)).bestDate == day(63))
     }
 
     @Test func sessionsWithoutAnEstimateStillBridgeThePause() throws {
-        // Deux séances en 15 répétitions (pas de 1RM estimé) entre 77 et 42 jours : le bench n'a jamais quitté la semaine, la
-        // séance de 42 jours n'est pas une reprise et le meilleur d'avant (85 × 5) reste la référence.
+        // Two sessions at 15 reps (no estimated 1RM) between 77 and 42 days: the bench never left the week, the 42-day session
+        // is not a resumption and the best from before (85 × 5) stays the reference.
         let highReps = [session(70, [(60, 15)]), session(63, [(60, 15)]), session(56, [(60, 15)]), session(49, [(60, 15)])]
         let worked = [session(84, [(77.5, 5)]), session(77, [(85, 5)])] + highReps
             + [session(42, [(72.5, 5)]), session(35, [(80, 5)]), session(28, [(80, 4)]), session(21, [(77.5, 6)]),
@@ -122,17 +122,17 @@ struct PlateauDetectorTests {
         #expect(found.bestDate == day(77) && found.excludedCount == 0)
     }
 
-    // MARK: - Baisse proposée sur un plateau
+    // MARK: - Reduction proposed on a plateau
 
-    /// Le plateau de `stalled`, une semaine plus tôt : il se voit au début d'une séance il y a 2 jours.
+    /// The `stalled` plateau, one week earlier: it shows at the start of a session 2 days ago.
     private var stalledUntilLastWeek: [WorkoutSession] {
         [session(44, [(77.5, 5)]), session(37, [(80, 5), (80, 4)]), session(30, [(80, 5)]), session(23, [(77.5, 6)]),
          session(16, [(80, 4)]), session(9, [(80, 5)])]
     }
 
     @Test func aSessionThatKeptThePlateauDropRestartsTheCount() {
-        // −10 % proposés et gardés (72,5 kg prévus après 80 kg) : la séance plus légère ne compte pas, et le plateau ne se
-        // propose plus tant que quatre séances et trois semaines n'ont pas passé.
+        // −10% proposed and kept (72.5 kg planned after 80 kg): the lighter session does not count, and the plateau is not
+        // proposed again until four sessions and three weeks have passed.
         let lowered = stalledUntilLastWeek + [session(2, [(72.5, 8)], planned: 72.5)]
         #expect(plateau(lowered) == nil)
         #expect(PlateauDetector.plateaus(of: [bench], in: lowered, directory: LiveFixtures.directory,
@@ -140,10 +140,10 @@ struct PlateauDetectorTests {
     }
 
     @Test func aPlateauDropKeptAfterADeloadWeekRestartsTheCount() {
-        // Le plateau se voit après la séance de 9 jours (80 kg). La décharge (5 jours, 72,5 kg) ne reçoit pas la baisse du
-        // plateau, qui ne baisse pas plus qu'elle. La séance suivante part de la dernière fois hors décharge, 80 kg − 10 % :
-        // 72,5 kg prévus, autant que la décharge mais moins que 80 kg. Elle a gardé la baisse : le plateau ne se propose pas
-        // une seconde fois (72,5 − 10 % la séance d'après, −19 % en tout).
+        // The plateau shows after the 9-day session (80 kg). The deload (5 days, 72.5 kg) does not get the plateau reduction,
+        // which does not lower more than it does. The next session starts from the last time outside a deload, 80 kg − 10%:
+        // 72.5 kg planned, as much as the deload but less than 80 kg. It kept the reduction: the plateau is not proposed a
+        // second time (72.5 − 10% the session after, −19% in all).
         let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
         let sessions = stalledUntilLastWeek + [session(5, [(72.5, 8)], applied: [deload], planned: 72.5),
                                               session(2, [(72.5, 8)], planned: 72.5)]
@@ -153,13 +153,13 @@ struct PlateauDetectorTests {
     }
 
     @Test func aPlateauDropPutBackIsNotARestart() throws {
-        // « Remettre » : la séance a gardé 80 kg prévus. Le plateau reste, et la baisse se propose encore.
+        // « Remettre »: the session kept 80 kg planned. The plateau stays, and the reduction is proposed again.
         let restored = stalledUntilLastWeek + [session(2, [(80, 5)], planned: 80)]
         #expect(try #require(plateau(restored)).lastDate == day(2))
     }
 
     @Test func aLowerLoadWithoutAPlateauIsNotARestart() throws {
-        // Une séance plus légère avant que le plateau ne se voie (trois séances seulement) : elle compte comme les autres.
+        // A lighter session before the plateau shows (only three sessions): it counts like the others.
         let early = [session(30, [(80, 5)]), session(23, [(80, 5)]), session(16, [(72.5, 6)], planned: 72.5),
                      session(9, [(80, 5)]), session(2, [(80, 4)])]
         #expect(try #require(plateau(early)).sessionCount == 4)
@@ -172,7 +172,7 @@ struct PlateauDetectorTests {
         #expect(!PlateauDetector.counts(session(1, [], refused: [cap])))
         #expect(!PlateauDetector.counts(session(1, [], refused: [fatigue])))
         #expect(!PlateauDetector.counts(session(1, [], applied: [SessionAdjustment(kind: .volume, reason: "", value: -2)])))
-        // Un jour normal (repos +15 s), une décharge refusée ou une séance sans score comptent.
+        // A normal day (rest +15 s), a refused deload or a session without a score count.
         #expect(PlateauDetector.counts(session(1, [], applied: [normalRest])))
         #expect(PlateauDetector.counts(session(1, [], refused: [deload, normalRest])))
         #expect(PlateauDetector.counts(session(1, [])))
@@ -187,14 +187,14 @@ struct PlateauDetectorTests {
     }
 
     @Test func abandonedSessionsCountLikeTheSheetCurve() throws {
-        // Comme la courbe et les records de la fiche : les séries faites d'une séance abandonnée comptent.
+        // Like the curve and the records of the detail screen: the sets done in an abandoned session count.
         var sessions = stalled
         sessions[3] = session(16, [(77.5, 6)], status: .abandoned)
         #expect(try #require(plateau(sessions)).sessionCount == 4)
     }
 
     @Test func repeatingTheSameBestDoesNotRestartTheClock() throws {
-        // 80 × 5 trois fois par semaine pendant 6 semaines : le niveau est atteint dès la première séance, il y a 41 jours.
+        // 80 × 5 three times a week for 6 weeks: the level is reached from the first session, 41 days ago.
         let sessions = stride(from: 41, through: 1, by: -2).map { session($0, [(80, 5)]) }
         let found = try #require(plateau(sessions))
         #expect(found.bestDate == day(41) && found.lastDate == day(1))
@@ -202,14 +202,14 @@ struct PlateauDetectorTests {
     }
 
     @Test func alternatingFiveAndFourRepsIsStillAPlateau() throws {
-        // 80 × 5 puis 80 × 4 en alternance : chaque 80 × 5 bat la séance d'avant, sans jamais dépasser 90 kg estimés.
+        // 80 × 5 then 80 × 4 alternating: each 80 × 5 beats the session before, without ever exceeding 90 kg estimated.
         let sessions = [session(30, [(80, 5)]), session(23, [(80, 4)]), session(16, [(80, 5)]), session(9, [(80, 4)]),
                         session(2, [(80, 5)])]
         #expect(try #require(plateau(sessions)).sessionCount == 4)
     }
 
     @Test func aReboundAfterADipIsNotAPlateau() {
-        // 100 × 5 il y a 45 et 38 jours, une maladie, puis une remontée de 80 à 87,5 kg en 3 semaines, sous l'ancien niveau.
+        // 100 × 5 45 and 38 days ago, an illness, then a climb from 80 to 87.5 kg in 3 weeks, below the old level.
         let sessions = [session(45, [(100, 5)]), session(38, [(100, 5)]), session(23, [(80, 5)]), session(16, [(82.5, 5)]),
                         session(9, [(85, 5)]), session(2, [(87.5, 5)])]
         #expect(plateau(sessions) == nil)
@@ -221,7 +221,7 @@ struct PlateauDetectorTests {
     }
 
     @Test func anExerciseLeftAsideHasNoPlateau() {
-        // La dernière séance date de 32 jours : l'exercice n'est plus travaillé.
+        // The last session dates from 32 days ago: the exercise is no longer worked.
         let old = stalled.map { session in
             var moved = session
             moved.startedAt = session.startedAt.addingTimeInterval(-30 * 86_400)
@@ -231,7 +231,7 @@ struct PlateauDetectorTests {
     }
 
     @Test func aBestFromBeforeALongBreakIsForgotten() {
-        // 100 × 5 il y a 160 jours, puis une reprise sous ce niveau mais en progrès : pas de plateau.
+        // 100 × 5 160 days ago, then a resumption below that level but progressing: no plateau.
         let sessions = [session(160, [(100, 5)]), session(30, [(70, 5)]), session(23, [(72.5, 5)]), session(16, [(75, 5)]),
                         session(9, [(77.5, 5)]), session(2, [(80, 5)])]
         #expect(plateau(sessions) == nil)

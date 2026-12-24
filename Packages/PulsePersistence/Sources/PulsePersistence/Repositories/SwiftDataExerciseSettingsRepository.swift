@@ -26,7 +26,7 @@ public actor SwiftDataExerciseSettingsRepository: ExerciseSettingsRepository {
         try modelContext.saveOrRollback()
     }
 
-    /// Enregistrements actifs de l'exercice, le plus récemment modifié d'abord.
+    /// Active records of the exercise, most recently modified first.
     private func matching(_ exercise: ExerciseReference) throws -> [StoredExerciseSettings] {
         let contentID = exercise.contentID
         let userID = exercise.userID

@@ -1,6 +1,6 @@
 import os
 import PulseDomain
 
-/// Le journal du module PulseServices (catégorie « services »), sous le sous-système de l'app. Les erreurs rattrapées
-/// y sont notées avec `failure` ou `attempt` ; aucune valeur de santé n'y entre.
+/// The log of the PulseServices module (category « services »), under the app's subsystem. Caught errors are noted there
+/// with `failure` or `attempt`; no health value goes in.
 let logger = PulseLog.logger("services")

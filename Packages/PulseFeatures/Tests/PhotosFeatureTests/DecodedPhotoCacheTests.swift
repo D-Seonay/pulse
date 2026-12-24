@@ -11,7 +11,7 @@ struct BoundedCacheTests {
         var cache = BoundedCache<String, Int>(limit: 2)
         cache.insert(1, for: "a")
         cache.insert(2, for: "b")
-        #expect(cache.value(for: "a") == 1, "« a », relue, redevient la plus récente")
+        #expect(cache.value(for: "a") == 1, "« a », read again, becomes the most recent one again")
         cache.insert(3, for: "c")
         #expect(cache.count == 2)
         #expect(cache.value(for: "b") == nil)
@@ -29,11 +29,11 @@ struct BoundedCacheTests {
         #expect(cache.isEmpty)
         cache.insert(4, for: "d")
         cache.insert(5, for: "e")
-        #expect(cache.count == 2, "Les clés retirées ne comptent plus dans la limite")
+        #expect(cache.count == 2, "Removed keys no longer count toward the limit")
     }
 }
 
-/// Les vignettes décodées suivent celles que le modèle détient : rien ne reste après un reverrouillage (#208).
+/// The decoded thumbnails follow those the model holds: nothing remains after a relock (#208).
 @MainActor
 struct DecodedPhotoCacheTests: BodyPhotosModelTesting {
     let service = Self.makeService()
@@ -43,10 +43,10 @@ struct DecodedPhotoCacheTests: BodyPhotosModelTesting {
         let data = TestImages.jpeg()
         let ids = [UUID(), UUID(), UUID()]
         #expect(cache.image(for: ids[0], data: data) != nil)
-        #expect(cache.image(for: ids[0], data: Data()) != nil, "La seconde lecture vient du cache, sans décoder")
+        #expect(cache.image(for: ids[0], data: Data()) != nil, "The second read comes from the cache, without decoding")
         #expect(cache.image(for: ids[1], data: data) != nil && cache.image(for: ids[2], data: data) != nil)
         #expect(cache.count == 2)
-        #expect(cache.image(for: UUID(), data: Data([1, 2, 3])) == nil, "Des octets qui ne sont pas une image ne sont pas gardés")
+        #expect(cache.image(for: UUID(), data: Data([1, 2, 3])) == nil, "Bytes that are not an image are not kept")
         #expect(cache.count == 2)
     }
 
@@ -61,7 +61,7 @@ struct DecodedPhotoCacheTests: BodyPhotosModelTesting {
         #expect(model.decoded.count == 2)
 
         #expect(await model.delete(photo.id))
-        #expect(model.decoded.count == 1, "Une photo supprimée emporte son image décodée")
+        #expect(model.decoded.count == 1, "A deleted photo takes its decoded image with it")
 
         model.scenePhaseChanged(.background)
         #expect(model.lockState == .locked && model.thumbnails.isEmpty)

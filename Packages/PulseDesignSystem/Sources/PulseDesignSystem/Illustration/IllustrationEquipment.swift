@@ -1,8 +1,8 @@
 import PulseDomain
 import SwiftUI
 
-/// Un trait du matériel, en unités de toile : tracé fin, ou forme pleine (barre vue de bout, poignée). Derrière la silhouette
-/// sauf `front`.
+/// An equipment stroke, in canvas units: a thin line, or a solid shape (bar seen end on, handle). Behind the figure
+/// unless `front`.
 struct IllustrationStroke {
     enum Style {
         case hairline
@@ -14,12 +14,12 @@ struct IllustrationStroke {
     let path: Path
     let style: Style
     let front: Bool
-    /// Faux pour ce qui court sur toute la toile (le sol, le montant d'une poulie) : il ne compte pas dans le cadrage.
+    /// False for what runs across the whole canvas (the floor, a pulley upright): it does not count in the framing.
     var framed = true
 }
 
-/// Le matériel d'une illustration : le décor de la pose (bancs, sièges, rouleaux), puis la charge, dessinée d'après le
-/// matériel de l'exercice là où la pose la tient. De profil, une barre se voit de bout : un disque.
+/// The equipment of an illustration: the pose setting (benches, seats, rollers), then the load, drawn after the equipment
+/// of the exercise where the pose holds it. In profile, a bar is seen end on: a plate.
 enum IllustrationEquipment {
     static let barbellPlateRadius = 8.0
     static let ezBarPlateRadius = 5.8
@@ -63,7 +63,7 @@ enum IllustrationEquipment {
         }
     }
 
-    /// Le câble de chaque poulie (ou l'élastique) jusqu'à sa charge, la poulie et son montant.
+    /// The cable of each pulley (or the band) to its load, the pulley and its upright.
     private static func cable(_ illustration: ExerciseIllustration, loads: [PosePoint], equipment: Equipment) -> [IllustrationStroke] {
         let anchors = illustration.cables
         guard !anchors.isEmpty, equipment == .cable || equipment == .band else { return [] }
@@ -84,7 +84,7 @@ enum IllustrationEquipment {
         return strokes
     }
 
-    /// Le bras de levier d'une machine, de son axe à chaque poignée.
+    /// The lever arm of a machine, from its axis to each handle.
     private static func lever(_ illustration: ExerciseIllustration, loads: [PosePoint], equipment: Equipment) -> [IllustrationStroke] {
         guard let pivot = illustration.pivot, equipment == .machine else { return [] }
         var strokes = loads.map { IllustrationStroke(path: segment(pivot, $0), style: .lever, front: false) }
@@ -92,7 +92,7 @@ enum IllustrationEquipment {
         return strokes
     }
 
-    /// La charge tenue en un point.
+    /// The load held at a point.
     private static func load(at point: PosePoint, equipment: Equipment) -> [IllustrationStroke] {
         switch equipment {
         case .barbell, .smithMachine:
@@ -112,7 +112,7 @@ enum IllustrationEquipment {
         }
     }
 
-    /// Un disque vu de face : sa tranche, un second cercle et le manchon plein au centre.
+    /// A plate seen from the front: its edge, a second circle and the solid sleeve at the center.
     private static func plate(at point: PosePoint, radius: Double) -> [IllustrationStroke] {
         [
             IllustrationStroke(path: IllustrationBody.circle(point, radius), style: .line, front: true),
@@ -132,7 +132,7 @@ enum IllustrationEquipment {
         ]
     }
 
-    /// De face, une barre traverse les deux mains, un disque debout à chaque bout.
+    /// From the front, a bar crosses both hands, an upright plate at each end.
     private static func frontBarbell(_ first: PosePoint, _ second: PosePoint) -> [IllustrationStroke] {
         let length = max(hypot(second.x - first.x, second.y - first.y), 0.01)
         let axis = PosePoint(x: (second.x - first.x) / length, y: (second.y - first.y) / length)

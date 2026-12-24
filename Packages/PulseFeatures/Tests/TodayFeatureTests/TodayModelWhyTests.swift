@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// L'écran « Pourquoi » du modèle : le contenu suit le score, le check-in du jour et le choix de la séance.
+/// The model's « Pourquoi » screen: the content follows the score, today's check-in and the choice of session.
 @MainActor
 struct TodayModelWhyTests {
     @Test func whyFollowsTheBadNight() async throws {
@@ -20,7 +20,7 @@ struct TodayModelWhyTests {
         #expect(model.why?.restoreTitle == "Revenir à l'ajustée")
     }
 
-    /// Un jour mesuré, optimal ou normal : l'écran dit les hausses de charge du jour, lues sans rien écrire.
+    /// On a measured day, optimal or normal: the screen lists the day's load increases, read without writing anything.
     @Test func whyListsTheLoadIncreasesOfTheDay() async throws {
         let fixture = TodayFixture(scenario: .goodNight)
         try await fixture.adopt("ppl-3")
@@ -39,11 +39,11 @@ struct TodayModelWhyTests {
         let load = try #require(changes.first { $0.pill.hasPrefix("+") && $0.title.contains("kg sur 4 séries") })
         #expect(load.pill == "+2,5")
         #expect(!changes.contains { $0.title == "Charges inchangées" })
-        // Rien n'a été écrit : aucune séance en cours.
+        // Nothing was written: no session in progress.
         #expect(await fixture.liveSession.current() == nil)
     }
 
-    /// Une reprise baisse les charges : l'écran le dit en une ligne, avec l'écart de charge (issue #149).
+    /// A comeback lowers the loads: the screen says so in one line, with the load difference (issue #149).
     @Test func whyListsALoadDropOfTheDay() async throws {
         let fixture = TodayFixture(scenario: .goodNight)
         try await fixture.adopt("ppl-3")
@@ -64,7 +64,7 @@ struct TodayModelWhyTests {
         #expect(!changes.contains { $0.title.hasPrefix("Charges de la dernière fois") })
     }
 
-    /// Un jour de fatigue ne monte rien, mais une reprise baisse quand même : l'écran dit la baisse, pas « Charges inchangées ».
+    /// A fatigue day raises nothing, but a comeback still lowers: the screen says the drop, not « Charges inchangées ».
     @Test func whyListsALoadDropOnAFatigueDay() async throws {
         let fixture = TodayFixture(scenario: .badNight)
         try await fixture.adopt("ppl-3")
@@ -94,7 +94,7 @@ struct TodayModelWhyTests {
         #expect(changes.last?.title == "Charges de la dernière fois : aucune série n'a atteint le haut de sa fourchette")
     }
 
-    /// Une séance en cours : « Valider et démarrer » devient « Reprendre la séance ».
+    /// A session in progress: « Valider et démarrer » becomes « Reprendre la séance ».
     @Test func whyOffersToResumeARunningSession() async throws {
         let fixture = TodayFixture(scenario: .goodNight)
         try await fixture.adopt("ppl-3")
@@ -107,7 +107,7 @@ struct TodayModelWhyTests {
         #expect(model.why?.primaryAction?.title == "Reprendre la séance")
     }
 
-    /// Une séance faite : plus de bouton de départ, plus de charges du jour.
+    /// A finished session: no more start button, no more loads of the day.
     @Test func whyDropsTheStartButtonAndTheLoadsOnceTheSessionIsDone() async throws {
         let fixture = TodayFixture(scenario: .goodNight)
         try await fixture.adopt("ppl-3")
@@ -118,7 +118,7 @@ struct TodayModelWhyTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .done = model.card else {
-            Issue.record("Une séance faite était attendue, obtenu \(model.card)")
+            Issue.record("A done session was expected, got \(model.card)")
             return
         }
         let why = try #require(model.why)

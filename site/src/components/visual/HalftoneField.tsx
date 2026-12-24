@@ -5,10 +5,10 @@ import { useInView } from "@/components/motion/useInView";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { cellForViewport, dotRadius, gridFor } from "@/lib/halftone";
 
-/** L'encre du papier clair, quand le jeton --color-ink est illisible (tests, CSS pas encore chargée). */
+/** The light paper's ink, when the --color-ink token cannot be read (tests, CSS not loaded yet). */
 const INK = "#141414";
 
-/** La couleur des points : l'encre de la page, lue sur le canevas (globals.css). */
+/** The dots' color: the page's ink, read from the canvas (globals.css). */
 function inkOf(canvas: HTMLCanvasElement): string {
   return getComputedStyle(canvas).getPropertyValue("--color-ink").trim() || INK;
 }
@@ -30,7 +30,7 @@ type FieldState = {
   eased: { x: number; y: number };
   /** 0 (pointer gone) to 1 (pointer here), eased. */
   presence: number;
-  /** La couleur des points, relue à chaque redimensionnement. */
+  /** The dots' color, read again on every resize. */
   color: string;
 };
 

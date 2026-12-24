@@ -4,18 +4,18 @@ import Testing
 
 @testable import PulseServices
 
-@Suite("Fractionné guidé : avancement bloc par bloc")
+@Suite("Guided intervals: block-by-block progress")
 struct IntervalTimelineTests {
-    /// 2 min d'échauffement, 3 × 400 m avec 60 s de récupération, 1 min de retour au calme.
+    /// 2 min of warmup, 3 × 400 m with 60 s of recovery, 1 min of cooldown.
     private let workout = IntervalWorkout(warmupMinutes: 2, repetitions: 3, effort: .meters(400), recoverySeconds: 60,
                                           cooldownMinutes: 1)
 
-    /// Un point par seconde à `speed` m/s, de 0 à `seconds`.
+    /// One point per second at `speed` m/s, from 0 to `seconds`.
     private func samples(seconds: Int, speed: Double = 4) -> [RunSegmentSample] {
         (0...seconds).map { RunSegmentSample(seconds: Double($0), meters: Double($0) * speed) }
     }
 
-    @Test("au départ, le premier bloc est en cours")
+    @Test("at the start, the first block is in progress")
     func firstBlockAtStart() throws {
         let progress = IntervalTimeline.progress(of: workout, samples: [], skips: [], movingSeconds: 0)
         let current = try #require(progress.current)
@@ -23,7 +23,7 @@ struct IntervalTimelineTests {
         #expect(progress.blockCount == 7 && progress.repetitions == 3 && !progress.isFinished)
     }
 
-    @Test("un bloc en temps se termine à sa durée, en temps en mouvement")
+    @Test("a timed block ends at its duration, in moving time")
     func timeBlockEndsAtItsDuration() throws {
         let before = IntervalTimeline.progress(of: workout, samples: samples(seconds: 119), skips: [], movingSeconds: 119)
         #expect(before.current?.index == 0)
@@ -33,9 +33,9 @@ struct IntervalTimelineTests {
         #expect(current.startSeconds == 120 && current.startMeters == 480)
     }
 
-    @Test("un bloc en distance se termine quand la distance est couverte, à l'instant interpolé")
+    @Test("a distance block ends when the distance is covered, at the interpolated instant")
     func distanceBlockEndsWhenCovered() throws {
-        // Échauffement jusqu'à 120 s (480 m) ; l'effort de 400 m finit à 880 m, soit 220 s à 4 m/s.
+        // Warmup until 120 s (480 m); the 400 m effort ends at 880 m, that is 220 s at 4 m/s.
         let during = IntervalTimeline.progress(of: workout, samples: samples(seconds: 219), skips: [], movingSeconds: 219)
         #expect(during.current?.index == 1)
         #expect(during.current.map { during.coveredMeters(of: $0) } == 396)
@@ -47,47 +47,47 @@ struct IntervalTimelineTests {
         #expect(after.remainingSeconds(at: 230) == 50)
     }
 
-    @Test("interpolation entre deux points espacés")
+    @Test("interpolation between two spaced points")
     func distanceIsInterpolatedBetweenSparsePoints() throws {
         let sparse = [RunSegmentSample(seconds: 0, meters: 0), RunSegmentSample(seconds: 100, meters: 300),
                       RunSegmentSample(seconds: 200, meters: 700)]
         let simple = IntervalWorkout(warmupMinutes: 0, repetitions: 1, effort: .meters(500), recoverySeconds: 0, cooldownMinutes: 0)
         let progress = IntervalTimeline.progress(of: simple, samples: sparse, skips: [], movingSeconds: 200)
-        // 500 m sont atteints à mi-chemin entre 300 m (100 s) et 700 m (200 s).
+        // 500 m is reached halfway between 300 m (100 s) and 700 m (200 s).
         #expect(progress.spans.first?.endSeconds == 150)
         #expect(progress.isFinished && progress.current == nil)
     }
 
-    @Test("sans distance, un bloc en distance ne se termine pas tout seul")
+    @Test("without distance, a distance block does not end on its own")
     func distanceBlockWaitsWithoutLocation() {
         let progress = IntervalTimeline.progress(of: workout, samples: [], skips: [], movingSeconds: 900)
         #expect(progress.current?.index == 1)
         #expect(progress.remainingMeters == nil)
     }
 
-    @Test("« Bloc suivant » termine le bloc en cours à l'instant du geste, une fois")
+    @Test("« Bloc suivant » ends the current block at the instant of the gesture, once")
     func skipEndsTheCurrentBlock() throws {
         let progress = IntervalTimeline.progress(
             of: workout, samples: [], skips: [RunIntervalSkip(blockIndex: 0, seconds: 30), RunIntervalSkip(blockIndex: 1, seconds: 200)],
             movingSeconds: 250)
-        // L'échauffement s'arrête à 30 s ; l'effort, sans distance, à 200 s ; la récupération court depuis 200 s.
+        // The warmup stops at 30 s; the effort, with no distance, at 200 s; the recovery runs from 200 s.
         #expect(progress.spans.map(\.endSeconds) == [30, 200, nil])
         let current = try #require(progress.current)
         #expect(current.block.kind == .recovery && current.startSeconds == 200)
         #expect(progress.remainingSeconds(at: 250) == 10)
     }
 
-    @Test("un geste d'un ancien brouillon, sans bloc, termine le bloc en cours à son instant, une fois")
+    @Test("a gesture from an old draft, without a block, ends the current block at its instant, once")
     func legacySkipEndsTheBlockInProgress() {
-        // Un geste à 10 s : l'échauffement finit là. Le second, au même instant, tombe au début de l'effort : il n'a rien à passer.
+        // A gesture at 10 s: the warmup ends there. The second, at the same instant, falls at the start of the effort: nothing to skip.
         let skips = [RunIntervalSkip(blockIndex: nil, seconds: 10), RunIntervalSkip(blockIndex: nil, seconds: 10)]
         let progress = IntervalTimeline.progress(of: workout, samples: [], skips: skips, movingSeconds: 20)
         #expect(progress.current?.index == 1)
     }
 
-    @Test("un geste fait juste après la fin d'un bloc en temps ne termine pas le bloc suivant")
+    @Test("a gesture made just after a timed block ends does not end the next block")
     func skipJustAfterATimedBlockEndsIsIgnored() throws {
-        // Effort 1 (0 à 90 s), récupération (90 à 180 s), effort 2 : le geste vise la récupération, finie à 180 s, 0,4 s trop tard.
+        // Effort 1 (0 to 90 s), recovery (90 to 180 s), effort 2: the gesture targets the recovery, which ended at 180 s, 0.4 s too late.
         let timed = IntervalWorkout(warmupMinutes: 0, repetitions: 2, effort: .seconds(90), recoverySeconds: 90, cooldownMinutes: 0)
         let progress = IntervalTimeline.progress(of: timed, samples: [], skips: [RunIntervalSkip(blockIndex: 1, seconds: 180.4)],
                                                  movingSeconds: 200)
@@ -96,9 +96,9 @@ struct IntervalTimelineTests {
         #expect(progress.spans.map(\.endSeconds) == [90, 180, nil])
     }
 
-    @Test("un point GPS en retard qui finit le bloc avant le geste : le geste ne termine pas le bloc suivant")
+    @Test("a late GPS point that ends the block before the gesture: the gesture does not end the next block")
     func skipAfterALateDistanceEndIsIgnored() throws {
-        // L'effort de 400 m finit à 220 s (880 m) d'après les points ; le geste, à 221 s, visait cet effort.
+        // The 400 m effort ends at 220 s (880 m) according to the points; the gesture, at 221 s, targeted that effort.
         let progress = IntervalTimeline.progress(of: workout, samples: samples(seconds: 230),
                                                  skips: [RunIntervalSkip(blockIndex: 1, seconds: 221)], movingSeconds: 230)
         let current = try #require(progress.current)
@@ -106,26 +106,26 @@ struct IntervalTimelineTests {
         #expect(progress.remainingSeconds(at: 230) == 50)
     }
 
-    @Test("un geste ne termine que le bloc qu'il vise")
+    @Test("a gesture ends only the block it targets")
     func skipOnlyEndsItsBlock() {
-        // Un geste visant l'effort (rang 1) fait pendant l'échauffement ne termine ni l'échauffement ni l'effort avant son début.
+        // A gesture targeting the effort (index 1) made during the warmup ends neither the warmup nor the effort before it starts.
         let progress = IntervalTimeline.progress(of: workout, samples: [], skips: [RunIntervalSkip(blockIndex: 1, seconds: 30)],
                                                  movingSeconds: 200)
         #expect(progress.current?.index == 1 && progress.current?.startSeconds == 120)
     }
 
-    @Test("le fractionné se termine après le dernier bloc")
+    @Test("the intervals workout ends after the last block")
     func workoutFinishes() throws {
         let progress = IntervalTimeline.progress(of: workout, samples: samples(seconds: 1_000), skips: [], movingSeconds: 1_000)
-        // 120 s d'échauffement, 3 × 100 s d'effort, 2 × 60 s de récupération, 60 s de retour au calme : 600 s.
+        // 120 s of warmup, 3 × 100 s of effort, 2 × 60 s of recovery, 60 s of cooldown: 600 s.
         #expect(progress.isFinished && progress.current == nil)
         #expect(progress.spans.count == 7 && progress.spans.last?.endSeconds == 600)
     }
 
-    @Test("l'allure de chaque effort vient de son temps et de sa distance")
+    @Test("the pace of each effort comes from its time and its distance")
     func effortsCarryTheirPace() {
         var points: [RunSegmentSample] = []
-        // Échauffement à 3 m/s, puis 5 m/s : chaque effort de 400 m prend 80 s.
+        // Warmup at 3 m/s, then 5 m/s: each 400 m effort takes 80 s.
         var meters = 0.0
         for second in 0...700 {
             points.append(RunSegmentSample(seconds: Double(second), meters: meters))
@@ -139,7 +139,7 @@ struct IntervalTimelineTests {
         #expect(efforts.compactMap(\.paceSecondsPerKm) == [200, 200, 200])
     }
 
-    @Test("un effort en cours à la fin compte, un effort pas commencé non")
+    @Test("an effort in progress at the end counts, an effort not started does not")
     func unfinishedEffortCounts() {
         let progress = IntervalTimeline.progress(of: workout, samples: samples(seconds: 150), skips: [], movingSeconds: 150)
         let efforts = progress.efforts(hasDistance: true)
@@ -148,7 +148,7 @@ struct IntervalTimelineTests {
             == [RunIntervalEffort(repetition: 1, seconds: 30, distanceMeters: nil)])
     }
 
-    @Test("un effort en temps : le compte à rebours suit le temps en mouvement")
+    @Test("a timed effort: the countdown follows the moving time")
     func timedEffortCountsDown() throws {
         let timed = IntervalWorkout(warmupMinutes: 0, repetitions: 2, effort: .seconds(90), recoverySeconds: 30, cooldownMinutes: 0)
         let progress = IntervalTimeline.progress(of: timed, samples: [], skips: [], movingSeconds: 100)

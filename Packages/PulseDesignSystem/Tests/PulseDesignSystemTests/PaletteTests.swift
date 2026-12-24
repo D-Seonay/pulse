@@ -33,7 +33,7 @@ import Testing
     #expect(Theme.amethyst.title == "Acier")
 }
 
-/// Système laisse iOS décider (`nil`), Clair et Sombre imposent leur apparence (issue #185).
+/// System lets iOS decide (`nil`), Light and Dark force their appearance (issue #185).
 @Test func appearanceMapsToAColorScheme() {
     #expect(Appearance.system.colorScheme == nil)
     #expect(Appearance.light.colorScheme == .light)
@@ -78,21 +78,21 @@ private struct ContrastPair: CustomStringConvertible {
     var description: String { "\(name) \(ratio) < \(minimum)" }
 }
 
-/// Le texte reste lisible sur le papier : audit A §3, chaque paire du thème clair. 4,5:1 pour le texte, 3:1 pour les grands
-/// chiffres et les éléments graphiques porteurs d'information.
+/// Text stays readable on paper: audit A §3, every pair of the light theme. 4.5:1 for text, 3:1 for large numbers and for
+/// graphic elements that carry information.
 @Test func lightPairsMeetWCAGAA() {
     let page = PulsePalette.backgroundLightRGBA, surface = PulsePalette.surfaceLightRGBA, surface2 = PulsePalette.surface2LightRGBA
     func pairs(_ name: String, _ text: PulseRGBA, on backgrounds: [(String, PulseRGBA)]) -> [ContrastPair] {
         backgrounds.map { ContrastPair("\(name) on \($0.0)", text, on: $0.1) }
     }
     let all: [(String, PulseRGBA)] = [("background", page), ("surface", surface), ("surface2", surface2)]
-    // `muted` et `warn` ne se posent jamais sur `surface2` en texte (audit A §1) : leur ratio y est de 4,50 et 4,17.
+    // `muted` and `warn` are never placed on `surface2` as text (audit A §1): their ratio there is 4.50 and 4.17.
     let flat: [(String, PulseRGBA)] = [("background", page), ("surface", surface)]
     var pairs = pairs("text", PulsePalette.textLightRGBA, on: all) + pairs("text2", PulsePalette.text2LightRGBA, on: all)
         + pairs("ok", PulsePalette.okLightRGBA, on: all) + pairs("run", PulsePalette.runLightRGBA, on: all)
         + pairs("bad", PulsePalette.badLightRGBA, on: all) + pairs("gold", PulsePalette.goldLightRGBA, on: all)
         + pairs("muted", PulsePalette.mutedLightRGBA, on: flat) + pairs("warn", PulsePalette.warnLightRGBA, on: flat)
-    // La dalle opale et le badge de catégorie (opale à 0,85 sur la page).
+    // The opal tile and the category badge (opal at 0.85 on the page).
     let opal = PulsePalette.opalLightRGBA
     let badge = PulseRGBA(hex: 0xFBFAF7, opacity: 0.85)
     pairs += [
@@ -105,14 +105,14 @@ private struct ContrastPair: CustomStringConvertible {
         ContrastPair("text on badge", PulsePalette.textLightRGBA, on: badge, backdrop: PulsePalette.backgroundLightRGBA),
         ContrastPair("page on ink", PulsePalette.pageLightRGBA, on: PulseRGBA(hex: 0x0B0B0A))
     ]
-    // Un texte posé sur un fond `…Soft` (posé lui-même sur la surface). Seuls `okSoft` et `runSoft` portent du texte : `warnSoft`,
-    // `badSoft` et `goldSoft` restent des fonds décoratifs (4,43, 4,34 et 4,2:1), à ne pas couvrir de texte.
+    // Text placed on a `…Soft` background (itself placed on the surface). Only `okSoft` and `runSoft` carry text: `warnSoft`,
+    // `badSoft` and `goldSoft` stay decorative backgrounds (4.43, 4.34 and 4.2:1), not to be covered with text.
     let softs: [(String, PulseRGBA)] = [("ok", PulsePalette.okLightRGBA), ("run", PulsePalette.runLightRGBA)]
     for (name, hue) in softs {
         let soft = PulseRGBA(hex: hex(hue), opacity: name == "ok" ? 0.1 : 0.12)
         pairs.append(ContrastPair("\(name) on \(name)Soft", hue, on: soft, backdrop: PulsePalette.surfaceLightRGBA))
     }
-    // L'accent des deux thèmes : le bouton, son dégradé, le lien et les pastilles.
+    // The accent of both themes: the button, its gradient, the link and the pills.
     for theme in [Theme.amber, .amethyst] {
         let palette = PulsePalette.accent(for: theme)
         let soft = PulseRGBA(hex: hex(palette.accent.light), opacity: palette.softOpacity)
@@ -124,7 +124,7 @@ private struct ContrastPair: CustomStringConvertible {
             ContrastPair("\(theme) accent on accentSoft", palette.accent.light, on: soft, backdrop: PulsePalette.backgroundLightRGBA)
         ]
     }
-    // Éléments graphiques porteurs d'information : 3:1.
+    // Graphic elements that carry information: 3:1.
     pairs += [
         ContrastPair("muted chevron on surface", PulsePalette.mutedLightRGBA, on: PulsePalette.surfaceLightRGBA, minimum: 3),
         ContrastPair("warn dots on background", PulsePalette.warnLightRGBA, on: PulsePalette.backgroundLightRGBA, minimum: 3),
@@ -135,8 +135,8 @@ private struct ContrastPair: CustomStringConvertible {
     }
 }
 
-/// L'apparence sombre (issue #185), la séance en direct, le récap, la Live Activity : le texte vaut 4,5:1 sur la page noire (le
-/// noir de la séance), la surface et la surface 2 sombres, l'accent de chaque ambiance aussi.
+/// The dark appearance (issue #185), the live session, the recap, the Live Activity: text is 4.5:1 on the black page (the
+/// session black), on the dark surface and surface 2, and so is the accent of each theme.
 @Test func darkPairsMeetWCAGAA() {
     #expect(PulsePalette.pageRGBA == PulsePalette.liveBackgroundRGBA)
     let backgrounds: [(String, PulseRGBA)] = [
@@ -149,7 +149,7 @@ private struct ContrastPair: CustomStringConvertible {
         ("gold", PulsePalette.goldRGBA)
     ]
     var pairs = texts.flatMap { text in backgrounds.map { ContrastPair("\(text.0) on \($0.0)", text.1, on: $0.1) } }
-    // La dalle opale et le badge de catégorie (opale à 0,85 sur la page), en points d'argent sur noir.
+    // The opal tile and the category badge (opal at 0.85 on the page), as silver dots on black.
     let opal = PulsePalette.opalRGBA
     let badge = PulseRGBA(hex: hex(PulsePalette.opalRGBA), opacity: 0.85)
     pairs += [
@@ -162,13 +162,13 @@ private struct ContrastPair: CustomStringConvertible {
         ContrastPair("text on badge", PulsePalette.textRGBA, on: badge, backdrop: PulsePalette.pageRGBA),
         ContrastPair("page on ink", PulsePalette.pageRGBA, on: PulsePalette.inkRGBA)
     ]
-    // Un texte posé sur `okSoft` ou `runSoft`, eux-mêmes sur la surface.
+    // Text placed on `okSoft` or `runSoft`, themselves on the surface.
     let softs: [(String, PulseRGBA)] = [("ok", PulsePalette.okRGBA), ("run", PulsePalette.runRGBA)]
     for (name, hue) in softs {
         let soft = PulseRGBA(hex: hex(hue), opacity: name == "ok" ? 0.1 : 0.12)
         pairs.append(ContrastPair("\(name) on \(name)Soft", hue, on: soft, backdrop: PulsePalette.surfaceRGBA))
     }
-    // L'accent de chaque ambiance : le bouton, son dégradé, le lien et les pastilles.
+    // The accent of each theme: the button, its gradient, the link and the pills.
     for theme in Theme.allCases {
         let palette = PulsePalette.accent(for: theme)
         let soft = PulseRGBA(hex: hex(palette.accent.dark), opacity: palette.softOpacity)
@@ -179,7 +179,7 @@ private struct ContrastPair: CustomStringConvertible {
         ]
         pairs += backgrounds.map { ContrastPair("\(theme) accent on \($0.0)", palette.accent.dark, on: $0.1) }
     }
-    // Éléments graphiques porteurs d'information : 3:1. L'interrupteur allumé : le bouton blanc sur la piste, la piste sur les fonds.
+    // Graphic elements that carry information: 3:1. The switch when on: the white knob on the track, the track on the backgrounds.
     pairs.append(ContrastPair("switch knob on track", PulseRGBA(hex: 0xFFFFFF), on: PulsePalette.switchOnRGBA, minimum: 3))
     pairs += backgrounds.map { ContrastPair("switch track on \($0.0)", PulsePalette.switchOnRGBA, on: $0.1, minimum: 3) }
     pairs += [
@@ -192,7 +192,7 @@ private struct ContrastPair: CustomStringConvertible {
     }
 }
 
-/// Le texte des tirages sombres de chaque ambiance, sur chaque fond sombre : `text`, `text2`, `muted` et l'accent (issue #185).
+/// The text of each theme's dark variants, on each dark background: `text`, `text2`, `muted` and the accent (issue #185).
 @Test(arguments: Theme.allCases)
 func darkTextAndAccentReachAAForEachTheme(_ theme: Theme) {
     let palette = PulsePalette.accent(for: theme)
@@ -211,7 +211,7 @@ func darkTextAndAccentReachAAForEachTheme(_ theme: Theme) {
     }
 }
 
-/// Le même contrôle en clair, pour que les deux apparences restent symétriques.
+/// The same check in light mode, so both appearances stay symmetrical.
 @Test(arguments: Theme.allCases)
 func lightTextAndAccentReachAAForEachTheme(_ theme: Theme) {
     let palette = PulsePalette.accent(for: theme)
@@ -222,14 +222,14 @@ func lightTextAndAccentReachAAForEachTheme(_ theme: Theme) {
         ("text", PulsePalette.textLightRGBA), ("text2", PulsePalette.text2LightRGBA), ("accent", palette.accent.light)
     ]
     var pairs = texts.flatMap { text in all.map { ContrastPair("\(theme) \(text.0) on \($0.0)", text.1, on: $0.1) } }
-    // `muted` ne se pose jamais en texte sur `surface2` en clair (audit A §1).
+    // `muted` is never placed as text on `surface2` in light mode (audit A §1).
     pairs += all.dropLast().map { ContrastPair("\(theme) muted on \($0.0)", PulsePalette.mutedLightRGBA, on: $0.1) }
     for pair in pairs {
         #expect(pair.ratio >= 4.5, "\(pair.description)")
     }
 }
 
-/// Les teintes de l'audit A §3, au tirage près.
+/// The hues of audit A §3, to the exact value.
 @Test func lightTokensCarryTheAuditedValues() {
     #expect(PulsePalette.mutedLightRGBA == PulseRGBA(hex: 0x68655F))
     #expect(PulsePalette.warnLightRGBA == PulseRGBA(hex: 0x6D6A64))
@@ -243,9 +243,8 @@ private func hex(_ color: PulseRGBA) -> UInt32 {
     return byte(color.red) << 16 | byte(color.green) << 8 | byte(color.blue)
 }
 
-/// Presque monochrome, dans les deux apparences : tout est gris neutre ou teinté, sauf le signal. La chroma (écart entre la
-/// composante la plus forte et la plus faible) mesure la couleur sans s'affoler sur les quasi-noirs, contrairement à la
-/// saturation.
+/// Almost monochrome, in both appearances: everything is neutral or tinted gray, except the signal. Chroma (the gap between the
+/// strongest and the weakest component) measures color without going wild on near-blacks, unlike saturation.
 @Test func onlyTheSignalCarriesColor() {
     func chroma(_ color: PulseRGBA) -> Double {
         max(color.red, color.green, color.blue) - min(color.red, color.green, color.blue)

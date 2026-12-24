@@ -1,4 +1,4 @@
-/// Lexeur à un passage sur les scalaires Unicode d'un attribut `d` SVG.
+/// Single-pass lexer over the Unicode scalars of an SVG `d` attribute.
 struct SVGPathLexer {
     private let scalars: [Unicode.Scalar]
     private(set) var offset = 0
@@ -11,7 +11,7 @@ struct SVGPathLexer {
         offset < scalars.count ? scalars[offset] : nil
     }
 
-    /// Vrai si le prochain scalaire peut ouvrir un nombre (signe, chiffre ou point).
+    /// True if the next scalar can start a number (sign, digit or point).
     var startsNumber: Bool {
         guard let scalar = peek else { return false }
         return Self.isDigit(scalar) || scalar == "-" || scalar == "+" || scalar == "."
@@ -21,7 +21,7 @@ struct SVGPathLexer {
         offset += 1
     }
 
-    /// Saute les blancs et les virgules.
+    /// Skips whitespace and commas.
     mutating func skipSeparators() {
         while let scalar = peek, scalar == "," || scalar == " " || scalar == "\n" || scalar == "\t" || scalar == "\r" {
             offset += 1
@@ -37,7 +37,7 @@ struct SVGPathLexer {
         return value
     }
 
-    /// Les drapeaux d'arc sont un seul caractère `0` ou `1`, sans séparateur obligatoire.
+    /// Arc flags are a single character `0` or `1`, with no mandatory separator.
     mutating func flag(for command: Character) throws -> Bool {
         skipSeparators()
         guard let scalar = peek, scalar == "0" || scalar == "1" else {
@@ -70,7 +70,7 @@ struct SVGPathLexer {
         return value
     }
 
-    /// N'avale l'exposant que s'il est complet (`e`, signe facultatif, au moins un chiffre).
+    /// Only swallows the exponent if it is complete (`e`, optional sign, at least one digit).
     private mutating func skipExponent() {
         guard let marker = peek, marker == "e" || marker == "E" else { return }
         let saved = offset

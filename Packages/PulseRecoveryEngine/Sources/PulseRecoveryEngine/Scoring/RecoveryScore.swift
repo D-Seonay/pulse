@@ -1,11 +1,11 @@
-/// Le score de récupération est un nombre entier de 0 à 100 (#202).
+/// The recovery score is a whole number from 0 to 100 (#202).
 ///
-/// Il est arrondi une seule fois, dans le moteur, avant que la catégorie ne se calcule : l'écran affichait « 65 » pour un score
-/// de 64,6 rangé en fatigue modérée (séance allégée), et « 90 » pour un 89,5 rangé en normal. Le score mesuré
-/// (`RecoveryCalculator.weightedScore`), le score estimé du check-in (`CheckInScorer`) et le ressenti (`FeelingAdjustment`)
-/// passent tous par ici ; plus rien, en aval, ne voit de décimales. Les sous-scores des facteurs gardent les leurs.
+/// It is rounded once, in the engine, before the category is computed: the screen showed « 65 » for a score of 64.6 filed as
+/// moderate fatigue (lighter session), and « 90 » for an 89.5 filed as normal. The measured score
+/// (`RecoveryCalculator.weightedScore`), the estimated check-in score (`CheckInScorer`) and the feeling (`FeelingAdjustment`)
+/// all go through here; nothing downstream sees decimals anymore. The factor sub-scores keep theirs.
 public enum RecoveryScore {
-    /// L'arrondi au plus proche, la demie vers le haut (64,5 donne 65, comme à l'affichage), borné à 0…100.
+    /// Rounding to nearest, half up (64.5 gives 65, as displayed), bounded to 0…100.
     public static func rounded(_ raw: Double) -> Double {
         min(100, max(0, raw.rounded()))
     }

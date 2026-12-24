@@ -5,9 +5,9 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Quand les astuces de la séance deviennent éligibles (issue #100). TipKit ne fait que les montrer une fois.
+/// When the session tips become eligible (issue #100). TipKit only shows them once.
 @Suite struct LiveSessionTipsTests {
-    /// Une séance de trois séries, dont `done` validées.
+    /// A session of three sets, `done` of them validated.
     private func session(done: Int, pastEndedAt: Date? = nil) -> LiveSession {
         let validatedAt = LiveClock.date("2026-11-02T08:10")
         let sets = (0..<3).map { index in
@@ -21,7 +21,7 @@ import Testing
                            lastActionAt: LiveClock.date("2026-11-02T08:00"), exercises: [bench], pastEndedAt: pastEndedAt)
     }
 
-    /// Le balayage se montre à la deuxième série : une série validée, une autre encore à faire.
+    /// The swipe shows at the second set: one set validated, another still to do.
     @Test func swipeTipWaitsForTheSecondSet() {
         #expect(!LiveSessionTipRules.swipeSet(in: session(done: 0)))
         #expect(LiveSessionTipRules.swipeSet(in: session(done: 1)))
@@ -29,7 +29,7 @@ import Testing
         #expect(!LiveSessionTipRules.swipeSet(in: session(done: 3)))
     }
 
-    /// La Live Activity : pendant une vraie séance, Live Activities permises, une série validée et une autre à faire.
+    /// The Live Activity: during a real session, Live Activities allowed, one set validated and another to do.
     @Test func liveActivityTipNeedsARunningActivity() {
         #expect(LiveSessionTipRules.liveActivity(in: session(done: 1), activitiesEnabled: true))
         #expect(!LiveSessionTipRules.liveActivity(in: session(done: 0), activitiesEnabled: true))
@@ -39,21 +39,21 @@ import Testing
         #expect(!LiveSessionTipRules.liveActivity(in: past, activitiesEnabled: true))
     }
 
-    /// L'astuce de la Live Activity attend une vraie séance enregistrée, terminée ou abandonnée avec des séries ; une saisie
-    /// après coup, sans Live Activity, ne compte pas, ni un abandon sans série, qui n'écrit rien.
+    /// The Live Activity tip waits for a real saved session, finished or abandoned with sets; an entry after the fact, without
+    /// a Live Activity, does not count, nor does an abandon with no set, which writes nothing.
     @Test func onlyARealSavedSessionCountsForTheLiveActivityTip() {
         #expect(LiveSessionTipRules.countsAsSavedSession(setCount: 3, isPastEntry: false))
         #expect(!LiveSessionTipRules.countsAsSavedSession(setCount: 0, isPastEntry: false))
         #expect(!LiveSessionTipRules.countsAsSavedSession(setCount: 3, isPastEntry: true))
     }
 
-    /// Le geste fait ferme l'astuce qui l'explique : le balayage d'une série, « Valider » sur la Live Activity.
+    /// The gesture done closes the tip that explains it: the swipe of a set, « Valider » on the Live Activity.
     @Test func eachGestureClosesItsOwnTip() {
         #expect(LiveSessionTips.tip(for: .swipeSet).id == "pulse.tip.swipeSet")
         #expect(LiveSessionTips.tip(for: .validateFromActivity).id == "pulse.tip.liveActivity")
     }
 
-    /// Les astuces que « Revoir les astuces » remet en jeu.
+    /// The tips that « Revoir les astuces » puts back in play.
     @Test func everyLiveTipCanBeReviewed() {
         #expect(LiveSessionTips.all.map(\.id) == ["pulse.tip.swipeSet", "pulse.tip.liveActivity"])
     }

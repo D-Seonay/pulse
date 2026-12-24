@@ -20,20 +20,20 @@ struct MonthModelTests {
         let model = MonthModel(environment: fixture.environment, streak: nil, historyStart: nil)
         await model.load()
 
-        #expect(model.action(for: try day(model, 10)) == .open(.session(strength.id)), "La musculation passe avant la course")
+        #expect(model.action(for: try day(model, 10)) == .open(.session(strength.id)), "Strength training comes before the run")
         #expect(model.action(for: try day(model, 12)) == .open(.activity(ride.id)))
-        #expect(model.action(for: try day(model, 11)) == nil, "Un jour passé sans séance n'ouvre rien")
-        #expect(model.action(for: try day(model, 19)) == .showInWeek(PlanningClock.date(day: 19)), "Course prévue cette semaine")
-        #expect(model.action(for: try day(model, 21)) == nil, "Samedi est un jour de repos")
-        #expect(model.action(for: try day(model, 23)) == nil, "Au-delà de la semaine, rien ne montre le jour prévu")
+        #expect(model.action(for: try day(model, 11)) == nil, "A past day without a session opens nothing")
+        #expect(model.action(for: try day(model, 19)) == .showInWeek(PlanningClock.date(day: 19)), "Run planned this week")
+        #expect(model.action(for: try day(model, 21)) == nil, "Saturday is a rest day")
+        #expect(model.action(for: try day(model, 23)) == nil, "Beyond the week, nothing shows the planned day")
     }
 
-    /// L'astuce « Touche une case » attend un calendrier où une case au moins ouvre quelque chose (issue #100).
+    /// The « Touche une case » tip waits for a calendar where at least one cell opens something (issue #100).
     @Test func theDayTipWaitsForASelectableDay() async throws {
         let fixture = PlanningFixture()
         try await fixture.activate()
         let empty = MonthModel(environment: fixture.environment, streak: nil, historyStart: nil)
-        #expect(!empty.hasSelectableDay, "Rien n'est lu")
+        #expect(!empty.hasSelectableDay, "Nothing is read")
         _ = try await fixture.log(day: 10)
         let model = MonthModel(environment: fixture.environment, streak: nil, historyStart: nil)
         await model.load()

@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 
 extension SleepStage {
-    /// Libellé français de la phase, pour l'affichage.
+    /// French label of the stage, for display.
     public var localizedName: String {
         switch self {
         case .inBed: String(localized: "au lit", bundle: .module)

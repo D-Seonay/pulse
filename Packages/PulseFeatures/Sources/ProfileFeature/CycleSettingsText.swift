@@ -1,12 +1,12 @@
 import Foundation
 import PulseServices
 
-/// Les textes de « Tenir compte de mon cycle » (#243). Sobres : Pulse n'est pas un outil médical ni de suivi du cycle, il ne dit
-/// jamais la phase, seulement ce qu'il lit et ce qu'il en fait.
+/// The texts of « Tenir compte de mon cycle » (#243). Sober: Pulse is neither a medical tool nor a cycle tracker, it never says
+/// the phase, only what it reads and what it does with it.
 enum CycleSettingsText {
     static var title: String { String(localized: "Tenir compte de mon cycle", bundle: .module) }
 
-    /// Sous l'interrupteur de la page Apple Santé.
+    /// Under the switch on the Apple Health page.
     static var explanation: String {
         String(localized: """
             En phase lutéale, la VFC baisse souvent et la FC au repos monte. Pulse compare alors tes nuits à celles de tes \
@@ -15,7 +15,7 @@ enum CycleSettingsText {
             """, bundle: .module)
     }
 
-    /// Sous le sexe, dans « Mon profil », quand la silhouette de femme est choisie.
+    /// Under sex, in « Mon profil », when the female figure is chosen.
     static var profileOffer: String {
         String(localized: """
             Facultatif : Pulse peut lire les règles notées dans Apple Santé pour ne pas prendre ta phase lutéale pour de la \
@@ -23,7 +23,7 @@ enum CycleSettingsText {
             """, bundle: .module)
     }
 
-    /// Ce que disent les règles lues, réglage allumé : affiché et dit par VoiceOver.
+    /// What the periods read say, setting on: displayed and spoken by VoiceOver.
     static func reading(_ reading: CycleReading, calendar: Calendar, today: Date) -> (text: String, spoken: String) {
         switch reading {
         case .noData:

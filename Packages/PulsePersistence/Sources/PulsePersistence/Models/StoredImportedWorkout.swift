@@ -2,9 +2,9 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Séance importée d'Apple Health (fréquence cardiaque, durée, distance), gardée dans le magasin local : jamais synchronisée
-/// avec iCloud. Une séance importée n'a pas de séries. `id` est une clé unique (le magasin local n'est pas soumis aux règles
-/// de CloudKit).
+/// Session imported from Apple Health (heart rate, duration, distance), kept in the local store: never synced
+/// with iCloud. An imported session has no sets. `id` is a unique key (the local store is not subject to the rules
+/// of CloudKit).
 @Model
 public final class StoredImportedWorkout {
     @Attribute(.unique) public var id: UUID = UUID()

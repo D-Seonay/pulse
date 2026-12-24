@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le brouillon de l'onboarding prend les unités de la région (issue #195) ; un profil déjà enregistré garde les siennes.
+/// The onboarding draft takes the region's units (issue #195); a profile already saved keeps its own.
 @MainActor
 struct OnboardingRegionUnitsTests {
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .us)
@@ -46,7 +46,7 @@ struct OnboardingRegionUnitsTests {
         #expect(model.units.distanceUnit == .km)
     }
 
-    /// Un brouillon commencé avant ce réglage, ou repris après un choix d'unité : il n'est pas réécrit d'après la région.
+    /// A draft started before this setting, or resumed after a unit choice: it is not rewritten from the region.
     @Test func aSavedDraftKeepsItsUnit() async throws {
         let fixture = OnboardingFixture(measurementSystem: .us)
         try await fixture.profiles.save(UserProfile(firstName: "Léa", weightUnit: .kg, createdAt: OnboardingClock.now))
@@ -58,7 +58,7 @@ struct OnboardingRegionUnitsTests {
         #expect(model.units.weightUnit == .kg)
     }
 
-    /// Un utilisateur existant (profil terminé) garde son réglage : l'onboarding ne s'ouvre pas et n'écrit rien.
+    /// An existing user (profile finished) keeps their setting: onboarding does not open and writes nothing.
     @Test func anExistingUserKeepsTheirUnit() async throws {
         let fixture = OnboardingFixture(measurementSystem: .us)
         let existing = OnboardingFixture.completedProfile()
@@ -92,7 +92,7 @@ struct OnboardingRegionUnitsTests {
         #expect(model.profile.upperIncrementKg == 2.5 && model.profile.lowerIncrementKg == 5)
     }
 
-    /// Le parcours terminé porte le profil retenu : la racine applique son unité, jamais celle d'un brouillon écarté.
+    /// The finished flow carries the chosen profile: the root applies its unit, never that of a discarded draft.
     @Test func aFinishedDraftInTheUSCarriesPounds() async {
         let model = OnboardingFixture(measurementSystem: .us).makeModel()
         await OnboardingFixture.adoptRecommended(model)
@@ -101,8 +101,8 @@ struct OnboardingRegionUnitsTests {
         #expect(model.profile.weightUnit == .lb)
     }
 
-    /// Un profil en kilos restauré depuis iCloud pendant l'onboarding, en région États-Unis : le brouillon en livres est écarté,
-    /// et le profil du modèle est le profil restauré, en kilos.
+    /// A profile in kilograms restored from iCloud during onboarding, in the United States region: the draft in pounds is
+    /// discarded, and the model's profile is the restored profile, in kilograms.
     @Test func aRestoredProfileReplacesTheDraftAndItsUnit() async throws {
         let fixture = OnboardingFixture(measurementSystem: .us)
         let model = fixture.makeModel()
@@ -117,7 +117,7 @@ struct OnboardingRegionUnitsTests {
         #expect(model.profile.weightUnit == .kg)
     }
 
-    /// Un profil terminé déjà là au démarrage : le modèle le porte à la place du brouillon neuf de la région.
+    /// A finished profile already there at startup: the model carries it in place of the region's new draft.
     @Test func aCompletedProfileAtStartReplacesTheRegionDraft() async throws {
         let fixture = OnboardingFixture(measurementSystem: .us)
         let existing = OnboardingFixture.completedProfile()

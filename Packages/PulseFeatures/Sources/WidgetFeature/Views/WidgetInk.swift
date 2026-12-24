@@ -1,9 +1,9 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Les encres d'un widget. En couleur pleine, les jetons de la palette. En monochrome (`pulseMonochrome` : widget teinté ou
-/// transparent, écran verrouillé, StandBy la nuit), iOS aplatit les couleurs et ne garde que l'opacité ou la luminance : les
-/// styles hiérarchiques du premier plan, que le système teinte, et jamais un aplat sous un texte.
+/// A widget's inks. In full color, the palette tokens. In monochrome (`pulseMonochrome`: tinted or clear widget, Lock Screen,
+/// StandBy at night), iOS flattens colors and keeps only opacity or luminance: the hierarchical foreground styles, which the
+/// system tints, and never a flat fill under a text.
 struct WidgetInk {
     let isMonochrome: Bool
 
@@ -12,13 +12,13 @@ struct WidgetInk {
     var muted: AnyShapeStyle { style(PulsePalette.muted, or: .secondary) }
     var run: AnyShapeStyle { style(PulsePalette.run, or: .primary) }
 
-    /// La teinte d'une zone de charge. En monochrome, le libellé de la zone porte seul le sens.
+    /// The tint of a load zone. In monochrome, the zone's label alone carries the meaning.
     func zone(_ zone: WidgetLoadZone?) -> AnyShapeStyle {
         guard let zone else { return muted }
         return style(zone.tint, or: .primary)
     }
 
-    /// L'accent du thème, pour le texte d'une pastille.
+    /// The theme accent, for the text of a pill.
     func accent(_ palette: AccentPalette) -> AnyShapeStyle {
         style(Color(palette.accent), or: .primary)
     }
@@ -28,8 +28,8 @@ struct WidgetInk {
     }
 }
 
-/// Le fond d'une pastille (« Allégée », le badge de la semaine) : l'accent pâle du thème (`palette.soft`) en couleur pleine. En
-/// monochrome, un simple contour : un aplat sous le texte prendrait la même teinte que lui.
+/// The background of a pill (« Allégée », the week badge): the theme's pale accent (`palette.soft`) in full color. In
+/// monochrome, a plain outline: a flat fill under the text would take the same tint as the text.
 struct WidgetPillBackground: View {
     let palette: AccentPalette
     @Environment(\.pulseMonochrome) private var isMonochrome
@@ -46,8 +46,8 @@ struct WidgetPillBackground: View {
 }
 
 extension View {
-    /// Une étiquette d'instrument dans un widget, comme `pulseEyebrow()` dans l'app : `PulseFont.eyebrow`, en capitales
-    /// espacées, à l'encre grise du widget.
+    /// An instrument label in a widget, like `pulseEyebrow()` in the app: `PulseFont.eyebrow`, in spaced capitals, in the
+    /// widget's gray ink.
     func widgetEyebrow(_ ink: WidgetInk) -> some View {
         font(PulseFont.eyebrow)
             .textCase(.uppercase)

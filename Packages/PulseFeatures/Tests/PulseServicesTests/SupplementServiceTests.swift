@@ -158,7 +158,7 @@ struct SupplementServiceTests {
         #expect(await reminders.replaceCount == replacements + 1)
     }
 
-    /// Le Push du vendredi déplacé au samedi dans le Planning : la caféine d'avant la séance suit la semaine réelle.
+    /// Friday's Push moved to Saturday in the Planning: the pre-session caffeine follows the actual week.
     @Test func trainingDayRemindersFollowThePlanningMoves() async throws {
         let program = Fixture.program()
         try await programs.save(program)
@@ -181,6 +181,6 @@ struct SupplementServiceTests {
         let days = await reminders.reminders.map(\.day)
         #expect(!days.contains(friday) && days.first == saturday)
         #expect(await reminders.reminders.first?.fireDate == TestClock.date("2026-11-21T17:30"))
-        #expect(try await moved.overview().items.isEmpty, "Le vendredi devient un jour de repos")
+        #expect(try await moved.overview().items.isEmpty, "Friday becomes a rest day")
     }
 }

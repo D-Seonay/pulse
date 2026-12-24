@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Le tracé des courses, dans le magasin synchronisé. Sans clé unique (CloudKit), deux appareils peuvent créer chacun une
-/// ligne pour la même séance : la lecture prend la plus récente et la suppression les marque toutes.
+/// The run track, in the synced store. Without a unique key (CloudKit), two devices may each create a row for the same
+/// session: reading takes the most recent one and deletion marks them all.
 @ModelActor
 public actor SwiftDataRunTrackRepository: RunTrackRepository {
     public func track(for sessionID: UUID) throws -> RunTrack? {
@@ -13,7 +13,7 @@ public actor SwiftDataRunTrackRepository: RunTrackRepository {
         return try modelContext.fetch(descriptor).first?.toDomain()
     }
 
-    /// Met à jour la ligne de la séance, même marquée supprimée (elle revient), ou en crée une.
+    /// Updates the session's row, even if marked deleted (it comes back), or creates one.
     public func save(_ track: RunTrack) throws {
         var stamped = track
         stamped.updatedAt = Date()
@@ -29,7 +29,7 @@ public actor SwiftDataRunTrackRepository: RunTrackRepository {
         try modelContext.saveOrRollback()
     }
 
-    /// Suppression logique, comme les séances : le miroir CloudKit propage la marque, sans les coordonnées.
+    /// Soft delete, like sessions: the CloudKit mirror propagates the mark, without the coordinates.
     public func delete(sessionID: UUID) throws {
         guard try modelContext.markRunTracksDeleted(sessionID: sessionID, at: Date()) else { return }
         try modelContext.saveOrRollback()
@@ -37,8 +37,8 @@ public actor SwiftDataRunTrackRepository: RunTrackRepository {
 }
 
 extension ModelContext {
-    /// Marque supprimées les lignes vivantes du tracé de la séance, sans enregistrer ; vrai si au moins une l'a été.
-    /// Seule la marque part dans iCloud : les coordonnées, les temps par km et le dénivelé sont effacés.
+    /// Marks the live rows of the session's track deleted, without saving; true if at least one was.
+    /// Only the mark goes to iCloud: the coordinates, the per-km times and the elevation are cleared.
     @discardableResult
     func markRunTracksDeleted(sessionID: UUID, at date: Date) throws -> Bool {
         let rows = try fetch(FetchDescriptor<StoredRunTrack>(predicate: #Predicate { $0.id == sessionID && $0.deletedAt == nil }))

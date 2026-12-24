@@ -3,26 +3,26 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Un écran poussé depuis l'onglet « Séance ».
+/// A screen pushed from the « Séance » tab.
 enum TrainDestination: Hashable {
-    /// L'éditeur de la routine `day` du programme `program`.
+    /// The editor of routine `day` of program `program`.
     case routine(program: UUID, day: UUID)
-    /// L'éditeur de la course `day` du programme `program`.
+    /// The editor of run `day` of program `program`.
     case run(program: UUID, day: UUID)
     case programEditor
     case library
     case history
-    /// Le détail de la séance passée `id`.
+    /// The detail of the past session `id`.
     case session(UUID)
     case hevyImport
 }
 
-/// L'onglet « Séance » : la tuile Musculation (« Démarrer », le seul gros bouton plein de l'écran) et la tuile Course (« Courir »),
-/// « Mes routines » en une carte (une ligne par routine et son bouton de lancement, « Mon programme », « + Nouvelle »), puis
-/// « Aller plus loin » en une carte : la bibliothèque d'exercices, l'historique, « Séance libre », « Saisir une séance passée » et
-/// l'import Hevy. Lancer une séance la rend à l'app, qui ouvre l'écran en direct (« Courir » rend de même la course à lancer) ;
-/// s'il y a déjà une séance en cours, l'onglet propose de la reprendre. Le bandeau « Reprendre la séance » est celui de l'app,
-/// au-dessus des onglets. Une séance passée se saisit à côté de celle en cours.
+/// The « Séance » tab: the Strength tile (« Démarrer », the only big filled button on the screen) and the Run tile (« Courir »),
+/// « Mes routines » as one card (one row per routine and its launch button, « Mon programme », « + Nouvelle »), then
+/// « Aller plus loin » as one card: the exercise library, the history, « Séance libre », « Saisir une séance passée » and
+/// the Hevy import. Starting a session hands it to the app, which opens the live screen (« Courir » likewise hands over the run
+/// to start); if a session is already in progress, the tab offers to resume it. The « Reprendre la séance » banner is the
+/// app's, above the tabs. A past session is entered alongside the one in progress.
 public struct TrainView: View {
     private let model: TrainModel
     private let onOpenToday: () -> Void
@@ -35,12 +35,12 @@ public struct TrainView: View {
     @State private var creationFailed = false
     @State private var offersResume = false
     @State private var isEnteringPast = false
-    /// La séance passée rendue par le formulaire : elle s'ouvre une fois la feuille fermée, deux présentations ne se
-    /// chevauchant pas.
+    /// The past session returned by the form: it opens once the sheet is closed, so two presentations do not
+    /// overlap.
     @State private var pendingPastLaunch: SessionLaunch?
 
-    /// `onOpenToday` affiche l'accueil ; `onStartSession` démarre la séance rendue ; `onResumeSession` rouvre celle en cours ;
-    /// `onEnterPastSession` ouvre la saisie de la séance passée rendue ; `onStartRun` démarre la course rendue.
+    /// `onOpenToday` shows Today; `onStartSession` starts the returned session; `onResumeSession` reopens the one in progress;
+    /// `onEnterPastSession` opens the entry of the returned past session; `onStartRun` starts the returned run.
     public init(model: TrainModel, onOpenToday: @escaping () -> Void, onStartSession: @escaping (SessionLaunch) -> Void,
                 onResumeSession: @escaping () -> Void, onEnterPastSession: @escaping (SessionLaunch) -> Void,
                 onStartRun: @escaping (RunLaunch) -> Void = { _ in }) {
@@ -59,9 +59,9 @@ public struct TrainView: View {
                 .hidingNavigationBar()
                 .navigationDestination(for: TrainDestination.self, destination: destination)
         }
-        // Relu à chaque apparition de l'onglet : l'accueil a pu enregistrer le score du jour entre-temps.
+        // Read again each time the tab appears: Today may have saved today's score in the meantime.
         .task { await model.refresh() }
-        // Revenir d'un éditeur relit le programme : la séance du jour et les routines ont pu changer.
+        // Coming back from an editor reads the program again: today's session and the routines may have changed.
         .onChange(of: path) { Task { await model.refresh() } }
         .sheet(isPresented: $isEnteringPast, onDismiss: openPendingPastSession) {
             NavigationStack {
@@ -85,7 +85,7 @@ public struct TrainView: View {
         onEnterPastSession(launch)
     }
 
-    /// Lance `launch` ; avec une séance déjà en cours, propose de la reprendre à la place.
+    /// Starts `launch`; with a session already in progress, offers to resume it instead.
     private func start(_ launch: SessionLaunch?) {
         guard let launch else { return }
         if model.activeSessionTitle == nil {
@@ -95,7 +95,7 @@ public struct TrainView: View {
         }
     }
 
-    /// Lance la course du jour ou une course libre ; avec une séance de musculation en cours, propose de la reprendre à la place.
+    /// Starts today's run or a free run; with a strength session in progress, offers to resume it instead.
     private func startRun() {
         if model.activeSessionTitle == nil {
             onStartRun(model.runLaunch())
@@ -107,7 +107,7 @@ public struct TrainView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
-                // Pas de bandeau « Reprendre » ici : celui de l'app, au-dessus des onglets, le montre déjà, avec « Abandonner ».
+                // No « Reprendre » banner here: the app's, above the tabs, already shows it, with « Abandonner ».
                 TrainHeader()
                 if let message = model.errorMessage {
                     Text(message)
@@ -118,7 +118,7 @@ public struct TrainView: View {
                            onStart: model.launchToday() == nil ? nil : { start(model.launchToday()) },
                            onStartRun: startRun)
                 if offersHevyImportOnTop {
-                    // Le meilleur moment pour importer : tant que la progression n'a aucune référence.
+                    // The best time to import: while progression has no reference.
                     NavigationLink(value: TrainDestination.hevyImport) { HevyImportOfferLabel() }
                         .buttonStyle(PressableButtonStyle())
                         .accessibilityIdentifier(TrainIdentifiers.hevyImportOffer)
@@ -133,7 +133,7 @@ public struct TrainView: View {
         .pulseAnnounceError(creationErrorMessage)
     }
 
-    /// Sans aucune séance, l'import Hevy s'offre en carte sous les tuiles ; sinon c'est la dernière ligne d'« Aller plus loin ».
+    /// With no session at all, the Hevy import is offered as a card under the tiles; otherwise it is the last row of « Aller plus loin ».
     private var offersHevyImportOnTop: Bool {
         model.hasLoaded && !model.hasHistory
     }
@@ -165,7 +165,7 @@ public struct TrainView: View {
         }
     }
 
-    /// « Mes routines », puis « Mon programme » et « + Nouvelle » en pastilles ; dessous aux tailles d'accessibilité.
+    /// « Mes routines », then « Mon programme » and « + Nouvelle » as pills; below at accessibility sizes.
     private var routinesHeader: some View {
         PulseSectionHeader(String(localized: "Mes routines", bundle: .module)) {
             NavigationLink(value: TrainDestination.programEditor) {
@@ -184,7 +184,7 @@ public struct TrainView: View {
         }
     }
 
-    /// Le bouton rond démarre une routine de musculation, ou une course : sa course GPS, avec son objectif.
+    /// The round button starts a strength routine, or a run: its GPS run, with its goal.
     private func routineRow(_ routine: RoutineSummary) -> some View {
         let dayID = routine.day.id
         let isStrength = routine.day.kind == .strength
@@ -197,7 +197,7 @@ public struct TrainView: View {
         })
     }
 
-    /// Lance la course `dayID` de « Mes routines » ; avec une séance de musculation en cours, propose de la reprendre à la place.
+    /// Starts run `dayID` of « Mes routines »; with a strength session in progress, offers to resume it instead.
     private func startRun(routine dayID: UUID) {
         guard let launch = model.runLaunch(routine: dayID) else { return }
         if model.activeSessionTitle == nil {
@@ -207,10 +207,10 @@ public struct TrainView: View {
         }
     }
 
-    /// Crée une routine vide dans le programme actif et ouvre son éditeur.
+    /// Creates an empty routine in the active program and opens its editor.
     private func createRoutine() {
         Task {
-            // Remis à zéro avant chaque essai : un échec répété change de nouveau l'état et est annoncé.
+            // Reset before each attempt: a repeated failure changes the state again and is announced.
             creationFailed = false
             do {
                 let id = try await model.addRoutine(named: String(localized: "Nouvelle routine", bundle: .module))
@@ -223,7 +223,7 @@ public struct TrainView: View {
         }
     }
 
-    /// Une carte, une ligne par raccourci : icône, titre, chevron. Le détail de chaque ligne est dit par VoiceOver.
+    /// One card, one row per shortcut: icon, title, chevron. The detail of each row is spoken by VoiceOver.
     private var entries: some View {
         VStack(spacing: 10) {
             PulseSectionHeader(String(localized: "Aller plus loin", bundle: .module))
@@ -277,15 +277,15 @@ public struct TrainView: View {
     }
 }
 
-/// « Séance » et sa ligne d'accroche.
+/// « Séance » and its tagline.
 private struct TrainHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(String(localized: "Ce que ton corps peut encaisser aujourd'hui", bundle: .module))
                 .pulseEyebrow(PulsePalette.text2)
-            // Le titre de l'onglet, sa propre clé : « Séance » en français, « Train » en anglais comme la barre d'onglets, alors
-            // que « Séance » ailleurs se dit « Workout ».
-            Text(String(localized: "Séance (onglet)", defaultValue: "Séance", bundle: .module, comment: "Titre de l'onglet Séance"))
+            // The tab title, its own key: « Séance » in French, « Train » in English like the tab bar, while
+            // « Séance » elsewhere is said « Workout ».
+            Text(String(localized: "Séance (onglet)", defaultValue: "Séance", bundle: .module, comment: "Title of the « Séance » tab"))
                 .font(PulseFont.title(.largeTitle, weight: .semibold))
                 .tracking(-0.6)
                 .foregroundStyle(PulsePalette.text)
@@ -295,7 +295,7 @@ private struct TrainHeader: View {
     }
 }
 
-/// Une ligne d'entrée vers un écran de l'onglet : icône, titre, chevron ; le détail est l'indication VoiceOver.
+/// An entry row to a screen of the tab: icon, title, chevron; the detail is the VoiceOver hint.
 private struct EntryRow: View {
     let destination: TrainDestination
     let systemImage: String
@@ -316,7 +316,7 @@ private struct EntryRow: View {
     }
 }
 
-/// Une ligne d'entrée qui fait une action au lieu d'ouvrir un écran.
+/// An entry row that performs an action instead of opening a screen.
 private struct EntryButton: View {
     let systemImage: String
     let title: String
@@ -337,7 +337,7 @@ private struct EntryButton: View {
     }
 }
 
-/// L'icône, le titre et le chevron d'une ligne d'« Aller plus loin ».
+/// The icon, the title and the chevron of an « Aller plus loin » row.
 private struct EntryLabel: View {
     let systemImage: String
     let title: String
@@ -357,7 +357,7 @@ private struct EntryLabel: View {
 }
 
 private extension View {
-    /// L'onglet a son propre en-tête : la barre de navigation n'apparaît que sur les écrans poussés. Sans effet sur Mac.
+    /// The tab has its own header: the navigation bar only appears on pushed screens. No effect on Mac.
     func hidingNavigationBar() -> some View {
         #if os(iOS)
         toolbar(.hidden, for: .navigationBar)

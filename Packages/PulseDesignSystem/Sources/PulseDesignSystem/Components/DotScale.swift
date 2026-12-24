@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Un repère chiffré sous un point d'une `DotScale` (« 20 », « 80 ans »).
+/// A numbered marker under a dot of a `DotScale` (« 20 », « 80 ans »).
 public struct DotScaleLabel: Sendable, Equatable {
     public let index: Int
     public let text: String
@@ -11,9 +11,9 @@ public struct DotScaleLabel: Sendable, Equatable {
     }
 }
 
-/// Une échelle en rangée de points, dans le langage de la trame (comme `LoadGauge`) : des points pleins à l'encre jusqu'à la
-/// valeur, pâles ensuite, un repère en anneau, et des repères chiffrés en mono sous leurs points. Aucune couleur de signal :
-/// la valeur est simplement le dernier point plein. Décorative pour VoiceOver : la vue qui la pose dit la valeur en clair.
+/// A scale as a row of dots, in the halftone language (like `LoadGauge`): dots filled with ink up to the value, pale after
+/// it, a ring marker, and numbered markers in mono under their dots. No signal color: the value is simply the last filled
+/// dot. Decorative for VoiceOver: the view that places it says the value in plain text.
 public struct DotScale: View {
     private static let ringDiameter: CGFloat = 12
     private static let labelGap: CGFloat = 6
@@ -23,7 +23,7 @@ public struct DotScale: View {
     private let background: Color
     @ScaledMetric(relativeTo: .caption2) private var labelSize: CGFloat = 11
 
-    /// `background` : la couleur de la carte qui porte l'échelle, au centre de l'anneau.
+    /// `background`: the color of the card that carries the scale, at the center of the ring.
     public init(dots: [DotScaleDot], labels: [DotScaleLabel] = [], background: Color = PulsePalette.surface) {
         self.dots = dots
         self.labels = labels
@@ -40,7 +40,7 @@ public struct DotScale: View {
             for (index, dot) in dots.enumerated() {
                 let center = CGPoint(x: step * (CGFloat(index) + 0.5), y: midY)
                 if dot == .ring || dot == .filledRing {
-                    // L'anneau : contour à l'encre, centre de la couleur de la carte. Sur un point plein, le point reste au centre.
+                    // The ring: ink outline, center in the card color. On a filled dot, the dot stays at the center.
                     let ring = Path(ellipseIn: Self.circle(center, ringRadius))
                     context.fill(ring, with: .color(background))
                     context.stroke(ring, with: .color(PulsePalette.ink), lineWidth: 1.5)
@@ -49,7 +49,7 @@ public struct DotScale: View {
                 case .filled, .filledRing:
                     context.fill(Path(ellipseIn: Self.circle(center, radius)), with: .color(PulsePalette.ink))
                 case .faint:
-                    // Le pâle des points éteints de la jauge de charge.
+                    // The pale of the unlit dots of the load gauge.
                     context.fill(Path(ellipseIn: Self.circle(center, radius)), with: .color(PulsePalette.faint))
                 case .ring:
                     break
@@ -65,8 +65,7 @@ public struct DotScale: View {
         labels.isEmpty ? Self.ringDiameter : Self.ringDiameter + Self.labelGap + labelSize * 1.3
     }
 
-    /// Chaque repère est centré sous son point ; le premier et le dernier s'alignent sur le bord de leur point, pour rester
-    /// dans la rangée.
+    /// Each marker is centered under its dot; the first and the last align with the edge of their dot, to stay within the row.
     private func drawLabels(in context: inout GraphicsContext, step: CGFloat, radius: CGFloat) {
         let top = Self.ringDiameter + Self.labelGap
         for label in labels where dots.indices.contains(label.index) {
@@ -89,7 +88,7 @@ public struct DotScale: View {
     }
 }
 
-#Preview("Échelle en points") {
+#Preview("Dot scale") {
     let labels = [DotScaleLabel(index: 0, text: "20"), DotScaleLabel(index: 10, text: "40"), DotScaleLabel(index: 20, text: "60"),
                   DotScaleLabel(index: 30, text: "80 ans")]
     VStack(spacing: 28) {

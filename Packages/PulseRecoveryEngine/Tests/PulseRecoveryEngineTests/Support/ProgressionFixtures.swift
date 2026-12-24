@@ -3,14 +3,14 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 
 extension ProgressionPolicy {
-    /// Politique où la hausse est permise.
+    /// Policy where the increase is allowed.
     static let open = ProgressionPolicy(allowsIncrease: true)
-    /// Politique où la hausse est refusée (fatigue, score estimé…).
+    /// Policy where the increase is refused (fatigue, estimated score…).
     static let closed = ProgressionPolicy(allowsIncrease: false)
 }
 
 extension DailyRecovery {
-    /// Score mesuré, calibré (sauf si `calibrating` donne le nombre de nuits), avec ses facteurs manquants.
+    /// Measured score, calibrated (unless `calibrating` gives the number of nights), with its missing factors.
     static func measured(score: Double, missing: [Factor] = [], calibrating nights: Int? = nil) -> DailyRecovery {
         DailyRecovery(day: TestCalendar.day(2026, 11, 2), score: score, category: RecoveryCategory(score: score),
                       isEstimated: false, missingFactors: missing,
@@ -18,7 +18,7 @@ extension DailyRecovery {
                       createdAt: TestCalendar.day(2026, 11, 2), updatedAt: TestCalendar.day(2026, 11, 2))
     }
 
-    /// Score estimé à partir du check-in.
+    /// Score estimated from the check-in.
     static func estimated(score: Double) -> DailyRecovery {
         DailyRecovery(day: TestCalendar.day(2026, 11, 2), score: score, category: RecoveryCategory(score: score),
                       isEstimated: true, calibration: .ready,

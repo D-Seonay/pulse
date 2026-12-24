@@ -1,5 +1,5 @@
-// La séance d'entraînement HealthKit n'existe pas sur le Mac : ce fichier ne se compile que pour l'iPhone, ce qui laisse
-// les tests du package tourner sous macOS (issue #217).
+// The HealthKit workout session does not exist on the Mac: this file only compiles for the iPhone, which lets the
+// package tests run on macOS (issue #217).
 #if os(iOS)
 import CoreLocation
 import Foundation
@@ -7,9 +7,9 @@ import HealthKit
 import os
 import PulseDomain
 
-/// La séance HealthKit d'une course (spec V2a) : une `HKWorkoutSession` de course en extérieur et son builder en direct, qui
-/// livre la FC. La distance du podomètre n'est pas collectée : seule la distance GPS filtrée de Pulse arrive dans Santé, avec
-/// le tracé. `HKHealthStore`, la séance et les builders sont thread-safe ; l'état mutable est gardé par un verrou, d'où
+/// The HealthKit session of a run (spec V2a): an outdoor run `HKWorkoutSession` and its live builder, which
+/// delivers the heart rate. The pedometer distance is not collected: only Pulse's filtered GPS distance reaches Health, with
+/// the route. `HKHealthStore`, the session and the builders are thread-safe; the mutable state is guarded by a lock, hence
 /// `@unchecked Sendable`.
 public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @unchecked Sendable {
     let store: HKHealthStore
@@ -17,39 +17,39 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
     private var session: HKWorkoutSession?
     private var builder: HKLiveWorkoutBuilder?
     private var heartRates: AsyncStream<Double>.Continuation?
-    /// La reprise en cours après un crash : `AppDelegate` et l'offre de reprise la partagent, pour un seul appel à HealthKit.
+    /// The recovery in progress after a crash: `AppDelegate` and the recovery offer share it, for a single HealthKit call.
     private var recovery: Task<Bool, Never>?
 
     public init(store: HKHealthStore = HKHealthStore()) {
         self.store = store
     }
 
-    /// Les types qu'une course écrit : sans réponse pour l'un d'eux, la demande est à refaire.
+    /// The types a run writes: with no answer for one of them, the request has to be made again.
     static var runTypes: [HKSampleType] {
         [HKWorkoutType.workoutType(), HKSeriesType.workoutRoute(), HKQuantityType(.distanceWalkingRunning)]
     }
 
-    // MARK: - Autorisation
+    // MARK: - Authorization
 
     public func writeAccess() async -> HealthWriteAccess {
         guard HKHealthStore.isHealthDataAvailable() else { return .unavailable }
-        // Une app qui écrivait déjà ses séances n'a jamais demandé le tracé ni la distance : la demande est refaite.
+        // An app that already wrote its sessions never requested the route or the distance: the request is made again.
         if Self.runTypes.contains(where: { store.authorizationStatus(for: $0) == .notDetermined }) { return .notDetermined }
         return store.authorizationStatus(for: HKWorkoutType.workoutType()) == .sharingAuthorized ? .authorized : .denied
     }
 
     public func requestWriteAccess() async -> HealthWriteAccess {
         guard HKHealthStore.isHealthDataAvailable() else { return .unavailable }
-        // Une demande refusée ou interrompue n'empêche rien : l'état relu dit ce qui est permis.
+        // A refused or interrupted request prevents nothing: the state read back says what is allowed.
         do {
             try await store.requestAuthorization(toShare: HealthKitWorkoutWriter.shared, read: [])
         } catch {
-            logger.failure("Demande d'écriture de la course en échec", error)
+            logger.failure("Write request for the run failed", error)
         }
         return await writeAccess()
     }
 
-    // MARK: - Séance en direct
+    // MARK: - Live session
 
     public func start(sessionID: UUID, at date: Date) async throws -> AsyncStream<Double> {
         await discard()
@@ -84,11 +84,11 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         lock.withLock { session }?.resume()
     }
 
-    /// Ajoute la distance GPS et l'identifiant de la course, termine la séance puis écrit le tracé. Un échec termine quand même
-    /// la séance : elle ne tourne jamais sans course.
+    /// Adds the GPS distance and the run identifier, ends the session, then writes the route. A failure still ends
+    /// the session: it never runs without a run.
     ///
-    /// Sans entraînement ni erreur (iPhone verrouillé), HealthKit garde l'entraînement et l'écrit au déverrouillage : il n'est pas
-    /// jeté, et `RunWorkoutWriteDeferred` empêche le repli de l'écrire une seconde fois. Le tracé est alors perdu.
+    /// With no workout and no error (locked iPhone), HealthKit keeps the workout and writes it on unlock: it is not
+    /// thrown away, and `RunWorkoutWriteDeferred` stops the fallback from writing it a second time. The route is then lost.
     public func finish(_ entry: RunWorkoutEntry) async throws -> UUID? {
         guard let (session, builder) = takeLiveSession() else { return nil }
         let finished: HKWorkout?
@@ -108,8 +108,8 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         return workout.uuid
     }
 
-    /// La course interrompue, sans séance vivante : le même entraînement, avec ses pauses en événements. Un entraînement déjà
-    /// écrit pour la même course (fin laissée à HealthKit puis écrite au déverrouillage) est rendu au lieu d'en écrire un second.
+    /// The interrupted run, with no live session: the same workout, with its pauses as events. A workout already
+    /// written for the same run (end left to HealthKit then written on unlock) is returned instead of writing a second one.
     public func save(_ entry: RunWorkoutEntry) async throws -> UUID {
         if let existing = await savedWorkout(for: entry.sessionID) { return existing }
         let configuration = HKWorkoutConfiguration()
@@ -127,8 +127,8 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         return workout.uuid
     }
 
-    /// L'entraînement que Pulse a déjà écrit pour la course `sessionID`, repéré par son identifiant externe ; `nil` si la lecture
-    /// échoue (iPhone verrouillé) ou ne trouve rien.
+    /// The workout Pulse already wrote for the run `sessionID`, found by its external identifier; `nil` if the read
+    /// fails (locked iPhone) or finds nothing.
     private func savedWorkout(for sessionID: UUID) async -> UUID? {
         let ownWorkout = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [sessionID.uuidString]),
@@ -138,12 +138,12 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         do {
             return try await descriptor.result(for: store).first?.uuid
         } catch {
-            logger.failure("Lecture de la course déjà écrite en échec", error)
+            logger.failure("Reading the run already written failed", error)
             return nil
         }
     }
 
-    /// Supprime l'entraînement écrit par Pulse, sa distance, son énergie et son tracé.
+    /// Deletes the workout written by Pulse, its distance, its energy and its route.
     public func deleteWorkout(id: UUID) async throws {
         guard store.authorizationStatus(for: HKWorkoutType.workoutType()) == .sharingAuthorized else { return }
         let ownWorkout = NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -157,7 +157,7 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
             let fromPulse = NSCompoundPredicate(andPredicateWithSubpredicates: [
                 HKQuery.predicateForObjects(from: workout), HKQuery.predicateForObjects(from: HKSource.default())
             ])
-            // Sans accès en écriture à un type, Pulse n'a rien pu y écrire.
+            // Without write access to a type, Pulse could not have written anything to it.
             for type in associated where store.authorizationStatus(for: type) == .sharingAuthorized {
                 try await writer.deleteObjects(of: type, matching: fromPulse)
             }
@@ -165,13 +165,13 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         }
     }
 
-    /// L'entraînement écrit par HealthKit au déverrouillage, sans identifiant connu de Pulse, retrouvé par celui de la course.
+    /// The workout written by HealthKit on unlock, with no identifier known to Pulse, found by the run's identifier.
     public func deleteWorkout(forRun sessionID: UUID) async throws {
         guard let id = await savedWorkout(for: sessionID) else { return }
         try await deleteWorkout(id: id)
     }
 
-    /// Une reprise en cours est attendue d'abord : la séance qu'elle rattache est terminée avec le reste.
+    /// A recovery in progress is awaited first: the session it attaches is ended with the rest.
     public func discard() async {
         if let pending = lock.withLock({ recovery }) { _ = await pending.value }
         let (session, builder) = lock.withLock {
@@ -186,11 +186,11 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         builder?.discardWorkout()
     }
 
-    // MARK: - Reprise après un crash
+    // MARK: - Recovery after a crash
 
-    /// Rattache la séance que HealthKit garde encore après un crash : le builder est restauré par le système, mais la source de
-    /// données est à recréer. La FC n'est plus livrée : son flux est perdu avec le processus. Les appels simultanés (relance par
-    /// le système depuis `AppDelegate`, offre de reprise) partagent la même reprise.
+    /// Attaches the session HealthKit still keeps after a crash: the builder is restored by the system, but the data
+    /// source has to be recreated. The heart rate is no longer delivered: its stream is lost with the process. Simultaneous calls
+    /// (relaunch by the system from `AppDelegate`, recovery offer) share the same recovery.
     public func recoverActiveSession() async -> Bool {
         let task = lock.withLock {
             if let recovery { return recovery }
@@ -209,25 +209,25 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         do {
             recovered = try await store.recoverActiveWorkoutSession()
         } catch {
-            logger.failure("Reprise de la séance de course impossible", error)
+            logger.failure("Cannot resume the run session", error)
             return false
         }
         guard let recovered, Self.isAlive(recovered) else { return false }
         let builder = recovered.associatedWorkoutBuilder()
         attach(recovered, builder: builder)
         let isAttached = lock.withLock {
-            // Une course démarrée pendant l'attente garde sa propre séance.
+            // A run started during the wait keeps its own session.
             guard session == nil else { return false }
             session = recovered
             self.builder = builder
             return true
         }
-        // La séance rendue sans course pour la mener est terminée : elle ne tourne jamais seule.
+        // The session returned with no run to drive it is ended: it never runs alone.
         if !isAttached { recovered.end() }
         return isAttached
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private func attach(_ session: HKWorkoutSession, builder: HKLiveWorkoutBuilder) {
         let source = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: session.workoutConfiguration)
@@ -252,8 +252,8 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         session.state == .running || session.state == .paused
     }
 
-    /// Un seul échantillon du début à la fin : la distance GPS filtrée, et elle seule. Sans accès en écriture à la distance,
-    /// l'entraînement part sans elle plutôt que d'échouer.
+    /// A single sample from start to end: the filtered GPS distance, and only that. Without write access to distance,
+    /// the workout goes out without it rather than failing.
     private func distanceSample(_ entry: RunWorkoutEntry) -> HKQuantitySample? {
         guard store.authorizationStatus(for: HKQuantityType(.distanceWalkingRunning)) == .sharingAuthorized,
               let meters = entry.distanceMeters, meters > 0, entry.end > entry.start else { return nil }
@@ -261,7 +261,7 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
                                 quantity: HKQuantity(unit: .meter(), doubleValue: meters), start: entry.start, end: entry.end)
     }
 
-    /// Une pause et sa reprise ; une pause encore ouverte à la fin n'a pas de reprise.
+    /// A pause and its resume; a pause still open at the end has no resume.
     static func pauseEvents(_ entry: RunWorkoutEntry) -> [HKWorkoutEvent] {
         entry.pauses.flatMap { pause -> [HKWorkoutEvent] in
             guard pause.start >= entry.start, pause.start < entry.end else { return [] }
@@ -273,7 +273,7 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         }
     }
 
-    /// Le tracé est un plus : un échec laisse l'entraînement sans lui, sans rien signaler.
+    /// The route is a bonus: a failure leaves the workout without it, without reporting anything.
     private func saveRoute(_ points: [RunTrackPoint], for workout: HKWorkout) async {
         guard !points.isEmpty, store.authorizationStatus(for: HKSeriesType.workoutRoute()) == .sharingAuthorized else { return }
         let routeBuilder = HKWorkoutRouteBuilder(healthStore: store, device: .local())
@@ -292,11 +292,11 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
     }
 }
 
-// MARK: - Délégués
+// MARK: - Delegates
 
 extension HealthKitRunRecorder: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
-    /// La séance de la course terminée hors de Pulse (par le système) : le flux de FC se termine. La fin de la course écrit
-    /// alors l'entraînement sans séance vivante si la séance ne peut plus être terminée.
+    /// The run session ended outside Pulse (by the system): the heart rate stream ends. The end of the run then writes
+    /// the workout without a live session if the session can no longer be ended.
     public func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
                                from fromState: HKWorkoutSessionState, date: Date) {
         guard toState == .ended else { return }
@@ -304,11 +304,11 @@ extension HealthKitRunRecorder: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDe
     }
 
     public func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: any Error) {
-        logger.failure("Séance de course en échec", error)
+        logger.failure("Run session failed", error)
         endHeartRates(of: workoutSession)
     }
 
-    /// Le flux de FC de la course en cours, si `workoutSession` est bien sa séance ; une séance passée est ignorée.
+    /// The heart rate stream of the current run, if `workoutSession` really is its session; a past session is ignored.
     private func endHeartRates(of workoutSession: HKWorkoutSession) {
         let continuation = lock.withLock { () -> AsyncStream<Double>.Continuation? in
             guard session === workoutSession else { return nil }
@@ -319,7 +319,7 @@ extension HealthKitRunRecorder: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDe
         continuation?.finish()
     }
 
-    /// La dernière FC collectée, livrée au flux de la course en cours ; un builder d'une séance passée est ignoré.
+    /// The latest collected heart rate, delivered to the current run's stream; a builder from a past session is ignored.
     public func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
         let heartRate = HKQuantityType(.heartRate)
         guard collectedTypes.contains(heartRate),

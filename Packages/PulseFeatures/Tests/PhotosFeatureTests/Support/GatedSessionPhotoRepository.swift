@@ -2,11 +2,11 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Des photos de séance en mémoire dont l'ajout attend un feu vert : le test peut abandonner la séance pendant l'écriture.
+/// In-memory session photos whose add waits for a green light: the test can discard the session during the write.
 actor GatedSessionPhotoRepository: SessionPhotoRepository {
     private let inner = InMemorySessionPhotoRepository()
     private var release: CheckedContinuation<Void, Never>?
-    /// Vrai dès qu'un ajout attend son feu vert.
+    /// True as soon as an add waits for its green light.
     private(set) var isAdding = false
 
     func photos(for sessionID: UUID) async throws -> [SessionPhoto] {
@@ -31,18 +31,18 @@ actor GatedSessionPhotoRepository: SessionPhotoRepository {
         try await inner.deleteAll(sessionID: sessionID)
     }
 
-    /// Laisse l'ajout en attente écrire sa photo.
+    /// Lets the waiting add write its photo.
     func open() {
         release?.resume()
         release = nil
     }
 }
 
-/// Un chargeur suspendu jusqu'à ce que le test l'ouvre.
+/// A loader suspended until the test opens it.
 actor LoaderGate {
     private var isOpen = false
     private var waiter: CheckedContinuation<Void, Never>?
-    /// Vrai dès que le chargeur attend.
+    /// True as soon as the loader waits.
     private(set) var isWaiting = false
 
     func wait() async {

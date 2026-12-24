@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Empreinte textuelle d'un schéma : une ligne par attribut et par relation, triées.
+/// Text fingerprint of a schema: one line per attribute and per relationship, sorted.
 enum SchemaFingerprint {
     static func lines(_ schema: Schema) -> [String] {
         var result: [String] = []
@@ -36,7 +36,7 @@ enum SchemaFingerprint {
         return "none"
     }
 
-    /// Le contenu d'un fichier de référence : les lignes jointes par `\n`, avec un `\n` final.
+    /// The content of a reference file: the lines joined by `\n`, with a final `\n`.
     static func fileContents(_ schema: Schema) -> String {
         lines(schema).joined(separator: "\n") + "\n"
     }

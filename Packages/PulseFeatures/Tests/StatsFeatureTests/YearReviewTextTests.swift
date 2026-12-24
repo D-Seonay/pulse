@@ -7,8 +7,8 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Les textes, les cartes de partage et les annonces du bilan de l'année, sur les bilans des aperçus (une année entière, et une
-/// personne arrivée le 24 novembre).
+/// The texts, share cards and announcements of the year review, on the preview reviews (a full year, and a person who
+/// arrived on November 24).
 @MainActor
 struct YearReviewTextTests {
     private let calendar = YearReviewPreviewSupport.calendar
@@ -23,7 +23,7 @@ struct YearReviewTextTests {
         let late = try review(sinceNovember: true)
         #expect(late.startsMidYear)
         #expect(YearReviewText.capitalizedPeriod(late, calendar: calendar) == "Depuis le 24 novembre")
-        // La série commence la semaine de la première séance : elle part du 24, pas du lundi 23.
+        // The streak starts the week of the first session: it starts on the 24th, not on Monday the 23rd.
         let streak = try #require(late.regularity.bestStreak)
         #expect(YearReviewText.streakRange(streak, review: late, calendar: calendar).hasPrefix("du 24 novembre"))
         let complete = YearReviewSummary(year: 2026, sessions: 142, start: full.start, startsMidYear: false, isComplete: true)
@@ -88,7 +88,7 @@ struct YearReviewTextTests {
         let closing = YearReviewShare.content(.closing, review: full, calendar: calendar)
         #expect(closing.metrics.count == 4)
         guard case .yearGrid(let weeks, let highlighted) = closing.visual else {
-            Issue.record("La page de fin montre la grille de l'année")
+            Issue.record("The closing page shows the year's grid")
             return
         }
         #expect(weeks.count == full.regularity.weeks.count)
@@ -101,7 +101,7 @@ struct YearReviewTextTests {
     @Test func upcomingDaysOfTheYearAreATrace() throws {
         let full = try review()
         let levels = YearReviewText.gridLevels(full).joined()
-        // Le 9 décembre : les jours du 10 au 31 décembre sont à venir, ceux de 2027 dans la dernière colonne ne sont rien.
+        // December 9: the days from December 10 to 31 are upcoming, those of 2027 in the last column are nothing.
         #expect(levels.filter { $0 == -1 }.count == 22)
         #expect(levels.suffix(3).allSatisfy { $0 == nil })
     }
@@ -110,13 +110,13 @@ struct YearReviewTextTests {
         let full = try review()
         let marks = YearReviewText.quarterMarks(full.regularity.weeks, year: full.year, calendar: calendar)
         #expect(marks.map(\.label) == ["janv.", "avr.", "juil.", "oct."])
-        // Chaque repère tombe sous la semaine qui contient le 1er du mois, dans l'ordre de la grille.
+        // Each mark falls under the week that contains the 1st of the month, in grid order.
         for mark in marks {
             let week = full.regularity.weeks[mark.column]
             #expect(week.contains { calendar.component(.day, from: $0.date) == 1 })
         }
         #expect(marks.map(\.column) == marks.map(\.column).sorted())
-        // Une année commencée le 24 novembre est trop courte pour des trimestres : elle garde ses deux bouts.
+        // A year started on November 24 is too short for quarters: it keeps its two ends.
         let late = try review(sinceNovember: true)
         #expect(late.regularity.weeks.count < YearReviewText.quarterMarksMinimumWeeks)
     }
@@ -143,7 +143,7 @@ struct YearReviewTextTests {
     }
 }
 
-/// Des dépôts en mémoire pour un service du bilan, sur l'horloge des aperçus (9 décembre 2026).
+/// In-memory repositories for a review service, on the preview clock (December 9, 2026).
 struct YearReviewTestRepositories {
     let profiles = InMemoryProfileRepository()
     let programs = InMemoryProgramRepository()
@@ -157,7 +157,7 @@ struct YearReviewTestRepositories {
                           now: { YearReviewPreviewSupport.now })
     }
 
-    /// Une course chaque samedi de mars, `count` fois.
+    /// One run every Saturday in March, `count` times.
     func saveWeekly(count: Int) async throws {
         let calendar = YearReviewPreviewSupport.calendar
         let first = DateComponents(calendar: calendar, timeZone: calendar.timeZone, year: 2026, month: 3, day: 7, hour: 10).date ?? .now

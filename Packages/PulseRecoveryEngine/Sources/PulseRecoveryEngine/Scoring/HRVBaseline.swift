@@ -1,25 +1,25 @@
 import Foundation
 
-/// Ligne de base VFC : médiane et écart absolu médian (MAD × 1,4826) de `ln(SDNN)` sur les nuits retenues (spec §6.2, §6.3).
+/// HRV baseline: median and median absolute deviation (MAD × 1.4826) of `ln(SDNN)` over the retained nights (spec §6.2, §6.3).
 ///
-/// La médiane et le MAD ignorent une nuit aberrante (alcool, maladie, montre mal serrée) : avec 5 à 7 nuits, une moyenne et un
-/// écart-type se déplaceraient et écraseraient les z-scores des jours suivants. Le facteur 1,4826 rend le MAD comparable à un
-/// écart-type sur des valeurs normales.
+/// The median and the MAD ignore an outlier night (alcohol, illness, loosely worn watch): with 5 to 7 nights, a mean and a
+/// standard deviation would shift and flatten the z-scores of the following days. The factor 1.4826 makes the MAD comparable
+/// to a standard deviation on normal values.
 public struct HRVBaseline: Sendable, Equatable {
-    /// Nombre minimal de nuits valides pour construire une ligne de base.
+    /// Minimum number of valid nights to build a baseline.
     public static let minimumNights = 5
-    /// Plancher de l'écart en unités log, pour éviter un z-score explosif.
+    /// Floor of the spread in log units, to avoid an exploding z-score.
     public static let spreadFloor = 0.05
-    /// Le facteur qui rend le MAD comparable à un écart-type.
+    /// The factor that makes the MAD comparable to a standard deviation.
     static let madScale = 1.4826
-    /// Une nuit dont moins de mesures SDNN tombent dans la fenêtre de sommeil est écartée de la ligne de base (nuit trop courte,
-    /// montre retirée) : une seule mesure d'une minute ne dit pas la nuit. Deux, parce que l'Apple Watch n'en prend souvent que
-    /// quelques-unes par nuit : un seuil plus haut écarterait trop de nuits ordinaires.
+    /// A night with fewer SDNN samples than this in the sleep window is set aside from the baseline (night too short, watch
+    /// removed): a single one-minute sample does not describe the night. Two, because the Apple Watch often takes only a few per
+    /// night: a higher threshold would set aside too many ordinary nights.
     public static let minimumSamplesPerNight = 2
 
-    /// La médiane de `ln(SDNN)`.
+    /// The median of `ln(SDNN)`.
     public let center: Double
-    /// Le MAD de `ln(SDNN)` × 1,4826, au moins `spreadFloor`.
+    /// The MAD of `ln(SDNN)` × 1.4826, at least `spreadFloor`.
     public let spread: Double
     public let nights: Int
 
@@ -33,12 +33,12 @@ public struct HRVBaseline: Sendable, Equatable {
         self.nights = logs.count
     }
 
-    /// Vrai si la valeur est dans `]0, 300]` ms.
+    /// True if the value is in `]0, 300]` ms.
     public static func isValid(sdnnMs: Double) -> Bool {
         sdnnMs > 0 && sdnnMs <= 300
     }
 
-    /// Vrai si la nuit a assez de mesures pour la ligne de base ; un nombre inconnu (`nil`, fixtures et anciennes données) passe.
+    /// True if the night has enough samples for the baseline; an unknown count (`nil`, fixtures and old data) passes.
     public static func isWellSampled(sampleCount: Int?) -> Bool {
         sampleCount.map { $0 >= minimumSamplesPerNight } ?? true
     }
@@ -47,7 +47,7 @@ public struct HRVBaseline: Sendable, Equatable {
         (log(sdnnMs) - center) / spread
     }
 
-    /// La SDNN typique de la ligne de base, en ms.
+    /// The typical SDNN of the baseline, in ms.
     public var typicalSDNNMs: Double {
         exp(center)
     }

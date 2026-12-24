@@ -3,9 +3,9 @@ import SwiftUI
 import Testing
 @testable import WidgetFeature
 
-/// L'apparence et l'encre des widgets selon ce que le système en fait (issue #329).
+/// The widget appearance and ink depending on what the system does with them (issue #329).
 struct WidgetAppearancePolicyTests {
-    /// Sur l'écran d'accueil en couleur pleine, sur son fond : l'apparence choisie dans l'app.
+    /// On the Home Screen in full color, on its background: the appearance chosen in the app.
     @Test func theHomeScreenFollowsTheAppAppearance() {
         let light = WidgetAppearancePolicy.colorScheme(for: .light, isHomeScreen: true, isFullColor: true, showsBackground: true)
         let dark = WidgetAppearancePolicy.colorScheme(for: .dark, isHomeScreen: true, isFullColor: true, showsBackground: true)
@@ -15,12 +15,12 @@ struct WidgetAppearancePolicyTests {
         #expect(system == nil)
     }
 
-    /// StandBy retire le fond : imposer le clair poserait l'encre noire sur le noir de la veille.
+    /// StandBy removes the background: forcing light would put black ink on the black of the night.
     @Test func withoutItsBackgroundTheWidgetKeepsTheSystemAppearance() {
         #expect(WidgetAppearancePolicy.colorScheme(for: .light, isHomeScreen: true, isFullColor: true, showsBackground: false) == nil)
     }
 
-    /// Teinté, transparent, vibrant : le système recolore tout, l'apparence imposée n'a plus lieu d'être.
+    /// Tinted, clear, vibrant: the system recolors everything, the forced appearance no longer applies.
     @Test func tintedOrVibrantWidgetsKeepTheSystemAppearance() {
         #expect(WidgetAppearancePolicy.colorScheme(for: .light, isHomeScreen: true, isFullColor: false, showsBackground: true) == nil)
         #expect(WidgetAppearancePolicy.colorScheme(for: .dark, isHomeScreen: false, isFullColor: true, showsBackground: true) == nil)
@@ -31,7 +31,7 @@ struct WidgetAppearancePolicyTests {
         #expect(WidgetAppearancePolicy.isMonochrome(isFullColor: false))
     }
 
-    /// L'encre du dégradé de Série seulement sur le dégradé, en couleur pleine.
+    /// The Streak gradient ink only on the gradient, in full color.
     @Test func theStreakInkNeedsItsGradient() {
         #expect(WidgetAppearancePolicy.keepsBackgroundInk(isFullColor: true, showsBackground: true))
         #expect(!WidgetAppearancePolicy.keepsBackgroundInk(isFullColor: true, showsBackground: false))

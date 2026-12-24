@@ -13,7 +13,7 @@ import SupplementsFeature
 import TodayFeature
 import TrainFeature
 
-/// Où l'app en est : chargement du profil, onboarding, ou onglets. Chaque entrée dans une destination repart d'un modèle neuf.
+/// Where the app stands: loading the profile, onboarding, or tabs. Each entry into a destination starts from a new model.
 @MainActor
 @Observable
 final class AppRootModel {
@@ -21,13 +21,12 @@ final class AppRootModel {
         case loading
         case onboarding
         case main
-        /// Le stockage n'a pas pu être ouvert ou lu : un écran qui le dit, à la place de l'onboarding.
+        /// The storage could not be opened or read: a screen that says so, in place of onboarding.
         case storageUnavailable
     }
 
     private(set) var destination: Destination = .loading
-    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance, l'apparence et l'unité de poids
-    /// de l'app.
+    /// The saved profile, read at load and rewritten by the settings; it gives the app its theme, appearance and weight unit.
     private(set) var profile: UserProfile? {
         didSet {
             if let unit = profile?.weightUnit { SharedWeightUnit.apply(unit) }
@@ -36,64 +35,64 @@ final class AppRootModel {
     private(set) var onboarding: OnboardingModel?
     private(set) var today: TodayModel?
     private(set) var train: TrainModel?
-    /// L'onglet Planning : la semaine datée, la série et le mois.
+    /// The Planning tab: the dated week, the streak and the month.
     private(set) var planning: PlanningModel?
-    /// L'onglet Stats : la charge, la biométrie, les muscles, l'assiduité et les records de la période.
+    /// The Stats tab: the load, biometrics, muscles, attendance and records of the period.
     private(set) var stats: StatsModel?
-    /// L'onglet Profil : le résumé, le poids, les réglages et les données stockées.
+    /// The Profile tab: the summary, the weight, the settings and the stored data.
     private(set) var profileModel: ProfileModel?
-    /// La séance en direct des onglets : le bandeau « Reprendre la séance » et l'écran en plein écran.
+    /// The live session of the tabs: the « Reprendre la séance » banner and the full-screen cover.
     private(set) var liveSession: LiveSessionCoordinator?
-    /// La course des onglets : l'écran de course en plein écran, le bandeau « Reprendre la course » et les alertes de reprise et
-    /// d'oubli.
+    /// The run of the tabs: the full-screen run screen, the « Reprendre la course » banner and the resume and forgotten-run
+    /// alerts.
     private(set) var run: RunCoordinator?
-    /// La saisie d'une séance passée, à côté de la séance en direct.
+    /// Entering a past session, next to the live session.
     private(set) var pastSession: PastSessionCoordinator?
-    /// Les compléments du jour, partagés par la carte de l'accueil et l'écran Compléments (accueil et profil).
+    /// Today's supplements, shared by the Today card and the Supplements screen (Today and Profile).
     private(set) var supplements: SupplementsModel?
 
     let dependencies: AppDependencies
-    /// Les boutons de la Live Activity relisent la séance des onglets ; `nil` dans les tests.
+    /// The Live Activity buttons reread the session of the tabs; `nil` in tests.
     private let sessionIntents: SessionIntentWiring?
-    /// Décide si un retour au premier plan relit les onglets : jour changé, donnée changée, ou dernière relecture trop vieille.
+    /// Decides whether a return to the foreground reloads the tabs: day changed, data changed, or last reload too old.
     @ObservationIgnored private var reloadGate = ActivationReloadGate()
-    /// Les relectures des onglets faites par un retour au premier plan, pour les tests.
+    /// The tab reloads done by a return to the foreground, for tests.
     @ObservationIgnored private(set) var activationReloads = 0
-    /// Prévient la porte d'un enregistrement SwiftData, d'un import iCloud ou d'un changement de fuseau.
+    /// Notifies the gate of a SwiftData save, an iCloud import or a time zone change.
     @ObservationIgnored private var changeObserver: DataChangeObserver?
-    /// L'apparence retenue au dernier lancement, montrée le temps de lire le profil.
+    /// The appearance kept at the last launch, shown while the profile is being read.
     @ObservationIgnored private let launchAppearance: Appearance
-    /// La relecture des onglets demandée par un écran qui a changé des données ; une à la fois (#207).
+    /// The tab reload requested by a screen that changed data; one at a time (#207).
     @ObservationIgnored private lazy var tabsReload = CoalescedReload { [weak self] in await self?.reloadAfterDataChange() }
-    /// Les relectures des onglets faites après un changement de données dans un écran, pour les tests.
+    /// The tab reloads done after a data change in a screen, for tests.
     @ObservationIgnored private(set) var dataChangeReloads = 0
-    /// Le dernier recalcul complet des records lancé en tâche de fond, pour les tests.
+    /// The last full records recompute started as a background task, for tests.
     @ObservationIgnored private(set) var recordsRepairTask: Task<Bool, Never>?
 
-    /// `changes` : le centre de notifications observé ; un centre à part dans les tests, que les enregistrements des autres tests
-    /// ne touchent pas. `launchAppearance` : l'apparence à montrer avant que le profil ne soit lu.
+    /// `changes`: the notification center observed; a separate one in tests, which the saves of other tests do not touch.
+    /// `launchAppearance`: the appearance to show before the profile is read.
     init(dependencies: AppDependencies, sessionIntents: SessionIntentWiring? = nil, changes: NotificationCenter = .default,
          launchAppearance: Appearance = .light) {
         self.dependencies = dependencies
         self.sessionIntents = sessionIntents
         self.launchAppearance = launchAppearance
-        // L'historique persistant dit ce que chaque import iCloud a touché : seuls les imports de séances refont les records (#275).
+        // The persistent history says what each iCloud import touched: only session imports redo the records (#275).
         let imports = dependencies.cloudImports
         changeObserver = DataChangeObserver(
             center: changes, importedEntities: { try await imports.importedEntityNames() },
             onChange: { [weak self] kind in Task { @MainActor in self?.noteDataChange(kind) } })
     }
 
-    /// Une donnée a changé hors des écrans (passage du jour en arrière-plan, action d'une notification, autre appareil, fuseau) :
-    /// le prochain retour au premier plan relit les onglets. Un import iCloud ou un changement de fuseau arrivé pendant une
-    /// relecture compte encore ; un enregistrement arrivé pendant une relecture est le sien.
+    /// Data changed outside the screens (day change in the background, notification action, other device, time zone): the
+    /// next return to the foreground reloads the tabs. An iCloud import or a time zone change that arrives during a reload
+    /// still counts; a save that arrives during a reload is its own.
     func noteDataChange(_ kind: DataChangeObserver.Kind = .external(affectsRecords: true)) {
         switch kind {
         case .save: reloadGate.noteSave()
         case let .external(affectsRecords):
             reloadGate.noteExternalChange()
-            // Un import iCloud a apporté des séances, des séries ou des records : les records sont refaits en entier au prochain
-            // passage (#214). Un import sans séance et un changement de fuseau n'y touchent pas (#275).
+            // An iCloud import brought sessions, sets or records: the records are fully redone on the next run (#214). An import
+            // without sessions and a time zone change do not touch them (#275).
             guard affectsRecords else { return }
             let repair = dependencies.recordsRepair
             Task { await repair.noteExternalChange() }
@@ -104,14 +103,14 @@ final class AppRootModel {
         profile?.theme ?? .amber
     }
 
-    /// L'apparence du profil. Le temps de le lire, celle retenue au dernier lancement : un profil en sombre ne s'ouvre pas sur
-    /// un éclair clair (#208). Clair sans profil une fois la lecture faite (onboarding, stockage indisponible).
+    /// The profile appearance. While it is being read, the one kept at the last launch: a dark profile does not open on a
+    /// light flash (#208). Light without a profile once the read is done (onboarding, storage unavailable).
     var appearance: Appearance {
         if let profile { return profile.appearance }
         return destination == .loading ? launchAppearance : .light
     }
 
-    /// La silhouette des cartes musculaires : celle du sexe du profil, de femme sans profil ou pour « Autre ».
+    /// The figure of the muscle maps: the one for the profile sex, female without a profile or for « Autre ».
     var muscleMapFigure: MuscleMapFigure {
         MuscleMapFigure(sex: profile?.sex ?? .unspecified)
     }
@@ -123,20 +122,20 @@ final class AppRootModel {
         await start()
     }
 
-    /// Vrai quand le magasin est ouvert mais que la lecture a échoué : relire peut suffire. Faux quand l'app tourne sur le
-    /// magasin de secours en mémoire, que seule une relance de l'app remplace.
+    /// True when the store is open but the read failed: reading again may be enough. False when the app runs on the
+    /// in-memory fallback store, which only a relaunch of the app replaces.
     var canRetryStorage: Bool {
         dependencies.storeError == nil
     }
 
-    /// « Réessayer » de l'écran de stockage indisponible.
+    /// « Réessayer » of the storage unavailable screen.
     func retryStorage() async {
         await start()
     }
 
     private func start() async {
         await resolve()
-        // Sans stockage, aucune séance en cours n'est lisible : fermer les Live Activities « orphelines » couperait une vraie séance.
+        // Without storage, no session in progress can be read: closing the « orphelines » Live Activities would cut a real session.
         guard destination != .storageUnavailable else { return }
         await refreshLiveSession()
         await run?.refresh()
@@ -145,32 +144,32 @@ final class AppRootModel {
         repairRecords()
     }
 
-    /// Un import iCloud fait app fermée ou en arrière-plan, avant que la racine n'observe, n'a prévenu personne : la lecture de
-    /// l'historique depuis le jeton retenu le retrouve, et le recalcul des records qui suit en tient compte (#275).
+    /// An iCloud import done while the app was closed or in the background, before the root observed, told no one: reading
+    /// the history from the kept token finds it, and the records recompute that follows accounts for it (#275).
     private func noteImportsSinceLastLaunch() async {
         guard destination == .main, let kind = await changeObserver?.importsSinceLastRead(),
               kind == .external(affectsRecords: true) else { return }
         await dependencies.recordsRepair.noteExternalChange()
     }
 
-    /// Le recalcul complet des records, une fois par version de l'app ou après un import iCloud (#214), en tâche de fond : il
-    /// ne retient ni le lancement ni l'écran. Sans profil terminé, il n'y a pas d'historique à refaire.
+    /// The full records recompute, once per app version or after an iCloud import (#214), as a background task: it holds
+    /// back neither the launch nor the screen. Without a finished profile, there is no history to redo.
     private func repairRecords() {
         guard destination == .main else { return }
         let repair = dependencies.recordsRepair
         recordsRepairTask = Task.detached(priority: .utility) { await repair.runIfNeeded() }
     }
 
-    /// Au retour au premier plan : toujours la séance en cours et la course (les boutons de la Live Activity ont pu les changer).
-    /// Les onglets ne sont relus que si le jour a changé, si une donnée a changé hors des écrans, ou si la dernière relecture a
-    /// plus de dix minutes : deux retours rapprochés (centre de notifications, widget) ne relisent qu'une fois.
+    /// On return to the foreground: always the session in progress and the run (the Live Activity buttons may have changed
+    /// them). The tabs are reloaded only if the day changed, if data changed outside the screens, or if the last reload is
+    /// over ten minutes old: two close returns (notification center, widget) reload only once.
     func becameActive(at date: Date? = nil) async {
-        // L'accès à Apple Santé a pu être accordé dans Réglages pendant que l'app était en arrière-plan.
+        // Apple Health access may have been granted in Settings while the app was in the background.
         dependencies.backgroundDelivery?.restartIfStopped()
         guard destination == .main, let today else { return }
         repairRecords()
         await refreshLiveSession()
-        // Une course interrompue à proposer, ou une course rattachée dont l'écran se rouvre.
+        // An interrupted run to offer, or an attached run whose screen reopens.
         await run?.refresh()
         let start = date ?? dependencies.now()
         guard reloadGate.beginReload(at: start, calendar: dependencies.calendar) else { return }
@@ -179,10 +178,10 @@ final class AppRootModel {
         activationReloads += 1
     }
 
-    /// « Aujourd'hui », puis « Séance », qui relit le score du jour qu'« Aujourd'hui » vient d'enregistrer, en même temps que
-    /// « Planning », qui tient compte des courses d'Apple Santé qu'« Aujourd'hui » vient de lire ; les compléments et les rappels
-    /// à côté, indépendants. Stats et Profil, une fois leur onglet ouvert, en dernier : ils lisent ce que le passage du jour vient
-    /// de mettre à jour.
+    /// « Aujourd'hui », then « Séance », which rereads the score of the day that « Aujourd'hui » just saved, at the same
+    /// time as « Planning », which accounts for the Apple Health runs that « Aujourd'hui » just read; the supplements and
+    /// reminders alongside, independent. Stats and Profile, once their tab is open, last: they read what the day's run
+    /// just updated.
     private func reloadTabs(today: TodayModel) async {
         let train = train
         let planning = planning
@@ -204,21 +203,21 @@ final class AppRootModel {
         await train?.refresh()
     }
 
-    /// Un écran a changé des données que d'autres onglets affichent (séance supprimée ou corrigée, import Hevy, check-in) : les
-    /// onglets se relisent. Une demande arrivée pendant cette relecture en vaut une seconde, une seule (#207).
+    /// A screen changed data that other tabs show (session deleted or corrected, Hevy import, check-in): the tabs reload.
+    /// A request that arrives during this reload is worth a second one, only one (#207).
     func tabsDataChanged() {
         guard destination == .main else { return }
         tabsReload.request()
     }
 
-    /// La relecture en cours, que les tests attendent.
+    /// The reload in progress, which the tests wait for.
     var pendingDataChangeReload: Task<Void, Never>? { tabsReload.task }
 
     private func reloadAfterDataChange() async {
         guard destination == .main, let today else { return }
-        // Cette relecture vaut celle d'un retour au premier plan : l'enregistrement qui l'a causée, et le score qu'elle
-        // réenregistre, ne font pas tout relire une seconde fois au retour suivant. Si une relecture du retour au premier plan
-        // tourne déjà, elle garde la porte : chaque onglet retient la demande et se relit après sa lecture en cours.
+        // This reload counts as one from a return to the foreground: the save that caused it, and the score it saves again,
+        // do not make everything reload a second time on the next return. If a foreground reload is already running, it keeps
+        // the gate: each tab holds the request and reloads after its current read.
         let start = dependencies.now()
         let holdsGate = reloadGate.beginRequestedReload()
         await reloadTabs(today: today)
@@ -226,7 +225,7 @@ final class AppRootModel {
         dataChangeReloads += 1
     }
 
-    /// Les statistiques relisent tout l'historique : seulement une fois l'onglet ouvert (son `.task` charge la première fois).
+    /// The stats reread the whole history: only once the tab is open (its `.task` loads the first time).
     private func reloadIfOpened(_ stats: StatsModel?) async {
         if let stats, stats.hasLoaded { await stats.load() }
     }
@@ -236,11 +235,11 @@ final class AppRootModel {
         await refreshSupplementReminders()
     }
 
-    /// Les rappels de compléments couvrent 14 jours : chaque lancement et chaque retour au premier plan les recalculent, et
-    /// réécrivent dans Apple Santé les prises faites iPhone verrouillé (spec M5 §5, §7). Les rappels du coucher, sur sept soirs,
-    /// sont recalculés au même moment. Le rappel de photos de corps, dont les trois échéances sont peut-être passées, repart de
-    /// maintenant s'il est actif et que plus rien n'est en attente. Le rappel du dimanche est reposé : une autorisation donnée
-    /// entre-temps dans les réglages d'iOS le fait apparaître.
+    /// Supplement reminders cover 14 days: each launch and each return to the foreground recompute them, and write the
+    /// intakes taken with the iPhone locked back to Apple Health (spec M5 §5, §7). The bedtime reminders, over seven
+    /// evenings, are recomputed at the same time. The body photos reminder, whose three deadlines may have passed, restarts
+    /// from now if it is active and nothing is pending anymore. The Sunday reminder is set again: a permission granted
+    /// in the meantime in the iOS settings makes it appear.
     func refreshSupplementReminders() async {
         guard destination == .main else { return }
         await dependencies.supplementService.retryHealthWrites()
@@ -251,31 +250,31 @@ final class AppRootModel {
         await dependencies.weekReviewReminders.reschedule()
     }
 
-    /// Relit la séance en cours (les boutons de la Live Activity ont pu la changer) et ferme les Live Activities qui ne
-    /// correspondent plus à aucune séance en cours (spec M4 §15.3).
+    /// Rereads the session in progress (the Live Activity buttons may have changed it) and closes the Live Activities that
+    /// match no session in progress anymore (spec M4 §15.3).
     func refreshLiveSession() async {
         await liveSession?.refresh()
-        // Lue au service, pas au coordinateur, en une seule opération : un démarrage en cours n'a pas son activité fermée.
+        // Read at the service, not the coordinator, in a single operation: a start in progress does not have its activity closed.
         await dependencies.liveSession.closeStaleActivities()
     }
 
-    /// L'onboarding a enregistré le profil terminé : on passe aux onglets et on relit le profil pour l'ambiance.
+    /// Onboarding saved the finished profile: switch to the tabs and reread the profile for the theme.
     func onboardingFinished() {
-        // Le parcours terminé porte le profil retenu : le brouillon devenu profil, dans l'unité de la région (issue #195), ou le
-        // profil restauré depuis iCloud, dans la sienne. Son unité devient celle de l'app avant que les onglets lisent leurs
-        // textes ; celle d'un brouillon écarté n'est jamais appliquée.
+        // The finished flow carries the chosen profile: the draft turned into a profile, in the region's unit (issue #195),
+        // or the profile restored from iCloud, in its own. Its unit becomes the app's before the tabs read their texts; the
+        // unit of a discarded draft is never applied.
         if let onboarding, onboarding.isFinished { SharedWeightUnit.apply(onboarding.profile.weightUnit) }
         show(.main)
-        // L'onboarding vient de demander l'accès à Apple Santé : les observateurs lancés au démarrage, avant, ont échoué.
+        // Onboarding just asked for Apple Health access: the observers started at launch, before, failed.
         dependencies.backgroundDelivery?.restart()
         Task { await reloadProfile() }
     }
 
-    /// Après une suppression totale réussie, plus aucun profil : retour à l'onboarding, sans séance ni course, sans Live Activity
-    /// ni notification de repos ou d'oubli (spec M4 §16).
+    /// After a successful full erase, no profile anymore: back to onboarding, with no session or run, no Live Activity
+    /// and no rest or forgotten-run notification (spec M4 §16).
     func dataErased() async {
         await dependencies.liveSession.discardAfterErase()
-        // Une course en cours est abandonnée de même : son brouillon vient d'être effacé.
+        // A run in progress is abandoned the same way: its draft was just erased.
         await dependencies.run.service.discard()
         await resolve()
     }
@@ -296,8 +295,8 @@ final class AppRootModel {
         }
     }
 
-    /// Un profil resté en livres depuis l'ancien onboarding, avec le matériel par défaut en kilos (barre de 44,1 lb, disques de
-    /// 55,1 lb) : il prend une fois le matériel par défaut en livres (`WeightUnitDefaults`).
+    /// A profile left in pounds since the old onboarding, with the default equipment in kilos (44.1 lb bar, 55.1 lb
+    /// plates): it takes the default equipment in pounds once (`WeightUnitDefaults`).
     private func adoptPoundDefaultsIfNeeded() async {
         guard var copy = profile, WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&copy) else { return }
         let update = try? await dependencies.profiles.update { stored in
@@ -321,26 +320,26 @@ final class AppRootModel {
         case .main:
             onboarding = nil
             if destination != .main || today == nil {
-                // Une séance supprimée ou corrigée, un import Hevy, un check-in : tous les onglets se relisent (#207).
+                // A session deleted or corrected, a Hevy import, a check-in: all the tabs reload (#207).
                 let changed: DataChangeHandler = { [weak self] in self?.tabsDataChanged() }
                 today = TodayModel(environment: dependencies.todayEnvironment(onDataChanged: changed))
                 train = TrainModel(environment: dependencies.trainEnvironment(onDataChanged: changed))
                 planning = PlanningModel(environment: dependencies.planningEnvironment(onDataChanged: changed))
                 stats = StatsModel(environment: dependencies.statsEnvironment(onDataChanged: changed))
-                // Un réglage enregistré (ambiance, apparence, prénom) s'applique tout de suite à la racine ; un nouvel objectif de
-                // sommeil recalcule tout de suite le score du jour pas encore figé.
+                // A saved setting (theme, appearance, first name) applies at once at the root; a new sleep goal immediately
+                // recomputes the score of the day that is not frozen yet.
                 profileModel = ProfileModel(environment: dependencies.profileEnvironment(onDataChanged: changed)) { [weak self] saved in
                     guard let self else { return }
                     let goalChanged = saved.sleepGoalMinutes != profile?.sleepGoalMinutes
                     let unitChanged = profile.map { $0.weightUnit != saved.weightUnit } ?? false
                     profile = saved
-                    // Une autre unité de poids : les onglets relisent leurs textes (poids, charges, widgets).
+                    // Another weight unit: the tabs reload their texts (weight, loads, widgets).
                     if unitChanged, let today {
                         Task { await self.reloadTabs(today: today) }
                         return
                     }
                     guard goalChanged, let today else { return }
-                    // Une lecture déjà en cours, peut-être sur l'ancien objectif, en refait une à la fin.
+                    // A read already in progress, maybe on the old goal, does another one at the end.
                     Task { await today.refresh() }
                 }
                 let liveSession = LiveSessionCoordinator(environment: dependencies.liveSessionEnvironment())
@@ -353,7 +352,7 @@ final class AppRootModel {
                 supplements = SupplementsModel(environment: dependencies.supplementsEnvironment())
                 sessionIntents?.coordinator = liveSession
                 sessionIntents?.runCoordinator = run
-                // Les onglets neufs se chargent eux-mêmes en s'affichant : un retour au premier plan juste après ne relit pas.
+                // The new tabs load themselves when they appear: a return to the foreground just after does not reload.
                 reloadGate.endReload(at: dependencies.now())
             }
         }

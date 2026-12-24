@@ -1,14 +1,14 @@
 import Foundation
 import PulseDomain
 
-/// Les trois réponses rapides du rappel de check-in, actionnables depuis la notification, et le check-in que chacune enregistre.
+/// The three quick answers of the check-in reminder, usable from the notification, and the check-in each one saves.
 public enum CheckInQuickAnswer: String, Sendable, CaseIterable {
     case good
     case average
     case tired
 
-    /// « En forme » : 3 partout (score 75). « Moyen » : 2 partout (50). « Fatigué » : sommeil et motivation à 1, sans rien dire
-    /// des courbatures (2) (34).
+    /// « En forme »: 3 everywhere (score 75). « Moyen »: 2 everywhere (50). « Fatigué »: sleep and motivation at 1, saying nothing
+    /// about soreness (2) (34).
     public var answers: CheckInAnswers {
         switch self {
         case .good: CheckInAnswers(sleep: 3, pain: 3, motivation: 3)
@@ -26,11 +26,11 @@ public enum CheckInQuickAnswer: String, Sendable, CaseIterable {
     }
 }
 
-/// Le réglage du rappel de check-in, gardé par appareil : actif par défaut (il ne part que sans données de montre), au réveil
-/// habituel sauf heure choisie.
+/// The check-in reminder setting, kept per device: on by default (it only fires without watch data), at the usual wake
+/// time unless a time is chosen.
 public struct CheckInReminderSettings: Sendable, Equatable {
     public var enabled: Bool
-    /// L'heure choisie, en minutes après minuit ; `nil` : au réveil habituel.
+    /// The chosen time, in minutes after midnight; `nil`: at the usual wake time.
     public var chosenMinutes: Int?
 
     public init(enabled: Bool = true, chosenMinutes: Int? = nil) {
@@ -39,14 +39,14 @@ public struct CheckInReminderSettings: Sendable, Equatable {
     }
 }
 
-/// Ce que le rappel lit du jour : les données de montre, le check-in ou le score mesuré du jour, et les réveils habituels.
+/// What the reminder reads for the day: the watch data, the day's check-in or measured score, and the usual wake times.
 public struct CheckInReminderContext: Sendable, Equatable {
-    /// Le dernier échantillon de VFC ou de FC au repos ; `nil` sans aucun.
+    /// The latest HRV or resting heart rate sample; `nil` if there is none.
     public var lastWatchSample: Date?
     public var onboardingCompletedAt: Date?
-    /// Vrai si aujourd'hui a déjà un check-in ou un score mesuré.
+    /// True if today already has a check-in or a measured score.
     public var doneToday: Bool
-    /// Le réveil habituel (ou choisi dans Sommeil) en semaine et le week-end, en minutes après minuit.
+    /// The usual wake time (or the one chosen in Sleep) on weekdays and on weekends, in minutes after midnight.
     public var weekdayWake: Int?
     public var weekendWake: Int?
 
@@ -60,26 +60,26 @@ public struct CheckInReminderContext: Sendable, Equatable {
     }
 }
 
-/// Quand demander « Comment tu te sens ? » à qui n'a pas de montre : sans VFC ni FC au repos, le score du jour passe par le
-/// check-in, et la notification du matin (score mesuré seulement) ne part jamais.
+/// When to ask « Comment tu te sens ? » of someone without a watch: with no HRV or resting heart rate, the day's score goes
+/// through the check-in, and the morning notification (measured score only) never fires.
 public enum CheckInReminderRule {
-    /// Les jours sans donnée de montre après lesquels le rappel se propose.
+    /// The days without watch data after which the reminder is offered.
     public static let silentWatchDays = 3
-    /// Les matins planifiés d'avance : aujourd'hui et demain. Un rappel déjà planifié ne s'annule qu'à une replanification, que
-    /// l'iPhone verrouillé empêche (Apple Santé illisible) : une montre remise la nuit laisse partir au plus ces rappels-là. Une
-    /// réponse rapide, l'ouverture de l'app ou un passage d'arrière-plan replanifient et prolongent la suite ; sans aucun des
-    /// trois, les rappels s'arrêtent après deux matins sans réponse.
+    /// The mornings scheduled ahead: today and tomorrow. An already scheduled reminder is only cancelled at a reschedule, which
+    /// a locked iPhone prevents (Apple Health unreadable): a watch put on at night lets at most these reminders fire. A quick
+    /// answer, opening the app or a background run reschedule and extend the sequence; with none of the three, the reminders
+    /// stop after two mornings without an answer.
     public static let horizonDays = 2
-    /// 8 h, sans réveil habituel connu.
+    /// 8 am, with no known usual wake time.
     public static let defaultMinutes = 8 * 60
-    /// Les heures qu'on peut choisir : de 5 h à 11 h, par demi-heure.
+    /// The times that can be chosen: from 5 am to 11 am, every half hour.
     public static let choices = Array(stride(from: 5 * 60, through: 11 * 60, by: 30))
 
     public static var title: String { String(localized: "Comment tu te sens ?", bundle: .module) }
     public static var body: String { String(localized: "Réponds d'un geste : Pulse estime ton score du jour.", bundle: .module) }
 
-    /// Vrai quand aucune donnée de montre n'est arrivée depuis `silentWatchDays` jours, comptés au plus tôt depuis la fin de
-    /// l'onboarding : un nouveau profil a le temps de recevoir les premières mesures. Faux tant que l'onboarding n'est pas fini.
+    /// True when no watch data has arrived for `silentWatchDays` days, counted from the end of onboarding at the earliest: a
+    /// new profile has time to receive its first measurements. False until onboarding is finished.
     public static func isOffered(lastWatchSample: Date?, onboardingCompletedAt: Date?, now: Date, calendar: Calendar) -> Bool {
         guard let onboardingCompletedAt else { return false }
         let reference = max(lastWatchSample ?? onboardingCompletedAt, onboardingCompletedAt)
@@ -87,9 +87,9 @@ public enum CheckInReminderRule {
         return (silent.day ?? 0) >= silentWatchDays
     }
 
-    /// Vrai tant que le check-in du jour reste à demander : réglage actif, rappel proposé, ni check-in ni score mesuré
-    /// aujourd'hui. L'heure du rappel n'y fait rien : passé, le rappel du jour reste dans le centre de notifications tant que
-    /// le check-in n'est pas fait.
+    /// True while the day's check-in is still to be asked: setting on, reminder offered, neither check-in nor measured score
+    /// today. The reminder time does not matter: once past, the day's reminder stays in the notification center until the
+    /// check-in is done.
     public static func isNeededToday(settings: CheckInReminderSettings, context: CheckInReminderContext, now: Date,
                                      calendar: Calendar) -> Bool {
         settings.enabled && !context.doneToday
@@ -97,9 +97,9 @@ public enum CheckInReminderRule {
                          calendar: calendar)
     }
 
-    /// Un rappel par matin des `horizonDays` jours à venir, à l'heure choisie, sinon au réveil habituel, sinon à 8 h ; aucun si
-    /// le réglage est coupé ou le rappel pas proposé. Aujourd'hui n'en a pas si le check-in ou un score mesuré existe déjà, ni
-    /// si l'heure est passée.
+    /// One reminder per morning of the next `horizonDays` days, at the chosen time, otherwise at the usual wake time,
+    /// otherwise at 8 am; none if the setting is off or the reminder is not offered. Today has none if a check-in or a
+    /// measured score already exists, or if the time has passed.
     public static func reminders(settings: CheckInReminderSettings, context: CheckInReminderContext, now: Date,
                                  calendar: Calendar) -> [CheckInReminder] {
         guard settings.enabled,

@@ -3,13 +3,13 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension ActiveSessionService {
-    /// Vrai quand la série validée `setID` bat un record de son exercice, avec la règle du récap (`RecordBook`) : charge max,
-    /// 1RM estimé ou répétitions à une charge déjà faite, sur l'historique enregistré avant la séance. Le premier passage d'un
-    /// exercice fonde ses records sans en battre ; un échauffement n'en bat jamais. Faux pour une séance saisie après coup, et
-    /// quand l'historique ne se lit pas : le son des records n'est qu'un plus.
+    /// True when the validated set `setID` beats a record of its exercise, with the recap's rule (`RecordBook`): max load,
+    /// estimated 1RM or reps at a load already done, on the history saved before the session. The first run of an
+    /// exercise sets its records without beating any; a warm-up never beats one. False for a session entered after the fact, and
+    /// when the history cannot be read: the record sound is only a bonus.
     ///
-    /// Lu hors de la file des changements : il ne fait que lire, et la séance passée est celle que l'écran vient de recevoir.
-    /// L'historique de l'exercice est lu à la première série validée de la séance, puis gardé.
+    /// Read outside the change queue: it only reads, and the past session is the one the screen just received.
+    /// The exercise history is read at the first validated set of the session, then kept.
     public func beatsRecord(set setID: UUID, in session: LiveSession) async -> Bool {
         guard !session.isPastEntry,
               let exercise = session.exercises.first(where: { exercise in
@@ -21,9 +21,9 @@ extension ActiveSessionService {
         return Self.beatsRecord(set: setID, of: exercise.exercise, loadKind: exercise.loadKind, draft: draft, history: history)
     }
 
-    /// L'historique de l'exercice avant la séance, sans elle : lu à la première série validée, puis gardé (#291) au plus
-    /// `recordHistoryLifetime`, pour qu'une séance importée ou modifiée pendant une longue séance compte ensuite. Vidé à la fin de
-    /// la séance. Une lecture qui échoue n'est pas gardée : la série suivante retente.
+    /// The exercise history before the session, without it: read at the first validated set, then kept (#291) for at most
+    /// `recordHistoryLifetime`, so that a session imported or edited during a long session counts afterward. Cleared at the end of
+    /// the session. A read that fails is not kept: the next set retries.
     private func recordHistory(of exercise: ExerciseReference, in session: LiveSession) async -> [WorkoutSession]? {
         let now = now()
         if let kept = recordHistory.withLock({
@@ -36,12 +36,12 @@ extension ActiveSessionService {
         return history
     }
 
-    /// Vide l'historique gardé par le son des records : la séance est finie.
+    /// Clears the history kept by the record sound: the session is over.
     func forgetRecordHistory() {
         recordHistory.withLock { $0 = RecordHistoryCache() }
     }
 
-    /// Le calcul de `beatsRecord(set:in:)`, sur les seules séries de l'exercice : les autres ne changent rien à ses records.
+    /// The computation of `beatsRecord(set:in:)`, on the exercise's sets only: the others change nothing to its records.
     static func beatsRecord(set setID: UUID, of exercise: ExerciseReference, loadKind: LoadKind, draft: WorkoutSession,
                             history: [WorkoutSession]) -> Bool {
         let sessions = (history + [draft]).map { session in
@@ -54,14 +54,14 @@ extension ActiveSessionService {
     }
 }
 
-/// L'historique gardé par le son des records, pour une seule séance : une autre séance le remplace.
+/// The history kept by the record sound, for a single session: another session replaces it.
 struct RecordHistoryCache: Sendable {
     private var sessionID: UUID?
     private var byExercise: [ExerciseReference: (readAt: Date, history: [WorkoutSession])] = [:]
 
     var isEmpty: Bool { byExercise.isEmpty }
 
-    /// L'historique gardé, s'il est de cette séance et lu il y a moins de `lifetime`.
+    /// The history kept, if it is from this session and read less than `lifetime` ago.
     func history(of exercise: ExerciseReference, session: UUID, now: Date, lifetime: TimeInterval) -> [WorkoutSession]? {
         guard sessionID == session, let kept = byExercise[exercise], now.timeIntervalSince(kept.readAt) < lifetime else {
             return nil

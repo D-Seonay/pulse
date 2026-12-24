@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les textes de la section « Sommeil » des réglages.
+/// The texts of the « Sommeil » section of the settings.
 struct SleepSettingsTextTests {
     @Test func advisedBedtimeNamesBothDays() {
         #expect(ProfileText.advisedBedtime(weekday: 1365, weekend: 45)
@@ -34,7 +34,7 @@ struct SleepSettingsTextTests {
     }
 }
 
-/// Ce que la section affiche d'un profil venu d'iCloud hors des choix : jamais une sélection sans étiquette.
+/// What the section shows for a profile from iCloud that is outside the choices: never a selection without a label.
 struct SleepSettingsShownValueTests {
     private func profile(goal: Int? = nil, weekday: Int? = nil, weekend: Int? = nil, lead: Int? = nil) -> UserProfile {
         let created = ProfileTestClock.date(2026, 11, 2, hour: 9)

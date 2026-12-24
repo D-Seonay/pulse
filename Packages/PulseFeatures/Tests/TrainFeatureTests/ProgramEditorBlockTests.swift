@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// « Organiser en bloc » dans l'éditeur de programme (#247).
+/// « Organiser en bloc » in the program editor (#247).
 @MainActor
 struct ProgramEditorBlockTests {
     @Test func aBlockIsSetFromTheMondayOfTheChosenWeekThenRemoved() async throws {
@@ -19,7 +19,7 @@ struct ProgramEditorBlockTests {
         #expect(model.defaultBlockStart == TrainingBlock.nextMonday(after: now, calendar: calendar))
         #expect(model.blockStartChoices.count == 9 && model.blockStartChoices.first == TrainingBlock.monday(of: now, calendar: calendar))
 
-        // Un mercredi choisi : le bloc part du lundi de sa semaine ; une durée hors plage est ramenée à 8 semaines.
+        // A Wednesday chosen: the block starts from the Monday of its week; a duration out of range is brought back to 8 weeks.
         let wednesday = try #require(calendar.date(byAdding: .day, value: 2, to: model.defaultBlockStart))
         try await model.setBlock(weeks: 12, start: wednesday)
         let programID = try #require(model.program?.id)
@@ -44,7 +44,7 @@ struct ProgramEditorBlockTests {
         let model = ProgramEditorModel(environment: fixture.environment)
         for template in model.templates {
             try await model.adopt(template.id)
-            #expect(model.program?.block == nil, "\(template.id) est dispensé de bloc")
+            #expect(model.program?.block == nil, "\(template.id) is exempt from blocks")
         }
     }
 }

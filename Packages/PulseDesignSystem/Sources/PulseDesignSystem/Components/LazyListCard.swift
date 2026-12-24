@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// `PulseListCard` pour une longue liste (la bibliothèque d'exercices) : la même carte et les mêmes filets, mais les lignes se
-/// construisent au fil du défilement (`LazyVStack`) au lieu d'être toutes dessinées à l'ouverture. À poser dans un
-/// `ScrollView`.
+/// `PulseListCard` for a long list (the exercise library): the same card and the same hairlines, but the rows are built as
+/// the user scrolls (`LazyVStack`) instead of all being drawn on opening. To place in a `ScrollView`.
 public struct PulseLazyListCard<Data: RandomAccessCollection, Row: View>: View where Data.Element: Identifiable {
     private let data: Data
     private let row: (Data.Element) -> Row
@@ -16,7 +15,7 @@ public struct PulseLazyListCard<Data: RandomAccessCollection, Row: View>: View w
         LazyVStack(spacing: 0) {
             ForEach(Array(data.enumerated()), id: \.element.id) { index, element in
                 if index > 0 {
-                    // D'un bord à l'autre, comme `PulseListCard`.
+                    // Edge to edge, like `PulseListCard`.
                     PulsePalette.line
                         .frame(height: 1)
                         .accessibilityHidden(true)

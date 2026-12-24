@@ -14,7 +14,7 @@ struct SetGoalTests {
                    plannedWeightKg: planned.0, plannedReps: planned.1, actualWeightKg: done.0, actualReps: done.1)
     }
 
-    // MARK: Règle « atteint »
+    // MARK: « atteint » rule
 
     @Test func externalLoadNeedsTheWeightAndTheReps() throws {
         let goal = try #require(SetGoal(setType: .working, weightKg: 80, reps: 10, durationSeconds: nil, loadKind: .external))
@@ -27,14 +27,14 @@ struct SetGoalTests {
     }
 
     @Test func assistedWithoutPlannedHelpHasNoGoal() {
-        // Premier passage en assisté : Pulse propose le bas de la fourchette sans assistance. Ce n'est pas « 0 kg d'aide × 8 ».
+        // First time in assisted mode: Pulse proposes the bottom of the range with no assistance. This is not « 0 kg d'aide × 8 ».
         #expect(SetGoal(setType: .working, weightKg: nil, reps: 8, durationSeconds: nil, loadKind: .assisted) == nil)
-        // Avec un historique, l'assistance proposée est toujours écrite, 0 compris (« sans assistance »).
+        // With a history, the proposed assistance is always written, 0 included (« sans assistance »).
         #expect(SetGoal(setType: .working, weightKg: 0, reps: 8, durationSeconds: nil, loadKind: .assisted) != nil)
     }
 
     @Test func externalLoadWithoutPlannedWeightHasNoGoal() {
-        // Premier passage sur l'exercice : Pulse ne propose que la fourchette, sans charge. Ce n'est pas un objectif.
+        // First time on the exercise: Pulse proposes only the range, with no load. This is not a goal.
         #expect(SetGoal(setType: .working, weightKg: nil, reps: 8, durationSeconds: nil, loadKind: .external) == nil)
         #expect(SetGoal(setType: .working, weightKg: 0, reps: 8, durationSeconds: nil, loadKind: .external) == nil)
     }
@@ -85,7 +85,7 @@ struct SetGoalTests {
         #expect(SetGoal.outcome(of: set(type: .warmup, planned: (40, 8), done: (40, 8)), loadKind: .external) == nil)
     }
 
-    // MARK: Exercices atteints
+    // MARK: Reached exercises
 
     @Test func anExerciseCountsWhenEveryWorkingSetWithAGoalIsReached() {
         let sets = [

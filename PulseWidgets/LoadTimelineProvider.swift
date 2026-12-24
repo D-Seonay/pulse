@@ -5,11 +5,11 @@ import WidgetKit
 struct LoadEntry: TimelineEntry {
     let date: Date
     let content: LoadWidgetContent
-    /// L'ambiance choisie dans l'app (Ivoire ou Acier), partagée par le groupe d'apps.
+    /// The theme chosen in the app (Ivory or Steel), shared through the app group.
     var theme: Theme = .amber
 }
 
-/// Lit les données de charge d'entraînement (ACWR) pour le petit widget Charge.
+/// Reads the training load data (ACWR) for the small Load widget.
 struct LoadTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> LoadEntry {
         sampleEntry()

@@ -2,8 +2,8 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Applique les règles anti-interférence à la semaine datée en cours, à chaque passage du jour (spec M6 §9) : écrit les lignes
-/// qu'elles veulent sur les jours qu'elles gèrent, et efface celles qui ne servent plus.
+/// Applies the anti-interference rules to the current dated week, at each day run (spec M6 §9): writes the lines they want on
+/// the days they manage, and erases those that are no longer needed.
 public struct AntiInterferenceService: Sendable {
     private let profiles: any ProfileRepository
     private let programs: any ProgramRepository
@@ -27,8 +27,7 @@ public struct AntiInterferenceService: Sendable {
         self.now = now
     }
 
-    /// `nights` : les nuits que le passage vient de lire, pour le repos complet. Sans profil terminé ni programme actif, rien
-    /// ne change.
+    /// `nights`: the nights the run just read, for full rest. With no finished profile or active program, nothing changes.
     public func apply(nights: [NightSample]) async throws {
         let now = now()
         guard let profile = try await profiles.load(), profile.onboardingCompletedAt != nil, let id = profile.activeProgramID,
@@ -47,8 +46,8 @@ public struct AntiInterferenceService: Sendable {
         try await write(plan, over: lines, program: program, now: now)
     }
 
-    /// Met les lignes de règle des jours gérés d'accord avec `plan`, sans réécrire une ligne qui n'a pas changé. Une ligne de règle
-    /// d'un jour géré que le plan ne réutilise pas est effacée : elle ne sert plus, ou elle double une autre ligne du même jour.
+    /// Brings the rule lines of managed days in line with `plan`, without rewriting a line that did not change. A rule line on a
+    /// managed day that the plan does not reuse is erased: it is no longer needed, or it doubles another line of the same day.
     private func write(_ plan: AntiInterferencePlan, over lines: [ScheduledDay], program: Program, now: Date) async throws {
         let managed = lines.filter { line in
             AntiInterference.isRule(line) && plan.managedDates.contains { calendar.isDate($0, inSameDayAs: line.date) }

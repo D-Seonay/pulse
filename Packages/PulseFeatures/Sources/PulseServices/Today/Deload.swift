@@ -2,19 +2,19 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Où en est la semaine de décharge (spec M6 §10).
+/// Where the deload week stands (spec M6 §10).
 public enum DeloadStatus: Sendable, Equatable {
     case none
-    /// Acceptée à `since` : les séances lancées sont allégées jusqu'au dimanche.
+    /// Accepted at `since`: started sessions are lightened until Sunday.
     case active(since: Date, until: Date)
-    /// Refusée : les séances lancées portent la décharge refusée jusqu'au dimanche.
+    /// Declined: started sessions carry the declined deload until Sunday.
     case declined(until: Date)
-    /// La semaine de décharge prévue d'un bloc (#247), du lundi `since` au lundi `until` (exclu) : les séances sont allégées
-    /// comme pendant une décharge acceptée, sans proposition.
+    /// The planned deload week of a block (#247), from Monday `since` to Monday `until` (excluded): sessions are lightened as
+    /// during an accepted deload, with no offer.
     case planned(since: Date, until: Date)
 }
 
-/// La proposition d'une semaine de décharge : le ratio du jour, qui dépasse le seuil depuis deux jours.
+/// The offer of a deload week: the day's ratio, which has been above the threshold for two days.
 public struct DeloadOffer: Sendable, Equatable {
     public var ratio: Double
 
@@ -23,13 +23,13 @@ public struct DeloadOffer: Sendable, Equatable {
     }
 }
 
-/// La semaine de décharge (spec M6 §10) : proposée quand l'ACWR reste ≥ 1,5 deux jours de suite sur une vraie base
-/// d'entraînement, acceptée ou refusée jusqu'au dimanche suivant.
+/// The deload week (spec M6 §10): offered when ACWR stays ≥ 1.5 two days in a row on a real training base, accepted or
+/// declined until the following Sunday.
 public enum Deload {
     public static let ratioThreshold = 1.5
 
-    /// La fin (exclue) de la fenêtre d'une décision prise à `decision` : le lendemain du dimanche suivant. Un dimanche, c'est le
-    /// dimanche d'après.
+    /// The end (excluded) of the window of a decision made at `decision`: the day after the following Sunday. On a Sunday, it is
+    /// the Sunday after.
     public static func windowEnd(from decision: Date, calendar: Calendar) -> Date {
         let day = calendar.startOfDay(for: decision)
         let toSunday = Weekday.sunday.index - Weekday(date: day, calendar: calendar).index
@@ -37,7 +37,7 @@ public enum Deload {
         return calendar.date(byAdding: .day, value: days, to: day) ?? day
     }
 
-    /// La décision la plus récente l'emporte, tant que sa fenêtre court.
+    /// The most recent decision wins, while its window runs.
     public static func status(profile: UserProfile?, now: Date, calendar: Calendar) -> DeloadStatus {
         let accepted = profile?.deloadWeekStartedAt
         let declined = profile?.deloadDeclinedAt
@@ -52,11 +52,11 @@ public enum Deload {
         return .none
     }
 
-    /// La décharge à proposer : ratio ≥ 1,5 aujourd'hui et hier, avec 28 jours d'historique, sans décision en cours.
-    /// `historyStart` vient de `TrainingLoad.historyStart`, lu sur tout l'historique. Sans trois séances dans les deux
-    /// semaines d'avant la semaine aiguë, le ratio élevé est celui d'une reprise après une pause : rien n'est proposé. `extra` :
-    /// la charge des autres entraînements d'Apple Santé (`HealthActivities`).
-    /// Pendant la semaine de décharge prévue d'un bloc (`block`), rien n'est proposé : la décharge a déjà lieu.
+    /// The deload to offer: ratio ≥ 1.5 today and yesterday, with 28 days of history, no decision in progress.
+    /// `historyStart` comes from `TrainingLoad.historyStart`, read over the whole history. Without three sessions in the two
+    /// weeks before the acute week, the high ratio is that of a return after a break: nothing is offered. `extra`: the load of
+    /// the other Apple Health workouts (`HealthActivities`).
+    /// During the planned deload week of a block (`block`), nothing is offered: the deload is already happening.
     public static func offer(sessions: [WorkoutSession], extra: [LoadSession] = [], historyStart: Date?, profile: UserProfile?,
                              block: TrainingBlock? = nil, now: Date, calendar: Calendar) -> DeloadOffer? {
         guard let profile, status(profile: profile, block: block, now: now, calendar: calendar) == .none,
@@ -74,7 +74,7 @@ public enum Deload {
 }
 
 extension DeloadStatus {
-    /// Vrai quand les séances sont allégées : décharge acceptée ou semaine de décharge prévue.
+    /// True when sessions are lightened: accepted deload or planned deload week.
     public var isActive: Bool {
         switch self {
         case .active, .planned: true

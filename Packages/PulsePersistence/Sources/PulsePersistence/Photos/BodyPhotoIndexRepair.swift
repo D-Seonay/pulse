@@ -1,22 +1,22 @@
 import Foundation
 import PulseDomain
 
-/// Les entrées des images de corps retrouvées sans entrée lisible quand l'index abîmé est reconstruit. Leur pose est perdue ;
-/// leur date l'est aussi, sauf celle du fichier. Le but : que chaque image reste visible dans la frise (une photo par pose et par
-/// jour) et qu'aucun remplacement ne puisse viser une image que l'utilisateur ne voit pas.
+/// Entries for body images found without a readable entry when the damaged index is rebuilt. Their pose is lost; their date
+/// is lost too, except the file's. The goal: every image stays visible in the timeline (one photo per pose and per day) and no
+/// replacement can target an image the user does not see.
 enum BodyPhotoIndexRepair {
-    /// Une image retrouvée : son identifiant et la date de son fichier (création, sinon modification), si elle se lit.
+    /// A recovered image: its identifier and its file date (creation, else modification), if it can be read.
     struct Image: Equatable {
         var id: UUID
         var fileDate: Date?
     }
 
-    /// - Une image datée garde la date de son fichier (le jour de son enregistrement) et prend, ce jour-là, la première pose
-    ///   encore libre dans l'ordre face, profil, dos, en partant de la plus ancienne : l'ordre habituel d'une prise.
-    ///   En dernier recours, un jour qui a déjà ses trois poses lui donne face, profil, dos tour à tour ; la frise peut alors en
-    ///   cacher une, que l'export et « Tout supprimer » gardent.
-    /// - Une image sans date lisible reçoit un jour à elle, en reculant depuis la veille de la reconstruction et en sautant les
-    ///   jours qui ont déjà une photo : elle ne partage ni son jour ni sa pose avec aucune autre.
+    /// - A dated image keeps its file date (the day it was saved) and takes the first pose still free that day, in the order
+    ///   front, side, back, starting from the oldest: the usual order of a shoot. As a last resort, a day that already has its
+    ///   three poses gives it front, side, back in turn; the timeline may then hide one, which the export and « Tout supprimer »
+    ///   keep.
+    /// - An image without a readable date gets a day of its own, going back from the day before the rebuild and skipping the days
+    ///   that already have a photo: it shares neither its day nor its pose with any other.
     static func entries(for images: [Image], existing: [BodyPhoto], now: Date, calendar: Calendar) -> [BodyPhoto] {
         var photos = existing
         var added: [BodyPhoto] = []

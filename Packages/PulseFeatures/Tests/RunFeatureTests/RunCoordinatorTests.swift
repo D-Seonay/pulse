@@ -47,20 +47,20 @@ struct RunCoordinatorTests {
         #expect(offer.sessionID == draft.sessionID)
         #expect(!offer.isStillRecording)
 
-        // « Enregistrer » sauve la course interrompue et ouvre son récap.
+        // « Enregistrer » saves the interrupted run and opens its recap.
         await coordinator.saveInterruptedRun()
         #expect(coordinator.recovery == nil)
         #expect(coordinator.isPresented)
         #expect(coordinator.model().recap?.data.session.id == draft.sessionID)
     }
 
-    /// Un enregistrement qui échoue garde l'offre, pour que l'alerte revienne, et le dit.
+    /// A save that fails keeps the offer, so the alert comes back, and says so.
     @Test func failedInterruptedSaveKeepsTheOffer() async throws {
         let fixture = RunFeatureFixture(draft: RunFeatureFixture.interruptedDraft())
         let coordinator = fixture.coordinator()
         await coordinator.refresh()
         let offer = try #require(coordinator.recovery)
-        // Le brouillon a disparu entre l'alerte et « Enregistrer » : le service n'a rien à enregistrer.
+        // The draft disappeared between the alert and « Enregistrer »: the service has nothing to save.
         try await fixture.drafts.clear()
         await coordinator.saveInterruptedRun()
         #expect(coordinator.recovery == offer)
@@ -86,26 +86,26 @@ struct RunCoordinatorTests {
         await coordinator.refresh()
         #expect(coordinator.forgottenEnd == nil)
 
-        // Sans aucun point retenu (position approximative, pas de signal), rien ne dit que la course est oubliée : l'alerte
-        // proposait avant de la terminer au départ, soit ~0 min, pendant que le coureur courait. Plus d'alerte.
+        // With no retained point at all (approximate location, no signal), nothing says the run was forgotten: the alert
+        // used to offer finishing at the start, about 0 min, while the runner was running. No more alert.
         fixture.clock.advance(minutes: 31)
         await coordinator.refresh()
         #expect(coordinator.forgottenEnd == nil)
 
-        // Un point retenu, puis 31 min sans bouger : l'alerte propose de terminer à ce point.
+        // One retained point, then 31 min without moving: the alert offers to finish at that point.
         let fix = try await pushFix(fixture)
         fixture.clock.advance(minutes: 31)
         await coordinator.refresh()
         #expect(coordinator.forgottenEnd == fix)
 
-        // « Terminer » clôt la course à l'heure du dernier déplacement.
+        // « Terminer » closes the run at the time of the last movement.
         await coordinator.finishAtForgottenEnd()
         #expect(coordinator.forgottenEnd == nil)
         #expect(coordinator.current == nil)
         #expect(coordinator.model().recap?.data.session.endedAt == fix)
     }
 
-    /// Un point précis livré maintenant, attendu jusqu'à son traitement par le service ; rend son heure.
+    /// An accurate point delivered now, awaited until the service processes it; returns its time.
     private func pushFix(_ fixture: RunFeatureFixture) async throws -> Date {
         let now = fixture.clock.now
         await fixture.location.push(RunTrackPoint(timestamp: now, latitude: 48.8566, longitude: 2.3522, horizontalAccuracy: 5))
@@ -113,12 +113,12 @@ struct RunCoordinatorTests {
             if await fixture.service.current()?.gps == .ready { return now }
             try await Task.sleep(for: .milliseconds(2))
         }
-        Issue.record("Le point n'a jamais été traité")
+        Issue.record("The point was never processed")
         return now
     }
 
     @Test func refreshExposesForgottenEndAfterReattach() async throws {
-        // Un point tous les 2 s, à 6 m du précédent : le dernier déplacement est à la 60e seconde.
+        // One point every 2 s, 6 m from the previous one: the last movement is at the 60th second.
         let start = RunFeatureFixture.start
         let points = stride(from: 0, through: 60, by: 2).map { second in
             RunTrackPoint(timestamp: start.addingTimeInterval(Double(second)),
@@ -176,13 +176,13 @@ struct RunCoordinatorTests {
         let coordinator = fixture.coordinator()
         coordinator.prepare(.free())
         await coordinator.model().start()
-        // Une pause décidée ailleurs (Live Activity) arrive par le flux des états.
+        // A pause decided elsewhere (Live Activity) arrives through the state stream.
         await fixture.service.pause()
         try await waitUntil { coordinator.current?.isPaused == true }
         #expect(coordinator.current?.isPaused == true)
     }
 
-    /// Attend qu'une condition devienne vraie, en rendant la main entre deux lectures.
+    /// Waits until a condition becomes true, yielding between two reads.
     private func waitUntil(_ condition: () -> Bool) async throws {
         for _ in 0..<500 where !condition() {
             try await Task.sleep(for: .milliseconds(2))

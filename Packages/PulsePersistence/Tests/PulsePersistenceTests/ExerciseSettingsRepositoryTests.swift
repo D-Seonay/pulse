@@ -38,7 +38,7 @@ import Testing
     let container = try TestContainer.make()
     let repo = SwiftDataExerciseSettingsRepository(modelContainer: container)
     let bench = ExerciseReference.content(id: "bench-press-barbell")
-    // Deux enregistrements actifs pour le même exercice, comme après une restauration iCloud.
+    // Two active records for the same exercise, as after an iCloud restore.
     let context = ModelContext(container)
     context.insert(StoredExerciseSettings(ExerciseSettings(exercise: bench, incrementKg: 1, createdAt: Fixed.t0, updatedAt: Fixed.t1)))
     context.insert(StoredExerciseSettings(ExerciseSettings(exercise: bench, incrementKg: 5, createdAt: Fixed.t0, updatedAt: Fixed.t2)))

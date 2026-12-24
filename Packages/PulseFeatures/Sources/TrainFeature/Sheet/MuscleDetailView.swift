@@ -4,16 +4,16 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La fiche d'un muscle : la silhouette où il est seul allumé, son emplacement et son rôle, deux conseils, ses séries des
-/// 7 derniers jours face au repère de 10 à 20, puis les exercices où il est principal et ceux où il est secondaire. Toucher
-/// un exercice ouvre sa fiche.
+/// A muscle's detail screen: the figure where it alone is lit, its location and role, two tips, its sets over the last
+/// 7 days against the 10 to 20 guide, then the exercises where it is primary and those where it is secondary. Tapping an
+/// exercise opens its detail screen.
 public struct MuscleDetailView: View {
     @State private var model: MuscleDetailModel
     @State private var opened: ExerciseReference?
     @State private var showsSecondary = false
     @Environment(\.pulseTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Au-delà, les exercices où le muscle aide se replient derrière « Voir les autres ».
+    /// Beyond that, the exercises where the muscle helps fold behind « Voir les autres ».
 
     public init(model: MuscleDetailModel) {
         _model = State(initialValue: model)
@@ -100,7 +100,7 @@ public struct MuscleDetailView: View {
         }
     }
 
-    /// « 6 séries » sur une jauge qui va jusqu'au haut du repère, la plage de 10 à 20 marquée.
+    /// « 6 séries » on a gauge that goes up to the top of the guide, with the 10 to 20 range marked.
     private func weekCard(_ sets: Double) -> some View {
         let range = MuscleWeekLoad.recommendedWeeklySets
         let accent = Color(PulsePalette.accent(for: theme).accent)
@@ -112,8 +112,8 @@ public struct MuscleDetailView: View {
                     Text(text)
                         .font(PulseFont.value(.title2))
                         .foregroundStyle(PulsePalette.text)
-                    // Le rail a un bord en `muted` et la plage conseillée deux repères d'encre qui dépassent de la jauge : un fond
-                    // pâle ne se voyait pas sur la carte (1,2:1).
+                    // The rail has a `muted` edge and the recommended range two ink marks that stick out of the gauge: a pale background
+                    // was not visible on the card (1.2:1).
                     GeometryReader { proxy in
                         let width = proxy.size.width
                         ZStack(alignment: .leading) {
@@ -237,9 +237,9 @@ public struct MuscleDetailView: View {
             : String(localized: "Voir les \(count) exercices où il aide", bundle: .module)
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
-    /// « 0 série », « 1,5 série », « 4,5 séries » ; en anglais, le singulier pour 1 seulement.
+    /// « 0 série », « 1,5 série », « 4,5 séries »; in English, singular for 1 only.
     static func setsText(_ sets: Double) -> String {
         let number = sets.formatted(.number.precision(.fractionLength(0...1)).locale(PulseLocale.current))
         let singular = PulseLocale.isFrench(PulseLocale.current) ? sets < 2 : sets == 1

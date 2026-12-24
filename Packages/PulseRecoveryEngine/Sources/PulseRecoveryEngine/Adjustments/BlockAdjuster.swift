@@ -1,22 +1,21 @@
 import PulseDomain
 
-/// La consigne d'une semaine de bloc (#247), par-dessus la progression séance par séance. L'accumulation n'ajoute rien ; la
-/// décharge prévue est celle de `DeloadAdjuster`. Reste l'intensification : le RPE visé de chaque exercice monte de 0,5, sans
-/// dépasser 9 ; les séries, les répétitions et les repos ne changent pas.
+/// The instruction for a block week (#247), on top of the session-by-session progression. Accumulation adds nothing; the planned
+/// deload is the one from `DeloadAdjuster`. What remains is intensification: the target RPE of each exercise goes up by 0.5,
+/// without exceeding 9; sets, reps and rests do not change.
 public enum BlockAdjuster {
     public static let intensificationRPEIncrease = 0.5
-    /// Le plafond du RPE relevé : un RPE visé déjà au-dessus ne baisse pas.
+    /// The ceiling of the raised RPE: a target RPE already above it does not go down.
     public static let intensificationRPECeiling = 9.0
 
-    /// L'ajustement nommé que porte une séance de la semaine d'intensification.
+    /// The named adjustment carried by a session of the intensification week.
     public static var intensificationAdjustment: SessionAdjustment {
         SessionAdjustment(kind: .blockIntensification,
                           reason: String(localized: "Semaine d'intensification : RPE visé + 0,5", bundle: .module),
                           value: intensificationRPEIncrease)
     }
 
-    /// Relève le RPE visé d'un jour de musculation ; un jour de course, ou un jour dont aucun RPE ne peut monter, reste tel quel,
-    /// sans ajustement.
+    /// Raises the target RPE of a strength day; a run day, or a day where no RPE can go up, stays as it is, with no adjustment.
     public static func intensify(_ day: RoutineDay) -> AdjustedSession {
         guard day.kind == .strength else { return AdjustedSession(day: day) }
         var adjusted = day
@@ -29,7 +28,7 @@ public enum BlockAdjuster {
         return AdjustedSession(day: adjusted, adjustments: [intensificationAdjustment])
     }
 
-    /// RPE + 0,5, plafonné à 9 ; un RPE déjà à 9 ou plus reste le même.
+    /// RPE + 0.5, capped at 9; an RPE already at 9 or more stays the same.
     static func intensified(_ rpe: Double) -> Double {
         rpe >= intensificationRPECeiling ? rpe : min(rpe + intensificationRPEIncrease, intensificationRPECeiling)
     }

@@ -20,7 +20,7 @@ public final class StoredRoutineExercise {
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
 
-    /// `updatedAt` : celui du programme, seule source des dates d'un exercice de routine.
+    /// `updatedAt`: the program's, the only source of the dates of a routine exercise.
     public init(_ exercise: RoutineExercise, updatedAt: Date) {
         id = exercise.id
         createdAt = updatedAt

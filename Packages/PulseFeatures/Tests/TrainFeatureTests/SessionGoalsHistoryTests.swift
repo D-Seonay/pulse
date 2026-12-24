@@ -9,8 +9,8 @@ private let bench = ExerciseReference.content(id: "bench-press-barbell")
 private let pullUp = ExerciseReference.content(id: "pull-up")
 private let squat = ExerciseReference.content(id: "back-squat-barbell")
 
-/// Une séance « Push » avec ses objectifs : développé couché 80 × 10 puis 80 × 9 pour 80 × 10 (manqué), tractions 8 pour 8
-/// (atteint), squat sans objectif (premier passage, aucune charge proposée).
+/// A « Push » session with its targets: bench press 80 × 10 then 80 × 9 for 80 × 10 (missed), pull-ups 8 for 8
+/// (reached), squat with no target (first time, no load proposed).
 @MainActor
 private func pushWithGoals(_ fixture: TrainFixture) async throws -> WorkoutSession {
     let date = TrainClock.date(month: 10, day: 12, hour: 18)

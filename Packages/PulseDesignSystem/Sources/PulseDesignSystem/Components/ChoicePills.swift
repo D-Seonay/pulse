@@ -1,18 +1,18 @@
 import PulseDomain
 import SwiftUI
 
-/// Ce que VoiceOver lit d'une pilule et du groupe qui la contient. Des fonctions pures.
+/// What VoiceOver reads of a pill and of the group that contains it. Pure functions.
 enum PillAccessibility {
-    /// La hauteur minimale d'une pilule : la cible tactile de 44 points.
+    /// The minimum height of a pill: the 44 point touch target.
     static let minHeight: CGFloat = 44
 
-    /// L'étiquette parlée de la pilule si elle en a une (« 3 séances par semaine »), sinon son texte visible.
+    /// The pill's spoken label if it has one (« 3 séances par semaine »), otherwise its visible text.
     static func label(visible: String, spoken: String?) -> String {
         guard let spoken, !spoken.isEmpty else { return visible }
         return spoken
     }
 
-    /// Le nom du groupe de pilules (la question posée) ; `nil` sans nom, le groupe n'est alors pas un conteneur.
+    /// The name of the pill group (the question asked); `nil` without a name, the group is then not a container.
     static func groupLabel(_ label: String?) -> String? {
         guard let label, !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return label
@@ -33,9 +33,9 @@ private struct PillGroupModifier: ViewModifier {
     }
 }
 
-/// Pilules à choix unique (`.chip` de la maquette) : la sélectionnée se remplit de l'accent du thème.
-/// `groupLabel` nomme le groupe pour VoiceOver (la question) ; `spokenLabel` donne à une pilule une étiquette parlée plus
-/// complète que son texte (« 3 séances par semaine » pour « 3 »).
+/// Single-choice pills (`.chip` of the mockup): the selected one fills with the theme accent.
+/// `groupLabel` names the group for VoiceOver (the question); `spokenLabel` gives a pill a spoken label fuller than its
+/// text (« 3 séances par semaine » for « 3 »).
 public struct ChoicePills<Value: Hashable>: View {
     private let options: [(value: Value, label: String)]
     @Binding private var selection: Value?
@@ -71,7 +71,7 @@ public struct ChoicePills<Value: Hashable>: View {
     }
 }
 
-/// Pilules à choix multiple : chaque touche bascule l'appartenance à l'ensemble.
+/// Multiple-choice pills: each tap toggles membership in the set.
 public struct MultiChoicePills<Value: Hashable>: View {
     private let options: [(value: Value, label: String)]
     @Binding private var selection: Set<Value>
@@ -110,15 +110,15 @@ public struct MultiChoicePills<Value: Hashable>: View {
     }
 }
 
-/// Une échelle à choix unique : des cases de même largeur, de la pire réponse à la meilleure. La case montre un repère court
-/// (« 1 » à « 5 ») ; `spokenLabel` en donne le sens à VoiceOver (« Bon »).
+/// A single-choice scale: cells of equal width, from the worst answer to the best. The cell shows a short marker
+/// (« 1 » to « 5 »); `spokenLabel` gives VoiceOver its meaning (« Bon »).
 ///
-/// Sans `columns`, l'échelle tient sur une seule ligne (le check-in, cinq cases). Avec `columns`, elle passe en grille de
-/// cases alignées : dix cases ne tiennent pas sur une ligne à 44 pt de large chacune. `height` vaut 44 pt par défaut, et
-/// `PulseMetrics.minButtonHeight` (56) pour une saisie qui se fait en séance ou en fin d'effort, les mains moins sûres.
+/// Without `columns`, the scale fits on a single line (the check-in, five cells). With `columns`, it becomes a grid of
+/// aligned cells: ten cells do not fit on one line at 44 pt wide each. `height` is 44 pt by default, and
+/// `PulseMetrics.minButtonHeight` (56) for an input made during a session or at the end of an effort, with less steady hands.
 public struct ScalePills<Value: Hashable>: View {
-    /// Une case de l'échelle : sa valeur, le repère qu'elle montre, ce que VoiceOver en dit, et l'identifiant que les tests
-    /// d'interface touchent.
+    /// A cell of the scale: its value, the marker it shows, what VoiceOver says about it, and the identifier that the UI tests
+    /// touch.
     public struct Option {
         public let value: Value
         public let label: String
@@ -133,7 +133,7 @@ public struct ScalePills<Value: Hashable>: View {
         }
     }
 
-    /// L'écart entre deux cases, dans la ligne comme d'une ligne à l'autre.
+    /// The gap between two cells, within the line and from one line to the next.
     private static var gap: CGFloat { 6 }
 
     private let options: [Option]
@@ -141,7 +141,7 @@ public struct ScalePills<Value: Hashable>: View {
     private let groupLabel: String?
     private let height: CGFloat
     private let columns: Int?
-    /// Vrai quand toucher la case déjà choisie compte comme un choix : le RPE d'une série, dont le choix ferme le panneau.
+    /// True when tapping the already chosen cell counts as a choice: the RPE of a set, whose choice closes the panel.
     private let confirmsReselection: Bool
 
     public init(
@@ -195,15 +195,15 @@ struct PillButton: View {
     let label: String
     var spokenLabel: String?
     let isSelected: Bool
-    /// Vrai dans une échelle : la pilule prend sa part de la ligne au lieu de la largeur de son texte.
+    /// True in a scale: the pill takes its share of the line instead of the width of its text.
     var fillsWidth = false
-    /// La hauteur à l'œil : 44 pt pour une pilule de choix, plus pour une échelle de saisie en séance.
+    /// The visual height: 44 pt for a choice pill, more for an input scale in a live session.
     var height: CGFloat = PillAccessibility.minHeight
     var identifier: String?
     let action: () -> Void
 
     var body: some View {
-        // Le corps de `PillButtonStyle`, à la hauteur d'une pilule de choix : une seule pastille dans l'app.
+        // The body of `PillButtonStyle`, at the height of a choice pill: a single pill in the app.
         Button(label, action: action)
             .buttonStyle(PillButtonStyle(prominent: isSelected, height: max(height, PillAccessibility.minHeight),
                                          fillsWidth: fillsWidth, pressFeedback: false))
@@ -213,7 +213,7 @@ struct PillButton: View {
     }
 }
 
-/// L'identifiant d'une pilule pour les tests d'interface, quand elle en a un.
+/// The identifier of a pill for the UI tests, when it has one.
 private struct PillIdentifierModifier: ViewModifier {
     let identifier: String?
 
@@ -226,7 +226,7 @@ private struct PillIdentifierModifier: ViewModifier {
     }
 }
 
-/// Retour à la ligne automatique des pilules (`.chips.wrap`).
+/// Automatic line wrapping of the pills (`.chips.wrap`).
 struct PillFlowLayout: Layout {
     var spacing: CGFloat = PulseSpacing.sm
 
@@ -291,7 +291,7 @@ private struct ChoicePillsPreview: View {
     ChoicePillsPreview()
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     ChoicePillsPreview()
         .dynamicTypeSize(.accessibility3)
 }

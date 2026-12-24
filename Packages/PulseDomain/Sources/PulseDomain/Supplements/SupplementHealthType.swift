@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les types Apple Santé où Pulse écrit les prises (spec V1 §5.3) ; la valeur brute est celle de `Supplement.healthKitType`.
+/// The Apple Health types where Pulse writes intakes (V1 spec §5.3); the raw value is that of `Supplement.healthKitType`.
 public enum SupplementHealthType: String, Sendable, Codable, CaseIterable {
     case vitaminD = "dietaryVitaminD"
     case magnesium = "dietaryMagnesium"
@@ -9,7 +9,7 @@ public enum SupplementHealthType: String, Sendable, Codable, CaseIterable {
 }
 
 extension Supplement {
-    /// Le type Apple Santé du complément ; `nil` sans type, ou avec une valeur inconnue.
+    /// The Apple Health type of the supplement; `nil` without a type, or with an unknown value.
     public var healthType: SupplementHealthType? {
         healthKitType.flatMap(SupplementHealthType.init(rawValue:))
     }

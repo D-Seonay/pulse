@@ -1,18 +1,18 @@
 import PulseDomain
 
-/// Choisit le modèle de programme proposé à l'onboarding : le curseur force / endurance donne le focus, les séances de
-/// musculation que le curseur laisse dans la semaine départagent.
+/// Picks the program template offered at onboarding: the strength / endurance slider gives the focus, the strength
+/// sessions the slider leaves in the week break ties.
 public enum TemplateRecommender {
-    /// Moins de 0,35 : force ; plus de 0,65 : endurance ; entre les deux : équilibré.
+    /// Under 0.35: strength; over 0.65: endurance; in between: balanced.
     public static func focus(for value: Double) -> TrainingFocus {
         if value < 0.35 { .strength } else if value > 0.65 { .endurance } else { .balanced }
     }
 
-    /// Parmi les modèles du focus, celui dont le nombre de jours de musculation est le plus proche de ce que la semaine en
-    /// demande (`WeekSplit.strength` : les séances par semaine moins les sorties du curseur) ; à égalité, le premier dans l'ordre
-    /// de la bibliothèque. Le total de séances ne compte pas : quelqu'un qui veut 4 séances dont 2 sorties reçoit un modèle
-    /// pensé pour 2 ou 3 séances de musculation, pas pour 4.
-    /// Sans modèle pour le focus, le premier modèle ; nil sans aucun modèle.
+    /// Among the templates of the focus, the one whose number of strength days is closest to what the week asks for
+    /// (`WeekSplit.strength`: sessions per week minus the slider's runs); on a tie, the first in library order. The total
+    /// number of sessions does not count: someone who wants 4 sessions including 2 runs gets a template designed for 2 or 3
+    /// strength sessions, not for 4.
+    /// With no template for the focus, the first template; nil with no template at all.
     public static func recommendedID(focus value: Double, daysPerWeek: Int, templates: [ProgramTemplate]) -> String? {
         let candidates = templates.filter { $0.recommendedFor.focus == focus(for: value) }
         guard var best = candidates.first else { return templates.first?.id }
@@ -30,19 +30,19 @@ public enum TemplateRecommender {
 }
 
 extension ProgramTemplate {
-    /// Le nombre de jours de musculation de la semaine suggérée du modèle.
+    /// The number of strength days in the template's suggested week.
     public var strengthDaysPerWeek: Int {
         let strengthIDs = Set(days.filter { $0.kind == .strength }.map(\.id))
         return suggestedWeek.compactMap { $0 }.filter(strengthIDs.contains).count
     }
 
-    /// Vrai si la semaine du modèle peut être adoptée avec moins de séances de musculation qu'il n'en prévoit : seules ses
-    /// premières routines sont alors placées, les autres restent dans le programme, hors semaine.
+    /// True if the template's week can be adopted with fewer strength sessions than it plans: only its first routines are
+    /// then placed, the others stay in the program, off the week.
     ///
-    /// C'est le cas des modèles équilibrés (Full Body, Haut / Bas) : leurs premières routines couvrent déjà tout le corps, en
-    /// retirer une réduit la fréquence sans laisser un muscle de côté. Un split (Push / Pull / Legs) ne se raccourcit pas :
-    /// chaque jour y porte un groupe musculaire, retirer un jour retire ce groupe de la semaine. Le modèle d'endurance non
-    /// plus : ses deux séances de force sont déjà le minimum autour de ses courses.
+    /// This is the case for balanced templates (Full Body, Upper / Lower): their first routines already cover the whole body,
+    /// removing one lowers the frequency without leaving a muscle out. A split (Push / Pull / Legs) cannot be shortened: each
+    /// day carries one muscle group, removing a day removes that group from the week. Neither can the endurance template: its
+    /// two strength sessions are already the minimum around its runs.
     public var canBeShortened: Bool {
         recommendedFor.focus == .balanced
     }

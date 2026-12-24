@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La feuille « Modifier » du détail d'une séance (spec M6 §8) : horaires, RPE global et note, puis pour chaque exercice ses séries hors
-/// échauffement (charge, répétitions ou durée tenue, RPE). « Retirer » ou un balayage retire une série. Un enregistrement raté s'affiche
-/// dans la feuille, qui reste ouverte ; avec des modifications, la fermer (« Annuler » ou balayage) demande confirmation.
+/// The « Modifier » sheet of a session detail screen (spec M6 §8): times, overall RPE and note, then for each exercise its non-warm-up
+/// sets (load, reps or time held, RPE). « Retirer » or a swipe removes a set. A failed save is shown in the sheet, which stays open;
+/// with changes, closing it (« Annuler » or a swipe) asks for confirmation.
 struct SessionCorrectionView: View {
     let blocks: [(name: String, setIDs: [UUID])]
     /// Why the start and end cannot be saved, or `nil` (`SessionDetailModel.timesProblem(of:)`).
@@ -59,7 +59,7 @@ struct SessionCorrectionView: View {
                 Text(String(localized: "Ressenti", bundle: .module))
             }
             .listRowBackground(PulsePalette.surface)
-            // Par les séries, pas par le nom : deux exercices de même nom (un exercice perso homonyme) restent distincts (#208).
+            // By sets, not by name: two exercises with the same name (a custom exercise with the same name) stay distinct (#208).
             ForEach(blocks, id: \.setIDs) { block in
                 let indices = block.setIDs.compactMap { id in visibleIndex(of: id) }
                 if !indices.isEmpty {
@@ -96,7 +96,7 @@ struct SessionCorrectionView: View {
                     .accessibilityIdentifier(TrainIdentifiers.sessionCorrectionSave)
             }
         }
-        // Un balayage vers le bas ne jette pas les corrections en cours : « Annuler » demande d'abord.
+        // A swipe down does not throw away the edits in progress: « Annuler » asks first.
         .interactiveDismissDisabled(hasChanges || isSaving)
         .confirmationDialog(String(localized: "Abandonner les modifications ?", bundle: .module), isPresented: $confirmsDiscard,
                             titleVisibility: .visible) {
@@ -117,7 +117,7 @@ struct SessionCorrectionView: View {
     private func save() async {
         isSaving = true
         defer { isSaving = false }
-        // Remis à zéro avant chaque essai : un échec répété change de nouveau l'état et est annoncé.
+        // Reset before each attempt: a repeated failure changes the state again and is announced.
         saveFailed = false
         if await onSave(correction) {
             dismiss()
@@ -171,12 +171,12 @@ private struct SessionTimesSection: View {
     }
 }
 
-/// Une série corrigée : charge et répétitions, ou durée tenue pour une série minutée ; son RPE. Les champs côte à côte passent
-/// l'un sous l'autre aux tailles d'accessibilité.
+/// A corrected set: load and reps, or time held for a timed set; its RPE. Fields side by side stack
+/// one under the other at accessibility sizes.
 private struct SetCorrectionRow: View {
     let number: Int
     @Binding var correction: SetCorrection
-    /// « Retirer », visible dans l'en-tête de la série (issue #330).
+    /// « Retirer », visible in the set header (issue #330).
     let onRemove: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -195,7 +195,7 @@ private struct SetCorrectionRow: View {
             }
             layout {
                 let units = PulseUnits.current
-                // La charge se corrige dans l'unité affichée ; elle reste stockée en kilos. Une série de cardio n'a pas de charge.
+                // The load is corrected in the displayed unit; it stays stored in kilos. A cardio set has no load.
                 if !correction.tracksDistance {
                     field(units.weightSymbol, spoken: TrainText.correctionFieldLabel(.weight, setNumber: number),
                           value: TrainUnits.weightBinding($correction.weightKg, units: units),
@@ -208,7 +208,7 @@ private struct SetCorrectionRow: View {
                           value: $correction.durationSeconds, format: .number)
                         .pulseNumericKeyboard()
                     if correction.tracksDistance {
-                        // La distance se corrige en kilomètres ou en miles ; elle reste stockée en mètres.
+                        // The distance is corrected in kilometers or miles; it stays stored in meters.
                         field(units.distanceSymbol, spoken: TrainText.correctionFieldLabel(.distance, setNumber: number),
                               value: distanceBinding(units: units), format: .number.precision(.fractionLength(0...2)))
                             .pulseNumericKeyboard()
@@ -232,7 +232,7 @@ private struct SetCorrectionRow: View {
                 set: { correction.distanceMeters = $0.map { units.meters(displayed: $0) } })
     }
 
-    /// Un champ numérique : l'unité visible reste à l'écran, VoiceOver lit le nom parlé du champ (« Charge de la série 2, en
+    /// A numeric field: the visible unit stays on screen, VoiceOver reads the spoken name of the field (« Charge de la série 2, en
     /// kilos »).
     private func field<Value, Format: ParseableFormatStyle>(_ unit: String, spoken: String, value: Binding<Value?>, format: Format)
         -> some View where Format.FormatInput == Value, Format.FormatOutput == String {
@@ -252,15 +252,15 @@ private struct SetCorrectionRow: View {
     }
 }
 
-/// Un RPE choisi parmi `values`, ou aucun : de 6 à 10 par demi-point pour une série, comme pendant la séance
-/// (`RoutineRules.rpe`) ; de 1 à 10 pour l'effort global, comme le récap (`RoutineRules.overallRPE`). Une valeur enregistrée hors
-/// de la liste (ancienne échelle, import) reste proposée telle quelle. `shortTitle` est l'intitulé visible quand `title` est
-/// plus long que la place n'en laisse (« RPE » pour « RPE de la série 2 »).
+/// An RPE chosen from `values`, or none: from 6 to 10 in half points for a set, as during the session
+/// (`RoutineRules.rpe`); from 1 to 10 for the overall effort, as in the recap (`RoutineRules.overallRPE`). A saved value outside
+/// the list (old scale, import) is still offered as is. `shortTitle` is the visible label when `title` is
+/// longer than the space allows (« RPE » for « RPE de la série 2 »).
 struct RPEPicker: View {
-    /// Le RPE d'une série.
+    /// The RPE of a set.
     static let setValues: [Double] = stride(from: RoutineRules.rpe.lowerBound, through: RoutineRules.rpe.upperBound,
                                             by: RoutineRules.rpeStep).map { $0 }
-    /// L'effort global d'une séance.
+    /// The overall effort of a session.
     static let sessionValues: [Double] = RoutineRules.overallRPE.map { Double($0) }
 
     let title: String
@@ -283,7 +283,7 @@ struct RPEPicker: View {
         .accessibilityValue(value.map { PulseFormat.decimal($0, maxFractionDigits: 1) } ?? String(localized: "Aucun", bundle: .module))
     }
 
-    /// Les valeurs proposées : `values`, plus `current` s'il n'en fait pas partie, pour que le choix enregistré s'affiche.
+    /// The values offered: `values`, plus `current` if it is not one of them, so the saved choice is displayed.
     nonisolated static func options(_ values: [Double], keeping current: Double?) -> [Double] {
         guard let current, !values.contains(current) else { return values }
         return (values + [current]).sorted()

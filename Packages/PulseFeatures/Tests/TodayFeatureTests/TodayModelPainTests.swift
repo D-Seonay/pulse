@@ -4,8 +4,8 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Les douleurs en cours d'année vues de l'accueil (#245). Lundi 2 novembre, PPL 3 : Push, avec un développé militaire et un
-/// écarté aux haltères ajoutés, qui sollicitent l'épaule.
+/// Ongoing pains over the year as seen from Today (#245). Monday November 2, PPL 3: Push, with an added military press and a
+/// dumbbell fly, which stress the shoulder.
 @MainActor
 struct TodayModelPainTests {
     private let overheadPress = ExerciseReference.content(id: "overhead-press-barbell")
@@ -40,13 +40,13 @@ struct TodayModelPainTests {
         let exercises = try #require(model.session?.originalDay?.exercises.map(\.exercise))
         #expect(!exercises.contains(overheadPress) && !exercises.contains(fly))
         let titles = try #require(model.why).changes.map(\.title)
-        // L'écarté à la machine est déjà dans Push : le remplaçant est le suivant des alternatives.
+        // The machine fly is already in Push: the replacement is the next of the alternatives.
         #expect(titles.contains { $0.hasPrefix("Écarté aux haltères remplacé par ") && $0.hasSuffix(" : épaule douloureuse") })
         #expect(titles.contains("Développé militaire à la barre retiré : épaule douloureuse"))
         #expect(!titles.contains("Rien à alléger aujourd'hui."))
         let launch = try #require(model.shownSessionLaunch())
         #expect(launch.day?.exercises.contains { $0.exercise == overheadPress } == false)
-        // Le programme enregistré garde le développé militaire.
+        // The stored program keeps the military press.
         let stored = try #require(try await fixture.programs.programs(includeArchived: false).first)
         #expect(stored.days.contains { $0.exercises.contains { $0.exercise == self.overheadPress } })
     }
@@ -73,8 +73,8 @@ struct TodayModelPainTests {
         #expect(model.session?.painChanges.isEmpty == true)
     }
 
-    /// Deux épisodes actifs pour l'épaule, venus de deux appareils : l'accueil n'en montre qu'un, et « Guéri » rend la séance
-    /// entière sans reposer la question (#277).
+    /// Two active episodes for the shoulder, coming from two devices: Today shows only one, and « Guéri » gives back the whole
+    /// session without asking the question again (#277).
     @Test func twoActiveEpisodesOfTheSameZoneShowAsOneAndHealTogether() async throws {
         let fixture = TodayFixture()
         try await adoptPushWithShoulderWork(fixture)
@@ -118,7 +118,7 @@ struct TodayModelPainTests {
         #expect(rows[0].detail?.hasSuffix("quand tu réponds « Guérie ».") == true)
     }
 
-    /// « Guéri » s'accorde avec la zone de la question : « Ton épaule, ça va mieux ? », « Guérie ».
+    /// « Guéri » agrees with the area of the question: « Ton épaule, ça va mieux ? », « Guérie ».
     @Test func healedAnswerAgreesWithTheArea() {
         #expect(PainFollowUpAnswer.healed.label(for: .shoulders) == "Guérie")
         #expect(PainFollowUpAnswer.healed.label(for: .knees) == "Guéri")

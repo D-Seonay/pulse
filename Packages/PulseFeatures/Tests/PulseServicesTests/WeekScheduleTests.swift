@@ -32,7 +32,7 @@ struct WeekScheduleTests {
     @Test func anyStrengthSessionValidatesAStrengthDayButNotARunDay() {
         let days = week(sessions: [Fixture.session("2026-11-17T18:00"), Fixture.session("2026-11-18T07:00", kind: .run)])
         #expect(days[1].state == .done)
-        #expect(days[2].state == .planned, "Une course ne valide pas un jour de jambes")
+        #expect(days[2].state == .planned, "A run does not validate a leg day")
         #expect(days[2].sessions.count == 1)
     }
 
@@ -45,8 +45,8 @@ struct WeekScheduleTests {
 
     @Test func sessionOnARestDayIsAnExtra() {
         let days = week(sessions: [Fixture.session("2026-11-15T10:00"), Fixture.session("2026-11-22T10:00", kind: .ride)])
-        #expect(days[6].state == .done, "Un vélo le dimanche est montré comme fait")
-        #expect(days[0].state == .missed, "La séance de la veille de la semaine ne compte pas")
+        #expect(days[6].state == .done, "A bike ride on Sunday is shown as done")
+        #expect(days[0].state == .missed, "The session from the day before the week does not count")
     }
 
     @Test func overridesReplaceTheTemplate() {

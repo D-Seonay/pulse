@@ -46,7 +46,7 @@ struct TodayPlannerTests {
         let program = try program("runner-strength")
         let plan = TodayPlanner.plan(program: program, on: TestClock.date("2026-11-02T08:00"), calendar: calendar)
         guard case .run(let day) = plan else {
-            Issue.record("Un jour de course était attendu, obtenu \(plan)")
+            Issue.record("A run day was expected, got \(plan)")
             return
         }
         #expect(day.runType == .easy)

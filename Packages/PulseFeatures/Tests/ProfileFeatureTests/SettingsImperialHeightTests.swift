@@ -5,7 +5,7 @@ import PulseServices
 import Testing
 
 extension SettingsModelTests {
-    /// La taille choisie en pieds et pouces (issue #195) arrive en centimètres ; hors limites, le message parle en pieds.
+    /// The height chosen in feet and inches (issue #195) arrives in centimeters; out of bounds, the message speaks in feet.
     @Test func heightPickedInFeetAndInchesIsValidatedAndSaved() async throws {
         _ = try await storeProfile()
         let model = SettingsModel(environment: environment()) { _ in }
@@ -20,6 +20,6 @@ extension SettingsModelTests {
         #expect(model.profile?.heightCm.map { abs($0 - 180.34) < 0.000_1 } == true)
 
         await model.commitImperialHeight(nil)
-        #expect(model.profile?.heightCm == nil, "« — » efface la taille")
+        #expect(model.profile?.heightCm == nil, "« — » clears the height")
     }
 }

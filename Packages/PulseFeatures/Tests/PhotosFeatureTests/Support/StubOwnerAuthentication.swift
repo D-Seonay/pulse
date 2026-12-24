@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Le code de l'iPhone, simulé : `available` (l'iPhone a un code) et `succeeds` (Face ID réussit) se règlent pendant le test,
-/// et chaque demande d'authentification garde sa raison.
+/// The iPhone passcode, simulated: `available` (the iPhone has a passcode) and `succeeds` (Face ID works) are set during
+/// the test, and each authentication request keeps its reason.
 final class StubOwnerAuthentication: DeviceOwnerAuthenticating {
     private struct State {
         var available: Bool
@@ -27,7 +27,7 @@ final class StubOwnerAuthentication: DeviceOwnerAuthenticating {
         set { state.withLock { $0.succeeds = newValue } }
     }
 
-    /// Les raisons des demandes, dans l'ordre.
+    /// The reasons of the requests, in order.
     var reasons: [String] {
         state.withLock { $0.reasons }
     }

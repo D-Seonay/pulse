@@ -2,6 +2,6 @@ import PulseDomain
 import SwiftUI
 
 public extension EnvironmentValues {
-    /// La silhouette des cartes musculaires, injectée depuis le sexe du profil ; celle de femme par défaut.
+    /// The figure of the muscle maps, injected from the sex of the profile; female by default.
     @Entry var muscleMapFigure: MuscleMapFigure = .female
 }

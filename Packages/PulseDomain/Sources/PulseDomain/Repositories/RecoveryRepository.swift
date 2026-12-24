@@ -2,12 +2,12 @@ import Foundation
 
 public protocol RecoveryRepository: Sendable {
     func dailyRecoveries(from: Date, to: Date) async throws -> [DailyRecovery]
-    /// Remplace l'enregistrement du même jour local, s'il existe.
+    /// Replaces the record of the same local day, if any.
     func save(_ recovery: DailyRecovery) async throws
     func checkIns(from: Date, to: Date) async throws -> [CheckIn]
     func save(_ checkIn: CheckIn) async throws
-    /// Ajoute les minutes de phase des nuits du cache aux valeurs brutes enregistrées avant qu'elles existent : seulement si la
-    /// nuit a des phases, que l'enregistrement du jour n'en a pas et que son total endormi et son profond égalent encore ceux de
-    /// la nuit (les phases s'additionnent alors au total enregistré). Le score et les autres valeurs ne bougent pas.
+    /// Adds the stage minutes of the cached nights to the raw values saved before they existed: only if the
+    /// night has stages, the day's record has none and its total asleep and deep still equal those of
+    /// the night (the stages then add up to the saved total). The score and the other values do not move.
     func backfillSleepStages(_ nights: [NightSample]) async throws
 }

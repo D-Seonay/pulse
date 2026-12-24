@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Un modèle chargé sur un profil enregistré et aucun programme.
+/// A model loaded on a stored profile and no program.
 @MainActor
 private func loadedModel(_ fixture: TrainFixture) async throws -> ProgramEditorModel {
     try await fixture.saveProfile()
@@ -70,7 +70,7 @@ private func loadedModel(_ fixture: TrainFixture) async throws -> ProgramEditorM
     #expect(saved.weekLayout == [nil, pull, nil, nil, nil, nil, nil])
     #expect(saved.sessionsPerWeek == 1)
     #expect(saved.days.map(\.order) == [0])
-    // Le repos se pose aussi : mardi redevient « Repos ».
+    // Rest can be set too: Tuesday becomes « Repos » again.
     try await model.assign(nil, to: .tuesday)
     #expect(model.program?.sessionsPerWeek == 0)
 }

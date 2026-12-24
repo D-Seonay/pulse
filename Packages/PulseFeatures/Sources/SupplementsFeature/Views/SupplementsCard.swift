@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// La carte Compléments de l'accueil (spec M5 §10) : « 2 sur 5 », la prochaine prise avec « Pris », l'alerte de stock. Le
-/// titre ouvre l'écran Compléments par `onOpen`.
+/// The Supplements card of the Today tab (spec M5 §10): « 2 sur 5 », the next intake with « Pris », the stock alert. The
+/// title opens the Supplements screen through `onOpen`.
 public struct SupplementsCard: View {
     private let model: SupplementsModel
     private let onOpen: () -> Void
@@ -36,7 +36,7 @@ public struct SupplementsCard: View {
         }
     }
 
-    /// Le titre, l'alerte de stock, le compte et le chevron sur une ligne ; aux tailles d'accessibilité, le titre au-dessus.
+    /// The title, the stock alert, the count and the chevron on one line; at accessibility sizes, the title above.
     private var header: some View {
         let title = Label(String(localized: "Compléments", bundle: .module), systemImage: "pills")
             .pulseEyebrow(PulsePalette.text2)
@@ -74,7 +74,7 @@ public struct SupplementsCard: View {
         }
     }
 
-    /// Le compte « 2 sur 5 », dit « 2 sur 5 pris ».
+    /// The count « 2 sur 5 », spoken « 2 sur 5 pris ».
     @ViewBuilder
     private var countChip: some View {
         if model.overview.dueCount > 0 {

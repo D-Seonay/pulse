@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Les demandes des raccourcis Siri que les onglets traitent dès qu'ils sont là, au lancement à froid compris : l'écran
-/// « Pourquoi » du score du jour et le départ de la course du jour ; de même l'écran Nuit d'un rappel de coucher touché. Une
-/// demande remplacée par une autre (`task(id:)` annule la précédente) n'ouvre plus rien.
+/// The Siri shortcut requests that the tabs handle as soon as they are there, cold launch included: the « Pourquoi »
+/// screen of the score of the day and the start of the day's run; likewise the Night screen of a tapped bedtime
+/// reminder. A request replaced by another (`task(id:)` cancels the previous one) opens nothing anymore.
 extension MainTabView {
-    /// « Pourquoi » depuis le score lu par Siri : l'accueil relu, puis son écran « Pourquoi ». Sans score du jour à expliquer,
-    /// l'accueil reste simplement affiché.
+    /// « Pourquoi » from the score read by Siri: Today reloaded, then its « Pourquoi » screen. Without a score of the day
+    /// to explain, Today simply stays displayed.
     func openPendingWhy() async {
         guard router.pendingWhy else { return }
         router.pendingWhy = false
@@ -14,8 +14,8 @@ extension MainTabView {
         today.openWhy()
     }
 
-    /// L'écran Nuit depuis un rappel de coucher : l'accueil relu (il sait alors si une nuit du cache a de quoi l'ouvrir), puis
-    /// l'écran Nuit. Sans nuit, l'accueil reste simplement affiché.
+    /// The Night screen from a bedtime reminder: Today reloaded (it then knows whether a cached night has enough to open
+    /// it), then the Night screen. Without a night, Today simply stays displayed.
     func openPendingNight() async {
         guard router.pendingNight else { return }
         router.pendingNight = false
@@ -24,10 +24,10 @@ extension MainTabView {
         today.requestNight()
     }
 
-    /// « Lancer une course » : comme le contrôle « Séance du jour », l'accueil d'abord relu (il calcule le score du jour et ses
-    /// ajustements), puis l'onglet Séance relu, puis l'écran de départ de la course du jour ajustée, sinon d'une course libre ;
-    /// la course en cours si elle existe. Une séance de musculation en cours l'empêche, avec le message habituel. Un écran de
-    /// course déjà présenté n'est pas remplacé.
+    /// « Lancer une course »: like the « Séance du jour » control, Today reloaded first (it computes the score of the day and
+    /// its adjustments), then the Session tab reloaded, then the start screen of the adjusted run of the day, otherwise of
+    /// a free run; the run in progress if there is one. A strength session in progress prevents it, with the usual message.
+    /// A run screen already presented is not replaced.
     func startPendingRun() async {
         guard router.pendingRunStart else { return }
         router.pendingRunStart = false
@@ -40,14 +40,14 @@ extension MainTabView {
         run.prepare(train.runLaunch())
     }
 
-    /// Relit l'accueil ; une lecture déjà en cours (lancement à froid, retour au premier plan) fait revenir `refresh()` tout de
-    /// suite : on l'attend.
+    /// Reloads Today; a read already in progress (cold launch, return to the foreground) makes `refresh()` come back
+    /// right away: we wait for it.
     private func refreshToday() async {
         await today.refresh()
         await waitWhile { today.isLoading }
     }
 
-    /// Attend que `condition` devienne fausse, cinq secondes au plus ; s'arrête aussitôt si la tâche est annulée.
+    /// Waits until `condition` becomes false, five seconds at most; stops at once if the task is canceled.
     private func waitWhile(_ condition: () -> Bool) async {
         var waits = 0
         while condition(), waits < 50, !Task.isCancelled {

@@ -1,26 +1,26 @@
 import Foundation
 import PulseDomain
 
-/// Transforme des échantillons Apple Santé bruts en `NightSample` par jour de réveil (spec §6.1).
+/// Turns raw Apple Health samples into a `NightSample` per wake-up day (spec §6.1).
 ///
-/// Toutes les bornes viennent du calendrier, jamais d'une arithmétique en secondes : la nuit du changement d'heure dure 25 h.
+/// All bounds come from the calendar, never from arithmetic in seconds: the night of the clock change lasts 25 hours.
 public struct NightAggregator: Sendable {
-    /// Début de la fenêtre candidate de la nuit, en heures avant minuit du jour de réveil (18 h la veille).
+    /// Start of the night's candidate window, in hours before midnight of the wake-up day (18:00 the evening before).
     static let windowStartHours = NightWindow.startHours
-    /// Fin de la fenêtre candidate, en heures après minuit (midi).
+    /// End of the candidate window, in hours after midnight (noon).
     static let windowEndHours = NightWindow.endHours
-    /// Fenêtre SDNN de repli sans aucun sommeil enregistré : de minuit à 8 h. 8 h sert aussi de réveil supposé pour choisir
-    /// l'échantillon Apple de FC au repos quand la nuit n'a pas de sommeil.
+    /// Fallback SDNN window with no recorded sleep: from midnight to 08:00. 08:00 is also the assumed wake-up time for choosing
+    /// the Apple resting heart rate sample when the night has no sleep.
     static let fallbackSDNNHours = 8
-    /// Le centile des fréquences cardiaques endormies qui fait la FC de repos de la nuit : le 5e, pour qu'une mesure isolée
-    /// aberrante (montre qui glisse) ne fasse pas le minimum.
+    /// The percentile of asleep heart rates that gives the night's resting heart rate: the 5th, so that one aberrant isolated
+    /// measurement (a slipping watch) does not set the minimum.
     static let overnightPercentile = 0.05
-    /// Les fréquences cardiaques endormies plausibles, en bpm : sous 35, même chez un sportif d'endurance, c'est presque toujours
-    /// une montre qui glisse ; au-dessus de 200, une erreur de capteur. Hors de cette plage, une mesure ne compte pas, ni pour le
-    /// centile ni pour le minimum de mesures.
+    /// Plausible asleep heart rates, in bpm: below 35, even in an endurance athlete, it is almost always a slipping watch; above
+    /// 200, a sensor error. Outside this range, a measurement does not count, neither for the percentile nor for the minimum
+    /// number of measurements.
     static let plausibleHeartRate = 35.0...200.0
-    /// Le nombre minimal de mesures de fréquence cardiaque endormies pour lire la FC de repos dans la nuit ; en dessous, on
-    /// prend l'échantillon Apple le plus proche du réveil.
+    /// The minimum number of asleep heart rate measurements to read the resting heart rate from the night; below it, the Apple
+    /// sample closest to wake-up is used.
     static let overnightMinimumSamples = 5
 
     private let calendar: Calendar
@@ -29,20 +29,20 @@ public struct NightAggregator: Sendable {
         self.calendar = calendar
     }
 
-    /// `heartRate` : la fréquence cardiaque brute, d'où vient la FC de repos de la nuit quand elle couvre le sommeil.
-    /// La fréquence cardiaque, des dizaines de milliers de mesures au premier lancement, est triée une fois : chaque nuit n'en lit
-    /// ensuite que ses plages, par recherche dichotomique.
+    /// `heartRate`: the raw heart rate, where the night's resting heart rate comes from when it covers the sleep.
+    /// The heart rate, tens of thousands of measurements on first launch, is sorted once: each night then reads only its ranges,
+    /// by binary search.
     public func nights(days: [Date], sdnn: [TimedSample], restingHeartRate: [TimedSample], heartRate: [TimedSample] = [],
                        sleep: [SleepInterval]) -> [NightSample] {
         let sortedHeartRate = heartRate.sorted { $0.date < $1.date }
         return days.map { night(for: $0, sdnn: sdnn, restingHeartRate: restingHeartRate, sortedHeartRate: sortedHeartRate, sleep: sleep) }
     }
 
-    /// `day` est minuit local du jour de réveil. La SDNN de la nuit est la moyenne des mesures prises endormi dans le bloc
-    /// principal : une sieste, un assoupissement du soir et les éveils n'y entrent pas. Sans mesure endormie, pas de SDNN.
-    /// La FC de repos est la fréquence cardiaque la plus basse des mêmes plages (5e centile) ; sans assez de mesures, l'échantillon
-    /// Apple « FC au repos » le plus proche du réveil, gardé dans tous les cas (`appleRestingHeartRate`) pour que la référence
-    /// compare des valeurs de même source. Ni l'une ni l'autre ne bouge au fil de la matinée sans nouvelle nuit.
+    /// `day` is local midnight of the wake-up day. The night's SDNN is the mean of the measurements taken asleep in the main
+    /// block: a nap, an evening doze and awakenings are not included. With no asleep measurement, no SDNN.
+    /// The resting heart rate is the lowest heart rate of the same ranges (5th percentile); without enough measurements, the Apple
+    /// « FC au repos » sample closest to wake-up, kept in all cases (`appleRestingHeartRate`) so that the baseline
+    /// compares values from the same source. Neither one moves through the morning without a new night.
     public func night(for day: Date, sdnn: [TimedSample], restingHeartRate: [TimedSample], heartRate: [TimedSample] = [],
                       sleep: [SleepInterval]) -> NightSample {
         night(for: day, sdnn: sdnn, restingHeartRate: restingHeartRate, sortedHeartRate: heartRate.sorted { $0.date < $1.date },
@@ -70,7 +70,7 @@ public struct NightAggregator: Sendable {
         )
     }
 
-    // MARK: - Sommeil
+    // MARK: - Sleep
 
     private func retainedIntervals(for day: Date, in sleep: [SleepInterval]) -> [SleepInterval] {
         NightWindow.retainedAsleep(for: day, in: sleep, calendar: calendar)
@@ -80,13 +80,13 @@ public struct NightAggregator: Sendable {
         merge(retainedIntervals(for: day, in: sleep).map { DateInterval(start: $0.start, end: $0.end) })
     }
 
-    /// Les plages endormies du bloc principal de la nuit, fusionnées : les éveils et les trous sans donnée en sont exclus.
+    /// The asleep ranges of the night's main block, merged: awakenings and gaps without data are excluded.
     private func mainBlockAsleepIntervals(of night: NightSleep?) -> [DateInterval] {
         merge((night?.segments ?? []).filter { $0.stage.isAsleep }.map { DateInterval(start: $0.start, end: $0.end) })
     }
 
-    /// Le total et le profond gardent leur calcul (ils font le score) ; les autres phases viennent de `NightSleepBuilder`
-    /// (`detail`), qui compte les mêmes minutes endormies et profondes.
+    /// The total and the deep sleep keep their calculation (they make the score); the other stages come from `NightSleepBuilder`
+    /// (`detail`), which counts the same asleep and deep minutes.
     private func summary(for day: Date, asleepIntervals: [DateInterval], sleep: [SleepInterval], detail: NightSleep?) -> SleepSummary? {
         guard !asleepIntervals.isEmpty else { return nil }
         let retained = retainedIntervals(for: day, in: sleep)
@@ -100,7 +100,7 @@ public struct NightAggregator: Sendable {
                             awakeMinutes: night.awakeMinutes)
     }
 
-    /// Union d'intervalles : tri par début, fusion des chevauchements et des contacts.
+    /// Union of intervals: sort by start, merge overlaps and contacts.
     private func merge(_ intervals: [DateInterval]) -> [DateInterval] {
         var merged: [DateInterval] = []
         for interval in intervals.sorted(by: { $0.start < $1.start }) {
@@ -117,22 +117,22 @@ public struct NightAggregator: Sendable {
         Int((intervals.reduce(0) { $0 + $1.duration } / 60).rounded())
     }
 
-    // MARK: - SDNN et FC repos
+    // MARK: - SDNN and resting heart rate
 
     private func fallbackWindow(for day: Date) -> DateInterval {
         DateInterval(start: day, end: hours(Self.fallbackSDNNHours, from: day))
     }
 
-    /// Les mesures valides qui tombent dans l'une des plages.
+    /// The valid measurements that fall in one of the ranges.
     private func validSDNN(_ samples: [TimedSample], in windows: [DateInterval]) -> [Double] {
         samples
             .filter { sample in HRVBaseline.isValid(sdnnMs: sample.value) && windows.contains { $0.contains(sample.date) } }
             .map(\.value)
     }
 
-    /// Le 5e centile des fréquences cardiaques plausibles prises endormi, interpolé entre les deux rangs voisins (sur 10 mesures,
-    /// à 45 % entre la plus basse et la suivante : pas simplement la plus basse) ; `nil` sous `overnightMinimumSamples`.
-    /// `samples` est trié par date.
+    /// The 5th percentile of the plausible heart rates taken asleep, interpolated between the two neighboring ranks (with 10
+    /// measurements, at 45% between the lowest and the next: not simply the lowest); `nil` under `overnightMinimumSamples`.
+    /// `samples` is sorted by date.
     private func overnightLowest(_ samples: [TimedSample], in windows: [DateInterval]) -> Double? {
         let values = windows
             .flatMap { window in samples[firstIndex(in: samples, notBefore: window.start)...].prefix { $0.date <= window.end } }
@@ -146,7 +146,7 @@ public struct NightAggregator: Sendable {
         return values[lower] + (position - Double(lower)) * (values[upper] - values[lower])
     }
 
-    /// L'indice de la première mesure à `date` ou après, dans des mesures triées par date.
+    /// The index of the first measurement at `date` or after, in measurements sorted by date.
     private func firstIndex(in samples: [TimedSample], notBefore date: Date) -> Int {
         var low = 0
         var high = samples.count
@@ -157,7 +157,7 @@ public struct NightAggregator: Sendable {
         return low
     }
 
-    /// L'échantillon Apple du jour (de minuit à minuit) le plus proche de `wake` ; à égalité, le plus tôt.
+    /// The Apple sample of the day (midnight to midnight) closest to `wake`; on a tie, the earliest.
     private func appleRestingHeartRate(nearestTo wake: Date, in samples: [TimedSample], on day: Date) -> Double? {
         guard let nextDay = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
         return samples

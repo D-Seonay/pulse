@@ -1,17 +1,17 @@
 import Foundation
 import Synchronization
 
-/// Quand demander une note sur l'App Store (issue #96). Pur : le nombre de séances, le record et les versions sont lus avant.
+/// When to ask for an App Store rating (issue #96). Pure: the session count, the record and the versions are read before.
 ///
-/// La demande ne se fait qu'au récap d'une séance de musculation terminée en direct : jamais pendant une séance ou une course,
-/// ni pendant l'onboarding, puisque seul ce récap l'appelle. Elle vient à partir de la 5e séance terminée, ou plus tôt après un
-/// nouveau record, et au plus une fois par version de l'app.
+/// The request is only made at the recap of a strength session finished live: never during a session or a run, nor during
+/// onboarding, since only this recap calls it. It comes from the 5th completed session, or earlier after a new record, and
+/// at most once per app version.
 public enum ReviewRequestRule {
-    /// Le nombre de séances terminées, celle du récap comprise, à partir duquel Pulse demande une note.
+    /// The number of completed sessions, the recap's one included, from which Pulse asks for a rating.
     public static let minimumCompletedSessions = 5
 
-    /// Vrai quand la version est connue, qu'aucune demande n'a été faite pour elle, et que la séance est la 5e terminée au
-    /// moins ou qu'elle a battu un record.
+    /// True when the version is known, no request was made for it, and the session is at least the 5th completed or beat a
+    /// record.
     public static func shouldAsk(completedSessions: Int, hasNewRecord: Bool, appVersion: String?,
                                  lastRequestedVersion: String?) -> Bool {
         guard let appVersion, !appVersion.isEmpty, appVersion != lastRequestedVersion else { return false }
@@ -19,13 +19,13 @@ public enum ReviewRequestRule {
     }
 }
 
-/// La dernière version de l'app pour laquelle une note a été demandée, gardée par appareil.
+/// The last app version for which a rating was requested, kept per device.
 public protocol ReviewRequestStore: Sendable {
     var lastRequestedVersion: String? { get }
     func setLastRequestedVersion(_ version: String)
 }
 
-/// Version gardée dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
+/// Version kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
 public final class UserDefaultsReviewRequestStore: ReviewRequestStore {
     static let lastRequestedVersionKey = "pulse.review.lastRequestedVersion"
 
@@ -48,7 +48,7 @@ public final class UserDefaultsReviewRequestStore: ReviewRequestStore {
     }
 }
 
-/// Version en mémoire, pour les tests et les aperçus.
+/// In-memory version, for tests and previews.
 public final class InMemoryReviewRequestStore: ReviewRequestStore {
     private let version: Mutex<String?>
 
@@ -65,9 +65,9 @@ public final class InMemoryReviewRequestStore: ReviewRequestStore {
     }
 }
 
-/// La demande de note de l'app : la règle, la version courante (`CFBundleShortVersionString`) et sa mémoire.
+/// The app's rating request: the rule, the current version (`CFBundleShortVersionString`) and its memory.
 public struct ReviewPrompt: Sendable {
-    /// La page « Écrire un avis » de Pulse sur l'App Store, pour le lien des Paramètres.
+    /// Pulse's « Écrire un avis » page on the App Store, for the Settings link.
     public static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6829265826?action=write-review")
 
     private let store: any ReviewRequestStore
@@ -78,9 +78,9 @@ public struct ReviewPrompt: Sendable {
         self.appVersion = appVersion
     }
 
-    /// Vrai quand la règle demande une note : la version est alors retenue, pour ne plus redemander avant la suivante, même
-    /// si iOS choisit de ne rien afficher. Le moins cher d'abord : une version déjà servie s'arrête là, un record suffit, et
-    /// les séances ne sont comptées (`completedSessions`) qu'en dernier recours.
+    /// True when the rule asks for a rating: the version is then remembered, so as not to ask again before the next one, even if
+    /// iOS chooses to show nothing. Cheapest first: an already served version stops there, a record is enough, and sessions are
+    /// only counted (`completedSessions`) as a last resort.
     public func claim(hasNewRecord: Bool, completedSessions: @Sendable () async -> Int) async -> Bool {
         let last = store.lastRequestedVersion
         guard let appVersion, !appVersion.isEmpty, appVersion != last else { return false }

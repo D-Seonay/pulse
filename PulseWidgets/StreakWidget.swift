@@ -27,7 +27,7 @@ private struct StreakWidgetEntryView: View {
 
     var body: some View {
         content
-            // La série et les pastilles de la semaine se retrouvent dans l'onglet Planning.
+            // The streak and the week's dots open the Planning tab.
             .widgetURL(AppLink.planning.url)
             .containerBackground(for: .widget) { background.pulseAppearance(for: family) }
             .pulseAppearance(for: family)
@@ -43,8 +43,8 @@ private struct StreakWidgetEntryView: View {
             Label(entry.content.inlineText, systemImage: "flame.fill")
                 .accessibilityLabel(entry.content.accessibilityLabel)
         default:
-            // L'encre du thème sur son dégradé. Sans le dégradé (StandBy) ou teinté, cette encre (noire en sombre) tomberait sur le
-            // noir : le premier plan du système la remplace, points de la semaine compris.
+            // The theme's ink on its gradient. Without the gradient (StandBy) or when tinted, this ink (black in dark mode) would fall on
+            // black: the system foreground replaces it, week dots included.
             let palette = PulsePalette.accent(for: theme)
             let keepsInk = WidgetAppearancePolicy.keepsBackgroundInk(
                 isFullColor: renderingMode == .fullColor,
@@ -73,19 +73,19 @@ private struct StreakWidgetEntryView: View {
     }
 }
 
-#Preview("Petit Streak", as: .systemSmall) {
+#Preview("Small Streak", as: .systemSmall) {
     StreakWidget()
 } timeline: {
     StreakEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("Circulaire Streak", as: .accessoryCircular) {
+#Preview("Circular Streak", as: .accessoryCircular) {
     StreakWidget()
 } timeline: {
     StreakEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("En ligne Streak", as: .accessoryInline) {
+#Preview("Inline Streak", as: .accessoryInline) {
     StreakWidget()
 } timeline: {
     StreakEntry(date: .now, content: .sample(at: .now, calendar: .current))

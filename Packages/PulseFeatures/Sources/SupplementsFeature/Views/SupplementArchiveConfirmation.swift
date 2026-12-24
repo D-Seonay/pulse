@@ -2,8 +2,8 @@ import PulseDomain
 import SwiftUI
 
 extension View {
-    /// La confirmation d'« Archiver », la même partout : le formulaire, le menu contextuel et l'action VoiceOver d'une ligne.
-    /// `supplement` non nul la présente ; « Archiver » appelle `onArchive`, et la fermeture remet `supplement` à `nil`.
+    /// The « Archiver » confirmation, the same everywhere: the form, the context menu and a row's VoiceOver action.
+    /// A non-nil `supplement` presents it; « Archiver » calls `onArchive`, and dismissing resets `supplement` to `nil`.
     func supplementArchiveConfirmation(_ supplement: Binding<Supplement?>,
                                        onArchive: @escaping (Supplement) -> Void) -> some View {
         let isPresented = Binding(get: { supplement.wrappedValue != nil },

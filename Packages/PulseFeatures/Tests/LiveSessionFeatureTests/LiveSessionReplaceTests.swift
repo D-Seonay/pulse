@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// « Remplacer » ne s'applique qu'une fois (issue #204) : un second appui pendant l'enregistrement du premier est ignoré.
+// « Remplacer » applies only once (issue #204): a second tap while the first is being saved is ignored.
 
 @MainActor @Test func aDoubleTapOnAnAlternativeInsertsItOnce() async throws {
     let fixture = LiveFixture()
@@ -35,7 +35,7 @@ import Testing
     let benchOption = try #require(await model.replacementOptions(for: bench.id, reason: .machineBusy).first)
     let pecDeckOption = try #require(await model.replacementOptions(for: pecDeck.id, reason: .machineBusy).first)
 
-    // Le premier remplacement est en cours d'enregistrement : le modèle refuse le second, quel qu'il soit.
+    // The first replacement is being saved: the model refuses the second, whichever it is.
     let running = Task { await model.replace(bench.id, with: benchOption.exercise) }
     await Task.yield()
     #expect(model.isReplacing)
@@ -44,7 +44,7 @@ import Testing
 
     #expect(model.session.exercises.map(\.id) == [benchOption.exercise.id, pecDeck.id])
     #expect(!model.isReplacing)
-    // Le premier terminé, un remplacement repart normalement.
+    // Once the first is done, a replacement starts again normally.
     await model.replace(pecDeck.id, with: pecDeckOption.exercise)
     #expect(model.session.exercises.map(\.id) == [benchOption.exercise.id, pecDeckOption.exercise.id])
 }
@@ -65,7 +65,7 @@ import Testing
     #expect(!model.isReplacing)
 }
 
-// Changer d'exercice ne repropose pas un exercice déjà fait ou remplacé dans la séance.
+// Changing exercise does not propose again an exercise already done or replaced in the session.
 
 @MainActor @Test func theReplacedExerciseIsNotProposedAgain() async throws {
     let fixture = LiveFixture()

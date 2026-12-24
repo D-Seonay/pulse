@@ -2,9 +2,9 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// L'écriture réelle des séances dans Apple Santé (spec M4 §19.5) : un entraînement `traditionalStrengthTraining` avec son
-/// énergie estimée, et l'effacement de tout ce que Pulse y a écrit (spec M2 §7.2). Les prises de compléments sont dans
-/// l'extension `+Supplements` (spec M5 §6). `HKHealthStore` est thread-safe, d'où `@unchecked Sendable`.
+/// Real writing of sessions to Apple Health (spec M4 §19.5): a `traditionalStrengthTraining` workout with its
+/// estimated energy, and erasing everything Pulse wrote there (spec M2 §7.2). Supplement intakes are in the
+/// `+Supplements` extension (spec M5 §6). `HKHealthStore` is thread-safe, hence `@unchecked Sendable`.
 public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, @unchecked Sendable {
     let store: HKHealthStore
 
@@ -12,7 +12,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         self.store = store
     }
 
-    /// Les types que Pulse écrit : l'entraînement et son énergie active, et pour une course sa distance GPS et son tracé.
+    /// The types Pulse writes: the workout and its active energy, and for a run its GPS distance and route.
     static var shared: Set<HKSampleType> {
         [HKWorkoutType.workoutType(), HKQuantityType(.activeEnergyBurned), HKSeriesType.workoutRoute(),
          HKQuantityType(.distanceWalkingRunning)]
@@ -32,18 +32,18 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
 
     public func requestWriteAccess() async -> HealthWriteAccess {
         guard HKHealthStore.isHealthDataAvailable() else { return .unavailable }
-        // Une demande refusée ou interrompue n'empêche rien : l'état relu dit ce qui est permis.
+        // A refused or interrupted request prevents nothing: the state read back says what is allowed.
         do {
             try await store.requestAuthorization(toShare: Self.shared, read: [])
         } catch {
-            logger.failure("Demande d'écriture Apple Santé en échec", error)
+            logger.failure("Apple Health write request failed", error)
         }
         return await writeAccess()
     }
 
-    /// Un entraînement déjà écrit pour la même séance est rendu au lieu d'en écrire un second (#216) : l'app tuée entre
-    /// l'écriture dans Apple Santé et l'enregistrement de son identifiant dans Pulse ne laisse plus d'entraînement orphelin au
-    /// nouvel essai.
+    /// A workout already written for the same session is returned instead of writing a second one (#216): the app killed between
+    /// the write to Apple Health and saving its identifier in Pulse no longer leaves an orphan workout on the
+    /// next try.
     public func save(_ entry: StrengthWorkoutEntry) async throws -> UUID {
         if let existing = await savedWorkout(for: entry.sessionID) { return existing }
         let configuration = HKWorkoutConfiguration()
@@ -62,8 +62,8 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         return workout.uuid
     }
 
-    /// L'entraînement que Pulse a déjà écrit pour la séance `sessionID`, repéré par son identifiant externe, comme
-    /// `HealthKitRunRecorder` ; `nil` si la lecture échoue (iPhone verrouillé) ou ne trouve rien.
+    /// The workout Pulse already wrote for the session `sessionID`, found by its external identifier, like
+    /// `HealthKitRunRecorder`; `nil` if the read fails (locked iPhone) or finds nothing.
     private func savedWorkout(for sessionID: UUID) async -> UUID? {
         let ownWorkout = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [sessionID.uuidString]),
@@ -73,7 +73,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         do {
             return try await descriptor.result(for: store).first?.uuid
         } catch {
-            logger.failure("Lecture de la séance déjà écrite en échec", error)
+            logger.failure("Reading the session already written failed", error)
             return nil
         }
     }
@@ -92,8 +92,8 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
 
     // MARK: - HealthErasing
 
-    /// Supprime les entraînements, l'énergie, les distances et tracés de course et les prises de compléments écrits par Pulse.
-    /// Sans accès en écriture à un type, Pulse n'a rien pu y écrire.
+    /// Deletes the workouts, energy, run distances and routes, and supplement intakes written by Pulse.
+    /// Without write access to a type, Pulse could not have written anything to it.
     public func deleteAllSamplesWrittenByPulse() async throws {
         try await deleteAllSupplementSamples()
         guard await writeAccess() == .authorized else { return }
@@ -107,7 +107,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     enum WriteError: Error {
         case notSaved
@@ -116,7 +116,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
     func deleteObjects(of type: HKObjectType, matching predicate: NSPredicate) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
             store.deleteObjects(of: type, predicate: predicate) { _, _, error in
-                // Rien à supprimer n'est pas un échec.
+                // Nothing to delete is not a failure.
                 if let error, (error as? HKError)?.code != .errorNoData {
                     continuation.resume(throwing: error)
                 } else {

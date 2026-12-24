@@ -2,14 +2,14 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-@Suite("Types de photos du domaine")
+@Suite("Domain photo types")
 struct PhotoTypesTests {
-    @Test("les poses s'affichent dans l'ordre face, profil, dos")
+    @Test("poses are displayed in the order front, side, back")
     func bodyPosesAreOrderedFrontSideBack() {
         #expect(BodyPose.allCases == [.front, .side, .back])
     }
 
-    @Test("une photo de séance survit à un aller-retour JSON")
+    @Test("a session photo survives a JSON round trip")
     func sessionPhotoRoundTripsThroughJSON() throws {
         let photo = SessionPhoto(
             id: UUID(), sessionID: UUID(), order: 2,
@@ -21,7 +21,7 @@ struct PhotoTypesTests {
         #expect(decoded == photo)
     }
 
-    @Test("une séance accepte six photos au plus")
+    @Test("a session accepts six photos at most")
     func maxPerSessionIsSix() {
         #expect(SessionPhoto.maxPerSession == 6)
     }

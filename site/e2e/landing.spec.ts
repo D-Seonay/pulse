@@ -249,7 +249,7 @@ test.describe("English version", () => {
   test("the badge of /en opens the listing in English, and the nav leads back to French", async ({ page }) => {
     await page.goto("/en");
     const badge = page.getByRole("link", { name: "Download Pulse on the App Store" }).first();
-    await expect(badge).toHaveAttribute("href", /id6829265826\?l=en-GB&pt=129703446&ct=site&mt=8$/);
+    await expect(badge).toHaveAttribute("href", /\/app\/id6829265826\?pt=129703446&ct=site&mt=8$/);
     await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Français" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
@@ -264,7 +264,7 @@ test.describe("English version", () => {
     expect(await (await request.get("/en/legal")).text()).toContain('lang="en"');
     const missing = await request.get("/en/nope");
     expect(missing.status()).toBe(404);
-    // La page 404 globale ne connaît pas l'adresse demandée : elle parle les deux langues.
+    // The global 404 page does not know the requested URL: it speaks both languages.
     const page404 = await missing.text();
     expect(page404).toContain("Pas de pouls sur cette page.");
     expect(page404).toMatch(/<section lang="en"[^>]*>[\s\S]*No pulse on this page\./);

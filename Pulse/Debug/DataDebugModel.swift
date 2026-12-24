@@ -4,7 +4,7 @@ import PulseContent
 import PulseDomain
 import PulsePersistence
 
-/// Écran de debug M2 : contenu chargé, état du magasin, export, données d'exemple, suppression totale.
+/// M2 debug screen: loaded content, store state, export, sample data, full deletion.
 @MainActor
 @Observable
 final class DataDebugModel {
@@ -20,13 +20,13 @@ final class DataDebugModel {
     private(set) var isBusy = false
     private(set) var shareURL: URL?
     private(set) var didErase = false
-    /// Le résultat de la dernière création du schéma CloudKit de développement ; l'erreur va dans `lastError`.
+    /// The result of the last creation of the development CloudKit schema; the error goes to `lastError`.
     private(set) var cloudKitSchemaResult: String?
 
     private let dependencies: AppDependencies
 
-    /// `showsStoreError` faux : `lastError` ne montre que les échecs des opérations, pas celui de l'ouverture du magasin (la
-    /// feuille de suppression le prendrait pour un échec de la suppression).
+    /// `showsStoreError` false: `lastError` only shows operation failures, not the failure to open the store (the deletion sheet
+    /// would take it for a deletion failure).
     init(dependencies: AppDependencies, showsStoreError: Bool = true) {
         self.dependencies = dependencies
         let content = dependencies.content
@@ -74,19 +74,19 @@ final class DataDebugModel {
             do {
                 try await dependencies.eraser.eraseEverything(options: EraseOptions(includeAppleHealth: includeAppleHealth))
             } catch {
-                // Une partie a pu être effacée avant l'échec : les comptes affichés doivent le refléter.
+                // Part of it may have been erased before the failure: the counts shown must reflect that.
                 if let refreshed = try? await dependencies.inspector.counts() { counts = refreshed }
                 throw error
             }
-            // L'effacement a réussi : un recomptage en échec ne doit pas le faire passer pour un échec.
+            // The erase succeeded: a failed recount must not make it pass for a failure.
             didErase = true
             counts = try await dependencies.inspector.counts()
         }
     }
 
     #if DEBUG
-    /// Crée tout le schéma CloudKit des données synchronisées dans l'environnement de développement
-    /// (`CloudKitSchemaInitializer`), hors du fil principal.
+    /// Creates the whole CloudKit schema of the synced data in the development environment (`CloudKitSchemaInitializer`), off
+    /// the main thread.
     func initializeCloudKitSchema() async {
         cloudKitSchemaResult = nil
         await run {
@@ -96,7 +96,7 @@ final class DataDebugModel {
     }
     #endif
 
-    /// Toute erreur devient un texte français dans `lastError` ; rien ne plante.
+    /// Any error becomes French text in `lastError`; nothing crashes.
     private func run(_ work: () async throws -> Void) async {
         isBusy = true
         lastError = nil
