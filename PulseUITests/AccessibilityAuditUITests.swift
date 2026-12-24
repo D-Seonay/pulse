@@ -8,11 +8,11 @@ final class AccessibilityAuditUITests: XCTestCase {
     private static let maxSwipes = 6
 
     /// The findings still to fix (#356), counted per screen and per kind: one more fails the test. Lower a count with its fix.
+    /// « Text clipped » means a text that may be cut at a larger Dynamic Type size, accessibility sizes included: the one on
+    /// Profile is « Poids et corps », which wraps there; only keeping it on one line silences the audit, and it would then
+    /// overflow the card. The hit areas are SwiftUI accessibility nodes, not buttons: every control of the screen is 44 pt.
     private static let knownFindings = [
-        "Today: Dynamic Type font sizes are unsupported": 1,
-        "Today: Potentially inaccessible text": 1,
         "Train: Text clipped": 3,
-        "Stats: Text clipped": 2,
         "Profile: Text clipped": 1,
         "Live session: Hit area is too small": 4
     ]
@@ -170,14 +170,15 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
-    /// Helps find what an unnamed hit area finding is about: the hittable controls under 44 pt.
+    /// Helps find what an unnamed hit area finding is about: the hittable controls under 44 pt (43.5, for the rounding of
+    /// frames: a 44 pt circle can measure 43.99999).
     @MainActor
     private func printSmallControls(in app: XCUIApplication, screen: String) {
         let controls = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [
             XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.menuButton.rawValue,
             XCUIElement.ElementType.link.rawValue, XCUIElement.ElementType.textField.rawValue
         ])).allElementsBoundByIndex
-        for control in controls where control.isHittable && (control.frame.width < 44 || control.frame.height < 44) {
+        for control in controls where control.isHittable && (control.frame.width < 43.5 || control.frame.height < 43.5) {
             print("Accessibility small control: \(screen): \"\(control.label)\" [\(control.identifier)] \(control.frame)")
         }
     }

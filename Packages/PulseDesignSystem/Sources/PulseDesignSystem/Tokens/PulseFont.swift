@@ -46,21 +46,6 @@ public extension View {
             .tracking(1.4)
             .foregroundStyle(color)
     }
-
-    /// A short title (« Musculation », « Poids et corps ») kept whole on one line as the text grows: the accessibility audit
-    /// takes a title that its row can squeeze for one that will be cut (#356). At accessibility sizes, where one line could
-    /// overflow the card, it wraps instead.
-    func pulseShortTitle() -> some View {
-        modifier(ShortTitleFit())
-    }
-}
-
-private struct ShortTitleFit: ViewModifier {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    func body(content: Content) -> some View {
-        content.fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
-    }
 }
 
 private struct ScaledScoreFont: ViewModifier {

@@ -72,7 +72,6 @@ struct RoutineRow: View {
             Text(routine.day.name)
                 .font(.headline)
                 .foregroundStyle(PulsePalette.text)
-                .fixedSize(horizontal: false, vertical: true)
             Text(subtitle)
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.text2)
