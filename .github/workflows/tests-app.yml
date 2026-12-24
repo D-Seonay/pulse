@@ -1,6 +1,7 @@
 # The tests that need an iOS simulator (#97): the app target and the packages on a simulator (plan PulseUnit), then the
 # UI tests. They take about 45 minutes, too long for every pull request: they run each night on `master`, and by hand on a
-# branch (Actions tab, or `gh workflow run tests-app.yml --ref <branch>`).
+# branch (Actions tab, or `gh workflow run tests-app.yml --ref <branch>`; `-f ui-test=<target/class>` runs a single UI test
+# and keeps its logs).
 #
 # First run, 6 December 2026: 176 tests failed (the package tests run inside Apple's `xctest` tool there, which declares
 # English, and the app's locale followed it) and the UI test runner stopped before it started. The locale is fixed in
@@ -9,6 +10,11 @@ name: Tests de l'app
 
 on:
   workflow_dispatch:
+    inputs:
+      ui-test:
+        description: "Only this UI test (PulseUITests/AccessibilityAuditUITests, for example), its logs kept even when it passes"
+        required: false
+        default: ""
   schedule:
     # Every night at 02:17 UTC, away from the full hour, when GitHub delays scheduled runs the most.
     - cron: "17 2 * * *"
@@ -28,6 +34,7 @@ env:
 jobs:
   unit:
     name: Tests de l'app et des packages sur simulateur
+    if: inputs.ui-test == ''
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -54,9 +61,11 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: UI tests (PulseUITests)
-        run: scripts/run-simulator-tests.sh Pulse "$RUNNER_TEMP/ui" -only-testing:PulseUITests
+        env:
+          UI_TEST: ${{ inputs.ui-test || 'PulseUITests' }}
+        run: scripts/run-simulator-tests.sh Pulse "$RUNNER_TEMP/ui" "-only-testing:$UI_TEST"
       - name: Keep the logs and the result bundle
-        if: failure()
+        if: failure() || inputs.ui-test != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ui-tests

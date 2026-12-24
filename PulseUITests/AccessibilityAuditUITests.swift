@@ -134,8 +134,12 @@ final class AccessibilityAuditUITests: XCTestCase {
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
         try XCTContext.runActivity(named: "Accessibility audit: \(screen)") { _ in
+            var unnamedKinds: XCUIAccessibilityAuditType = []
             try app.performAccessibilityAudit { issue in
-                let name = issue.element.map { "\"\($0.label)\" [\($0.identifier)] \($0.frame)" } ?? "no element"
+                // Without an element (one the audit cannot hand over, often inside a combined container), the detailed
+                // description is all there is.
+                let name = issue.element.map { "\"\($0.label)\" [\($0.identifier)] \($0.frame)" }
+                    ?? "no element (\(issue.detailedDescription))"
                 let kind = "\(screen): \(issue.compactDescription)"
                 // Printed at once: a later step that fails does not lose them.
                 print("Accessibility finding: \(kind): \(name)")
@@ -144,10 +148,29 @@ final class AccessibilityAuditUITests: XCTestCase {
                 // on labels that use a text style.
                 if issue.auditType != .contrast, !issue.compactDescription.contains("partially unsupported") {
                     self.findings[kind, default: []].append(name)
+                    if issue.element == nil { unnamedKinds.insert(issue.auditType) }
                 }
                 return true
             }
+            describeUnnamedFindings(unnamedKinds, in: app, screen: screen)
         }
+    }
+
+    /// Helps find what an unnamed finding is about: the hittable controls under 44 pt for a hit area, and the whole element
+    /// tree, with the frames, for anything else.
+    @MainActor
+    private func describeUnnamedFindings(_ kinds: XCUIAccessibilityAuditType, in app: XCUIApplication, screen: String) {
+        guard !kinds.isEmpty else { return }
+        if kinds.contains(.hitRegion) {
+            let controls = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [
+                XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.menuButton.rawValue,
+                XCUIElement.ElementType.link.rawValue, XCUIElement.ElementType.textField.rawValue
+            ])).allElementsBoundByIndex
+            for control in controls where control.isHittable && (control.frame.width < 44 || control.frame.height < 44) {
+                print("Accessibility small control: \(screen): \"\(control.label)\" [\(control.identifier)] \(control.frame)")
+            }
+        }
+        print("Accessibility tree: \(screen):\n\(app.debugDescription)")
     }
 
     // MARK: Helpers

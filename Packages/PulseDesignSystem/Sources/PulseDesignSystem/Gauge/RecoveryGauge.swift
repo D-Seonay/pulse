@@ -66,6 +66,9 @@ public struct RecoveryGauge: View {
     @Environment(\.colorScheme) private var colorScheme
     /// « sur 100 » grows with Dynamic Type, up to 1.5 times: the score itself stays sized by the dial (large digits).
     @ScaledMetric(relativeTo: .caption2) private var captionScale: CGFloat = 1
+    /// The large dial grows with Dynamic Type, up to the width it is given: the score, sized by the dial, follows the text
+    /// size with it (#356). At the default size, `idealWidth`. The compact dial keeps the size of its widget.
+    @ScaledMetric(relativeTo: .largeTitle) private var dialScale: CGFloat = 1
 
     public init(
         score: Double?,
@@ -96,7 +99,7 @@ public struct RecoveryGauge: View {
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
         }
         .aspectRatio(4 / 3, contentMode: .fit)
-        .frame(maxWidth: style.idealWidth)
+        .frame(maxWidth: style == .large ? style.idealWidth * dialScale : style.idealWidth)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText ?? Self.accessibilityLabel(score: score, category: category))
         .onAppear(perform: reveal)

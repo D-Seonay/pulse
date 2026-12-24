@@ -126,6 +126,7 @@ struct WeightCard: View {
                     HStack {
                         Text(String(localized: "Poids et corps", bundle: .module))
                             .pulseEyebrow(PulsePalette.text2)
+                            .fixedSize()
                         Spacer(minLength: 8)
                         RowChevron()
                     }
