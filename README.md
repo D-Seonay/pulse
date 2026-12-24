@@ -180,7 +180,8 @@ fitness/
 │       └── plans/                    # Plans d'implémentation détaillés par jalon
 ├── ci_scripts/
 │   └── ci_post_clone.sh              # Script de configuration pour Xcode Cloud
-└── assets/                           # Maquettes et vecteurs graphiques
+├── design/                           # Maquettes : référence visuelle de la V1 et pistes plus anciennes
+└── assets/                           # Logos du README
 ```
 
 ---
@@ -365,7 +366,7 @@ Quels tests tournent où :
 ## 10. Crédits & Licence
 
 - **Conception et Développement** : Mathéo Delaunay.
-- **Cartographie Musculaire** : Silhouettes vectorielles adaptées de [MuscleMap](https://github.com/musclemap) (Licence MIT).
+- **Cartographie Musculaire** : Silhouettes vectorielles adaptées de [MuscleMap](https://github.com/melihcolpan/MuscleMap) (Licence MIT).
 - **Environnement de développement** : Conçu avec [T3 Code](https://t3.codes).
 
-*Projet sous licence propriétaire — Tous droits réservés.*
+*Projet sous licence propriétaire — Tous droits réservés (voir [LICENSE](LICENSE)).*
