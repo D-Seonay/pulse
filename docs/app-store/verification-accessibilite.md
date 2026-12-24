@@ -13,9 +13,7 @@ Les phrases entre guillemets sont celles que VoiceOver doit dire (les nombres en
 
 ## 1. Lancer les tests d'interface
 
-- [ ] Dans Xcode, lancer `AccessibilityAuditUITests` (cible `PulseUITests`) : l'audit passe sur Aujourd'hui, Séance, Planning, Stats, Profil, la séance en direct et le récap. Chaque échec nomme l'écran. Seul le contraste d'un élément décoratif sans texte (la trame de points) est écarté ; un contraste de texte ou de bouton signalé est un vrai défaut.
-- [ ] Lancer aussi les trois tests d'interface existants : `OnboardingFlowUITests`, `LiveSessionResumeUITests`, `SupplementsUITests`.
-- [ ] `OnboardingFlowUITests` a été modifié : il lit le libellé du cadran de calibration (« forme optimale ») au lieu de l'ancien identifiant de catégorie. Vérifier qu'il passe.
+- [ ] Le dernier passage du workflow « Tests de l'app » (GitHub, onglet Actions) est vert. Il lance chaque nuit tous les tests d'interface sur simulateur, dont l'audit des écrans principaux. L'audit échoue si un écart s'ajoute à ceux de l'issue #356 ; les contrastes et les tailles de texte « partiellement » suivies sont seulement listés dans le journal, à regarder à l'œil.
 
 ## 2. VoiceOver, écran par écran
 

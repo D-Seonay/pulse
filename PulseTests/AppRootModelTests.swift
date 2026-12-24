@@ -61,6 +61,8 @@ import Testing
         let onboarding = try #require(model.onboarding)
         await onboarding.start()
         WeightUnitDefaults.applyRegionDefaults(to: &onboarding.profile, measurementSystem: .us)
+        // The test wiring declines notifications, and a declined request keeps the last screen open: finish without asking.
+        onboarding.notifyWhenScoreReady = false
         await onboarding.finish()
         #expect(onboarding.isFinished)
         model.onboardingFinished()

@@ -36,9 +36,12 @@ static NSString *PulseLocalePinLookup(NSBundle *bundle, SEL selector, NSString *
 
 typedef NSArray *(*PreferredFunction)(id, SEL);
 
+// The main bundle answers with the pinned language even when it carries no such localization. On a simulator the package
+// tests run inside Apple's `xctest` tool, whose only declared localization is English: without this, the app's locale would
+// follow the tool and read English while the catalogs stay French (#97).
 static NSArray *PulseLocalePinPreferred(NSBundle *bundle, SEL selector) {
     NSString *language = PulseLocalePinLanguage();
-    if ([bundle.localizations containsObject:language]) {
+    if (bundle == NSBundle.mainBundle || [bundle.localizations containsObject:language]) {
         return @[ language ];
     }
     return ((PreferredFunction)originalPreferred)(bundle, selector);

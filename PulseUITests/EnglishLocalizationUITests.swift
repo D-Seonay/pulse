@@ -46,6 +46,8 @@ final class EnglishLocalizationUITests: XCTestCase {
 
         for tab in Self.tabs {
             let button = app.tabBars.buttons[tab.name]
+            // Scrolling down folds the tab bar into its selected tab: scrolling back up unfolds it.
+            for _ in 0..<Self.maxSwipes where !button.exists { app.swipeDown() }
             XCTAssertTrue(button.waitForExistence(timeout: 15), "English tab not found: \(tab.name)")
             guard button.exists else { continue }
             button.tap()

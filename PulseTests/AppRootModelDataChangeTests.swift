@@ -34,8 +34,9 @@ import TrainFeature
         #expect(model.dataChangeReloads == 1)
     }
 
-    /// Two changes during a reload amount to only one more.
-    @Test func changesDuringAReloadAreCoalesced() async throws {
+    /// Three changes in a row are read by a single reload: it has not started reading when the last one arrives. A change
+    /// that arrives during a reload is worth one more, which `CoalescedReloadTests` covers with a reload it holds.
+    @Test func changesInARowAreReadByOneReload() async throws {
         let dependencies = AppDependencies.testing()
         try await dependencies.profiles.save(Self.profile())
         let model = AppRootModel(dependencies: dependencies, changes: NotificationCenter())
@@ -45,7 +46,7 @@ import TrainFeature
         model.tabsDataChanged()
         model.tabsDataChanged()
         await model.pendingDataChangeReload?.value
-        #expect(model.dataChangeReloads == 2)
+        #expect(model.dataChangeReloads == 1)
     }
 
     /// The reload done after a change counts as the one of a return to the foreground: the save that caused it does not make
