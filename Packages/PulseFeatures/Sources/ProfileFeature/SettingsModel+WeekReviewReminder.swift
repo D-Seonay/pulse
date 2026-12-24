@@ -1,11 +1,11 @@
 import Foundation
 import PulseServices
 
-// MARK: - Bilan de la semaine
+// MARK: - Week recap
 
 extension SettingsModel {
-    /// Allume ou coupe le rappel du bilan de la semaine : l'écran suit tout de suite. L'allumer demande l'autorisation des
-    /// notifications si elle n'a pas encore été donnée ; refusée, le lien vers les réglages d'iOS s'affiche.
+    /// Turns the week recap reminder on or off: the screen follows right away. Turning it on asks for notification permission
+    /// if it has not been given yet; if denied, the link to the iOS settings is shown.
     func setWeekReviewReminderEnabled(_ enabled: Bool) async {
         guard let reminders = environment.weekReviewReminders else { return }
         weekReviewReminder?.enabled = enabled
@@ -14,7 +14,7 @@ extension SettingsModel {
         if enabled { await refreshNotificationStatus() }
     }
 
-    /// L'heure du rappel, le dimanche, en minutes après minuit.
+    /// The reminder time, on Sunday, in minutes after midnight.
     func setWeekReviewReminderMinutes(_ minutes: Int) async {
         guard let reminders = environment.weekReviewReminders else { return }
         weekReviewReminder?.minutes = minutes

@@ -2,20 +2,20 @@ import Foundation
 import PulseDomain
 
 public enum SessionPhotoError: Error, Equatable {
-    /// La séance a déjà `SessionPhoto.maxPerSession` photos.
+    /// The session already has `SessionPhoto.maxPerSession` photos.
     case full
-    /// Les données ne sont pas une image lisible.
+    /// The data is not a readable image.
     case unreadable
 }
 
-/// Les photos d'une séance : traitement de l'image, limite de 6 par séance et rang d'affichage, au-dessus du dépôt. Un acteur :
-/// le traitement de l'image (lecture, réduction, réencodage) tourne sur son exécuteur, jamais sur l'acteur principal.
+/// A session's photos: image processing, limit of 6 per session and display rank, on top of the repository. An actor: image
+/// processing (reading, shrinking, re-encoding) runs on its executor, never on the main actor.
 public actor SessionPhotoService {
     private let repository: any SessionPhotoRepository
     private let timeZone: TimeZone
     private let now: @Sendable () -> Date
-    /// Les ajouts passent l'un après l'autre : sans elle, deux ajouts concurrents liraient le même nombre de photos (l'acteur se
-    /// libère à chaque `await`) et dépasseraient la limite ou partageraient un rang.
+    /// Additions run one after the other: without it, two concurrent additions would read the same photo count (the actor is
+    /// released at each `await`) and exceed the limit or share a rank.
     private let queue = SerialTaskQueue()
 
     public init(repository: any SessionPhotoRepository, timeZone: TimeZone = .current, now: @escaping @Sendable () -> Date) {
@@ -24,23 +24,23 @@ public actor SessionPhotoService {
         self.now = now
     }
 
-    /// Les photos de la séance, dans leur ordre d'affichage.
+    /// The session's photos, in display order.
     public func photos(for sessionID: UUID) async throws -> [SessionPhoto] {
         try await repository.photos(for: sessionID)
     }
 
-    /// La vignette de la photo (JPEG) ; `nil` si elle n'existe pas ou a été supprimée.
+    /// The photo's thumbnail (JPEG); `nil` if it does not exist or was deleted.
     public func thumbnail(of photoID: UUID) async throws -> Data? {
         try await repository.image(of: photoID)?.thumbnail
     }
 
-    /// L'image de la photo (JPEG) ; `nil` si elle n'existe pas ou a été supprimée.
+    /// The photo's image (JPEG); `nil` if it does not exist or was deleted.
     public func image(of photoID: UUID) async throws -> Data? {
         try await repository.image(of: photoID)?.image
     }
 
-    /// Traite l'image hors de l'acteur principal, puis l'ajoute en dernier (`order` = plus grand + 1). Refuse une septième
-    /// photo avec `.full`, des données illisibles avec `.unreadable` ; un échec de réencodage remonte tel quel.
+    /// Processes the image off the main actor, then adds it last (`order` = largest + 1). Refuses a seventh photo with `.full`,
+    /// unreadable data with `.unreadable`; a re-encoding failure is passed up as is.
     public func add(_ data: Data, to sessionID: UUID) async throws -> SessionPhoto {
         try await queue.run { try await self.append(data, to: sessionID) }
     }
@@ -61,13 +61,13 @@ public actor SessionPhotoService {
         return photo
     }
 
-    /// Supprime la photo ; une place se libère dans la séance.
+    /// Deletes the photo; a slot frees up in the session.
     public func delete(photoID: UUID) async throws {
         try await repository.delete(photoID: photoID)
     }
 
-    /// Supprime toutes les photos de la séance (suppression logique, l'image est effacée). Elle passe dans la file des ajouts :
-    /// un ajout déjà commencé finit d'abord, puis il est emporté avec les autres.
+    /// Deletes all the session's photos (soft delete, the image is erased). It goes through the additions queue: an addition
+    /// already started finishes first, then it is removed with the others.
     public func deleteAll(sessionID: UUID) async throws {
         try await queue.run { try await self.repository.deleteAll(sessionID: sessionID) }
     }

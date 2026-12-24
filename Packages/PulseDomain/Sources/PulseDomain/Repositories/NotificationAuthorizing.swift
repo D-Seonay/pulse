@@ -1,12 +1,12 @@
 import Foundation
 
-/// Demande d'autorisation des notifications. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Notification authorization request. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol NotificationAuthorizing: Sendable {
-    /// Renvoie vrai si l'utilisateur autorise les notifications.
+    /// Returns true if the user allows notifications.
     func requestAuthorization() async -> Bool
 }
 
-/// Doublure qui répond `granted` et compte les demandes.
+/// Fake that answers `granted` and counts requests.
 public actor StubNotificationAuthorizer: NotificationAuthorizing {
     private let granted: Bool
     public private(set) var requestCount = 0
@@ -21,8 +21,8 @@ public actor StubNotificationAuthorizer: NotificationAuthorizing {
     }
 }
 
-/// L'autorisation des notifications de Pulse dans les réglages d'iOS : pas encore demandée, refusée ou accordée (provisoire
-/// comprise).
+/// Authorization of Pulse notifications in iOS settings: not yet asked, denied or granted (provisional
+/// included).
 public enum NotificationAuthorizationStatus: Sendable, Equatable {
     case notDetermined
     case denied

@@ -11,7 +11,7 @@ struct RunTrackBuilderTests {
         pauses.contains { point.timestamp >= $0.start && point.timestamp < ($0.end ?? .distantFuture) }
     }
 
-    /// Ajoute les points un par un, comme le service : `breakSegment()` à chaque pause et à chaque reprise.
+    /// Adds the points one by one, like the service: `breakSegment()` at each pause and each resume.
     private func live(_ points: [RunTrackPoint], pauses: [RunPause] = []) -> RunTrackBuilder {
         var builder = RunTrackBuilder(startedAt: start)
         var wasPaused = false
@@ -42,7 +42,7 @@ struct RunTrackBuilderTests {
         let points = RunTraceFactory.tunnel(meters: 5_000, speed: 3, start: start)
         let builder = live(points)
         #expect(abs(builder.distanceMeters - 5_000) / 5_000 < 0.03)
-        // Ni les 20 points imprécis ni le saut ne sont retenus, mais les points qui suivent le saut le sont de nouveau.
+        // Neither the 20 imprecise points nor the jump are kept, but the points after the jump are kept again.
         let jump = points[points.count / 2]
         #expect(!builder.accepted.contains(jump))
         #expect(builder.accepted.allSatisfy { $0.horizontalAccuracy <= RunTrackBuilder.maxHorizontalAccuracy })
@@ -52,7 +52,7 @@ struct RunTrackBuilderTests {
         #expect(end(of: points).timeIntervalSince(lastAccepted.timestamp) < 10)
     }
 
-    /// Le premier point livré peut dater d'avant le départ (position en cache, 200 m plus loin) : il n'ouvre pas la course.
+    /// The first point delivered may predate the start (cached position, 200 m further): it does not open the run.
     @Test func pointsBeforeStartAreIgnored() throws {
         let cached = RunTraceFactory.point(northMeters: -200, second: -5, start: start)
         let points = RunTraceFactory.clean(meters: 1_000, speed: 3, start: start)
@@ -87,7 +87,7 @@ struct RunTrackBuilderTests {
     }
 
     @Test func currentKilometerPaceIgnoresTheSprintStartedAfterTheKilometre() {
-        // 1 000 m à 3 m/s, puis 50 m à 5 m/s : depuis le km, 200 s/km ; sur 30 s en mouvement, 273 s/km.
+        // 1 000 m at 3 m/s, then 50 m at 5 m/s: from the km, 200 s/km; over 30 s in motion, 273 s/km.
         let points = RunTraceFactory.legs([(1_000, 3), (50, 5)], start: start)
         let builder = live(points)
         let pace = builder.currentKilometerPace(pauses: [], at: end(of: points))
@@ -96,7 +96,7 @@ struct RunTrackBuilderTests {
     }
 
     @Test func currentKilometerPaceIsNilWhenTheWindowIsTooShort() {
-        // 25 s à 0,5 m/s : moins de 20 m sur les 30 s.
+        // 25 s at 0.5 m/s: under 20 m over the 30 s.
         let points = RunTraceFactory.legs([(12, 0.5), (12, 0.5)], start: start)
         let builder = live(points)
         #expect(builder.currentKilometerPace(pauses: [], at: end(of: points)) == nil)
@@ -154,7 +154,7 @@ struct RunTrackBuilderTests {
             point.altitude = altitude
             _ = builder.add(point, isPaused: false)
         }
-        // Creux à 0 → pic à 5 (+5), creux à 1,5 → 6 (+4,5).
+        // Trough at 0 → peak at 5 (+5), trough at 1.5 → 6 (+4.5).
         #expect(builder.elevationGainMeters() == 9.5)
     }
 

@@ -1,10 +1,10 @@
 import PulseDomain
 import SwiftUI
 
-// MARK: - Retour au toucher
+// MARK: - Touch feedback
 
-/// Le style des cartes et des lignes qu'on touche : elles s'enfoncent légèrement et un tic haptique confirme le toucher.
-/// À poser à la place de `.plain` sur un `Button` ou un `NavigationLink` qui porte une carte.
+/// The style of cards and rows that are tapped: they sink slightly and a haptic tick confirms the touch.
+/// To use instead of `.plain` on a `Button` or a `NavigationLink` that carries a card.
 public struct PressableButtonStyle: ButtonStyle {
     public init() {}
 
@@ -20,7 +20,7 @@ private struct PressableBody: View {
     var body: some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
-            // Désactivée, la carte s'estompe comme les autres contrôles : on voit qu'elle ne s'ouvrira pas.
+            // When disabled, the card fades like the other controls: it shows that it will not open.
             .opacity(isEnabled ? (configuration.isPressed ? 0.88 : 1) : PulseMetrics.disabledOpacity)
             .pulseAnimation(.spring(response: 0.28, dampingFraction: 0.7), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, pressed in pressed }
@@ -29,16 +29,16 @@ private struct PressableBody: View {
 
 // MARK: - Pastille d'action
 
-/// Une petite action en pastille (« Lancer », « + Nouvelle », « Mon programme ») : `prominent` la remplit de l'accent, sinon
-/// elle est cernée d'un filet. Cible d'au moins 44 pt de haut. C'est aussi le corps des pilules de choix (`ChoicePills`,
-/// `ScalePills`) : une seule pastille dans l'app, la sélection y est la pastille pleine.
+/// A small action as a pill (« Lancer », « + Nouvelle », « Mon programme »): `prominent` fills it with the accent, otherwise
+/// it is outlined by a hairline. Target at least 44 pt tall. It is also the body of the choice pills (`ChoicePills`,
+/// `ScalePills`): a single pill in the app, the selection being the filled pill.
 public struct PillButtonStyle: ButtonStyle {
     private let prominent: Bool
-    /// La hauteur à l'œil : 36 pour une action, 44 pour une pilule de choix. La cible fait toujours 44 pt au moins.
+    /// The visual height: 36 for an action, 44 for a choice pill. The target is always at least 44 pt.
     private let height: CGFloat
-    /// Vrai dans une échelle : la pastille prend sa part de la ligne au lieu de la largeur de son texte.
+    /// True in a scale: the pill takes its share of the line instead of the width of its text.
     private let fillsWidth: Bool
-    /// Faux pour une pilule de choix, qui confirme déjà la sélection par son propre retour haptique.
+    /// False for a choice pill, which already confirms the selection with its own haptic feedback.
     private let pressFeedback: Bool
 
     public init(prominent: Bool = false) {
@@ -71,7 +71,7 @@ private struct PillBody: View {
         let palette = PulsePalette.accent(for: theme)
         configuration.label
             .font(.subheadline.weight(.semibold))
-            // Jamais tronquée : le texte passe à la ligne quand la place manque, et la pastille grandit en hauteur.
+            // Never truncated: the text wraps when room is short, and the pill grows in height.
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(prominent ? Color(palette.accentInk) : PulsePalette.text)
             .padding(.horizontal, fillsWidth ? 0 : PulseSpacing.lg)
@@ -83,7 +83,7 @@ private struct PillBody: View {
                     Capsule().strokeBorder(PulsePalette.strokeStrong, lineWidth: 1)
                 }
             }
-            // Plus basse que 44 pt à l'œil, la pastille garde une cible de 44 pt.
+            // Shorter than 44 pt visually, the pill keeps a 44 pt target.
             .padding(.vertical, max(0, (PulseMetrics.minTapTarget - height) / 2))
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
@@ -95,10 +95,10 @@ private struct PillBody: View {
     }
 }
 
-// MARK: - Pastille d'icône
+// MARK: - Icon chip
 
-/// L'icône d'une tuile ou d'une ligne, dans un rond. `.neutral` : cerné d'un filet ; `.accent` : sur l'accent doux du thème ;
-/// `.inverted` : plein d'encre, l'icône en creux.
+/// The icon of a tile or a row, in a circle. `.neutral`: outlined by a hairline; `.accent`: on the theme's soft accent;
+/// `.inverted`: filled with ink, the icon cut out.
 public struct IconChip: View {
     public enum Tone: Sendable {
         case neutral
@@ -119,7 +119,7 @@ public struct IconChip: View {
         _scaledSize = ScaledMetric(wrappedValue: size, relativeTo: .body)
     }
 
-    /// Le rond suit Dynamic Type, sans dépasser le double de sa taille de base : au-delà, il mangerait la ligne.
+    /// The circle follows Dynamic Type, without exceeding twice its base size: beyond that, it would eat the row.
     private var size: CGFloat {
         min(scaledSize, baseSize * 2)
     }
@@ -149,16 +149,16 @@ public struct IconChip: View {
     }
 }
 
-// MARK: - En-tête de section
+// MARK: - Section header
 
-/// Le titre d'une section (« Mes routines », « Les signaux ») et, à droite, ses actions. Les actions passent sous le titre dès
-/// qu'elles ne tiennent plus à côté (texte agrandi, écran étroit) : elles ne sont jamais tronquées.
+/// The title of a section (« Mes routines », « Les signaux ») and, on the right, its actions. The actions move below the
+/// title as soon as they no longer fit beside it (larger text, narrow screen): they are never truncated.
 public struct PulseSectionHeader<Actions: View>: View {
     private let title: String
     private let actions: Actions
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Aux tailles d'accessibilité, les actions s'empilent sous le titre au lieu de se serrer côte à côte.
+    /// At accessibility sizes, the actions stack under the title instead of squeezing side by side.
     nonisolated static func stacksActions(accessibilitySize: Bool) -> Bool {
         accessibilitySize
     }
@@ -211,10 +211,10 @@ public extension PulseSectionHeader where Actions == EmptyView {
     }
 }
 
-// MARK: - Ligne
+// MARK: - Row
 
-/// Une ligne d'entrée : pastille d'icône, titre, détail, et un chevron quand elle mène ailleurs. Sa carte est incluse : à poser
-/// dans un `Button` ou un `NavigationLink` stylé `PressableButtonStyle`.
+/// An entry row: icon chip, title, detail, and a chevron when it leads elsewhere. Its card is included: to place in a
+/// `Button` or a `NavigationLink` styled `PressableButtonStyle`.
 public struct PulseRow<Trailing: View>: View {
     private let systemImage: String
     private let iconTone: IconChip.Tone
@@ -256,13 +256,13 @@ public struct PulseRow<Trailing: View>: View {
 }
 
 public extension PulseRow where Trailing == RowChevron {
-    /// Une ligne qui mène à un autre écran : chevron à droite.
+    /// A row that leads to another screen: chevron on the right.
     init(systemImage: String, iconTone: IconChip.Tone = .neutral, title: String, detail: String? = nil) {
         self.init(systemImage: systemImage, iconTone: iconTone, title: title, detail: detail) { RowChevron() }
     }
 }
 
-/// Le chevron d'une ligne qui mène ailleurs.
+/// The chevron of a row that leads elsewhere.
 public struct RowChevron: View {
     public init() {}
 
@@ -274,11 +274,11 @@ public struct RowChevron: View {
     }
 }
 
-// MARK: - Barre d'action ancrée
+// MARK: - Docked action bar
 
 public extension View {
-    /// Ancre l'action principale de l'écran en bas, sous le pouce, dans une barre de verre qui laisse défiler le contenu
-    /// derrière elle. Rien n'est ancré quand `isPresented` est faux.
+    /// Docks the screen's primary action at the bottom, under the thumb, in a glass bar that lets the content scroll behind it.
+    /// Nothing is docked when `isPresented` is false.
     func pulseDockedAction(isPresented: Bool = true, @ViewBuilder _ action: () -> some View) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             if isPresented {

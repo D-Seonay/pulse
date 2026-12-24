@@ -1,26 +1,26 @@
 import PulseDomain
 
-/// La semaine de décharge (spec M6 §10) : 40 % de séries en moins sur chaque séance de musculation, des charges 10 % plus
-/// basses. Les exercices gardent leur ordre et leur identité ; les super sets perdent leurs séries ensemble.
+/// The deload week (spec M6 §10): 40% fewer sets on each strength session, loads 10% lower. Exercises keep their order and
+/// identity; supersets lose their sets together.
 public enum DeloadAdjuster {
     public static let volumeReduction = 0.4
-    /// Le facteur appliqué aux charges proposées pendant la décharge.
+    /// The factor applied to the loads suggested during the deload.
     public static let loadFactor = 0.9
 
-    /// L'ajustement nommé que porte une séance lancée pendant une décharge, appliquée ou refusée.
+    /// The named adjustment carried by a session started during a deload, applied or declined.
     public static var adjustment: SessionAdjustment {
         SessionAdjustment(kind: .deload, reason: String(localized: "Semaine de décharge : volume −40 %, charges −10 %", bundle: .module),
                           value: volumeReduction)
     }
 
-    /// L'ajustement nommé d'une séance lancée pendant la semaine de décharge prévue d'un bloc (#247) : la même décharge, prévue.
+    /// The named adjustment of a session started during the planned deload week of a block (#247): the same deload, planned.
     public static var plannedAdjustment: SessionAdjustment {
         SessionAdjustment(kind: .deload,
                           reason: String(localized: "Décharge prévue du bloc : volume −40 %, charges −10 %", bundle: .module),
                           value: volumeReduction)
     }
 
-    /// Retire 40 % des séries d'un jour de musculation ; un jour de course reste tel quel.
+    /// Removes 40% of the sets of a strength day; a run day stays as it is.
     public static func apply(_ day: RoutineDay) -> AdjustedSession {
         guard day.kind == .strength else { return AdjustedSession(day: day) }
         let reduced = VolumeReducer.reduce(day.exercises, by: volumeReduction)

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Modèle de test : sert à vérifier que l'empreinte décrit les options d'attribut.
+/// Test model: used to check that the fingerprint describes the attribute options.
 @Model
 final class FingerprintProbe {
     var id = UUID()

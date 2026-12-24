@@ -1,25 +1,25 @@
 import Foundation
 
-/// Ce qu'un écran appelle après avoir changé des données que d'autres onglets affichent (une séance supprimée ou corrigée, un
-/// import Hevy, un check-in) : la racine de l'app y branche la relecture des onglets (#207).
+/// What a screen calls after changing data that other tabs display (a deleted or corrected session, a Hevy import, a
+/// check-in): the app root hooks the tab reload to it (#207).
 public typealias DataChangeHandler = @MainActor @Sendable () -> Void
 
-/// Une relecture à la fois. Une demande arrivée pendant une relecture est retenue : une seule relecture la suit, quel que soit
-/// le nombre de demandes, pour que la dernière écriture soit toujours lue sans relire en double.
+/// One reload at a time. A request arriving during a reload is held: a single reload follows it, whatever the number of
+/// requests, so the last write is always read without reading twice.
 @MainActor
 public final class CoalescedReload {
     private let reload: @MainActor () async -> Void
     public private(set) var isRunning = false
-    /// Une demande arrivée pendant la relecture en cours.
+    /// A request that arrived during the reload in progress.
     private var isRequested = false
-    /// La relecture en cours ou la dernière finie ; les tests l'attendent.
+    /// The reload in progress or the last one finished; tests wait for it.
     public private(set) var task: Task<Void, Never>?
 
     public init(_ reload: @escaping @MainActor () async -> Void) {
         self.reload = reload
     }
 
-    /// Lance la relecture, ou la retient si une relecture tourne déjà.
+    /// Starts the reload, or holds it if a reload is already running.
     public func request() {
         guard !isRunning else {
             isRequested = true

@@ -2,7 +2,7 @@
 import Foundation
 import PulseRecoveryEngine
 
-/// Calendrier grégorien Europe/Paris en français, et dates locales de Paris, partagés par les tests de services.
+/// Gregorian Europe/Paris calendar in French, and local Paris dates, shared by the service tests.
 enum TestClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -11,7 +11,7 @@ enum TestClock {
         return calendar
     }()
 
-    /// `"2026-11-02T08:00"` lu en heure de Paris.
+    /// `"2026-11-02T08:00"` read as Paris time.
     static func date(_ text: String) -> Date {
         let formatter = DateFormatter()
         formatter.calendar = calendar

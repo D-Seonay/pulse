@@ -1,24 +1,24 @@
 import Foundation
 import os
 
-/// Les journaux de Pulse : un `Logger` par module, tous sous le sous-système de l'app (identifiant du bundle). Ils servent à
-/// comprendre un rapport de bug quand une lecture Apple Santé, une écriture SwiftData ou une notification échoue sans bruit.
-/// Aucune valeur de santé n'y entre : le contexte est un texte fixe, l'erreur est privée.
+/// Pulse's logs: one `Logger` per module, all under the app's subsystem (the bundle identifier). They help understand a bug
+/// report when an Apple Health read, a SwiftData write or a notification fails silently. No health value goes in: the context
+/// is fixed text, the error is private.
 public enum PulseLog {
-    /// L'identifiant de l'app, quand le code tourne hors d'un bundle (tests des packages).
+    /// The app's identifier, when the code runs outside a bundle (package tests).
     static let fallbackSubsystem = "fr.seonay.pulse"
 
     public static let subsystem = Bundle.main.bundleIdentifier ?? fallbackSubsystem
 
-    /// Le journal d'un module (`persistence`, `health`, `notifications`…).
+    /// A module's log (`persistence`, `health`, `notifications`…).
     public static func logger(_ category: String) -> Logger {
         Logger(subsystem: subsystem, category: category)
     }
 }
 
 extension Logger {
-    /// Journalise une erreur rattrapée. `context` est un texte fixe qui dit ce qui a échoué ; le domaine et le code de l'erreur
-    /// sont publics (ce ne sont pas des valeurs), sa description reste privée car elle peut citer une donnée.
+    /// Logs a caught error. `context` is a fixed text saying what failed; the error's domain and code are public (they are not
+    /// values), its description stays private because it may quote data.
     public func failure(_ context: String, _ failure: any Error) {
         let error = failure as NSError
         self.error("""
@@ -27,7 +27,7 @@ extension Logger {
             """)
     }
 
-    /// `try?` qui journalise : rend la valeur, ou `nil` après avoir noté l'erreur. Le repli reste celui de l'appelant.
+    /// A `try?` that logs: returns the value, or `nil` after noting the error. The fallback stays the caller's.
     public func attempt<T>(_ context: String, _ body: () throws -> T) -> T? {
         do {
             return try body()

@@ -7,8 +7,8 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Les textes et la carte de partage du bilan de la semaine : une semaine calme se dit sans reproche, une semaine pleine avec
-/// ses chiffres ; le tout en français et en anglais.
+/// The texts and share card of the week recap: a quiet week is told without reproach, a full week with its figures; all
+/// in French and English.
 struct WeekReviewTextTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -17,7 +17,7 @@ struct WeekReviewTextTests {
         return calendar
     }()
 
-    /// Lundi 16 novembre 2026.
+    /// Monday, November 16, 2026.
     private static let monday = DateComponents(calendar: calendar, timeZone: calendar.timeZone, year: 2026, month: 11,
                                                day: 16).date ?? .distantPast
 
@@ -43,7 +43,7 @@ struct WeekReviewTextTests {
         }
     }
 
-    /// Une semaine sans séance : un mot doux, jamais le compte de ce qui manque.
+    /// A week without a session: a kind word, never the count of what is missing.
     @Test func quietWeekIsKind() {
         let week = quietWeek
         #expect(WeekReviewText.headline(week) == "Une semaine au calme")
@@ -112,7 +112,7 @@ struct WeekReviewTextTests {
         #expect(WeekReviewText.deload(.proposed, calendar: Self.calendar).hasPrefix("Ta charge est élevée"))
     }
 
-    // MARK: - Partage
+    // MARK: - Share
 
     @Test func shareCardCarriesTheWeek() {
         let card = WeekReviewShareCard.content(of: review(records: 2, runRecords: [RunBest(distance: .fiveK, seconds: 1_450,
@@ -139,7 +139,7 @@ struct WeekReviewTextTests {
     }
 }
 
-/// La feuille du bilan : elle lit la semaine demandée, ramenée à son lundi, et prépare sa carte de partage.
+/// The recap sheet: it reads the requested week, brought back to its Monday, and prepares its share card.
 @MainActor
 struct WeekReviewModelTests {
     nonisolated private static let calendar: Calendar = {

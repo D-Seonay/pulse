@@ -2,17 +2,17 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Les mots de la question posée sur la carte « Séance du jour » : le lendemain d'une séance manquée.
+/// The words of the question asked on the « Séance du jour » card: the day after a missed session.
 struct CatchUpPromptContent: Equatable {
     var message: String
     var acceptButton: String
     var keepButton: String
-    /// Ce que VoiceOver dit de « Faire » : un jour de repos n'a pas de séance à remplacer.
+    /// What VoiceOver says for « Faire »: a rest day has no session to replace.
     var acceptHint: String
 }
 
 extension TodayModel {
-    /// La question de la carte : `nil` sans offre, offre écartée, ou tant que la carte n'a pas de séance à remplacer.
+    /// The question of the card: `nil` without an offer, with a dismissed offer, or while the card has no session to replace.
     var catchUpPrompt: CatchUpPromptContent? {
         guard let offer = catchUpOffer else { return nil }
         switch card {
@@ -30,23 +30,23 @@ extension TodayModel {
             acceptButton: String(localized: "Faire \(missed)", bundle: .module), keepButton: keep, acceptHint: hint)
     }
 
-    /// Lit l'offre du jour ; une lecture qui échoue, ou une offre déjà écartée, ne pose pas la question.
+    /// Reads today's offer; a read that fails, or an already dismissed offer, does not ask the question.
     func refreshCatchUpOffer() async {
         let offer = try? await environment.planning?.catchUpOffer()
         let shown = offer.flatMap { environment.catchUpDismissals.isDismissed($0.missedDate) ? nil : $0 }
-        // Une erreur ne survit pas à son offre : elle ne s'affiche pas sous la question d'un autre jour.
+        // An error does not outlive its offer: it is not shown under the question of another day.
         if shown != catchUpOffer { catchUpError = nil }
         catchUpOffer = shown
     }
 
-    /// Rattrape la séance d'hier aujourd'hui, puis relit l'accueil : la carte montre la séance rattrapée. Une erreur garde la
-    /// question et s'affiche dessous. Rend `true` quand le plan a changé : l'appelant en prévient le reste de l'app.
+    /// Catches up yesterday's session today, then reloads Today: the card shows the caught-up session. An error keeps the
+    /// question and shows below it. Returns `true` when the plan changed: the caller tells the rest of the app.
     @discardableResult
     func acceptCatchUp() async -> Bool {
         guard let planning = environment.planning, let offer = catchUpOffer, !isCatchingUp else { return false }
         isCatchingUp = true
         defer { isCatchingUp = false }
-        // Un second échec redit le même message : l'effacer d'abord le fait annoncer de nouveau à VoiceOver.
+        // A second failure repeats the same message: clearing it first makes VoiceOver announce it again.
         catchUpError = nil
         do {
             try await planning.catchUp(offer.missedDate, on: offer.today)
@@ -55,12 +55,12 @@ extension TodayModel {
             return false
         }
         catchUpOffer = nil
-        // Une lecture en cours reviendrait sans rien relire, sur la séance d'avant : on l'attend, puis on relit.
+        // A read in progress would return without reading anything, on the previous session: we wait for it, then read again.
         await refreshAfterCurrentRead()
         return true
     }
 
-    /// Garde la séance prévue : la question ne revient plus pour ce jour manqué.
+    /// Keeps the planned session: the question does not come back for this missed day.
     func keepPlannedSession() {
         guard let offer = catchUpOffer else { return }
         environment.catchUpDismissals.dismiss(offer.missedDate)

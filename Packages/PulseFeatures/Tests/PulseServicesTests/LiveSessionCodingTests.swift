@@ -28,7 +28,7 @@ struct LiveSessionCodingTests {
         #expect(LiveSession.decode(try future.encoded()) == nil)
     }
 
-    /// Une séance enregistrée avant M8 n'a pas les textes parlés : elle se relit, sans eux.
+    /// A session saved before M8 has no spoken texts: it is read back, without them.
     @Test func aSnapshotSavedBeforeTheSpokenTextsStillDecodes() throws {
         let session = session()
         #expect(session.exercises[0].lastTimeSpoken != nil && session.exercises[0].sets.contains { $0.previousSpoken != nil })
@@ -58,7 +58,7 @@ struct LiveSessionCodingTests {
         #expect(LiveSession.decode(Data("pas du JSON".utf8)) == nil)
         #expect(LiveSession.decode(Data("{}".utf8)) == nil)
         #expect(LiveSession.decode(Data()) == nil)
-        // Format connu mais contenu tronqué.
+        // Known format but truncated content.
         #expect(LiveSession.decode(Data("{\"formatVersion\":1}".utf8)) == nil)
     }
 

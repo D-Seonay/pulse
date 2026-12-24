@@ -4,10 +4,10 @@ import PulseServices
 // MARK: - Cycle (#243)
 
 extension SettingsModel {
-    /// Allume ou coupe « Tenir compte de mon cycle ». L'allumer demande la lecture du flux menstruel à Apple Santé (la feuille
-    /// d'iOS, la première fois) ; une demande qui échoue (Apple Santé indisponible) laisse le réglage coupé et le dit. Une lecture
-    /// refusée ne se voit pas : la ligne dit alors qu'aucune règle n'est lue. Dans les deux sens, le jour se relit : le score
-    /// d'avant midi suit le réglage.
+    /// Turns « Tenir compte de mon cycle » on or off. Turning it on asks to read menstrual flow from Apple Health (the iOS sheet,
+    /// the first time); a request that fails (Apple Health unavailable) leaves the setting off and says so. A denied read is not
+    /// visible: the row then says that no period is read. In both directions the day is read again: the score from before noon
+    /// follows the setting.
     func setConsidersCycle(_ on: Bool) async {
         guard let cycle = environment.cycle, !isChangingCycle, considersCycle != on else { return }
         isChangingCycle = true
@@ -28,7 +28,7 @@ extension SettingsModel {
         await refreshHealth()
     }
 
-    /// Relit les règles au retour dans les Paramètres (l'accès a pu changer dans Santé).
+    /// Reads the periods again on return to Settings (access may have changed in Health).
     func refreshCycleReading() async {
         guard let cycle = environment.cycle else { return }
         considersCycle = cycle.isEnabled

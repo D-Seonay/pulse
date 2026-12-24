@@ -2,7 +2,7 @@ import Foundation
 import PulseDesignSystem
 
 extension RunRecapModel {
-    /// La carte de partage de la course : distance, temps en mouvement, allure, dénivelé ou FC, et le tracé s'il y en a un.
+    /// The run share card: distance, moving time, pace, elevation gain or heart rate, and the route if there is one.
     public func shareContent(calendar: Calendar) -> ShareCardContent {
         Self.shareContent(title: title, date: data.session.startedAt, movingSeconds: movingSeconds, distanceMeters: distanceMeters,
                           averagePace: averagePace, elevationGain: elevationGain, averageHeartRate: averageHeartRate,

@@ -1,20 +1,20 @@
 import Foundation
 import PulseDomain
 
-/// Une table CSV : en-tête et lignes.
+/// A CSV table: header and rows.
 public struct CSVTable: Equatable, Sendable {
     public var header: [String]
     public var rows: [[String?]]
 }
 
-/// Une colonne : nom snake_case et extraction de la valeur d'un élément.
+/// A column: snake_case name and extraction of the value from an element.
 struct CSVColumn<T>: Sendable {
     let name: String
     let value: @Sendable (T, CSVFormat) -> String?
 }
 
-/// Formats partagés par toutes les colonnes : dates ISO 8601 avec décalage, nombres avec point.
-/// Le formateur n'est plus modifié après l'init, d'où `@unchecked Sendable`.
+/// Formats shared by all columns: ISO 8601 dates with offset, numbers with a point.
+/// The formatter is not modified after init, hence `@unchecked Sendable`.
 struct CSVFormat: @unchecked Sendable {
     private let dates: ISO8601DateFormatter
 
@@ -26,7 +26,7 @@ struct CSVFormat: @unchecked Sendable {
 
     func date(_ value: Date?) -> String? { value.map { dates.string(from: $0) } }
     func uuid(_ value: UUID?) -> String? { value?.uuidString }
-    /// Sans « .0 » inutile : 80, 2.5, 1.25.
+    /// Without a useless « .0 »: 80, 2.5, 1.25.
     func num(_ value: Double?) -> String? { value.map(Self.plain) }
     func int(_ value: Int?) -> String? { value.map { String($0) } }
     func bool(_ value: Bool) -> String { value ? "true" : "false" }
@@ -38,7 +38,7 @@ struct CSVFormat: @unchecked Sendable {
         values.map { [$0.reason.rawValue, dates.string(from: $0.firstDay), dates.string(from: $0.lastDay)].joined(separator: "/") }
             .joined(separator: "|")
     }
-    /// Une valeur absente reste une case vide : « 400||401 ».
+    /// A missing value stays an empty cell: « 400||401 ».
     func doubles(_ values: [Double?]) -> String { values.map { $0.map(Self.plain) ?? "" }.joined(separator: "|") }
 
     private static func plain(_ value: Double) -> String {
@@ -64,10 +64,10 @@ struct CSVFormat: @unchecked Sendable {
     }
 }
 
-/// Les 19 tables de l'export CSV (spec M2 §6.2, plus le tracé des courses en V2a, les photos de séance en V2b, le journal du soir
-/// et les douleurs en cours d'année).
+/// The 19 tables of the CSV export (spec M2 §6.2, plus the run track in V2a, the session photos in V2b, the evening journal
+/// and the pain episodes during the year).
 public enum CSVTables {
-    /// `photoFiles` : le chemin écrit de chaque photo dans l'archive ; sans lui, le nom calculé à partir de la photo.
+    /// `photoFiles`: the written path of each photo in the archive; without it, the name computed from the photo.
     public static func tables(from document: ExportDocument, timeZone: TimeZone,
                               photoFiles: [UUID: String] = [:]) -> [StoreTable: CSVTable] {
         let format = CSVFormat(timeZone: timeZone)
@@ -97,8 +97,8 @@ public enum CSVTables {
         ]
     }
 
-    /// Une ligne par fichier : contenu, unités, version. L'en-tête et les descriptions suivent la langue de l'app (#269) ; les
-    /// noms de fichiers et de colonnes, lus par les tableurs et les scripts, ne changent jamais.
+    /// One line per file: content, units, version. The header and the descriptions follow the app language (#269); the file
+    /// and column names, read by spreadsheets and scripts, never change.
     public static func readme(for document: ExportDocument) -> String {
         let exportedAt = ISO8601DateFormatter().string(from: document.exportedAt)
         var lines = [

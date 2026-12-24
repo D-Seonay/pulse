@@ -2,13 +2,13 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// L'entrée du bilan de la semaine sur l'accueil, le dimanche à partir de 18 h et le lundi (`WeekReviewCalendar.homeEntryWeek`) :
-/// « Voir le bilan » l'ouvre, la croix la masque pour cette semaine. Le choix est gardé sur l'appareil.
+/// The week recap entry on the Today tab, on Sunday from 18:00 and on Monday (`WeekReviewCalendar.homeEntryWeek`):
+/// « Voir le bilan » opens it, the cross hides it for this week. The choice is kept on the device.
 struct WeekReviewEntry: View {
     let now: Date
     let calendar: Calendar
     let onOpen: (Date) -> Void
-    /// Le lundi de la dernière semaine masquée, en secondes depuis 1970 ; 0 : aucune.
+    /// The Monday of the last hidden week, in seconds since 1970; 0: none.
     @AppStorage("today.weekReview.dismissedWeek") private var dismissedWeek: Double = 0
 
     var body: some View {
@@ -19,7 +19,7 @@ struct WeekReviewEntry: View {
     }
 }
 
-/// La carte : le titre, une phrase, « Voir le bilan » et la croix qui la masque.
+/// The card: the title, a sentence, « Voir le bilan » and the cross that hides it.
 struct WeekReviewEntryCard: View {
     let onOpen: () -> Void
     let onDismiss: () -> Void

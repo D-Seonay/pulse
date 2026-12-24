@@ -1,6 +1,6 @@
 import PulseDomain
 
-/// Les 30 régions des silhouettes MuscleMap, nommées comme les variables `--mm-<nom>` de `maquette.html`.
+/// The 30 regions of the MuscleMap figures, named like the `--mm-<nom>` variables of `maquette.html`.
 public enum MuscleMapRegion: String, CaseIterable, Sendable {
     case abs
     case adductors
@@ -33,7 +33,7 @@ public enum MuscleMapRegion: String, CaseIterable, Sendable {
     case upperChest
     case upperTrapezius
 
-    /// Vrai pour les régions dont le repli est `transparent` dans la maquette : dessinées seulement quand elles sont allumées.
+    /// True for regions whose fallback is `transparent` in the mockup: drawn only when they are lit.
     public var isOverlay: Bool {
         switch self {
         case .frontDeltoid, .hipFlexors, .innerQuad, .lowerAbs, .lowerChest, .lowerTrapezius, .outerQuad,
@@ -46,7 +46,7 @@ public enum MuscleMapRegion: String, CaseIterable, Sendable {
 }
 
 public extension Muscle {
-    /// Les régions de la carte que ce muscle allume (spec M3 §6.3).
+    /// The map regions that this muscle lights up (spec M3 §6.3).
     var mapRegions: [MuscleMapRegion] {
         switch self {
         case .chest: [.chest]

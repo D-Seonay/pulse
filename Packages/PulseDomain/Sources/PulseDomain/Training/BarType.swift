@@ -1,13 +1,13 @@
 import Foundation
 
-/// Les barres du calculateur de disques (issue #153) : olympique, femme, EZ et trap bar. Leur poids se règle dans le profil.
+/// The bars of the plate calculator (issue #153): Olympic, women's, EZ and trap bar. Their weight is set in the profile.
 public enum BarType: String, Sendable, Codable, CaseIterable {
     case olympic
     case women
     case ez
     case trap
 
-    /// Le poids usuel de la barre, en kilos : 20, 15, 10 et 25.
+    /// The usual weight of the bar, in kilos: 20, 15, 10 and 25.
     public var defaultWeightKg: Double {
         switch self {
         case .olympic: 20
@@ -17,8 +17,8 @@ public enum BarType: String, Sendable, Codable, CaseIterable {
         }
     }
 
-    /// La barre que l'exercice laisse deviner : EZ pour le matériel « barre EZ » ou « EZ » dans le nom, trap bar pour « trap bar »,
-    /// « hex bar » ou « barre hexagonale » dans le nom ; `nil` sinon (la barre olympique).
+    /// The bar the exercise lets you guess: EZ for « barre EZ » equipment or « EZ » in the name, trap bar for « trap bar »,
+    /// « hex bar » or « barre hexagonale » in the name; `nil` otherwise (the Olympic bar).
     public static func guess(equipment: Equipment?, name: String) -> BarType? {
         if equipment == .ezBar || name.range(of: #"(^|[^\p{L}])ez([^\p{L}]|$)"#, options: [.regularExpression, .caseInsensitive]) != nil {
             return .ez
@@ -28,13 +28,13 @@ public enum BarType: String, Sendable, Codable, CaseIterable {
         return nil
     }
 
-    /// La barre d'un exercice : le choix retenu pour lui, sinon celle que l'exercice laisse deviner, sinon l'olympique.
+    /// The bar of an exercise: the choice kept for it, otherwise the one the exercise lets you guess, otherwise the Olympic.
     public static func resolved(chosen: BarType?, equipment: Equipment?, name: String) -> BarType {
         chosen ?? guess(equipment: equipment, name: name) ?? .olympic
     }
 
-    /// Vrai pour un exercice qui se charge en disques : à la barre, à la barre EZ, ou à la trap bar reconnue par son nom (un
-    /// exercice perso classé « machine », par exemple).
+    /// True for an exercise loaded with plates: barbell, EZ bar, or trap bar recognized by its name (a custom exercise classed
+    /// « machine », for example).
     public static func usesBar(equipment: Equipment?, name: String) -> Bool {
         equipment == .barbell || equipment == .ezBar || guess(equipment: equipment, name: name) == .trap
     }

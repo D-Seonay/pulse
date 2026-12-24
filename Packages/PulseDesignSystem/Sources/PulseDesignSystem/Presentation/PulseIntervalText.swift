@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Les textes d'un fractionné guidé, partagés par l'accueil, le planning, l'éditeur de programme, la course et la Live Activity.
-/// À l'écran, « 400 m », « 1 min 30 » ; à l'oral, les unités en toutes lettres via `PulseSpoken`. Les distances d'un fractionné
-/// restent en mètres, comme sur une piste.
+/// The texts of a guided intervals workout, shared by Today, Planning, the program editor, the run and the Live Activity.
+/// On screen, « 400 m », « 1 min 30 »; spoken, the units spelled out via `PulseSpoken`. Interval distances
+/// stay in meters, as on a track.
 public enum PulseIntervalText {
     /// « 400 m », « 1 km », « 1,5 km », « 45 s », « 1 min 30 ».
     public static func length(_ length: IntervalLength) -> String {
@@ -26,7 +26,7 @@ public enum PulseIntervalText {
         }
     }
 
-    /// « 10 min + 6 × 400 m, récup 1 min 30 + 10 min » ; sans échauffement ni récupération ni retour au calme, « 4 × 3 min ».
+    /// « 10 min + 6 × 400 m, récup 1 min 30 + 10 min »; without warm-up, recovery or cool-down, « 4 × 3 min ».
     public static func summary(_ workout: IntervalWorkout) -> String {
         let workout = workout.clamped
         var series = String(localized: "\(workout.repetitions) × \(length(workout.effort))", bundle: .module)
@@ -67,7 +67,7 @@ public enum PulseIntervalText {
         }
     }
 
-    /// « Effort 3 sur 8 », ou le nom du bloc.
+    /// « Effort 3 sur 8 », or the block name.
     public static func titleSpoken(_ block: IntervalBlock, repetitions: Int) -> String {
         switch block.kind {
         case .effort: String(localized: "Effort \(PulseSpoken.outOf(block.repetition, repetitions))", bundle: .module)

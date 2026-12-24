@@ -3,10 +3,10 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les cartes de partage d'un record (Stats → Records et le mur du profil) : la valeur en très grand, la série d'origine ou
-/// l'allure, et le gain sur le record d'avant quand il y en a un.
+/// The share cards of a record (Stats → Records and the profile wall): the value very large, the original set or
+/// the pace, and the gain over the previous record when there is one.
 public enum RecordShareCard {
-    /// Un record de force : « 96 kg » (1RM estimé) ou « 14 reps », avec la série « 85 × 5 » et « +2,5 kg ».
+    /// A strength record: « 96 kg » (estimated 1RM) or « 14 reps », with the set « 85 × 5 » and « +2,5 kg ».
     public static func strength(_ line: StrengthRecordLine, calendar: Calendar) -> ShareCardContent {
         let isReps = line.kind == .repsAtWeight
         let value = isReps
@@ -35,7 +35,7 @@ public enum RecordShareCard {
             metrics: metrics, visual: .hero(value: value, label: label))
     }
 
-    /// Un meilleur temps de course : « 24:13 » sur 5 km, avec l'allure moyenne ; `nil` pour une distance jamais couverte.
+    /// A best run time: « 24:13 » over 5 km, with the average pace; `nil` for a distance never covered.
     public static func run(_ best: RunBest, calendar: Calendar) -> ShareCardContent? {
         guard let seconds = best.seconds, seconds > 0, seconds.isFinite else { return nil }
         let pace = PulseUnits.current.pace(secondsPerKilometer: seconds / (best.distance.rawValue / 1_000))

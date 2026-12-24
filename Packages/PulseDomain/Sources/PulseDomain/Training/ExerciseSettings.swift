@@ -1,20 +1,20 @@
 import Foundation
 
-/// Les réglages d'un exercice (spec M4 §5.3, issue #153) : incrément, échauffement, barre retenue, RPE et progression,
-/// objectif à long terme. Un réglage nul suit la valeur par défaut.
+/// The settings of an exercise (M4 spec §5.3, issue #153): increment, warm-up, chosen bar, RPE and progression, long-term
+/// goal. A nil setting follows the default value.
 public struct ExerciseSettings: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var exercise: ExerciseReference
     public var incrementKg: Double?
     public var warmupSetCount: Int?
-    /// La barre choisie dans le calculateur de disques ; `nil` suit la barre devinée (`BarType.resolved`).
+    /// The bar chosen in the plate calculator; `nil` follows the guessed bar (`BarType.resolved`).
     public var barType: BarType?
-    /// Faux : la séance ne demande pas le RPE de l'exercice et la progression l'ignore.
+    /// False: the session does not ask for the RPE of the exercise and progression ignores it.
     public var rpeEnabled: Bool
-    /// Faux : aucune hausse n'est proposée, les champs reprennent la dernière fois.
+    /// False: no increase is suggested, the fields repeat the last time.
     public var progressionEnabled: Bool
     public var longTermGoal: LongTermGoal?
-    /// Vrai : l'exercice est en favori, en tête de la bibliothèque et des choix d'exercice.
+    /// True: the exercise is a favorite, at the top of the library and of the exercise pickers.
     public var isFavorite: Bool
     public var createdAt: Date
     public var updatedAt: Date
@@ -42,7 +42,7 @@ extension ExerciseSettings {
         case createdAt, updatedAt
     }
 
-    /// Un export d'avant les favoris n'a pas `isFavorite` : l'exercice se relit sans favori.
+    /// An export from before favorites has no `isFavorite`: the exercise reads back without favorite.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(id: try container.decode(UUID.self, forKey: .id),
@@ -60,18 +60,18 @@ extension ExerciseSettings {
 }
 
 extension Sequence where Element == ExerciseSettings {
-    /// Une ligne de réglages par exercice : la plus récente par `updatedAt` quand il y en a plusieurs (restauration iCloud),
-    /// comme `ExerciseSettingsRepository.settings(for:)` et la fiche.
+    /// One settings row per exercise: the most recent by `updatedAt` when there are several (iCloud restore), like
+    /// `ExerciseSettingsRepository.settings(for:)` and the detail screen.
     public var latestByExercise: [ExerciseReference: ExerciseSettings] {
         Dictionary(map { ($0.exercise, $0) }, uniquingKeysWith: { lhs, rhs in rhs.updatedAt > lhs.updatedAt ? rhs : lhs })
     }
 
-    /// Les exercices dont la ligne de réglages la plus récente coupe le RPE (Overload, `SPEC.md` §7.8).
+    /// The exercises whose most recent settings row turns RPE off (Overload, `SPEC.md` §7.8).
     public var rpeDisabledExercises: Set<ExerciseReference> {
         Set(latestByExercise.values.filter { !$0.rpeEnabled }.map(\.exercise))
     }
 
-    /// Les exercices dont la ligne de réglages la plus récente est en favori.
+    /// The exercises whose most recent settings row is a favorite.
     public var favoriteExercises: Set<ExerciseReference> {
         Set(latestByExercise.values.filter(\.isFavorite).map(\.exercise))
     }

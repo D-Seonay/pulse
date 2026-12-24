@@ -1,7 +1,7 @@
 import PulseDomain
 import SwiftUI
 
-/// Barre d'étapes de l'onboarding : `current` segments blancs sur `total`, l'étape en cours plus longue (`.steps` de la maquette).
+/// Onboarding step bar: `current` white segments out of `total`, the current step longer (`.steps` of the mockup).
 public struct StepProgressBar: View {
     private let current: Int
     private let total: Int

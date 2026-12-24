@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Un dépôt de profil dont la prochaine lecture peut attendre : elle lit d'abord, puis reste suspendue jusqu'à `releaseGate()` et
-/// rend ce qu'elle avait lu, périmé si le test a écrit entre-temps. Partagé par les cibles de test des onglets, qui vérifient
-/// qu'une relecture demandée pendant une lecture a bien lieu.
+/// A profile repository whose next read can wait: it reads first, then stays suspended until `releaseGate()` and
+/// returns what it had read, stale if the test wrote in the meantime. Shared by the tab test targets, which check
+/// that a reload requested during a read does happen.
 public actor GatedProfileRepository: ProfileRepository {
     private let base: any ProfileRepository
     private var gateArmed = false
@@ -14,7 +14,7 @@ public actor GatedProfileRepository: ProfileRepository {
         self.base = base
     }
 
-    /// La prochaine lecture attend `releaseGate()`.
+    /// The next read waits for `releaseGate()`.
     public func armGate() { gateArmed = true }
 
     public var isSuspended: Bool { gate != nil }
@@ -24,8 +24,8 @@ public actor GatedProfileRepository: ProfileRepository {
         gate = nil
     }
 
-    /// Attend qu'une lecture soit suspendue ; faux si aucune ne l'est après cinq secondes (une régression échoue au lieu de
-    /// bloquer la suite).
+    /// Waits until a read is suspended; false if none is after five seconds (a regression fails instead of blocking the
+    /// suite).
     public func waitUntilSuspended() async -> Bool {
         var polls = 0
         while gate == nil {

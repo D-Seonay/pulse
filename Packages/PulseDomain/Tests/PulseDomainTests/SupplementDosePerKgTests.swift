@@ -2,7 +2,7 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-/// La dose selon le poids (#182) : l'utilisateur donne le ratio, Pulse ne fait que le calcul et l'arrondi.
+/// Dose by weight (#182): the user gives the ratio, Pulse only does the calculation and the rounding.
 struct SupplementDosePerKgTests {
     private static let t1 = Date(timeIntervalSince1970: 1)
 
@@ -11,7 +11,7 @@ struct SupplementDosePerKgTests {
                    timeOfDayMinutes: 8 * 60, days: .everyDay, order: 0, createdAt: Self.t1, updatedAt: Self.t1)
     }
 
-    // MARK: - Calcul
+    // MARK: - Calculation
 
     @Test func ratioTimesWeight() {
         #expect(SupplementDosePerKg.dose(ratio: 0.1, weightKg: 75, unit: .gram) == 7.5)
@@ -30,24 +30,24 @@ struct SupplementDosePerKgTests {
         #expect(SupplementDosePerKg.dose(ratio: 0.1, weightKg: .infinity, unit: .gram) == nil)
     }
 
-    /// « par dose et par kilo » n'a pas de sens : pas de calcul en doses.
+    /// « par dose et par kilo » makes no sense: no calculation in servings.
     @Test func servingsHaveNoRatio() {
         #expect(!SupplementDosePerKg.supports(.serving))
         #expect(DoseUnit.allCases.filter(SupplementDosePerKg.supports) == [.gram, .mg, .microgram, .iu, .ml])
         #expect(SupplementDosePerKg.dose(ratio: 0.1, weightKg: 75, unit: .serving) == nil)
     }
 
-    /// Le poids du calcul est celui qu'affiche l'aperçu : arrondi au dixième de kilo.
+    /// The calculation weight is the one the preview shows: rounded to the tenth of a kilo.
     @Test func theWeightIsRoundedToATenthOfAKilo() {
         #expect(SupplementDosePerKg.calculationWeight(74.84) == 74.8)
         #expect(SupplementDosePerKg.calculationWeight(74.85) == 74.9)
         #expect(SupplementDosePerKg.rawDose(ratio: 0.1, weightKg: 74.84) == 7.48)
     }
 
-    // MARK: - Arrondis
+    // MARK: - Rounding
 
-    /// Le pas suit la dose : le plus grand pas lisible (0,01, 0,02, 0,05, 0,1, 0,25, 0,5, puis 1, 2,5 et 5 × 10ⁿ) qui reste sous
-    /// 5 % de la valeur. L'erreur d'arrondi ne dépasse donc jamais 2,5 %.
+    /// The step follows the dose: the largest readable step (0.01, 0.02, 0.05, 0.1, 0.25, 0.5, then 1, 2.5 and 5 × 10ⁿ) that stays under
+    /// 5% of the value. So the rounding error never exceeds 2.5%.
     @Test func theStepFollowsTheDose() {
         #expect(SupplementDosePerKg.step(for: 7.48) == 0.25)
         #expect(SupplementDosePerKg.step(for: 1.24) == 0.05)
@@ -79,7 +79,7 @@ struct SupplementDosePerKgTests {
         #expect(SupplementDosePerKg.rounded(437) == 440)
     }
 
-    /// Aucune dose arrondie ne s'écarte de plus de 2,5 % de la dose calculée, des petites aux grandes valeurs.
+    /// No rounded dose differs by more than 2.5% from the calculated dose, from small to large values.
     @Test func roundingNeverMovesTheDoseByMoreThanTwoAndAHalfPercent() throws {
         var value = 0.2
         while value < 50_000 {
@@ -89,7 +89,7 @@ struct SupplementDosePerKgTests {
         }
     }
 
-    /// Sous le plus petit pas affichable (0,01), la valeur n'est pas remontée : pas de dose, et une unité plus petite proposée.
+    /// Below the smallest displayable step (0.01), the value is not rounded up: no dose, and a smaller unit is offered.
     @Test func aDoseTooSmallToDisplayIsBlockedWithASmallerUnit() {
         #expect(SupplementDosePerKg.rounded(0.14) == nil)
         #expect(SupplementDosePerKg.rounded(0.0075) == nil)
@@ -102,7 +102,7 @@ struct SupplementDosePerKgTests {
         #expect(SupplementDosePerKg.calculate(ratio: 0.1, weightKg: 75, unit: .serving) == .unavailable)
     }
 
-    // MARK: - Complément
+    // MARK: - Supplement
 
     @Test func aSupplementWithoutRatioKeepsItsFixedDose() {
         let fixed = supplement(dose: 5)

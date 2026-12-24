@@ -10,7 +10,7 @@ public enum SupplementForm: String, Sendable, Codable, CaseIterable {
 public enum DoseUnit: String, Sendable, Codable, CaseIterable {
     case gram = "g"
     case mg
-    /// Microgramme, pour la vitamine D (M5). Valeur brute en ASCII : le magasin et l'export la gardent telle quelle.
+    /// Microgram, for vitamin D (M5). Raw value in ASCII: the store and the export keep it as is.
     case microgram = "mcg"
     case iu
     case ml
@@ -30,16 +30,16 @@ public enum SupplementDays: String, Sendable, Codable, CaseIterable {
     case custom
 }
 
-/// Un complément de l'utilisateur (spec V1 §5.3, champs spec M2 §5.3). Jamais de dose conseillée : la dose est la sienne, ou le
-/// calcul de son propre ratio par kilo (#182, `doseMode`).
+/// A user's supplement (V1 spec §5.3, M2 spec fields §5.3). Never a recommended dose: the dose is the user's own, or the
+/// computation of their own ratio per kilo (#182, `doseMode`).
 public struct Supplement: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var name: String
     public var form: SupplementForm
     public var dose: Double
     public var unit: DoseUnit
-    /// Le ratio par kilo de poids que l'utilisateur a saisi (#182) ; `nil` pour une dose fixe. `dose` garde alors la dernière dose
-    /// calculée, relue quand aucun poids n'est connu. Optionnel : un export d'avant se relit en dose fixe.
+    /// The ratio per kilo of bodyweight the user entered (#182); `nil` for a fixed dose. `dose` then keeps the last computed dose,
+    /// read back when no weight is known. Optional: an earlier export reads back as a fixed dose.
     public var dosePerKg: Double?
     public var timing: SupplementTiming
     public var timeOfDayMinutes: Int?

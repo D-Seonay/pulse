@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Ce que contient le fichier : séances nouvelles, période, exercices, cardio détecté, séances déjà présentes, et ce qui n'est
-/// pas importé.
+/// What the file contains: new sessions, period, exercises, cardio detected, sessions already present, and what is not
+/// imported.
 struct HevySummaryView: View {
     let model: HevyImportModel
 
@@ -48,11 +48,11 @@ struct HevySummaryView: View {
     }
 }
 
-/// Un intitulé et sa valeur, lus ensemble.
+/// A label and its value, read together.
 private struct SummaryLine: View {
     let title: String
     let value: String
-    /// La valeur dite en mots quand le texte visible est abrégé (« sept. »).
+    /// The value said in words when the visible text is abbreviated (« sept. »).
     var spokenValue: String?
 
     var body: some View {

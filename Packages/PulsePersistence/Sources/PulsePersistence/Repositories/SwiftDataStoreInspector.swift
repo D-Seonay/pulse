@@ -3,12 +3,12 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Comptes par table et état du compte iCloud, pour l'écran de debug.
+/// Counts per table and iCloud account state, for the debug screen.
 public struct SwiftDataStoreInspector: StoreInspector {
     private let counter: StoreCounter
     private let cloudEnabled: Bool
 
-    /// `cloudEnabled` faux : aucun appel CloudKit (un conteneur sans entitlement iCloud fait planter le processus).
+    /// `cloudEnabled` false: no CloudKit call (a container without the iCloud entitlement crashes the process).
     public init(container: ModelContainer, cloudEnabled: Bool) {
         counter = StoreCounter(modelContainer: container)
         self.cloudEnabled = cloudEnabled
@@ -40,7 +40,7 @@ public struct SwiftDataStoreInspector: StoreInspector {
 actor StoreCounter {
     private typealias Counter = @Sendable (ModelContext) throws -> Int
 
-    /// Enregistrements non supprimés ; les séances et les mesures additionnent le magasin synchronisé et les imports locaux.
+    /// Records that are not deleted; sessions and measurements add up the synced store and the local imports.
     private static let counters: [StoreTable: Counter] = [
         .profile: { try live(StoredProfile.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .programs: { try live(StoredProgram.self, #Predicate { $0.deletedAt == nil }, in: $0) },

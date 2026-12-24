@@ -5,12 +5,12 @@ import WidgetKit
 struct RecoveryEntry: TimelineEntry {
     let date: Date
     let content: RecoveryWidgetContent
-    /// L'ambiance choisie dans l'app (Ivoire ou Acier), partagée par le groupe d'apps.
+    /// The theme chosen in the app (Ivory or Steel), shared through the app group.
     var theme: Theme = .amber
 }
 
-/// Lit l'instantané du groupe d'apps à chaque timeline : l'app le réécrit après chaque synchro et recharge le widget.
-/// Les dates viennent de l'entrée de timeline, le calendrier est celui de l'appareil (seule exception à l'horloge injectée).
+/// Reads the app group's snapshot at each timeline: the app rewrites it after each sync and reloads the widget.
+/// Dates come from the timeline entry, the calendar is the device's (the only exception to the injected clock).
 struct RecoveryTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> RecoveryEntry {
         sampleEntry()

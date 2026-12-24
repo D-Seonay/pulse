@@ -3,7 +3,7 @@ import AVFoundation
 import UIKit
 #endif
 
-/// L'appareil photo vu de la section Photos : présent et autorisé, refusé (on propose Réglages) ou absent (simulateur, Mac).
+/// The camera as seen from the Photos section: present and authorized, denied (Settings is offered) or absent (simulator, Mac).
 enum CameraAccess {
     enum State: Equatable {
         case available
@@ -11,8 +11,8 @@ enum CameraAccess {
         case unavailable
     }
 
-    /// L'état d'après la présence de l'appareil et l'autorisation. « Pas encore demandé » compte comme disponible : le système
-    /// pose la question à la première prise. Sans appareil, l'autorisation ne change rien.
+    /// The state from the camera's presence and the authorization. « Pas encore demandé » counts as available: the system asks the
+    /// question on the first capture. Without a camera, the authorization changes nothing.
     static func state(isCameraAvailable: Bool, authorization: AVAuthorizationStatus) -> State {
         guard isCameraAvailable else { return .unavailable }
         switch authorization {
@@ -21,7 +21,7 @@ enum CameraAccess {
         }
     }
 
-    /// L'état maintenant. Sur Mac (les tests), l'appareil photo n'existe pas dans l'interface.
+    /// The state now. On Mac (the tests), the camera does not exist in the interface.
     @MainActor
     static func current() -> State {
         state(isCameraAvailable: isCameraAvailable, authorization: AVCaptureDevice.authorizationStatus(for: .video))

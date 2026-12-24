@@ -3,14 +3,14 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Les modèles synchronisés de la version courante respectent les règles de CloudKit (#211) : sinon le magasin iCloud ne
-/// s'ouvre plus à la mise à jour, alors que les tests, qui l'ouvrent sans CloudKit, passent.
+/// The synced models of the current version follow the CloudKit rules (#211): otherwise the iCloud store no longer
+/// opens on update, while the tests, which open it without CloudKit, pass.
 @Test func syncedModelsFollowTheCloudKitRules() {
     #expect(CloudKitRules.violations(in: Schema(PersistenceStack.syncedModels)) == [])
 }
 
-/// Le magasin synchronisé de la dernière version du plan de migration est bien celui que l'app ouvre : la version courante
-/// n'ajoute aucun modèle synchronisé hors de `PersistenceStack.syncedModels`.
+/// The synced store of the latest version of the migration plan is the one the app opens: the current version
+/// adds no synced model outside `PersistenceStack.syncedModels`.
 @Test func theCurrentSchemaHoldsOnlyTheSyncedAndLocalModels() {
     let current = Set(Schema(versionedSchema: PulseMigrationPlan.currentSchema).entities.map(\.name))
     let synced = Set(Schema(PersistenceStack.syncedModels).entities.map(\.name))
@@ -25,7 +25,7 @@ import Testing
 }
 
 @Test func theRulesSeeAUniqueAttribute() {
-    // Un attribut unique se lit deux fois : sur l'attribut, et dans les contraintes de son entité (là où vit aussi `#Unique`).
+    // A unique attribute reads twice: on the attribute, and in its entity's constraints (where `#Unique` also lives).
     #expect(CloudKitRules.violations(in: Schema([CloudKitProbeUnique.self])) == [
         "CloudKitProbeUnique : contrainte d'unicité sur l'entité", "CloudKitProbeUnique.id : contrainte d'unicité"
     ])
@@ -43,7 +43,7 @@ import Testing
     #expect(CloudKitRules.violations(in: Schema([CloudKitProbeParent.self, CloudKitProbeLeaf.self])) == [])
 }
 
-/// Les modèles locaux, eux, gardent leurs contraintes d'unicité : la règle ne vaut que pour le magasin synchronisé.
+/// Local models keep their uniqueness constraints: the rule applies only to the synced store.
 @Test func localModelsMayKeepUniqueAttributes() {
     #expect(CloudKitRules.violations(in: Schema(PersistenceStack.localModels)).contains { $0.contains("contrainte d'unicité") })
 }

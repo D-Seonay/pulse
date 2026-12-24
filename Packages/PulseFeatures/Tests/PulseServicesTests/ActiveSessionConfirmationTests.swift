@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un maximum fait à un RPE dur se confirme une fois (issue #149) : la séance d'avant « la dernière fois » se cherche hors
-/// décharge, même derrière plus de séances de décharge que n'en lit la pause.
+/// A max done at a hard RPE is confirmed once (issue #149): the session before « la dernière fois » is looked for outside deload, even
+/// behind more deload sessions than the break reads.
 struct ActiveSessionConfirmationTests {
     private let bench = LiveFixtures.bench
     private let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
@@ -17,7 +17,7 @@ struct ActiveSessionConfirmationTests {
                                                        updatedAt: date))
     }
 
-    /// Trois séries de bench `weightKg` × `reps`, la dernière au RPE `rpe`.
+    /// Three bench sets of `weightKg` × `reps`, the last one at RPE `rpe`.
     private func sets(_ weightKg: Double, _ reps: Int, rpe: Double? = nil) -> [WorkoutSet] {
         (0..<3).map { index in
             var set = LiveFixtures.done(bench, weightKg, reps, order: index)
@@ -27,8 +27,8 @@ struct ActiveSessionConfirmationTests {
     }
 
     @Test func aMaximumAlreadyConfirmedGoesUpAfterThreeDeloadSessions() async throws {
-        // 80 × 12 à RPE 9 deux fois de suite : confirmé. Puis trois séances de décharge avec le bench. La séance d'avant « la
-        // dernière fois » sort des trois séances que lit la pause, mais la confirmation est acquise : la charge monte.
+        // 80 × 12 at RPE 9 twice in a row: confirmed. Then three deload sessions with the bench. The session before « la dernière
+        // fois » falls outside the three sessions the break reads, but the confirmation is kept: the load goes up.
         let fixture = ActiveSessionFixture()
         try await save("2026-10-12T18:00", sets(80, 12, rpe: 9), in: fixture)
         try await save("2026-10-19T18:00", sets(80, 12, rpe: 9), in: fixture)

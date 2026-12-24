@@ -1,13 +1,13 @@
 import PulseDomain
 import SwiftUI
 
-/// La jauge de récupération : la lunette d'un chronomètre. Des graduations sur 240° s'allument jusqu'au score, de plus en plus
-/// claires, comme une traînée de lumière ; elles prennent le gris de la fatigue ou le signal du surmenage. Une aiguille courte
-/// marque le score, le score s'affiche au centre en grands chiffres fins.
-/// La couleur du texte et des graduations éteintes suit le `foregroundStyle` de l'environnement.
-/// `cardColor` détoure l'aiguille : le fond sur lequel la jauge est posée.
-/// `animatesReveal` à `false` pose le repère d'emblée sur le score : WidgetKit rend une image fixe, sans `onAppear` ni animation.
-/// `accessibilityLabel` remplace l'étiquette parlée (par exemple pour y ajouter « estimé »).
+/// The recovery gauge: the bezel of a stopwatch. Ticks over 240° light up to the score, brighter and brighter, like a
+/// trail of light; they take the gray of fatigue or the signal color of overreaching. A short needle marks the score,
+/// and the score is shown in the center in large thin digits.
+/// The color of the text and of the unlit ticks follows the `foregroundStyle` of the environment.
+/// `cardColor` outlines the needle: the background the gauge sits on.
+/// `animatesReveal` at `false` puts the marker on the score right away: WidgetKit renders a still image, with no `onAppear` or animation.
+/// `accessibilityLabel` replaces the spoken label (for example to add « estimé »).
 public struct RecoveryGauge: View {
     public enum Style: Sendable {
         case large
@@ -20,7 +20,7 @@ public struct RecoveryGauge: View {
             }
         }
 
-        /// Le nombre de graduations sur l'arc : une tous les 2,5 points en grand, tous les 5 points en compact.
+        /// The number of ticks on the arc: one every 2.5 points in large, every 5 points in compact.
         var tickCount: Int {
             switch self {
             case .large: 41
@@ -28,7 +28,7 @@ public struct RecoveryGauge: View {
             }
         }
 
-        /// La longueur d'une graduation, en part du côté du cadran.
+        /// The length of a tick, as a share of the dial side.
         var tickLength: CGFloat {
             switch self {
             case .large: 0.075
@@ -43,7 +43,7 @@ public struct RecoveryGauge: View {
             }
         }
 
-        /// La taille du score en part du côté du cadran : les chiffres fins sont larges, ils restent un peu plus bas.
+        /// The size of the score as a share of the dial side: thin digits are wide, so they sit a little lower.
         var scoreScale: CGFloat {
             switch self {
             case .large: 0.32
@@ -64,7 +64,7 @@ public struct RecoveryGauge: View {
     @State private var shownScore: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
-    /// « sur 100 » grandit avec Dynamic Type, jusqu'à 1,5 fois : le score, lui, reste dimensionné par le cadran (grands chiffres).
+    /// « sur 100 » grows with Dynamic Type, up to 1.5 times: the score itself stays sized by the dial (large digits).
     @ScaledMetric(relativeTo: .caption2) private var captionScale: CGFloat = 1
 
     public init(
@@ -103,7 +103,7 @@ public struct RecoveryGauge: View {
         .onChange(of: score) { reveal() }
     }
 
-    // MARK: Cadran
+    // MARK: Dial
 
     private func dial(side: CGFloat) -> some View {
         let length = side * style.tickLength
@@ -115,7 +115,7 @@ public struct RecoveryGauge: View {
             if score != nil {
                 TickRing(from: 0, to: fraction, count: style.tickCount, length: length, inset: style.lineWidth / 2)
                     .stroke(trail(to: fraction), style: strokeStyle)
-                    // Une lueur sur le noir ; sur le papier, l'encre n'en a pas besoin.
+                    // A glow on black; on paper, the ink does not need one.
                     .shadow(color: toneColor.opacity(colorScheme == .dark ? 0.55 : 0), radius: side * 0.025)
                 Needle(fraction: fraction, length: length * 2.1, inset: style.lineWidth / 2)
                     .stroke(cardColor.opacity(0.7), style: StrokeStyle(lineWidth: style.lineWidth * 3.2, lineCap: .round))
@@ -129,12 +129,12 @@ public struct RecoveryGauge: View {
         StrokeStyle(lineWidth: style.lineWidth, lineCap: .round)
     }
 
-    /// La teinte de la catégorie : blanc en forme, gris en fatigue, signal en surmenage.
+    /// The category tint: white when fit, gray when tired, signal color when overreaching.
     private var toneColor: Color {
         category?.tone.color(onOpal: false) ?? PulsePalette.ok
     }
 
-    /// La traînée : les graduations s'éclairent du début de l'arc jusqu'au score, où elles prennent toute la teinte.
+    /// The trail: the ticks light up from the start of the arc to the score, where they take the full tint.
     private func trail(to fraction: Double) -> AngularGradient {
         let end = max(fraction, 0.001)
         return AngularGradient(
@@ -156,7 +156,7 @@ public struct RecoveryGauge: View {
         VStack(spacing: side * 0.026) {
             Text(verbatim: Self.roundedScore(score).map(String.init) ?? PulseFormat.dash)
                 .font(PulseFont.score(size: side * style.scoreScale))
-                // Un nouveau score fait rouler les chiffres au lieu de les remplacer d'un coup.
+                // A new score rolls the digits instead of replacing them at once.
                 .pulseNumericTransition(value: Double(Self.roundedScore(score) ?? 0))
                 .pulseAnimation(.snappy, value: Self.roundedScore(score))
                 .lineLimit(1)
@@ -183,15 +183,15 @@ public struct RecoveryGauge: View {
         }
     }
 
-    /// Le score où le repère se trouve au premier rendu, borné à 0…100 : 0 si la jauge s'anime ensuite, sinon le score lui-même.
+    /// The score where the marker sits at first render, clamped to 0…100: 0 if the gauge animates afterwards, otherwise the score itself.
     nonisolated static func initialScore(score: Double?, animatesReveal: Bool) -> Double {
         guard !animatesReveal, let score, score.isFinite else { return 0 }
         return min(max(score, 0), 100)
     }
 
-    // MARK: Accessibilité
+    // MARK: Accessibility
 
-    /// Le score entier, borné à 0…100 ; `nil` sans score ou s'il n'est pas fini.
+    /// The whole score, clamped to 0…100; `nil` without a score or if it is not finite.
     nonisolated static func roundedScore(_ score: Double?) -> Int? {
         guard let score, score.isFinite else { return nil }
         return Int(min(max(score, 0), 100).rounded())

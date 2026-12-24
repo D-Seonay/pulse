@@ -5,19 +5,19 @@ import UserNotifications
 
 // MARK: - Check-in
 
-/// Le rappel quotidien de check-in pour qui n'a pas de montre : « Comment tu te sens ? », avec trois réponses rapides qui
-/// enregistrent le check-in sans ouvrir l'app ; touché, il ouvre l'accueil.
+/// The daily check-in reminder for those without a watch: « Comment tu te sens ? », with three quick answers that record the check-in
+/// without opening the app; tapped, it opens Today.
 extension UserNotificationScheduler: CheckInReminderScheduling {
-    /// Le début de l'identifiant d'un rappel de check-in, suivi du jour.
+    /// The start of a check-in reminder's identifier, followed by the day.
     static let checkInPrefix = "fr.seonay.pulse.check-in."
     static let checkInCategory = "fr.seonay.pulse.check-in"
-    /// Le début de l'identifiant d'une réponse rapide, suivi de `CheckInQuickAnswer.rawValue`.
+    /// The start of a quick answer's identifier, followed by `CheckInQuickAnswer.rawValue`.
     static let checkInAnswerPrefix = "fr.seonay.pulse.check-in.answer."
     static let checkInDayKey = "checkInDay"
-    /// Le jour civil du rappel, « 2026-11-20 » (#216) ; `checkInDayKey` reste écrit pour une version d'avant.
+    /// The reminder's civil day, « 2026-11-20 » (#216); `checkInDayKey` is still written for an earlier version.
     static let checkInCivilDayKey = "checkInCivilDay"
 
-    /// La catégorie des rappels de check-in, avec ses trois réponses : à enregistrer au lancement.
+    /// The category of check-in reminders, with its three answers: to register at launch.
     static var checkInCategories: Set<UNNotificationCategory> {
         let actions = CheckInQuickAnswer.allCases.map { answer in
             UNNotificationAction(identifier: checkInAnswerPrefix + answer.rawValue, title: answer.title, options: [])
@@ -25,13 +25,13 @@ extension UserNotificationScheduler: CheckInReminderScheduling {
         return [UNNotificationCategory(identifier: checkInCategory, actions: actions, intentIdentifiers: [])]
     }
 
-    /// La réponse rapide d'une action ; `nil` pour une autre action.
+    /// The quick answer of an action; `nil` for another action.
     static func checkInAnswer(fromAction identifier: String) -> CheckInQuickAnswer? {
         guard identifier.hasPrefix(checkInAnswerPrefix) else { return nil }
         return CheckInQuickAnswer(rawValue: String(identifier.dropFirst(checkInAnswerPrefix.count)))
     }
 
-    /// Retire les rappels de check-in en attente (et ceux reçus si `clearDelivered`), puis planifie ceux-ci, à l'heure locale.
+    /// Removes the pending check-in reminders (and the delivered ones if `clearDelivered`), then schedules these, at local time.
     func replaceCheckInReminders(with reminders: [CheckInReminder], clearDelivered: Bool) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.checkInPrefix) }

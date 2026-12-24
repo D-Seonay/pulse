@@ -3,9 +3,9 @@ import Foundation
 import PulseDesignSystem
 import Testing
 
-/// WCAG 1.4.11 : un point de pesée porte une information, il atteint 3:1 contre le fond et contre la carte, en clair (encre noire
-/// sur papier) comme en sombre (encre blanche sur noir, issue #185). Les helpers de
-/// contraste du design system sont internes à ses tests : ils sont refaits ici, comme pour les encres de Stats.
+/// WCAG 1.4.11: a weigh-in point carries information, so it reaches 3:1 against the background and against the card, in light
+/// (black ink on paper) and in dark (white ink on black, issue #185). The design system contrast helpers are internal to its
+/// tests: they are redone here, as for the Stats inks.
 private enum Contrast {
     private static func channel(_ value: Double) -> Double {
         value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
@@ -24,7 +24,7 @@ private enum Contrast {
     }
 }
 
-/// Un fond et l'encre qui s'y pose : le papier en clair, le noir en sombre.
+/// A background and the ink on it: paper in light, black in dark.
 private struct Paper {
     let name: String
     let color: PulseRGBA

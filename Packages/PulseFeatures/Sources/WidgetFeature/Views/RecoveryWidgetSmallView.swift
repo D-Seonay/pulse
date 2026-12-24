@@ -2,11 +2,11 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le petit widget de l'écran d'accueil (maquette `ios-accueil`) : « Récupération »,
-/// la jauge compacte, la catégorie en gras, la séance.
-/// Les couleurs suivent le `foregroundStyle` de l'environnement : l'extension pose l'encre sur le fond opale,
-/// et laisse le système teinter en monochrome (En veille la nuit) ; la lisibilité ne repose que sur la luminance,
-/// jamais sur la couleur seule.
+/// The small Home Screen widget (mock-up `ios-accueil`): « Récupération »,
+/// the compact gauge, the category in bold, the session.
+/// Colors follow the environment's `foregroundStyle`: the extension puts the ink on the opal background,
+/// and lets the system tint in monochrome (Sleep Focus at night); legibility relies on luminance only,
+/// never on color alone.
 public struct RecoveryWidgetSmallView: View {
     private let content: RecoveryWidgetContent
 
@@ -22,7 +22,7 @@ public struct RecoveryWidgetSmallView: View {
                 Image(systemName: "heart.fill")
             }
             .font(.system(.caption2, weight: .semibold))
-            // Le gris hiérarchique `.secondary` tombe sous 4,5:1 sur l'opale ; l'encre à 70 % reste au-dessus, comme `opalMuted` (58 %).
+            // The hierarchical gray `.secondary` falls under 4.5:1 on opal; ink at 70% stays above it, like `opalMuted` (58%).
             .opacity(0.7)
             .lineLimit(1)
             RecoveryGauge(score: content.score.map(Double.init), category: content.category, style: .compact, animatesReveal: false)
@@ -41,7 +41,7 @@ public struct RecoveryWidgetSmallView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // Un widget de 158 pt n'a pas la place des tailles d'accessibilité : l'étiquette VoiceOver porte tout le texte.
+        // A 158 pt widget has no room for accessibility sizes: the VoiceOver label carries all the text.
         .dynamicTypeSize(...WidgetTypeCap.recoverySmall)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(content.accessibilityLabel)

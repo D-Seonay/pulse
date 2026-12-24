@@ -5,8 +5,8 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Les nuits et les séances de l'écran « Pourquoi » : la nuit de la maquette (VFC 44 pour 53,66, FC 54 pour 49, 5 h 10 de sommeil,
-/// score 58) sur le Push du lundi 2 novembre, que chaque test retouche.
+/// The nights and sessions of the « Pourquoi » screen: the mockup night (HRV 44 for 53.66, heart rate 54 for 49, 5 h 10 of sleep,
+/// score 58) on the Push of Monday November 2, which each test tweaks.
 enum WhyFixture {
     static let library = ContentLibrary.bundled
 
@@ -21,7 +21,7 @@ enum WhyFixture {
         return recovery
     }
 
-    /// Le même score, rangé dans sa catégorie.
+    /// The same score, filed in its category.
     static func recovery(score: Double, _ edit: (inout DailyRecovery) -> Void = { _ in }) -> DailyRecovery {
         recovery {
             $0.score = score
@@ -30,7 +30,7 @@ enum WhyFixture {
         }
     }
 
-    /// Un score estimé sur un check-in, sans aucune mesure de la nuit.
+    /// An estimated score from a check-in, with no measurement of the night.
     static func estimated(score: Double) -> DailyRecovery {
         recovery(score: score) {
             $0.isEstimated = true
@@ -54,8 +54,8 @@ enum WhyFixture {
                        score: score, createdAt: now, updatedAt: now)
     }
 
-    /// Le jour prévu par `templateID` à la date `text` : PPL 3 le lundi 2 novembre = Push, le mardi = repos ;
-    /// runner-strength le jeudi 5 novembre = Fractionné.
+    /// The day planned by `templateID` on the date `text`: PPL 3 on Monday November 2 = Push, Tuesday = rest;
+    /// runner-strength on Thursday November 5 = Intervals.
     static func plannedDay(_ templateID: String = "ppl-3", on text: String = "2026-11-02T08:00") throws -> PlannedDay {
         let now = TodayClock.date(text)
         let template = try #require(library.programTemplate(id: templateID))
@@ -67,7 +67,7 @@ enum WhyFixture {
         TodaySession(plannedDay: plannedDay, recovery: recovery)
     }
 
-    /// Le contenu de l'écran pour un score et un jour prévu.
+    /// The screen content for a score and a planned day.
     static func content(_ recovery: DailyRecovery, plannedDay: PlannedDay? = nil, checkIn: CheckIn? = nil,
                         userExercises: [UserExercise] = [], loadAdjustments: [SessionAdjustment]? = nil,
                         sleepGoalMinutes: Int = SleepGoal.defaultMinutes, runPace: RunPaceTarget? = nil,
@@ -79,7 +79,7 @@ enum WhyFixture {
                                runPace: runPace, adaptationEnabled: adaptationEnabled, calendar: TodayClock.calendar)
     }
 
-    /// Le nom français d'un exercice du contenu embarqué.
+    /// The French name of an exercise in the bundled content.
     static func name(_ id: String) throws -> String {
         try #require(library.exercise(id: id)).name.fr
     }

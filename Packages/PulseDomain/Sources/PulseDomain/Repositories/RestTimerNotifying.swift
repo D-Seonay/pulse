@@ -1,6 +1,6 @@
 import Foundation
 
-/// Texte de la notification de fin de repos. Ne contient que le nom de l'exercice et la série prévue.
+/// Text of the rest end notification. Contains only the exercise name and the planned set.
 public struct RestEndMessage: Sendable, Equatable {
     public var title: String
     public var body: String
@@ -11,17 +11,17 @@ public struct RestEndMessage: Sendable, Equatable {
     }
 }
 
-/// Planifie la notification de fin de repos. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules the rest end notification. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol RestTimerNotifying: Sendable {
-    /// Remplace la notification de fin de repos par celle-ci, à la date donnée.
+    /// Replaces the rest end notification with this one, at the given date.
     func scheduleRestEnd(at date: Date, message: RestEndMessage) async
-    /// Retire la notification de fin de repos, envoyée ou en attente.
+    /// Removes the rest end notification, delivered or pending.
     func cancelRestEnd() async
 }
 
-/// Doublure qui garde les planifications, dans l'ordre, et compte les annulations.
+/// Fake that keeps the schedules, in order, and counts cancellations.
 public actor StubRestTimerNotifier: RestTimerNotifying {
-    /// Une planification enregistrée.
+    /// A recorded schedule.
     public struct Scheduled: Sendable, Equatable {
         public var date: Date
         public var message: RestEndMessage

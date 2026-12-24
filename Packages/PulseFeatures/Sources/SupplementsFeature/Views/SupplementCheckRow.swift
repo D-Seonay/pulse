@@ -2,9 +2,9 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Une ligne cochable : nom, dose et heure prévue, et la coche. Toucher le texte appelle `onOpen` (la fiche), toucher la coche
-/// appelle `onToggle`. Le stock bas s'écrit à la suite de la dose, dans la couleur de signal. Le conseil du complément se lit
-/// dessous, en petit : deux lignes au plus une fois le complément pris ; VoiceOver le lit toujours en entier.
+/// A checkable row: name, dose and planned time, and the checkmark. Tapping the text calls `onOpen` (the detail screen),
+/// tapping the checkmark calls `onToggle`. Low stock is written after the dose, in the signal color. The supplement's
+/// advice reads below, small: two lines at most once the supplement is taken; VoiceOver always reads it in full.
 public struct SupplementCheckRow: View {
     private let item: SupplementDueItem
     private let advice: SupplementAdvice?
@@ -31,7 +31,7 @@ public struct SupplementCheckRow: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(SupplementsModel.rowSpoken(item, advice: advice))
             }
-            // La coche est un interrupteur : son nom ne change pas, son état se lit dans la valeur.
+            // The checkmark is a switch: its name does not change, its state reads in the value.
             Button(action: onToggle) {
                 Image(systemName: item.isTaken ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
@@ -49,7 +49,7 @@ public struct SupplementCheckRow: View {
         }
     }
 
-    /// La ligne qui ouvre la fiche ; « Archiver » est une action nommée, comme le menu contextuel.
+    /// The row that opens the detail screen; « Archiver » is a named action, like the context menu.
     @ViewBuilder
     private func openButton(_ onOpen: @escaping () -> Void) -> some View {
         let button = Button(action: onOpen) { label }
@@ -91,7 +91,7 @@ public struct SupplementCheckRow: View {
         .contentShape(Rectangle())
     }
 
-    /// La dose et l'heure ; au stock bas, « · 4 doses restantes » à la suite, dans la couleur de signal.
+    /// The dose and time; with low stock, « · 4 doses restantes » follows, in the signal color.
     private var detail: AttributedString {
         var text = AttributedString(SupplementsModel.detail(item))
         guard let remaining = SupplementsModel.lowStockText(item.supplement) else { return text }
@@ -103,14 +103,14 @@ public struct SupplementCheckRow: View {
         return text
     }
 
-    /// Deux lignes au plus ; aux tailles d'accessibilité, le conseil d'un complément pas encore pris se lit en entier.
+    /// Two lines at most; at accessibility sizes, the advice of a supplement not yet taken reads in full.
     private var adviceLineLimit: Int? {
         dynamicTypeSize.isAccessibilitySize && !item.isTaken ? nil : 2
     }
 }
 
-/// Les compléments « autour de la séance » du récap (spec M5 §10), cochables. Le récap lit le modèle avec son bilan, et cache
-/// la liste quand elle est vide.
+/// The supplements « autour de la séance » of the recap (spec M5 §10), checkable. The recap reads the model with its
+/// report, and hides the list when it is empty.
 public struct SupplementsWorkoutChecklist: View {
     private let model: SupplementsModel
 

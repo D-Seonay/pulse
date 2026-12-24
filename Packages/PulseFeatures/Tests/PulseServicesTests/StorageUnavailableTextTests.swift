@@ -2,7 +2,7 @@ import PulseLocaleTesting
 import PulseServices
 import Testing
 
-/// Les refus d'une action d'arrière-plan quand le magasin ne s'est pas ouvert (#216), dits dans les deux langues.
+/// The refusals of a background action when the store did not open (#216), worded in both languages.
 struct StorageUnavailableTextTests {
     @Test func theRefusalIsSaidInFrench() {
         #expect(StorageUnavailableText.shortcutReply

@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Règles propres à un exercice, évaluées dans l'ordre de la spec M2 §4.1.
+/// Rules specific to one exercise, evaluated in the order of spec M2 §4.1.
 enum ExerciseRules {
     static func issues(for exercise: Exercise, in library: ContentLibrary) -> [ContentIssue] {
         var issues: [ContentIssue] = []
@@ -43,7 +43,7 @@ enum ExerciseRules {
         return issues
     }
 
-    /// L'anglais (#95) est facultatif ; présent, il suit le français ligne à ligne, aux mêmes longueurs.
+    /// English (#95) is optional; when present, it follows the French line by line, with the same lengths.
     private static func englishIssues(for exercise: Exercise) -> [ContentIssue] {
         func mismatch(_ list: LocalizedList) -> Bool {
             guard let english = list.en else { return false }
@@ -61,8 +61,8 @@ enum ExerciseRules {
         return issues
     }
 
-    /// Au plus 4 prises ou variantes ; chacune a un nom court et un effet en une phrase, en français et en anglais, et ne
-    /// cite pas deux fois le même muscle.
+    /// At most 4 grips or variants; each has a short name and a one-sentence effect, in French and in English, and does not
+    /// mention the same muscle twice.
     private static func variantIssues(for exercise: Exercise) -> [ContentIssue] {
         var messages: [String] = []
         if exercise.variants.count > ContentValidator.maxVariants {

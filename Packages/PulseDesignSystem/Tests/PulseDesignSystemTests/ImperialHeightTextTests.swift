@@ -5,17 +5,17 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// La saisie de la taille en pieds et pouces (issue #195) : les choix des deux menus et ce que VoiceOver en dit.
-@Suite("Taille en pieds et pouces")
+/// Height input in feet and inches (issue #195): the choices of the two menus and what VoiceOver says about them.
+@Suite("Height in feet and inches")
 struct ImperialHeightTextTests {
-    @Test("les choix affichés : « 5 pi », « 11 po »")
+    @Test("the displayed choices: « 5 pi », « 11 po »")
     func visibleChoices() {
         #expect(ImperialHeightText.feet(5) == "5 pi")
         #expect(ImperialHeightText.inches(11) == "11 po")
         #expect(ImperialHeightText.inches(0) == "0 po")
     }
 
-    @Test("les étiquettes et les valeurs dites, sans abréviation")
+    @Test("the labels and the spoken values, without abbreviations")
     func spoken() {
         #expect(ImperialHeightText.feetLabel(title: "Taille") == "Taille, en pieds")
         #expect(ImperialHeightText.inchesLabel(title: "Taille") == "Taille, en pouces")
@@ -42,7 +42,7 @@ struct ImperialHeightTextTests {
         }
     }
 
-    @Test("les pieds proposés : de 3 à 8, plus la valeur stockée si elle en sort")
+    @Test("the offered feet: from 3 to 8, plus the stored value if it falls outside")
     func feetChoices() {
         #expect(ImperialHeightText.feetChoices(current: nil) == [3, 4, 5, 6, 7, 8])
         #expect(ImperialHeightText.feetChoices(current: 5) == [3, 4, 5, 6, 7, 8])

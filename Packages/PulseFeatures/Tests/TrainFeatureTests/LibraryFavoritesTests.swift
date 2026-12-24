@@ -5,7 +5,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Un favori passe devant les récents, se garde dans les réglages de l'exercice sans toucher aux autres, et se relit.
+/// A favorite goes ahead of the recent ones, is kept in the exercise settings without touching the others, and is read back.
 @MainActor @Test func aFavoriteComesFirstAndIsStoredWithTheOtherSettings() async throws {
     let fixture = TrainFixture()
     try await fixture.log(.content(id: "plank"), on: TrainClock.date(day: 1, hour: 18), sets: [LoggedSet(weightKg: 0, reps: 1)])
@@ -34,7 +34,7 @@ import Testing
     #expect(!reopened.isFavorite(curl))
 }
 
-/// Une écriture refusée remet l'étoile comme avant et le dit.
+/// A refused write puts the star back as before and says so.
 @MainActor @Test func aFavoriteThatCannotBeSavedIsUndone() async {
     let fixture = TrainFixture(exerciseSettings: UnwritableSettingsRepository())
     let model = LibraryModel(environment: fixture.environment, mode: .browse)
@@ -44,7 +44,7 @@ import Testing
     #expect(model.errorMessage != nil)
 }
 
-/// L'étoile de la fiche écrit le même réglage que la bibliothèque.
+/// The star of the detail screen writes the same setting as the library.
 @MainActor @Test func theSheetStarTogglesTheFavorite() async throws {
     let fixture = TrainFixture()
     let bench = ExerciseReference.content(id: "bench-press-barbell")

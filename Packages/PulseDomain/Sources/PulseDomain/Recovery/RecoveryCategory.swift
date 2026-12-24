@@ -1,4 +1,4 @@
-/// Catégorie du score de récupération (spec §6.5) : optimal ≥ 90, normal ≥ 65, fatigue modérée ≥ 40, surmenage sinon.
+/// Recovery score category (spec §6.5): optimal ≥ 90, normal ≥ 65, moderate fatigue ≥ 40, overreaching otherwise.
 public enum RecoveryCategory: String, Sendable, Codable, CaseIterable {
     case optimal
     case normal

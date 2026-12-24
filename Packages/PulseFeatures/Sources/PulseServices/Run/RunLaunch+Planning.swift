@@ -4,15 +4,15 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension RunLaunch {
-    /// La course planifiée du jour, après l'ajustement du moteur, titrée comme la carte de l'accueil.
-    /// `.swapIntervalsForEasy` → `runType: .easy`, `adjustmentNote` « au lieu du fractionné » ; un fractionné guidé, sans
-    /// objectif, part pour sa durée estimée (`IntervalWorkout.estimatedMinutes`) ;
-    /// `.lighterIntervals` → le fractionné allégé de l'ajustement, `adjustmentNote` « 6 répétitions au lieu de 8 » ;
-    /// `.shorterRun` → les objectifs raccourcis de l'ajustement, `adjustmentNote` « raccourcie de 20 %, fatigue modérée » ;
-    /// `.suggestRest` → objectif gardé, `adjustmentNote` « repos conseillé aujourd'hui ».
-    /// Un fractionné guidé part avec ses blocs et sans objectif de durée ni de distance : ses blocs en tiennent lieu.
-    /// `paceSource` : le meilleur effort récent (`RunPaceReferences`), d'où vient l'allure cible de la course telle qu'elle part
-    /// (sortie facile qui remplace un fractionné comprise) ; `easesPace` : fatigue modérée, la fourchette facile glisse de 10 s/km.
+    /// Today's planned run, after the engine's adjustment, titled like the Today card.
+    /// `.swapIntervalsForEasy` → `runType: .easy`, `adjustmentNote` « au lieu du fractionné »; a guided intervals workout, with no
+    /// target, starts for its estimated duration (`IntervalWorkout.estimatedMinutes`);
+    /// `.lighterIntervals` → the adjustment's lighter intervals workout, `adjustmentNote` « 6 répétitions au lieu de 8 »;
+    /// `.shorterRun` → the adjustment's shortened targets, `adjustmentNote` « raccourcie de 20 %, fatigue modérée »;
+    /// `.suggestRest` → target kept, `adjustmentNote` « repos conseillé aujourd'hui ».
+    /// A guided intervals workout starts with its blocks and with no duration or distance target: its blocks stand in for them.
+    /// `paceSource`: the best recent effort (`RunPaceReferences`), where the run's target pace comes from as it starts
+    /// (easy outing replacing an intervals workout included); `easesPace`: moderate fatigue, the easy range shifts by 10 s/km.
     public static func planned(_ day: RoutineDay, programID: UUID?, adjusted: AdjustedSession?, paceSource: RunPaceEffort? = nil,
                                easesPace: Bool = false) -> RunLaunch {
         let kinds = adjusted?.adjustments.map(\.kind) ?? []
@@ -21,7 +21,7 @@ extension RunLaunch {
         var note: String?
         var minutes = day.runTargetMinutes
         var kilometres = day.runTargetKm
-        // Même priorité que la carte de l'accueil : le repos conseillé passe avant l'échange du fractionné.
+        // Same priority as the Today card: the suggested rest comes before the intervals swap.
         if kinds.contains(.suggestRest) {
             note = String(localized: "repos conseillé aujourd'hui", bundle: .module)
         } else if kinds.contains(.swapIntervalsForEasy) {
@@ -47,7 +47,7 @@ extension RunLaunch {
             paceTarget: RunPaceTarget.make(runType: runType, intervals: intervals, source: paceSource, eased: easesPace))
     }
 
-    /// Une course lancée depuis l'onglet Séance, sans objectif.
+    /// A run started from the Session tab, with no target.
     public static func free() -> RunLaunch {
         RunLaunch(title: String(localized: "Course libre", bundle: .module))
     }

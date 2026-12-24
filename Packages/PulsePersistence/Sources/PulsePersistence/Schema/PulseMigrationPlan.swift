@@ -1,6 +1,6 @@
 import SwiftData
 
-/// Plan de migration : chaque version du schéma, et une étape légère entre deux versions successives.
+/// Migration plan: each schema version, and a lightweight stage between two successive versions.
 public enum PulseMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
         [PulseSchemaV1.self, PulseSchemaV2.self, PulseSchemaV3.self, PulseSchemaV4.self, PulseSchemaV5.self, PulseSchemaV6.self,
@@ -9,7 +9,7 @@ public enum PulseMigrationPlan: SchemaMigrationPlan {
          PulseSchemaV15.self, PulseSchemaV16.self, PulseSchemaV17.self, PulseSchemaV18.self,
          PulseSchemaV19.self, PulseSchemaV20.self, PulseSchemaV21.self]
     }
-    /// La version courante du schéma : la dernière de `schemas`, celle qu'ouvre l'app et qu'annonce l'export.
+    /// The current schema version: the last of `schemas`, the one the app opens and the export announces.
     public static var currentSchema: any VersionedSchema.Type {
         schemas[schemas.count - 1]
     }

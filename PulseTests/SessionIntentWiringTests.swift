@@ -4,8 +4,8 @@ import PulseLiveActivity
 import PulseServices
 import Testing
 
-/// Les boutons Pause et Reprendre de la Live Activity de course passent par le seul service de course, puis la course des onglets
-/// relit son état (spec V2a §4.4 ; revue V2a : câblage côté app).
+/// The Pause and Resume buttons of the run Live Activity go through the run service only, then the tabs' run
+/// reloads its state (V2a spec §4.4; V2a review: app-side wiring).
 @MainActor
 @Suite struct SessionIntentWiringTests {
     @Test func pauseAndResumeReachTheRunService() async throws {

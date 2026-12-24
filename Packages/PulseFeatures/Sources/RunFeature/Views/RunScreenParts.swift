@@ -1,7 +1,7 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le message d'erreur d'un écran de la course (départ, course, récap), sous son contenu, dans la couleur du signal. Rien sans
+/// The error message of a run screen (start, run, recap), under its content, in the signal color. Nothing without a
 /// message.
 struct RunErrorLine: View {
     let message: String?
@@ -17,9 +17,9 @@ struct RunErrorLine: View {
 }
 
 extension View {
-    /// Ancre les boutons d'un écran de la course (« Partir », « Pause » et « Terminer », « Enregistrer » et « Supprimer ») sous
-    /// le contenu qui défile, avec les mêmes marges partout. `opaque` pose le fond de l'écran derrière eux, quand le contenu ne
-    /// doit pas transparaître (le champ de note du récap).
+    /// Anchors the buttons of a run screen (« Partir », « Pause » and « Terminer », « Enregistrer » and « Supprimer ») under
+    /// the scrolling content, with the same margins everywhere. `opaque` puts the screen background behind them, when the content
+    /// must not show through (the note field of the recap).
     func runActionBar(opaque: Bool = false, @ViewBuilder _ actions: () -> some View) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             actions()

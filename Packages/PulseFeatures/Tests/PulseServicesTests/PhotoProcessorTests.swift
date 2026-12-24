@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 struct PhotoProcessorTests {
     private let paris = TimeZone(identifier: "Europe/Paris") ?? .gmt
 
-    /// Fabrique un JPEG de `width` × `height` pixels avec les propriétés données (EXIF, GPS, TIFF, orientation…).
+    /// Builds a JPEG of `width` × `height` pixels with the given properties (EXIF, GPS, TIFF, orientation...).
     private func makeImage(width: Int, height: Int, properties: [CFString: Any] = [:]) throws -> Data {
         let space = CGColorSpaceCreateDeviceRGB()
         let context = try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -64,7 +64,7 @@ struct PhotoProcessorTests {
             kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: "2026:08:01 07:30:00"],
             kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFMake: "Apple"]
         ])
-        // La source contient bien les métadonnées, sinon le test ne prouverait rien.
+        // The source does contain the metadata, otherwise the test would prove nothing.
         #expect(try properties(source)[kCGImagePropertyGPSDictionary as String] != nil)
         let processed = try PhotoProcessor.process(source, timeZone: paris)
         for data in [processed.image.image, processed.image.thumbnail] {

@@ -38,7 +38,7 @@ struct SessionStatsTests {
         SessionStats.make(sessions: sessions, directory: directory, period: period, now: now, calendar: calendar)
     }
 
-    // MARK: Zones de répétitions
+    // MARK: Rep zones
 
     @Test func repZonesCountLoadedWorkingSets() {
         let sets = [
@@ -46,8 +46,8 @@ struct SessionStatsTests {
             set(nil, 10, on: pullUp), set(10, 8, on: pullUp), set(20, 8, on: dips), set(100, 0)
         ]
         let result = stats([session(daysAgo: 1, sets: sets), session(daysAgo: 2), session(daysAgo: 3)])
-        // Hors échauffement : 100 × 5, 70 × 4 ; 90 × 6, 80 × 12, tractions lestées 10 × 8 ; 60 × 15, dégressive 50 × 20. Les
-        // tractions au poids du corps et l'assisté ne sont pas chargés.
+        // Excluding warm-up: 100 × 5, 70 × 4; 90 × 6, 80 × 12, weighted pull-ups 10 × 8; 60 × 15, drop set 50 × 20. Bodyweight
+        // pull-ups and assisted ones are not loaded.
         #expect(result.repZones.map(\.zone) == [.low, .medium, .high])
         #expect(result.repZones.map(\.sets) == [2, 3, 2])
         #expect(result.showsRepZones)
@@ -60,7 +60,7 @@ struct SessionStatsTests {
         #expect(SessionStats.minimumSessionsForZones == 3)
     }
 
-    // MARK: Séries par type
+    // MARK: Sets by type
 
     @Test func setsAreCountedByType() {
         let sets = [set(40, 10, .warmup), set(60, 5, .warmup), set(100, 5), set(100, 5), set(70, 8, .drop), set(90, 6, .failure)]
@@ -69,7 +69,7 @@ struct SessionStatsTests {
         #expect(result.setTypes.map(\.sets) == [2, 2, 1, 1])
     }
 
-    // MARK: RPE et durée
+    // MARK: RPE and duration
 
     @Test func averageRPEReadsRatedNonWarmupSetsAgainstThePreviousPeriod() {
         let current = session(daysAgo: 1, sets: [set(40, 10, .warmup, rpe: 5), set(100, 5, rpe: 8), set(100, 5, rpe: 9),
@@ -84,8 +84,8 @@ struct SessionStatsTests {
         #expect(result.averageRPE == nil)
     }
 
-    /// RPE coupé sur un exercice (Overload, `SPEC.md` §7.8) : ses RPE enregistrés sont masqués de la moyenne, sur la période
-    /// comme sur celle d'avant, sans être effacés des séances.
+    /// RPE turned off on an exercise (Overload, `SPEC.md` §7.8): its recorded RPEs are hidden from the average, for the period
+    /// as for the previous one, without being erased from the sessions.
     @Test func averageRPEHidesTheExercisesWhoseRPEIsTurnedOff() {
         let current = session(daysAgo: 1, sets: [set(100, 5, rpe: 8), set(0, 8, on: pullUp, rpe: 6)])
         let previous = session(daysAgo: 35, sets: [set(0, 8, on: pullUp, rpe: 7)])
@@ -142,13 +142,13 @@ struct SessionStatsTests {
         ]
         sessions.append(session(daysAgo: 45, title: "Push", routine: push))
         let routines = stats(sessions).routines
-        // Le nom le plus récent de la routine ; à égalité, la plus récente d'abord.
+        // The routine's most recent name; on a tie, the most recent first.
         #expect(routines.map(\.name) == ["Push", "Pull", "Séance libre", "Legs", "Full body"])
         #expect(routines.map(\.sessions) == [3, 2, 2, 1, 1])
         #expect(SessionStats.maximumRoutines == 5)
     }
 
-    // MARK: Objectifs
+    // MARK: Goals
 
     @Test func goalRateAddsTheSessionsOfThePeriod() {
         let reached = session(daysAgo: 1, sets: [set(80, 10, planned: (80, 10)), set(nil, 8, on: pullUp, planned: (nil, 8))])

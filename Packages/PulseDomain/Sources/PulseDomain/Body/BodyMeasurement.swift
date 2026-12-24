@@ -5,7 +5,7 @@ public enum MeasurementSource: String, Sendable, Codable, CaseIterable {
     case appleHealth
 }
 
-/// Poids et masse grasse d'un jour, saisis ou lus dans Apple Santé.
+/// Weight and body fat for one day, entered or read from Apple Health.
 public struct BodyMeasurement: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var date: Date

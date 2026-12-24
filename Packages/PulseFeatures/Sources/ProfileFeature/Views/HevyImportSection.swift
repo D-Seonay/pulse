@@ -2,7 +2,7 @@ import PulseDesignSystem
 import SwiftUI
 import TrainFeature
 
-/// « Importer » dans Mes données, à côté de l'export : le même parcours d'import Hevy que l'onglet Séance.
+/// « Importer » in My Data, next to the export: the same Hevy import flow as the Session tab.
 struct HevyImportSection: View {
     let train: TrainEnvironment
 
@@ -25,7 +25,7 @@ struct HevyImportSection: View {
     }
 }
 
-/// Le parcours d'import, qui revient à Mes données une fois terminé.
+/// The import flow, which returns to My Data once finished.
 private struct HevyImportDestination: View {
     let train: TrainEnvironment
     @Environment(\.dismiss) private var dismiss

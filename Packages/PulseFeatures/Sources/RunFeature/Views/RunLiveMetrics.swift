@@ -3,10 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les chiffres de la course en cours : le temps en mouvement (rafraîchi chaque seconde depuis le départ et les pauses), la
-/// distance, l'allure du km en cours et la moyenne, la progression de l'objectif et la FC. Les gros chiffres suivent la taille du
-/// texte, plafonnée pour tenir dans l'écran. Ils sont en `.light`, pas en `.thin` comme `PulseFont.score` : l'écran se lit d'un
-/// coup d'œil en courant, souvent en plein soleil, où un trait fin s'efface.
+/// The figures of the run in progress: the moving time (refreshed every second from the start and the pauses), the
+/// distance, the pace of the current km and the average, the goal progress and the heart rate. The big figures follow the
+/// text size, capped to fit on the screen. They are `.light`, not `.thin` like `PulseFont.score`: the screen is read at a
+/// glance while running, often in full sun, where a thin stroke fades out.
 struct RunLiveMetrics: View {
     let snapshot: RunSnapshot
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 88
@@ -28,7 +28,7 @@ struct RunLiveMetrics: View {
         }
     }
 
-    // MARK: Temps et distance
+    // MARK: Time and distance
 
     private var time: some View {
         TimelineView(.periodic(from: snapshot.startedAt, by: 1)) { context in
@@ -59,9 +59,9 @@ struct RunLiveMetrics: View {
             .accessibilityIdentifier(RunIdentifiers.distance)
     }
 
-    // MARK: Allures
+    // MARK: Paces
 
-    /// Côte à côte, l'une sous l'autre aux tailles de texte d'accessibilité.
+    /// Side by side, one under the other at accessibility text sizes.
     private var paces: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: PulseSpacing.md)) : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.md))
@@ -88,7 +88,7 @@ struct RunLiveMetrics: View {
         .accessibilityValue(RunText.paceSpoken(seconds))
     }
 
-    /// La fourchette de l'allure cible, sous les allures : discrète, en gris, la couleur signal reste à la distance.
+    /// The range of the target pace, under the paces: discreet, in gray, the signal color stays on the distance.
     private func paceTarget(_ target: RunPaceTarget) -> some View {
         Text(RunText.paceTargetLine(target))
             .font(PulseFont.value(.subheadline))

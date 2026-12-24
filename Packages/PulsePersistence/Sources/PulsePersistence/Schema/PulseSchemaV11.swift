@@ -2,18 +2,18 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Onzième version (réglages par exercice, tendance) : `StoredProfile` gagne les poids des barres femme, EZ et trap bar et
-/// l'ancienneté en musculation avec sa date de saisie ; `StoredExerciseSettings` gagne la barre retenue, le RPE et la
-/// progression actifs et l'objectif à long terme. Tous optionnels ou avec valeur par défaut, sans contrainte d'unicité
-/// (migration légère, CloudKit). Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une
-/// version : le test d'empreinte échoue sinon.
+/// Eleventh version (per-exercise settings, trend): `StoredProfile` gains the weights of the women's, EZ and trap bars and
+/// the lifting experience with its entry date; `StoredExerciseSettings` gains the chosen bar, the active RPE and
+/// progression, and the long-term target. All optional or with a default value, no uniqueness constraint (lightweight
+/// migration, CloudKit). Before changing a shared model, freeze its copy in the previous version and add a version: the
+/// fingerprint test fails otherwise.
 public enum PulseSchemaV11: VersionedSchema {
     public static let versionIdentifier = Schema.Version(11, 0, 0)
 
-    /// Les 18 modèles synchronisés, figés en V12 : `StoredRoutineDay` (fractionné guidé) et `StoredRunTrack` (efforts du
-    /// fractionné), qui changent en V12, par leur copie figée ; `StoredProgram` et `StoredRoutineExercise`, liés au jour par
-    /// leurs relations, avec eux. `StoredProfile`, qui change en V13, par sa copie figée en V12.
-    /// `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée en V18.
+    /// The 18 synced models, frozen in V12: `StoredRoutineDay` (guided intervals) and `StoredRunTrack` (intervals efforts),
+    /// which change in V12, by their frozen copy; `StoredProgram` and `StoredRoutineExercise`, tied to the day by their
+    /// relationships, with them. `StoredProfile`, which changes in V13, by its frozen copy in V12.
+    /// `StoredExerciseSettings`, which gains the favorite in V19, by its frozen copy in V18.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV12.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self, StoredUserExercise.self,
@@ -24,7 +24,7 @@ public enum PulseSchemaV11: VersionedSchema {
         StoredSessionPhoto.self, StoredJournalEntry.self
     ]
 
-    /// Les 9 modèles locaux, figés en V12.
+    /// The 9 local models, frozen in V12.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -37,7 +37,7 @@ public enum PulseSchemaV11: VersionedSchema {
 }
 
 extension PulseSchemaV11 {
-    /// Copie figée de `StoredProgram` en V11 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredProgram` in V11 (unchanged since V3): do not modify.
     @Model
     public final class StoredProgram {
         public var id: UUID = UUID()
@@ -54,7 +54,7 @@ extension PulseSchemaV11 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRoutineDay` en V11 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredRoutineDay` in V11 (unchanged since V3): do not modify.
     @Model
     public final class StoredRoutineDay {
         public var id: UUID = UUID()
@@ -73,7 +73,7 @@ extension PulseSchemaV11 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRoutineExercise` en V11 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredRoutineExercise` in V11 (unchanged since V3): do not modify.
     @Model
     public final class StoredRoutineExercise {
         public var id: UUID = UUID()
@@ -95,7 +95,7 @@ extension PulseSchemaV11 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRunTrack` en V11 (inchangée depuis la V5) : ne pas modifier.
+    /// Frozen copy of `StoredRunTrack` in V11 (unchanged since V5): do not modify.
     @Model
     public final class StoredRunTrack {
         public var id: UUID = UUID()

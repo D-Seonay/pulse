@@ -1,12 +1,12 @@
 import PulseRecoveryEngine
 import Testing
 
-/// L'équivalence de Marzagao sur les exemples d'Overload (`SPEC.md` §7.10).
+/// Marzagao's equivalence on the Overload examples (`SPEC.md` §7.10).
 struct MarzagaoTests {
     @Test func theOverloadExamplesGiveTheSameReps() {
         #expect(Marzagao.equivalentReps(from: 80, reps: 12, to: 82.5) == 10)
         #expect(Marzagao.equivalentReps(from: 100, reps: 6, to: 102.5) == 5)
-        // Élévations latérales : +2 kg sur 10 kg laissent 8 répétitions, là où Epley en donnerait 5.
+        // Lateral raises: +2 kg on 10 kg leave 8 reps, where Epley would give 5.
         #expect(Marzagao.equivalentReps(from: 10, reps: 12, to: 12) == 8)
     }
 

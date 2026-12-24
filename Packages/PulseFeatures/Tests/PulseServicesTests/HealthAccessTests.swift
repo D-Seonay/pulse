@@ -4,11 +4,11 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// La demande d'accès à Apple Santé faite après l'onboarding (Paramètres, bannière du check-in).
+/// The Apple Health access request made after onboarding (Settings, check-in banner).
 struct HealthAccessTests {
     private struct Refused: Error {}
 
-    /// Une source qui compte les demandes d'accès, et peut les faire échouer.
+    /// A source that counts the access requests, and can make them fail.
     private final class CountingSource: HealthSampleSource {
         private let count = Mutex(0)
         private let fails: Bool
@@ -31,7 +31,7 @@ struct HealthAccessTests {
         }
     }
 
-    /// Compte les suites données à une demande (la relance des observateurs d'Apple Santé, dans l'app).
+    /// Counts the follow-ups to a request (restarting the Apple Health observers, in the app).
     private final class FollowUps: Sendable {
         private let count = Mutex(0)
 
@@ -75,8 +75,8 @@ struct HealthAccessTests {
         #expect(await access.wasRequested() == false)
     }
 
-    /// Une installation d'avant ce réglage : la demande a été faite à l'onboarding sans être retenue. Une donnée déjà lue le
-    /// prouve, et la demande est retenue pour la suite.
+    /// An install from before this setting: the request was made at onboarding without being remembered. Data already read proves
+    /// it, and the request is remembered from then on.
     @Test func cachedHealthDataProvesAnEarlierRequest() async throws {
         let night = Date(timeIntervalSince1970: 1_800_000_000)
         try await cache.insert([CachedHealthSample(kind: .restingHeartRate, start: night, end: night, value: 52, fetchedAt: night)])
@@ -84,8 +84,8 @@ struct HealthAccessTests {
         #expect(once.hasHappened(.healthAccessRequest))
     }
 
-    /// Une course ou une pesée du cache ne prouve rien : Pulse relit celles qu'il a écrites lui-même dans Apple Santé, sans
-    /// avoir jamais demandé à lire les nuits.
+    /// A cached run or weigh-in proves nothing: Pulse rereads the ones it wrote itself in Apple Health, without ever having asked
+    /// to read the nights.
     @Test func aCachedWorkoutOrWeighInProvesNothing() async throws {
         let morning = Date(timeIntervalSince1970: 1_800_000_000)
         try await cache.insert([

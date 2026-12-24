@@ -1,7 +1,7 @@
 import Foundation
 
-/// Le geste « ajuster » de VoiceOver sur un champ de série (balayage vers le haut ou le bas) : le pas −/+ du clavier, sans
-/// l'ouvrir. Sur le champ que le clavier édite, c'est la touche elle-même, pour que le tampon suive.
+/// The VoiceOver « ajuster » gesture on a set field (swipe up or down): the keypad −/+ step, without opening it. On the field the
+/// keypad is editing, it is the key itself, so the buffer follows.
 extension LiveSessionModel {
     public func adjust(_ field: KeypadField, up: Bool) async {
         if focus == field {
@@ -14,7 +14,7 @@ extension LiveSessionModel {
         input.start(with: Self.value(of: field.kind, in: set))
         let before = input.text
         let value = input.apply(up ? .plus : .minus)
-        // Déjà à zéro, un pas vers le bas ne change rien.
+        // Already at zero, a step down changes nothing.
         guard input.text != before else { return }
         haptics.light()
         await save(value, to: field)

@@ -53,8 +53,8 @@ struct DayRefresherPlanningTests {
         #expect(!(await fixture.refresher.refresh(origin: .foreground)).session.isDeload)
     }
 
-    /// Le passage est suspendu à la publication : sans file commune, l'échange écrirait la semaine pendant le passage. Le
-    /// passage suivant lit l'échange.
+    /// The run is suspended at publication: without a shared queue, the swap would write the week during the run. The
+    /// next run reads the swap.
     @Test func aSwapWaitsForTheRunningPass() async throws {
         let gate = Gate()
         let fixture = RefresherFixture(scenario: .goodNight, holdingPublishesAt: gate, planning: true)
@@ -80,8 +80,8 @@ struct DayRefresherPlanningTests {
         }
     }
 
-    /// L'échange est suspendu à sa première écriture : sans file commune, le passage lirait la semaine d'avant et publierait
-    /// pendant l'échange.
+    /// The swap is suspended at its first write: without a shared queue, the run would read the previous week and publish
+    /// during the swap.
     @Test func aPassWaitsForTheRunningSwap() async throws {
         let gate = Gate()
         let fixture = RefresherFixture(scenario: .goodNight, holdingPlanningWritesAt: gate, planning: true)

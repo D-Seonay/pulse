@@ -2,15 +2,15 @@ import PulseDesignSystem
 import SwiftUI
 
 extension EnvironmentValues {
-    /// Si la page du bilan qui contient la vue est celle qu'on regarde. `nil` hors de l'écran du bilan (aperçus, rendus) :
-    /// tout est montré d'emblée, sans animation.
+    /// Whether the review page that contains the view is the one being looked at. `nil` outside the review screen (previews,
+    /// renders): everything is shown at once, without animation.
     @Entry var yearRevealActive: Bool?
 }
 
-/// L'entrée d'un morceau de page du bilan, à la manière d'un récit : quand la page arrive à l'écran, chaque morceau monte de
-/// quelques points, sort du flou et apparaît, un peu après celui qui le précède (`order`). `content` reçoit l'avancée (0…1) pour
-/// faire monter un chiffre, remplir une barre ou balayer la grille au même rythme. Quand la page quitte l'écran, tout revient
-/// au départ pour rejouer au retour. Avec « Réduire les animations », tout est là d'emblée.
+/// The entrance of a piece of a review page, in a storytelling way: when the page comes on screen, each piece rises by a
+/// few points, comes out of the blur and appears, a little after the one before it (`order`). `content` receives the progress
+/// (0…1) to count a figure up, fill a bar or sweep the grid at the same pace. When the page leaves the screen, everything
+/// goes back to the start to replay on return. With « Réduire les animations », everything is there at once.
 struct YearReveal<Content: View>: View {
     let order: Int
     let duration: Double
@@ -18,7 +18,7 @@ struct YearReveal<Content: View>: View {
 
     @Environment(\.yearRevealActive) private var active
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// `nil` tant que la page n'a rien joué : la vue part alors de 0 dans l'écran du bilan, de 1 ailleurs.
+    /// `nil` while the page has played nothing: the view then starts from 0 in the review screen, from 1 elsewhere.
     @State private var progress: Double?
 
     init(order: Int, duration: Double = 1.1, @ViewBuilder content: @escaping (Double) -> Content) {
@@ -34,7 +34,7 @@ struct YearReveal<Content: View>: View {
                 if reduceMotion {
                     progress = 1
                 } else if isActive {
-                    // Une courbe qui part vite et se pose lentement : les chiffres filent puis s'arrêtent.
+                    // A curve that starts fast and settles slowly: the figures rush then stop.
                     withAnimation(.timingCurve(0.16, 1, 0.3, 1, duration: duration).delay(YearRevealTiming.delay(order))) {
                         progress = 1
                     }
@@ -47,9 +47,9 @@ struct YearReveal<Content: View>: View {
     }
 }
 
-/// Les délais de l'entrée : un temps pour que la page se pose après le balayage, puis un morceau toutes les 90 ms.
+/// The entrance delays: a beat for the page to settle after the sweep, then one piece every 90 ms.
 enum YearRevealTiming {
-    /// La durée d'un chiffre qui monte : plus longue qu'une entrée, pour qu'on voie les derniers chiffres se poser.
+    /// The duration of a counting figure: longer than an entrance, so the last figures can be seen settling.
     static let countDuration = 1.6
 
     static func delay(_ order: Int) -> Double {
@@ -57,7 +57,7 @@ enum YearRevealTiming {
     }
 }
 
-/// Le dessin d'une étape de l'entrée : animable, il redessine `content` à chaque image avec l'avancée du moment.
+/// The drawing of a step of the entrance: animatable, it redraws `content` on every frame with the current progress.
 private struct YearRevealFrame<Content: View>: View, Animatable {
     var progress: Double
     let content: (Double) -> Content
@@ -77,7 +77,7 @@ private struct YearRevealFrame<Content: View>: View, Animatable {
 }
 
 extension View {
-    /// L'entrée de la vue sur sa page du bilan, au rang `order` (voir `YearReveal`).
+    /// The entrance of the view on its review page, at rank `order` (see `YearReveal`).
     func yearReveal(_ order: Int) -> some View {
         YearReveal(order: order) { _ in self }
     }

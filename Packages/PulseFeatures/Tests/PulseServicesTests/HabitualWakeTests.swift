@@ -8,7 +8,7 @@ struct HabitualWakeTests {
 
     private func dates(_ entries: [String]) -> [Date] { entries.map { TestClock.date($0) } }
 
-    /// 5 réveils de semaine (16 au 20 novembre 2026, du lundi au vendredi).
+    /// 5 weekday wake-ups (November 16 to 20, 2026, Monday to Friday).
     private var weekdayWakes: [Date] {
         dates(["2026-11-16T07:00", "2026-11-17T07:10", "2026-11-18T06:50", "2026-11-19T07:05", "2026-11-20T07:20"])
     }

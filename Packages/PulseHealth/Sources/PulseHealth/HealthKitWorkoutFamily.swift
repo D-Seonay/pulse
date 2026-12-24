@@ -1,10 +1,10 @@
 import HealthKit
 import PulseDomain
 
-/// La famille d'un type d'entraînement d'Apple Santé. La course et le vélo sont lus à part, en séances (`WorkoutSignal`) ; un type
-/// inconnu ou « autre » compte comme de l'endurance.
+/// The family of an Apple Health workout type. Run and ride are read separately, as sessions (`WorkoutSignal`); an
+/// unknown or « autre » type counts as endurance.
 public enum HealthKitWorkoutFamily {
-    /// Les types lus à part, en séances : ils ne sont pas relus comme autres entraînements.
+    /// The types read separately, as sessions: they are not read again as other workouts.
     public static let sessionTypes: [HKWorkoutActivityType] = [.running, .cycling]
 
     public static func family(of type: HKWorkoutActivityType) -> WorkoutFamily {
@@ -23,7 +23,7 @@ public enum HealthKitWorkoutFamily {
         }
     }
 
-    /// Sports collectifs, de raquette, de combat et d'adresse.
+    /// Team, racket, combat and precision sports.
     private static let sportsTypes: Set<HKWorkoutActivityType> = [
         .americanFootball, .australianFootball, .badminton, .baseball, .basketball, .cricket, .discSports, .fencing, .handball,
         .hockey, .lacrosse, .pickleball, .racquetball, .rugby, .soccer, .softball, .squash, .tableTennis, .tennis, .volleyball,

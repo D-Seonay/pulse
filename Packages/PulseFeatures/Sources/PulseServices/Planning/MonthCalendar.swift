@@ -1,21 +1,21 @@
 import Foundation
 import PulseDomain
 
-/// Un jour de la grille du mois (spec M6 §6).
+/// A day of the month grid (spec M6 §6).
 public struct MonthDay: Sendable, Equatable, Identifiable {
     public var date: Date
-    /// Faux pour les jours des mois voisins qui complètent la première et la dernière semaine.
+    /// False for the days of neighboring months that complete the first and last week.
     public var isInMonth: Bool
     public var isToday: Bool
-    /// Les disciplines faites ce jour-là, musculation puis course puis vélo.
+    /// The disciplines done that day, strength then run then bike.
     public var done: [SessionKind]
-    /// Deux séances ou plus, ou un record battu.
+    /// Two or more sessions, or a record broken.
     public var hasMark: Bool
-    /// La discipline prévue, aujourd'hui ou plus tard, quand rien n'est encore fait ; `nil` inside a training break.
+    /// The planned discipline, today or later, when nothing is done yet; `nil` inside a training break.
     public var planned: RoutineDayKind?
-    /// Les séances faites ce jour-là, de la plus ancienne à la plus récente : de quoi ouvrir leur détail.
+    /// The sessions done that day, oldest to most recent: enough to open their detail screen.
     public var sessions: [MonthDaySession]
-    /// Un autre entraînement d'Apple Santé ce jour-là (natation, HIIT, sport…), montré d'une icône neutre (`HealthActivities`).
+    /// Another Apple Health workout that day (swimming, HIIT, sport...), shown with a neutral icon (`HealthActivities`).
     public var hasActivity: Bool
 
     public init(date: Date, isInMonth: Bool, isToday: Bool, done: [SessionKind], hasMark: Bool, planned: RoutineDayKind?,
@@ -33,7 +33,7 @@ public struct MonthDay: Sendable, Equatable, Identifiable {
     public var id: Date { date }
 }
 
-/// Une séance faite un jour du calendrier : son identifiant et sa discipline.
+/// A session done on a calendar day: its identifier and its discipline.
 public struct MonthDaySession: Sendable, Equatable {
     public var id: UUID
     public var kind: SessionKind
@@ -44,9 +44,9 @@ public struct MonthDaySession: Sendable, Equatable {
     }
 }
 
-/// Un mois en semaines entières, du lundi au dimanche.
+/// A month in whole weeks, Monday to Sunday.
 public struct MonthGrid: Sendable, Equatable {
-    /// Le premier jour du mois, à minuit.
+    /// The first day of the month, at midnight.
     public var month: Date
     public var weeks: [[MonthDay]]
 
@@ -57,12 +57,12 @@ public struct MonthGrid: Sendable, Equatable {
 }
 
 public enum MonthCalendar {
-    /// Le premier jour du mois de `date`, à minuit.
+    /// The first day of the month of `date`, at midnight.
     public static func monthStart(of date: Date, calendar: Calendar) -> Date {
         calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? calendar.startOfDay(for: date)
     }
 
-    /// Le premier lundi affiché et le lendemain du dernier dimanche affiché pour le mois de `month`.
+    /// The first Monday shown and the day after the last Sunday shown for the month of `month`.
     public static func visibleRange(of month: Date, calendar: Calendar) -> DateInterval {
         let first = monthStart(of: month, calendar: calendar)
         let next = calendar.date(byAdding: .month, value: 1, to: first) ?? first

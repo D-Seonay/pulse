@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// La prise et la décoche d'un complément, avec le stock et Apple Santé (spec M5 §5, §6). Chaque méthode tient dans une
-/// opération de la file du service.
+/// Taking and unchecking a supplement, with the stock and Apple Health (spec M5 §5, §6). Each method fits in one operation
+/// of the service's queue.
 extension SupplementService {
     func recordIntake(supplementID: UUID, day: Date?, weightKg: Double?) async throws -> Bool {
         let now = now()
@@ -12,13 +12,13 @@ extension SupplementService {
         let existing = try await supplements.intakes(from: dayStart, to: dayEnd)
         guard !existing.contains(where: { $0.supplementID == supplementID }) else { return false }
         let takenAt = now >= dayStart && now < dayEnd ? now : min(now, dayEnd.addingTimeInterval(-60))
-        // La dose du jour de la prise : un poids qui change ensuite ne réécrit pas l'historique.
+        // The dose of the day of the intake: a weight that changes later does not rewrite the history.
         let dose = supplement.dose(weightKg: weightKg)
         let intake = SupplementIntake(supplementID: supplementID, takenAt: takenAt, dose: dose, createdAt: now, updatedAt: now)
         try await supplements.save(intake)
         if let stock = supplement.stockDoses {
             let remaining = max(0, stock - 1)
-            // Ce que la prise retire vraiment : rien d'un stock à zéro. La décoche ne remontera que cela.
+            // What the intake really removes: nothing from a stock at zero. Unchecking will only restore that.
             if stock - remaining != 1 { stockTaken.withLock { $0[intake.id] = stock - remaining } }
             supplement.stockDoses = remaining
             supplement.updatedAt = now
@@ -46,7 +46,7 @@ extension SupplementService {
         }
         stockTaken.withLock { $0[intake.id] = nil }
         if let health, let sample = intake.healthKitUUID.flatMap(UUID.init(uuidString:)) {
-            // L'échantillon a pu être supprimé dans l'app Santé : la prise est décochée quoi qu'il arrive.
+            // The sample may have been deleted in the Health app: the intake is unchecked no matter what.
             do {
                 try await health.deleteSupplementSample(id: sample)
             } catch {
@@ -56,18 +56,18 @@ extension SupplementService {
         return true
     }
 
-    // MARK: - Apple Santé
+    // MARK: - Apple Health
 
     public func healthAccess() async -> HealthWriteAccess {
         await health?.supplementWriteAccess() ?? .unavailable
     }
 
-    /// Montre la demande système si elle n'a jamais été faite.
+    /// Shows the system request if it was never made.
     public func requestHealthAccess() async -> HealthWriteAccess {
         await health?.requestSupplementWriteAccess() ?? .unavailable
     }
 
-    /// Réécrit les prises des 7 derniers jours qu'Apple Santé n'a pas reçues (iPhone verrouillé à la prise).
+    /// Rewrites the intakes of the last 7 days that Apple Health did not receive (iPhone locked at intake).
     public func retryHealthWrites() async {
         guard let health, await health.supplementWriteAccess() == .authorized else { return }
         try? await queue.run {
@@ -85,8 +85,8 @@ extension SupplementService {
         }
     }
 
-    /// La prise marquée écrite, ou `nil` quand rien n'est à écrire (pas de type, unité non convertible, pas d'accès) ou que
-    /// l'écriture échoue.
+    /// The intake marked as written, or `nil` when nothing needs writing (no type, unit not convertible, no access) or when
+    /// the write fails.
     private func writeToHealth(_ intake: SupplementIntake, of supplement: Supplement) async -> SupplementIntake? {
         guard let health, let type = supplement.healthType,
               let amount = SupplementHealthDose.amount(dose: intake.dose, unit: supplement.unit, type: type),
@@ -105,9 +105,9 @@ extension SupplementService {
         return written
     }
 
-    /// Retient que la prise est écrite dans Apple Santé. Si cet enregistrement échoue, l'échantillon tout juste écrit est
-    /// retiré (#216) : la prise reste « à écrire », et le nouvel essai des 7 jours n'en écrit qu'un, pas un second. La prise
-    /// elle-même est déjà enregistrée : l'échec est noté, il ne fait pas échouer la prise.
+    /// Records that the intake is written to Apple Health. If saving that record fails, the sample just written is removed
+    /// (#216): the intake stays « à écrire », and the 7-day retry writes only one, not a second. The intake itself is already
+    /// saved: the failure is noted, it does not make the intake fail.
     private func markWritten(_ written: SupplementIntake) async {
         do {
             try await supplements.save(written)

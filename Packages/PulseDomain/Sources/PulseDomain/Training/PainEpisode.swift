@@ -1,25 +1,25 @@
 import Foundation
 
-/// Ce que l'utilisateur dit de sa douleur quand il la signale (#245) : une gêne, une douleur, ou une zone qu'il ne peut pas
-/// utiliser. Pulse ne pose pas de diagnostic : l'intensité règle seulement le conseil de consulter.
+/// What the user says about their pain when they report it (#245): a discomfort, a pain, or an area they cannot use.
+/// Pulse does not diagnose: the intensity only sets the advice to see a professional.
 public enum PainIntensity: String, Sendable, Codable, CaseIterable {
     case discomfort
     case pain
     case unusable
 }
 
-/// Une douleur apparue en cours d'année (#245), datée et synchronisée : la zone, l'intensité, le jour où elle a été signalée,
-/// la dernière fois que Pulse a demandé des nouvelles, et le jour de la guérison. Les douleurs du profil (`UserProfile.painAreas`)
-/// restent les contraintes permanentes ; un épisode actif s'y ajoute le temps qu'il dure.
+/// A pain that appeared during the year (#245), dated and synced: the area, the intensity, the day it was reported, the
+/// last time Pulse asked for news, and the day it healed. The profile pains (`UserProfile.painAreas`) stay the permanent
+/// constraints; an active episode is added to them for as long as it lasts.
 public struct PainEpisode: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var area: PainArea
     public var intensity: PainIntensity
-    /// Le moment où la douleur a été signalée (ou corrigée à la main) : la durée et le rythme des questions partent de lui.
+    /// When the pain was reported (or corrected by hand): its duration and the pace of the questions start from it.
     public var startedAt: Date
-    /// La dernière réponse à « ça va mieux ? » ; nulle tant que Pulse n'a rien demandé.
+    /// The last answer to « ça va mieux ? »; nil until Pulse has asked.
     public var lastAskedAt: Date?
-    /// Le jour de la guérison ; nul tant que l'épisode est actif.
+    /// The day it healed; nil while the episode is active.
     public var healedAt: Date?
     public var createdAt: Date
     public var updatedAt: Date
@@ -36,6 +36,6 @@ public struct PainEpisode: Sendable, Equatable, Codable, Identifiable {
         self.updatedAt = updatedAt
     }
 
-    /// Vrai tant que la douleur n'est pas guérie.
+    /// True while the pain has not healed.
     public var isActive: Bool { healedAt == nil }
 }

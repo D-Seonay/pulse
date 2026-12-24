@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les doublures des aperçus : un onglet « Séance » en mémoire, sur une horloge fixe (novembre 2026).
+/// The preview fakes: an in-memory « Séance » tab, on a fixed clock (November 2026).
 @MainActor
 enum TrainPreviewSupport {
     static let calendar: Calendar = {
@@ -20,8 +20,8 @@ enum TrainPreviewSupport {
         return components.date ?? Date(timeIntervalSinceReferenceDate: 0)
     }
 
-    /// Un modèle prêt à rafraîchir : profil et programme `templateID` déjà enregistrés (`nil` : sans programme),
-    /// et un score du jour de catégorie `category` s'il y en a une.
+    /// A model ready to refresh: profile and program `templateID` already saved (`nil`: no program),
+    /// and a score for today of category `category` if there is one.
     static func model(now: Date, templateID: String? = "ppl-3", category: RecoveryCategory? = nil,
                       sessionRunning: Bool = false) async -> TrainModel {
         let library = ContentLibrary.bundled
@@ -71,7 +71,7 @@ enum TrainPreviewSupport {
     }
 }
 
-/// Prépare le modèle de l'aperçu puis affiche l'onglet, qui se rafraîchit à son apparition.
+/// Prepares the preview model then shows the tab, which refreshes when it appears.
 struct TrainPreviewHost: View {
     let now: Date
     var templateID: String? = "ppl-3"

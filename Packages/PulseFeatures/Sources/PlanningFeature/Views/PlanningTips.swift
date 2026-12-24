@@ -2,21 +2,21 @@ import PulseDesignSystem
 import SwiftUI
 import TipKit
 
-/// Les astuces du Planning (issue #100) : les cases du calendrier du mois se touchent.
+/// The Planning tips (issue #100): the cells of the month calendar are tapped.
 public enum PlanningTips {
-    /// Les astuces que « Revoir les astuces » remet en jeu.
+    /// The tips that « Revoir les astuces » puts back in play.
     public static var all: [any Tip] { [MonthDayTip()] }
 
-    /// Une case du mois vient d'être touchée : l'astuce ne se montre plus.
+    /// A cell of the month has just been tapped: the tip is no longer shown.
     @MainActor
     static func dayOpened() {
         PulseTips.actionPerformed(MonthDayTip())
     }
 }
 
-/// Toucher une case du mois ouvre la séance faite, ou revient au jour prévu dans « Cette semaine ».
+/// Tapping a cell of the month opens the session done, or goes back to the planned day in « Cette semaine ».
 struct MonthDayTip: Tip {
-    /// Tenu par l'écran du mois d'après `MonthModel.hasSelectableDay` ; en mémoire seulement.
+    /// Held by the month screen from `MonthModel.hasSelectableDay`; in memory only.
     @Parameter(.transient) static var isEligible: Bool = false
 
     var id: String { "pulse.tip.monthDay" }

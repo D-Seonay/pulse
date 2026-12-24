@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 
 extension SessionDetailModel {
-    /// « kg × rép. » dès qu'une série est chargée et comptée en répétitions ; « kg × durée » quand les séries chargées sont
-    /// toutes tenues ; `nil` sans aucune charge (« 8 », « 45 s » se lisent seuls).
+    /// « kg × rép. » as soon as a set is loaded and counted in reps; « kg × durée » when the loaded sets are
+    /// all held; `nil` without any load (« 8 », « 45 s » read on their own).
     static func unitText(of sets: [WorkoutSet], units: PulseUnits = .current) -> String? {
         let loaded = sets.filter { ($0.actualWeightKg ?? 0) > 0 }
         guard !loaded.isEmpty else { return nil }

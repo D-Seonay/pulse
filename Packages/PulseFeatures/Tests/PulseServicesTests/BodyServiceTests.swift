@@ -77,7 +77,7 @@ struct BodyServiceTests {
 
         await #expect(throws: BodyServiceError.notManual) { try await service.updateManual(imported) }
         await #expect(throws: BodyServiceError.notManual) { try await service.deleteManual(id: imported.id) }
-        // Même présentée comme manuelle, la mesure enregistrée est celle d'Apple Santé.
+        // Even when presented as manual, the saved measurement is the Apple Health one.
         var disguised = imported
         disguised.source = .manual
         await #expect(throws: BodyServiceError.notManual) { try await service.updateManual(disguised) }

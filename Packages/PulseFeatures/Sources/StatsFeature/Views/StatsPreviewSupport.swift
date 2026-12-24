@@ -7,11 +7,11 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Les doublures des aperçus : un onglet Stats en mémoire, sur une horloge fixe (vendredi 20 novembre, midi) et huit semaines
-/// d'historique de synthèse (musculation poussée lundi, tirage mercredi et jambes vendredi avec des charges qui montent, course
-/// le samedi, vélo un dimanche sur deux, nuits mesurées avec quelques trous et quelques matins estimés par check-in) et les
-/// records qui en découlent, avec le programme qui les prévoit (pour les bilans de la semaine). Sans historique : un nouvel
-/// utilisateur du jour.
+/// The fakes for the previews: a Stats tab in memory, on a fixed clock (Friday, November 20, noon) and eight weeks of
+/// synthetic history (strength: push on Monday, pull on Wednesday and legs on Friday with rising loads, a run on
+/// Saturday, a bike ride every other Sunday, measured nights with a few gaps and a few mornings estimated by check-in) and
+/// the records that follow from it, with the program that plans them (for the week reviews). Without history: a user who
+/// started today.
 @MainActor
 enum StatsPreviewSupport {
     nonisolated static let calendar: Calendar = {
@@ -76,13 +76,13 @@ enum StatsPreviewSupport {
                                                               requestAccess: {}, calendar: calendar,
                                                               now: clock),
                                 weekReviews: weekReviews,
-                                // Sur l'horloge du 9 décembre : la carte « Ton année » s'affiche en tête des aperçus.
+                                // On the December 9 clock: the « Ton année » card shows at the top of the previews.
                                 yearReview: YearReviewService(profiles: profiles, programs: programs, workouts: workouts,
                                                               recoveries: recoveries, userExercises: userExercises, library: library,
                                                               calendar: calendar, now: { YearReviewPreviewSupport.now }))
     }
 
-    /// Poussée le lundi, tirage le mercredi, jambes le vendredi, course le samedi : la semaine type des séances de synthèse.
+    /// Push on Monday, pull on Wednesday, legs on Friday, a run on Saturday: the typical week of the synthetic sessions.
     private static func program(createdAt: Date) -> Program {
         let push = RoutineDay(order: 0, name: "Poussée", kind: .strength)
         let pull = RoutineDay(order: 1, name: "Tirage", kind: .strength)
@@ -93,13 +93,13 @@ enum StatsPreviewSupport {
                        createdAt: createdAt, updatedAt: createdAt)
     }
 
-    /// Le jour `offset` (0 = aujourd'hui, négatif = passé) à l'heure donnée.
+    /// The day `offset` (0 = today, negative = past) at the given hour.
     static func day(_ offset: Int, hour: Int) -> Date {
         let start = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)) ?? now
         return calendar.date(byAdding: .hour, value: hour, to: start) ?? start
     }
 
-    /// La dernière semaine est un peu plus chargée que les autres, pour un ratio un peu au-dessus de 1.
+    /// The last week is a bit heavier than the others, for a ratio a bit above 1.
     private static func sessions() -> [WorkoutSession] {
         (1...historyDays).compactMap { back -> WorkoutSession? in
             let start = day(-back, hour: 18)
@@ -111,7 +111,7 @@ enum StatsPreviewSupport {
                                       durationMinutes: lastWeek ? 70 : 60, sets: sets(weekday: weekday, back: back, at: start),
                                       createdAt: start, updatedAt: start)
             case 7:
-                // Une sortie longue, trois semaines avant, pour un temps sur 10 km.
+                // A long run, three weeks back, for a 10 km time.
                 let isLong = back / 7 == 3
                 return WorkoutSession(startedAt: start, kind: .run, source: .appleHealth, status: .completed, title: "Course",
                                       overallRPE: 6, durationMinutes: isLong ? 58 : 45, distanceMeters: isLong ? 10_600 : 8_200,
@@ -126,8 +126,8 @@ enum StatsPreviewSupport {
         }
     }
 
-    /// Poussée le lundi, tirage le mercredi, jambes le vendredi : la charge monte de 2,5 kg par semaine, le tronc n'a pas de
-    /// série à lui (il ressort comme peu sollicité) et le haut du corps l'emporte sur le bas.
+    /// Push on Monday, pull on Wednesday, legs on Friday: the load rises by 2.5 kg per week, the core has no sets of its own
+    /// (it comes out as little worked) and the upper body outweighs the lower body.
     private static func sets(weekday: Int, back: Int, at start: Date) -> [WorkoutSet] {
         let progress = Double((historyDays - back) / 7) * 2.5
         var sets: [WorkoutSet] = []
@@ -154,7 +154,7 @@ enum StatsPreviewSupport {
         return sets
     }
 
-    /// Des nuits ondulées autour de leur ligne de base ; une nuit sur neuf manque, un matin sur treize est estimé.
+    /// Nights wave around their baseline; one night in nine is missing, one morning in thirteen is estimated.
     private static func nights() -> [DailyRecovery] {
         (0..<historyDays).compactMap { back -> DailyRecovery? in
             guard back % 9 != 4 else { return nil }
@@ -187,7 +187,7 @@ enum StatsPreviewSupport {
     }
 }
 
-/// Prépare le modèle de l'aperçu puis affiche l'onglet, qui lit ses statistiques à son apparition.
+/// Prepares the preview model then shows the tab, which reads its stats when it appears.
 struct StatsPreviewHost: View {
     var withHistory = true
     var view: StatsView = .load
@@ -206,7 +206,7 @@ struct StatsPreviewHost: View {
     }
 }
 
-/// Calcule la lecture d'une période puis affiche une section seule, sur le fond de l'onglet.
+/// Computes the reading of a period then shows a single section, on the tab background.
 struct StatsSectionPreview<Content: View>: View {
     var period: StatsPeriod = .month
     var withHistory = true

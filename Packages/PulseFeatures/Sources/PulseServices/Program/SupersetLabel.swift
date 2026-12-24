@@ -1,10 +1,10 @@
 import Foundation
 
-/// Les repères d'un super set : « A1 », « A2 », « A3 » pour les membres du premier groupe, « B1 », « B2 » pour le suivant.
-/// La lettre suit l'ordre des groupes dans la séance, le chiffre la place dans le groupe ; un exercice seul n'en a pas.
+/// The markers of a superset: « A1 », « A2 », « A3 » for the members of the first group, « B1 », « B2 » for the next.
+/// The letter follows the order of the groups in the session, the digit the place in the group; a lone exercise has none.
 public enum SupersetLabel {
-    /// Le repère de chaque position de `groups` (le groupe de chaque exercice, dans l'ordre) : seuls les membres consécutifs
-    /// d'un même groupe, au moins deux, en reçoivent un.
+    /// The marker for each position of `groups` (each exercise's group, in order): only consecutive members of the same
+    /// group, at least two, get one.
     public static func labels(for groups: [Int?]) -> [String?] {
         var labels = [String?](repeating: nil, count: groups.count)
         for (block, range) in blocks(for: groups).enumerated() {
@@ -13,7 +13,7 @@ public enum SupersetLabel {
         return labels
     }
 
-    /// Les super sets de `groups`, dans l'ordre : les positions des membres consécutifs d'un même groupe, au moins deux.
+    /// The supersets of `groups`, in order: the positions of consecutive members of the same group, at least two.
     public static func blocks(for groups: [Int?]) -> [Range<Int>] {
         var blocks: [Range<Int>] = []
         var start = 0
@@ -26,22 +26,22 @@ public enum SupersetLabel {
         return blocks
     }
 
-    /// « A » pour le premier groupe, « B » pour le deuxième… ; après « Z », le numéro du groupe.
+    /// « A » for the first group, « B » for the second…; after « Z », the group number.
     public static func letter(_ block: Int) -> String {
         let letters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
         return letters.indices.contains(block) ? String(letters[block]) : "\(block + 1)"
     }
 }
 
-/// La place d'un exercice dans son super set : son repère, s'il ouvre ou ferme le groupe, et les exercices qu'il enchaîne.
+/// An exercise's place in its superset: its marker, whether it opens or closes the group, and the exercises it chains.
 public struct SupersetPlace: Equatable, Sendable {
     /// « A2 ».
     public let label: String
-    /// Vrai pour le premier membre du groupe.
+    /// True for the first member of the group.
     public let isFirst: Bool
-    /// Vrai pour le dernier membre du groupe.
+    /// True for the last member of the group.
     public let isLast: Bool
-    /// Les noms des autres membres du groupe, dans l'ordre de la séance.
+    /// The names of the other members of the group, in session order.
     public let partners: [String]
 
     public init(label: String, isFirst: Bool, isLast: Bool, partners: [String]) {
@@ -53,12 +53,12 @@ public struct SupersetPlace: Equatable, Sendable {
 }
 
 extension LiveSession {
-    /// « A1 », « A2 », « A3 » : le repère de l'exercice `id` dans son super set, dans l'ordre de la séance ; `nil` hors groupe.
+    /// « A1 », « A2 », « A3 »: the marker of exercise `id` in its superset, in session order; `nil` outside a group.
     public func supersetLabel(of id: UUID) -> String? {
         supersetPlace(of: id)?.label
     }
 
-    /// La place de l'exercice `id` dans son super set ; `nil` hors groupe.
+    /// The place of exercise `id` in its superset; `nil` outside a group.
     public func supersetPlace(of id: UUID) -> SupersetPlace? {
         guard let index = exercises.firstIndex(where: { $0.id == id }) else { return nil }
         let blocks = SupersetLabel.blocks(for: exercises.map(\.supersetGroup))

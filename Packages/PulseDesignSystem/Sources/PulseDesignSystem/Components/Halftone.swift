@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// La trame de points, le motif de la direction « Argentique » : une grille de points dont le rayon dit l'intensité, comme une
-/// photo imprimée en simili : encre noire sur le papier, argent sur le noir. Un seul tracé rempli d'un coup, pour rester
-/// léger même avec des milliers de points.
+/// The halftone of dots, the pattern of the « Argentique » direction: a grid of dots whose radius gives the intensity, like
+/// a photo printed in halftone: black ink on paper, silver on black. A single path filled at once, to stay light even
+/// with thousands of dots.
 public struct HalftoneField: View {
     private let spacing: CGFloat
     private let maxRadius: CGFloat
     private let color: Color
     private let light: @Sendable (CGPoint) -> Double
 
-    /// `light` donne la lumière (0…1) en un point exprimé en part du rectangle (0…1 sur chaque axe).
+    /// `light` gives the light (0…1) at a point expressed as a share of the rectangle (0…1 on each axis).
     public init(spacing: CGFloat = 7, maxRadius: CGFloat? = nil, color: Color = PulsePalette.ink,
                 light: @escaping @Sendable (CGPoint) -> Double) {
         self.spacing = spacing
@@ -28,7 +28,7 @@ public struct HalftoneField: View {
 }
 
 public enum Halftone {
-    /// Les points de la trame, rangées décalées d'un demi-pas comme une vraie trame. Un point sous 0,15 pt n'est pas tracé.
+    /// The dots of the halftone, rows offset by half a step like a real halftone. A dot under 0.15 pt is not drawn.
     public static func dots(in size: CGSize, spacing: CGFloat, maxRadius: CGFloat,
                             light: (CGPoint) -> Double) -> Path {
         var path = Path()
@@ -52,8 +52,8 @@ public enum Halftone {
         return path
     }
 
-    /// Ce qui reste de la trame en un point (en points) près de rectangles à dégager : 0 dans un rectangle élargi de `margin`, puis
-    /// une remontée douce jusqu'à 1 à `margin + feather` de son bord. Les points rapetissent jusqu'au texte au lieu de s'y arrêter net.
+    /// What remains of the halftone at a point (in points) near rectangles to clear: 0 inside a rectangle widened by `margin`,
+    /// then a soft rise up to 1 at `margin + feather` from its edge. The dots shrink down to the text instead of stopping dead.
     public static func clearance(at point: CGPoint, around rects: [CGRect], margin: CGFloat = 4, feather: CGFloat = 18) -> Double {
         var clearance = 1.0
         for rect in rects {
@@ -67,7 +67,7 @@ public enum Halftone {
         return clearance
     }
 
-    /// Une source de lumière douce : 1 au centre, qui s'éteint en cloche sur `spread` (en part du rectangle).
+    /// A soft light source: 1 at the center, fading out in a bell shape over `spread` (as a share of the rectangle).
     public static func glow(at point: CGPoint, center: CGPoint, spread: Double) -> Double {
         let dx = Double(point.x - center.x)
         let dy = Double(point.y - center.y)

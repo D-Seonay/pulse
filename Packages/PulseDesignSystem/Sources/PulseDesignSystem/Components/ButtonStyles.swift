@@ -1,8 +1,8 @@
 import PulseDomain
 import SwiftUI
 
-/// Bouton principal : une capsule pleine de l'accent du thème (noire sur le papier, blanche sur le noir), avec un reflet en
-/// haut. Pleine largeur.
+/// Primary button: a full capsule in the theme accent (black on paper, white on black), with a highlight at the top.
+/// Full width.
 public struct PrimaryButtonStyle: ButtonStyle {
     public init() {}
 
@@ -11,7 +11,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Bouton secondaire : une capsule vide cernée d'un filet.
+/// Secondary button: an empty capsule outlined by a hairline.
 public struct SecondaryButtonStyle: ButtonStyle {
     public init() {}
 
@@ -20,7 +20,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Bouton lien : texte de l'accent du thème, sans fond.
+/// Link button: text in the theme accent, no background.
 public struct LinkButtonStyle: ButtonStyle {
     public init() {}
 
@@ -52,14 +52,14 @@ private struct PulseButtonBody: View {
             .scaleEffect(pressed && kind != .link ? 0.97 : 1)
             .opacity(isEnabled ? (pressed && kind == .link ? 0.6 : 1) : PulseMetrics.disabledOpacity)
             .pulseAnimation(.spring(response: 0.25, dampingFraction: 0.6), value: pressed)
-            // Un tic sous le doigt dès l'appui : le bouton répond avant même que l'action ne s'affiche.
+            // A tick under the finger as soon as it is pressed: the button responds before the action even shows.
             .sensoryFeedback(.impact(weight: kind == .primary ? .medium : .light), trigger: pressed) { _, isDown in
                 isDown && kind != .link
             }
     }
 
-    /// Un bouton secondaire ou lien au rôle destructif s'écrit dans le signal : supprimer ou archiver se distingue d'un bouton
-    /// neutre (issue #330). Le bouton principal n'est jamais destructif.
+    /// A secondary or link button with a destructive role is drawn in the signal color: deleting or archiving stands out from
+    /// a neutral button (issue #330). The primary button is never destructive.
     private func foreground(_ palette: AccentPalette) -> Color {
         switch kind {
         case .primary: Color(palette.accentInk)
@@ -74,8 +74,8 @@ private struct PulseButtonBody: View {
         case .primary:
             Capsule()
                 .fill(Color(palette.accent))
-                // Un reflet en haut et une ombre de gris en bas : le bouton a le volume d'une pièce polie. Sur le noir d'encre du
-                // mode clair, le reflet reste discret.
+                // A highlight at the top and a gray shade at the bottom: the button has the volume of a polished coin. On the ink black
+                // of light mode, the highlight stays discreet.
                 .overlay(Capsule().fill(LinearGradient(
                     colors: [.white.opacity(colorScheme == .dark ? 0.7 : 0.16), .clear, Color(palette.accent2).opacity(0.35)],
                     startPoint: .top, endPoint: .bottom)))

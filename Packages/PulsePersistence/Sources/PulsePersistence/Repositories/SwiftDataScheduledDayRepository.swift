@@ -2,11 +2,11 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// La semaine datée : une ligne par jour civil (« 2026-11-27 ») et par programme. Le jour se lit dans `calendar` ; une ligne
-/// écrite dans un autre fuseau (voyage, autre appareil) se retrouve par sa clé et se relit à minuit de `calendar`, tout comme le
-/// jour d'origine d'un déplacement. Des doublons d'un même jour (deux appareils hors ligne) se relisent comme une seule ligne :
-/// celle qui tient son jour devant une ligne de règle, sinon la plus récente (`ScheduledDayRows`) ; le prochain `save` de la
-/// ligne qui fait foi marque les autres supprimées.
+/// The dated week: one row per civil day (« 2026-11-27 ») and per program. The day is read in `calendar`; a row written in
+/// another time zone (travel, another device) is found by its key and read back at midnight of `calendar`, just like the
+/// origin day of a move. Duplicates of the same day (two offline devices) are read back as a single row: the one that holds
+/// its day ahead of a rule row, otherwise the most recent (`ScheduledDayRows`); the next `save` of the authoritative row
+/// marks the others deleted.
 public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository {
     public nonisolated let modelContainer: ModelContainer
     public nonisolated let modelExecutor: any ModelExecutor
@@ -18,7 +18,7 @@ public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository
         self.calendar = calendar
     }
 
-    /// Les lignes dont le jour civil, à minuit de `calendar`, tombe dans `[from, to)`, par jour puis par création.
+    /// The rows whose civil day, at midnight of `calendar`, falls in `[from, to)`, by day then by creation.
     public func days(from: Date, to: Date) throws -> [ScheduledDay] {
         let wide = DayKey.widened(from: from, to: to)
         let (lower, upper) = (wide.from, wide.to)
@@ -54,9 +54,9 @@ public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository
         try modelContext.saveOrRollback()
     }
 
-    /// Marque supprimées les autres lignes du jour civil et du programme de `row` devant lesquelles elle fait foi
-    /// (`ScheduledDayRows.precedes`) ; la marque part dans iCloud. Une ligne qui tient son jour reste quand `row` est une ligne
-    /// de règle. Sans les lignes dont le jour n'est qu'estimé, et rien si celui de `row` l'est.
+    /// Marks deleted the other rows of the civil day and program of `row` that it takes precedence over
+    /// (`ScheduledDayRows.precedes`); the mark goes to iCloud. A row that holds its day stays when `row` is a rule row.
+    /// Without the rows whose day is only estimated, and nothing if the day of `row` is.
     private func markDuplicatesDeleted(of row: StoredScheduledDay, at date: Date) throws {
         guard let key = row.dayKey else { return }
         let wide = DayKey.widened(from: row.date, to: row.date)

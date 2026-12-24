@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Le résumé d'un jour de musculation : séries de travail, durée estimée, intensité maximale et muscles sollicités.
+/// The summary of a strength training day: work sets, estimated duration, maximum intensity and muscles worked.
 public struct SessionSummary: Sendable, Equatable {
     public var setCount: Int
     public var estimatedMinutes: Int
@@ -32,7 +32,7 @@ public struct SessionSummary: Sendable, Equatable {
         )
     }
 
-    /// 1 par série pour un muscle principal, 0,5 pour un secondaire ; une référence inconnue de l'annuaire est ignorée.
+    /// 1 per set for a primary muscle, 0.5 for a secondary one; a reference unknown to the directory is ignored.
     private static func muscleWeights(of exercises: [RoutineExercise], directory: ExerciseDirectory) -> [Muscle: Double] {
         var weights: [Muscle: Double] = [:]
         for routineExercise in exercises {
@@ -46,7 +46,7 @@ public struct SessionSummary: Sendable, Equatable {
         return weights
     }
 
-    /// Les trois muscles les plus sollicités ; à poids égal, l'ordre de `Muscle.allCases`.
+    /// The three most worked muscles; at equal weight, the order of `Muscle.allCases`.
     private static func topMuscles(of weights: [Muscle: Double]) -> [Muscle] {
         let order = Dictionary(uniqueKeysWithValues: Muscle.allCases.enumerated().map { ($1, $0) })
         let ranked = weights.keys.sorted { lhs, rhs in
@@ -56,8 +56,8 @@ public struct SessionSummary: Sendable, Equatable {
         return Array(ranked.prefix(topMuscleCount))
     }
 
-    /// 45 s d'effort par série ; un repos après chaque série sauf la dernière de la séance. Un super set compte par tour :
-    /// 2 × 45 s d'effort et un seul repos, le plus long des deux. Arrondi aux 5 minutes les plus proches.
+    /// 45 s of effort per set; a rest after each set except the last of the session. A superset counts per round: 2 × 45 s of
+    /// effort and a single rest, the longer of the two. Rounded to the nearest 5 minutes.
     private static func estimatedMinutes(of exercises: [RoutineExercise]) -> Int {
         var rounds: [(effort: Int, rest: Int)] = []
         var handledGroups: Set<Int> = []

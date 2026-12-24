@@ -1,27 +1,27 @@
 import Foundation
 import PulseDomain
 
-/// Ce qui empêche un déplacement.
+/// What prevents a move.
 public enum PlanningError: Error, Equatable, Sendable {
-    /// Pas de programme actif : il n'y a rien à déplacer.
+    /// No active program: there is nothing to move.
     case noProgram
-    /// Un des deux jours est passé, validé, hors de la semaine de l'autre, ou les deux jours sont vides.
+    /// One of the two days is past, validated, outside the other's week, or both days are empty.
     case notMovable
     /// No profile yet: there is nowhere to keep a training break.
     case noProfile
 }
 
-/// La semaine en cours, la série et le programme lus ensemble pour l'onglet Planning.
+/// The current week, the streak and the program read together for the Planning tab.
 public struct PlanningOverview: Sendable, Equatable {
     public var profile: UserProfile?
     public var program: Program?
     public var days: [PlanningDay]
     public var streak: StreakSummary
-    /// Vrai quand un déplacement de l'utilisateur existe dans la semaine : « Rétablir la semaine type » s'affiche.
+    /// True when a user move exists in the week: « Rétablir la semaine type » is shown.
     public var hasUserMoves: Bool
-    /// Le premier jour d'activité connu (fin de l'onboarding ou première séance) : le mois le plus ancien qu'on peut ouvrir.
+    /// The first known day of activity (end of the onboarding or first session): the oldest month that can be opened.
     public var historyStart: Date?
-    /// Le début de l'historique pour le ratio de charge (`TrainingLoad.historyStart`), lu sur les mêmes séances.
+    /// The start of the history for the load ratio (`TrainingLoad.historyStart`), read from the same sessions.
     public var loadHistoryStart: Date?
 
     public init(profile: UserProfile?, program: Program?, days: [PlanningDay], streak: StreakSummary, hasUserMoves: Bool,
@@ -36,8 +36,8 @@ public struct PlanningOverview: Sendable, Equatable {
     }
 }
 
-/// Le seul chemin vers la semaine datée (spec M6 §4 à §6) : la lire, y échanger deux jours, la rétablir, et en tirer la série
-/// et le mois.
+/// The only path to the dated week (spec M6 §4 to §6): reading it, swapping two days in it, restoring it, and deriving the
+/// streak and the month from it.
 public struct PlanningService: Sendable {
     let profiles: any ProfileRepository
     let programs: any ProgramRepository
@@ -45,10 +45,10 @@ public struct PlanningService: Sendable {
     let scheduledDays: any ScheduledDayRepository
     let calendar: Calendar
     let now: @Sendable () -> Date
-    /// La file des écritures de la semaine datée (échange, refus d'une règle, rétablissement). Le passage du jour qui reçoit ce
-    /// service passe par la même file : un déplacement et les règles anti-interférence ne s'écrasent plus l'un l'autre.
+    /// The queue of dated week writes (swap, rule refusal, restore). The day run that receives this service goes through the same
+    /// queue: a move and the anti-interference rules no longer overwrite each other.
     let writes = SerialTaskQueue()
-    /// Les autres entraînements d'Apple Santé : l'icône neutre du mois et la charge des widgets ; sans eux, seules les séances.
+    /// The other Apple Health workouts: the month's neutral icon and the widgets' load; without them, only sessions.
     let activities: HealthActivities?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, workouts: any WorkoutRepository,
@@ -63,8 +63,8 @@ public struct PlanningService: Sendable {
         self.now = now
     }
 
-    /// La semaine en cours et la série. La série remonte aussi loin que l'historique, mais ne lit que l'en-tête des séances
-    /// (#214) ; seules les séances de la semaine, que l'écran montre, sont lues avec leurs séries.
+    /// The current week and the streak. The streak goes back as far as the history, but reads only the sessions' header (#214);
+    /// only the week's sessions, which the screen shows, are read with their sets.
     public func overview() async throws -> PlanningOverview {
         let now = now()
         let (profile, program) = try await profileAndProgram()
@@ -87,7 +87,7 @@ public struct PlanningService: Sendable {
                                 historyStart: historyStart, loadHistoryStart: loadStart)
     }
 
-    /// La grille du mois de `month`.
+    /// The grid of the month of `month`.
     public func month(_ month: Date) async throws -> MonthGrid {
         let range = MonthCalendar.visibleRange(of: month, calendar: calendar)
         let (profile, program) = try await profileAndProgram()
@@ -99,18 +99,18 @@ public struct PlanningService: Sendable {
         return MonthCalendar.grid(month: month, context: context, now: now())
     }
 
-    /// Les lignes de la semaine datée entre `from` et `to`, pour `TodayPlanner`.
+    /// The dated week lines between `from` and `to`, for `TodayPlanner`.
     public func overrides(from: Date, to: Date) async throws -> [ScheduledDay] {
         try await scheduledDays.days(from: from, to: to)
     }
 
-    /// Échange les séances prévues de deux jours de la semaine en cours, aujourd'hui ou plus tard et non validés (spec M6 §4).
-    /// Un jour qui retrouve sa séance de la semaine type perd sa ligne.
+    /// Swaps the planned sessions of two days of the current week, today or later and not validated (spec M6 §4). A day that
+    /// gets its template week session back loses its line.
     public func swap(_ first: Date, _ second: Date) async throws {
         try await writes.run { try await self.swapInQueue(first, second) }
     }
 
-    /// Supprime les déplacements de l'utilisateur dans la semaine en cours.
+    /// Deletes the user's moves in the current week.
     public func restoreWeek() async throws {
         try await writes.run {
             let now = self.now()
@@ -122,7 +122,7 @@ public struct PlanningService: Sendable {
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private func swapInQueue(_ first: Date, _ second: Date) async throws {
         let now = now()
@@ -151,9 +151,9 @@ public struct PlanningService: Sendable {
     }
 
     // swiftlint:disable function_parameter_count
-    /// Met `routine`, venue du jour `origin`, sur le jour `target` : met à jour sa ligne, en crée une, ou la supprime quand la
-    /// semaine type prévoit déjà `routine` ce jour-là. `keepsLine` garde une ligne `.user` même dans ce cas : après un échange
-    /// qui défait un déplacement de règle, la règle ne doit pas le refaire au passage suivant.
+    /// Puts `routine`, coming from day `origin`, on day `target`: updates its line, creates one, or deletes it when the template
+    /// week already plans `routine` that day. `keepsLine` keeps a `.user` line even in that case: after a swap that undoes a
+    /// rule move, the rule must not redo it on the next run.
     private func place(_ routine: RoutineDay?, from origin: PlanningDay, on target: PlanningDay, program: Program, keepsLine: Bool,
                        now: Date) async throws {
         let template = TodayPlanner.routineDay(of: program, on: target.weekday)

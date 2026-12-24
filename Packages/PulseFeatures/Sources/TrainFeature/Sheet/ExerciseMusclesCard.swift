@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La carte musculaire de la fiche, puis une ligne par muscle sollicité : son rôle dans l'exercice (principal ou secondaire)
-/// et ce qu'il fait. Toucher une ligne ouvre la fiche du muscle.
+/// The detail screen's muscle map, then one row per muscle worked: its role in the exercise (primary or secondary) and what
+/// it does. Tapping a row opens the muscle's detail screen.
 struct ExerciseMusclesCard: View {
     let info: ExerciseInfo
     let levels: [MuscleMapRegion: Int]

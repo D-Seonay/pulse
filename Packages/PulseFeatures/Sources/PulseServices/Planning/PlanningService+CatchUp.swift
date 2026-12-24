@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 
 extension PlanningService {
-    /// Rattrape la séance manquée de `source`, un jour passé de la semaine en cours, sur `target`, un jour à venir de la même
-    /// semaine (`CatchUp`). Une semaine passée ne se rattrape pas.
+    /// Catches up the missed session of `source`, a past day of the current week, on `target`, an upcoming day of the same week
+    /// (`CatchUp`). A past week cannot be caught up.
     public func catchUp(_ source: Date, on target: Date) async throws {
         try await writes.run { try await self.catchUpInQueue(source, on: target) }
     }
 
-    /// La séance d'hier à proposer de rattraper aujourd'hui, ou `nil` : pas de programme, hier hors de la semaine en cours ou
-    /// avant l'onboarding ou le programme, ni manqué ni rattrapable, aujourd'hui validé ou repos imposé (`CatchUp.targets`), même
-    /// routine les deux jours. Lecture seule.
+    /// Yesterday's session to offer to catch up today, or `nil`: no program, yesterday outside the current week or before the
+    /// onboarding or the program, neither missed nor catchable, today validated or a mandatory rest (`CatchUp.targets`), same
+    /// routine both days. Read-only.
     public func catchUpOffer() async throws -> CatchUpOffer? {
         let now = now()
         let (profile, program) = try await profileAndProgram()
@@ -20,7 +20,7 @@ extension PlanningService {
         guard let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart),
               let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
               yesterday >= weekStart else { return nil }
-        // Avant l'onboarding ou la création du programme, la séance d'hier n'était pas « manquée » : rien n'était prévu.
+        // Before the onboarding or the program's creation, yesterday's session was not « manquée »: nothing was planned.
         if let onboarded = profile?.onboardingCompletedAt, yesterday < calendar.startOfDay(for: onboarded) { return nil }
         guard yesterday >= calendar.startOfDay(for: program.createdAt) else { return nil }
         let overrides = try await scheduledDays.days(from: weekStart, to: weekEnd)
@@ -33,7 +33,7 @@ extension PlanningService {
         guard let target = CatchUp.targets(for: missedDay, in: [todayDay]).first, let missed = missedDay.routine else {
             return nil
         }
-        // La même routine hier et aujourd'hui : « Faire X / Garder X » n'offrirait aucun choix.
+        // The same routine yesterday and today: « Faire X / Garder X » would offer no choice.
         guard missed.id != target.replaces?.id else { return nil }
         return CatchUpOffer(missedDate: yesterday, missed: missed, today: today, replaces: target.replaces)
     }
@@ -55,7 +55,7 @@ extension PlanningService {
               CatchUp.targets(for: days[0], in: [days[1]]).count == 1 else { throw PlanningError.notMovable }
         try await adoptRuleMoves(touching: [days[1]], in: overrides, today: today, now: now)
         let lines = CatchUp.lines(source: days[0], target: days[1], programID: program.id, now: now)
-        // La source d'abord : une lecture hors file ne voit jamais un rattrapage à moitié écrit (cible sans source rattrapée).
+        // The source first: a read outside the queue never sees a half-written catch-up (target without a caught-up source).
         try await scheduledDays.save(lines.source)
         try await scheduledDays.save(lines.target)
     }

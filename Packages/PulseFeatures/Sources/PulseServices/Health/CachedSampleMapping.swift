@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Passage des enregistrements du cache local aux échantillons que consomme l'agrégation des nuits.
+/// Conversion of the local cache records into the samples that the night aggregation consumes.
 enum CachedSampleMapping {
     static func timedSamples(_ cached: [CachedHealthSample]) -> [TimedSample] {
         cached.compactMap { sample in sample.value.map { TimedSample(date: sample.start, value: $0) } }

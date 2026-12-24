@@ -2,17 +2,17 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le contenu du bandeau « Reprendre la séance », pour ses deux formes : l'accessoire de la barre d'onglets (`expanded`, et
-/// `inline` quand la barre est repliée) et le bandeau du haut d'avant iOS 26.1 (`card`). Hors repos : le titre, puis la durée et
-/// l'avancement. Pendant un repos : un anneau, « Repos », la série suivante et le temps restant, que le système décompte seul
-/// (`Text(timerInterval:)`). Ce qui s'affiche se décide dans `ResumeSessionSummary`. Les boutons restent à l'appelant.
+/// The content of the « Reprendre la séance » banner, for its two forms: the tab bar accessory (`expanded`, and
+/// `inline` when the bar is collapsed) and the top banner before iOS 26.1 (`card`). Outside a rest: the title, then the duration and
+/// the progress. During a rest: a ring, « Repos », the next set and the time left, which the system counts down alone
+/// (`Text(timerInterval:)`). What is shown is decided in `ResumeSessionSummary`. The buttons are left to the caller.
 public struct ResumeSessionLabel: View {
     public enum Style: Sendable {
-        /// Deux lignes et « Reprendre », au-dessus de la barre d'onglets.
+        /// Two lines and « Reprendre », above the tab bar.
         case expanded
-        /// Une ligne courte, dans la barre repliée : « Repos · 0:48 » ou le titre seul.
+        /// One short line, in the collapsed bar: « Repos · 0:48 » or the title alone.
         case inline
-        /// Deux lignes plus grandes, dans la carte du haut ; ses boutons sont dessous.
+        /// Two larger lines, in the top card; its buttons are below.
         case card
     }
 
@@ -25,14 +25,14 @@ public struct ResumeSessionLabel: View {
     }
 
     public var body: some View {
-        // Pendant un repos, l'anneau avance à la seconde et le bandeau quitte « Repos » à la fin ; sinon (repos fini compris) la
-        // durée change à la minute. L'horloge ne touche qu'à cette vue : la séance, elle, ne change que quand une série est validée.
+        // During a rest, the ring advances every second and the banner leaves « Repos » at the end; otherwise (finished rest
+        // included) the duration changes every minute. The clock touches only this view: the session changes only when a set is validated.
         TimelineView(ResumeSessionSchedule(session: session)) { context in
             content(ResumeSessionSummary(session: session, now: context.date))
         }
     }
 
-    /// Ce que VoiceOver lit après « Reprendre la séance », à l'instant où il le demande.
+    /// What VoiceOver reads after « Reprendre la séance », at the moment it asks.
     public static func spokenValue(for session: LiveSession, now: Date = Date()) -> String {
         ResumeSessionSummary(session: session, now: now).spokenValue
     }
@@ -95,15 +95,15 @@ public struct ResumeSessionLabel: View {
         .layoutPriority(1)
     }
 
-    /// Le temps restant, à chiffres de largeur fixe : le système le décompte, et `fixedSize` le garde entier quand le texte
-    /// voisin se coupe.
+    /// The time left, in fixed-width digits: the system counts it down, and `fixedSize` keeps it whole when the
+    /// neighboring text is cut.
     private func countdown(_ rest: LiveRest) -> some View {
         Text(timerInterval: rest.startedAt...rest.endsAt, pauseTime: nil, countsDown: true, showsHours: false)
             .monospacedDigit()
             .fixedSize()
     }
 
-    /// Le petit anneau du repos, qui se vide avec lui.
+    /// The small rest ring, which empties with it.
     private func ring(_ fraction: Double) -> some View {
         let size: CGFloat = style == .card ? 30 : 24
         return Circle()
@@ -119,8 +119,8 @@ public struct ResumeSessionLabel: View {
             .frame(width: size, height: size)
     }
 
-    /// « Reprendre », en pastille : tout le bandeau reprend la séance, la pastille le dit. Dans la barre repliée, elle cède sa
-    /// place au texte quand la largeur manque.
+    /// « Reprendre », as a capsule: the whole banner resumes the session, the capsule says so. In the collapsed bar, it gives up its
+    /// place to the text when width is short.
     @ViewBuilder
     private var resumePill: some View {
         let pill = Text(String(localized: "Reprendre", bundle: .module))

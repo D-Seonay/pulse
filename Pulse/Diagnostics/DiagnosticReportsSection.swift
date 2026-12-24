@@ -1,9 +1,9 @@
 import PulsePersistence
 import SwiftUI
 
-/// La section des rapports de plantage et de lenteur de l'écran Diagnostic : chaque rapport, et son bouton « Partager le
-/// rapport » (feuille de partage, fichier JSON). Rien ne part sans ce bouton. La liste qui la porte charge les rapports et annonce
-/// les erreurs (une modification posée sur une section se répète par rangée).
+/// The section of crash and slowness reports on the Diagnostic screen: each report, and its « Partager le rapport » button (share
+/// sheet, JSON file). Nothing leaves without this button. The list that holds it loads the reports and announces errors (a modifier
+/// set on a section repeats per row).
 struct DiagnosticReportsSection: View {
     let model: DiagnosticReportsModel
     @State private var confirmsRemoval = false
@@ -21,7 +21,7 @@ struct DiagnosticReportsSection: View {
                 Label(message, systemImage: "exclamationmark.triangle")
             }
             if !model.reports.isEmpty {
-                // Le dialogue sur le bouton : posé sur la section, il se répéterait par rangée.
+                // The dialog on the button: put on the section, it would repeat per row.
                 Button(String(localized: "Supprimer les rapports"), role: .destructive) { confirmsRemoval = true }
                     .frame(minHeight: 44)
                     .confirmationDialog(String(localized: "Supprimer les rapports ?"), isPresented: $confirmsRemoval,

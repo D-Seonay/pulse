@@ -1,17 +1,17 @@
 import Foundation
 import PulseDomain
 
-/// Les rappels de coucher à planifier : un par soir, de la veille à J+6, jamais dans le passé ni hors de 18:00 … 03:00. Le soir de
-/// la veille ne reste qu'entre minuit et 03:00, tant que son rappel n'a pas sonné : une planification à 00:05 garde le rappel de
-/// 00:15. Pur : les heures viennent du calendrier donné.
+/// The bedtime reminders to schedule: one per evening, from the day before to D+6, never in the past nor outside 18:00 … 03:00. The
+/// previous evening only stays between midnight and 03:00, while its reminder has not rung: scheduling at 00:05 keeps the 00:15
+/// reminder. Pure: the times come from the given calendar.
 public enum BedtimeReminderPlanner {
     public static let horizonEvenings = 7
 
-    /// `sessionName(jour)` : le nom de la séance prévue ce jour-là, `nil` un jour de repos. `nightAsleepMinutes(jour)` : les
-    /// minutes endormies de la nuit qui finit ce matin-là (minuit local du jour de réveil), `nil` si elle est inconnue ; un soir ne
-    /// parle de nuit courte que de celle qui a fini le matin même. `sleepDebtMinutes(jour)` : la dette des 7 nuits qui finissent ce
-    /// matin-là (`SleepDebtWindow`), `nil` si la nuit du matin est inconnue. Le rappel parle de la dette à partir d'une heure, et
-    /// seulement quand les nuits d'avant y ajoutent : une dette qui ne vient que de la nuit d'hier se dit mieux « nuit courte ».
+    /// `sessionName(jour)`: the name of the session planned that day, `nil` on a rest day. `nightAsleepMinutes(jour)`: the minutes
+    /// asleep of the night that ends that morning (local midnight of the wake-up day), `nil` if unknown; an evening only mentions a
+    /// short night if it is the one that ended that same morning. `sleepDebtMinutes(jour)`: the debt of the 7 nights ending that
+    /// morning (`SleepDebtWindow`), `nil` if that morning's night is unknown. The reminder mentions debt from one hour up, and only
+    /// when the nights before add to it: a debt that comes only from last night is better said « nuit courte ».
     public static func reminders(plan: SleepPlan, nightAsleepMinutes: (Date) -> Int?, sleepDebtMinutes: (Date) -> Int? = { _ in nil },
                                  sessionName: (Date) -> String?, now: Date, calendar: Calendar) -> [BedtimeReminder] {
         guard plan.reminderEnabled else { return [] }
@@ -23,7 +23,7 @@ public enum BedtimeReminderPlanner {
                   let tomorrow = calendar.date(byAdding: .day, value: 1, to: evening),
                   let wake = plan.wakeMinutes(weekend: SleepPlan.wakesOnWeekend(afterEvening: evening, calendar: calendar))
             else { return nil }
-            // Une nuit incomplète (moins de 3 h enregistrées) vaut une nuit inconnue : ni « nuit courte », ni écart à l'objectif.
+            // An incomplete night (under 3 h recorded) counts as an unknown night: neither « nuit courte », nor a gap to the goal.
             let lastNight = nightAsleepMinutes(evening).flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : $0 }
             let shortNight = lastNight.flatMap { SleepGoal.isShortNight(asleepMinutes: $0, goalMinutes: plan.goalMinutes) ? $0 : nil }
             let lastNightGap = max(0, plan.goalMinutes - (lastNight ?? plan.goalMinutes))

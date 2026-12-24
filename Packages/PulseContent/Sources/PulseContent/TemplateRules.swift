@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Règles propres à un modèle de programme, évaluées dans l'ordre de la spec M2 §4.3.
+/// Rules specific to one program template, evaluated in the order of spec M2 §4.3.
 enum TemplateRules {
     static func issues(for template: ProgramTemplate, in library: ContentLibrary) -> [ContentIssue] {
         var issues: [ContentIssue] = []
@@ -40,7 +40,7 @@ enum TemplateRules {
         return issues
     }
 
-    /// Un exercice ne figure qu'une fois dans un même jour.
+    /// An exercise appears only once in the same day.
     private static func duplicateExerciseIssues(for day: TemplateDay, subject: String) -> [ContentIssue] {
         let counts = Dictionary(grouping: day.exercises, by: \.exercise).filter { $0.value.count > 1 }
         return counts.keys.sorted().map {
@@ -71,13 +71,13 @@ enum TemplateRules {
         return issues
     }
 
-    /// Pour un exercice tenu dans le temps (gainage…), `repsMin` et `repsMax` sont des secondes.
+    /// For a timed exercise (plank...), `repsMin` and `repsMax` are seconds.
     static let durationSeconds = 10...300
 
-    /// Les tailles permises d'un super set : une paire, un tri-set, jusqu'à un circuit de cinq exercices.
+    /// The allowed sizes of a superset: a pair, a tri-set, up to a circuit of five exercises.
     static let supersetSizes = 2...5
 
-    /// Un groupe de super set a de deux à cinq exercices, consécutifs.
+    /// A superset group has two to five exercises, consecutive.
     private static func supersetIssues(for day: TemplateDay, subject: String) -> [ContentIssue] {
         let groups = Dictionary(grouping: day.exercises.indices.filter { day.exercises[$0].supersetGroup != nil },
                                 by: { day.exercises[$0].supersetGroup ?? 0 })

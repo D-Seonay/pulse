@@ -24,7 +24,7 @@ struct LiveSessionPlannerTests {
         #expect(bench.sets.map(\.previousSpoken) == ["60 kilos, 12 répétitions", "70 kilos, 5 répétitions"])
         #expect(bench.restSeconds == 165 && bench.rpeCap == 7.5)
         #expect(session.appliedAdjustments.map(\.kind) == [.volume, .rpeCap, .rest])
-        // Pas d'historique ni de RPE abaissé : seul le repos a changé.
+        // No history and no lowered RPE: only the rest changed.
         let pecDeck = session.exercises[1]
         #expect(pecDeck.dayNote == "Repos 1:45" && pecDeck.rpeCap == nil && pecDeck.lastTimeText == nil)
         #expect(pecDeck.sets.map(\.previous) == [nil, nil, nil])
@@ -85,7 +85,7 @@ struct LiveSessionPlannerTests {
         small.availablePlatesKg = [20, 5, 2]
         let session = LiveSessionPlanner.session(for: Fix.launch(day, nil), directory: Fix.directory, history: history,
                                                  settings: [:], profile: small, now: .t0)
-        // Barre 20 + paires de 2 kg : 60 + 2,5 → 64 ; machine : 35 + 2,5.
+        // Bar 20 + pairs of 2 kg: 60 + 2.5 → 64; machine: 35 + 2.5.
         #expect(session.exercises[0].sets.first?.proposed.weightKg == 64)
         #expect(session.exercises[1].sets.first?.proposed.weightKg == 37.5)
         #expect(session.exercises[0].isBarbell && !session.exercises[1].isBarbell)
@@ -162,7 +162,7 @@ struct LiveSessionPlannerTests {
         #expect(session.exercises[0].sets.map(\.previous) == ["+10 × 8", "+10 × 7", "6"])
         #expect(session.exercises[0].lastTimeText == "Dernière fois +10 × 8 · 7 · 0 × 6")
         #expect(session.exercises[1].sets.map(\.previous) == ["−20 × 8"])
-        // Une durée s'écrit comme la cellule et le clavier : minutes et secondes.
+        // A duration is written like the cell and the keyboard: minutes and seconds.
         #expect(session.exercises[2].sets.map(\.previous) == ["1:30"])
         #expect(session.exercises[2].lastTimeText == "Dernière fois 1:30")
     }

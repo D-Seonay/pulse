@@ -7,7 +7,7 @@ import Testing
     let container = try TestContainer.make()
     try await SampleDataSeeder(container: container, calendar: Fixed.calendar).seed(now: Fixed.t0)
     let counts = try await SwiftDataStoreInspector(container: container, cloudEnabled: false).counts()
-    // Le jeu d'exemple n'a ni course enregistrée par Pulse (tracé, brouillon, résumé cardio) ni photo de séance.
+    // The sample set has no run recorded by Pulse (track, draft, cardio summary) and no session photo.
     let empty: Set<StoreTable> = [.healthQueryAnchors, .activeSessionSnapshots, .runTracks, .runDrafts, .runHealthSummaries,
                                   .sessionPhotos]
     for table in StoreTable.allCases where !empty.contains(table) {

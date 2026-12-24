@@ -3,38 +3,38 @@ import PulseDomain
 import PulseServices
 import UserNotifications
 
-/// La notification du score du matin, envoyée tout de suite, celle de la fin du repos, les rappels de compléments, ceux du
-/// coucher, celui d'une course oubliée, celui des photos de corps, et la suppression des notifications de Pulse. Le rappel de
-/// check-in et celui du bilan de la semaine sont dans leurs extensions.
+/// The morning score notification, sent right away, the rest end one, the supplement reminders, the bedtime ones, the forgotten run
+/// one, the body photos one, and the removal of Pulse's notifications. The check-in reminder and the week review one are in their
+/// extensions.
 struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling, RestTimerNotifying, SupplementReminderScheduling,
     BedtimeReminderScheduling, RunReminderScheduling, BodyPhotoReminderScheduling {
     static let morningScoreIdentifier = "fr.seonay.pulse.morning-score"
-    /// Un seul identifiant : chaque nouveau repos remplace la notification du précédent.
+    /// A single identifier: each new rest replaces the previous one's notification.
     static let restTimerIdentifier = "fr.seonay.pulse.rest-timer"
-    /// Le début de l'identifiant d'un rappel de complément, suivi de l'identifiant du complément et du jour.
+    /// The start of a supplement reminder's identifier, followed by the supplement's identifier and the day.
     static let supplementPrefix = "fr.seonay.pulse.supplement."
     static let supplementCategory = "fr.seonay.pulse.supplement"
-    /// L'action « Pris », qui enregistre la prise sans ouvrir l'app.
+    /// The « Pris » action, which records the intake without opening the app.
     static let supplementTakeAction = "fr.seonay.pulse.supplement.take"
     static let supplementIDKey = "supplementID"
     static let supplementDayKey = "day"
-    /// Le jour civil du rappel, « 2026-11-20 » (#216) : `supplementDayKey`, un instant absolu, change de jour avec le fuseau.
-    /// Il reste écrit pour une version d'avant qui relirait la notification.
+    /// The reminder's civil day, « 2026-11-20 » (#216): `supplementDayKey`, an absolute instant, changes day with the time zone.
+    /// It is still written for an earlier version that would reread the notification.
     static let supplementCivilDayKey = "civilDay"
-    /// Le début de l'identifiant d'un rappel de coucher, suivi du jour du soir concerné.
+    /// The start of a bedtime reminder's identifier, followed by the day of the evening concerned.
     static let bedtimePrefix = "fr.seonay.pulse.bedtime."
-    /// Un seul identifiant : chaque report du rappel remplace le précédent.
+    /// A single identifier: each postponement of the reminder replaces the previous one.
     static let runForgottenIdentifier = "fr.seonay.pulse.run-forgotten"
-    /// Le début de l'identifiant d'un rappel de photos de corps, suivi de son rang.
+    /// The start of a body photos reminder's identifier, followed by its rank.
     static let bodyPhotoPrefix = "fr.seonay.pulse.body-photo."
-    /// Le son de fin de repos de Pulse (#186), le même que joue l'écran de séance : `Pulse/Sounds`, à la racine du paquet.
+    /// Pulse's rest end sound (#186), the same one the session screen plays: `Pulse/Sounds`, at the package root.
     static let restEndSoundName = UNNotificationSoundName(PulseSound.restEnd.fileName)
 
     let now: @Sendable () -> Date
 
-    /// Remplace la notification précédente du même identifiant, en attente comprise : une notification planifiée pour plus tard
-    /// (score sans sommeil, #199) ne sonne plus une fois remplacée. Avec `fireDate` à venir, elle part à cet instant ;
-    /// sinon tout de suite. Un refus du système laisse simplement l'app sans notification.
+    /// Replaces the previous notification with the same identifier, pending included: a notification scheduled for later
+    /// (score without sleep, #199) no longer rings once replaced. With an upcoming `fireDate`, it fires at that moment;
+    /// otherwise right away. A system refusal simply leaves the app without a notification.
     func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         let content = UNMutableNotificationContent()
         content.title = message.title
@@ -64,7 +64,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         center.removeAllDeliveredNotifications()
     }
 
-    /// Remplace la notification de fin de repos, et retire celle d'un repos précédent restée dans le centre de notifications.
+    /// Replaces the rest end notification, and removes the one of a previous rest left in the notification center.
     func scheduleRestEnd(at date: Date, message: RestEndMessage) async {
         let center = UNUserNotificationCenter.current()
         center.removeDeliveredNotifications(withIdentifiers: [Self.restTimerIdentifier])
@@ -80,9 +80,9 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         center.removeDeliveredNotifications(withIdentifiers: [Self.restTimerIdentifier])
     }
 
-    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2), avec
-    /// le son Pulse. Comme tout son de notification, il se tait en mode silencieux ; le réglage « Son de fin de repos » ne le
-    /// coupe pas (il ne vaut que dans l'app), les réglages d'iOS le peuvent.
+    /// « Repos terminé » and the next set, Time Sensitive to get past the Sport focus mode (spec M4 §15.2), with the Pulse sound.
+    /// Like any notification sound, it is silent in silent mode; the « Son de fin de repos » setting does not turn it off (it only
+    /// applies in the app), iOS settings can.
     static func restEndContent(_ message: RestEndMessage) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = message.title
@@ -92,21 +92,21 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return content
     }
 
-    /// Le délai jusqu'à la fin du repos ; au moins une seconde, le minimum d'un déclencheur à intervalle.
+    /// The delay until the rest end; at least one second, the minimum of an interval trigger.
     static func restEndDelay(until date: Date, now: Date) -> TimeInterval {
         max(1, date.timeIntervalSince(now))
     }
 
-    // MARK: - Compléments
+    // MARK: - Supplements
 
-    /// La catégorie des rappels de compléments, avec l'action « Pris » : à enregistrer au lancement.
+    /// The category of supplement reminders, with the « Pris » action: to register at launch.
     static var supplementCategories: Set<UNNotificationCategory> {
         let take = UNNotificationAction(identifier: supplementTakeAction, title: String(localized: "Pris"), options: [],
                                         icon: UNNotificationActionIcon(systemImageName: "checkmark"))
         return [UNNotificationCategory(identifier: supplementCategory, actions: [take], intentIdentifiers: [])]
     }
 
-    /// Retire les rappels de compléments en attente, puis planifie ceux-ci, à l'heure locale de chacun.
+    /// Removes the pending supplement reminders, then schedules these, at each one's local time.
     func replaceSupplementReminders(with reminders: [SupplementReminder]) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.supplementPrefix) }
@@ -143,10 +143,10 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return content
     }
 
-    // MARK: - Coucher
+    // MARK: - Bedtime
 
-    /// Retire les rappels de coucher en attente, puis planifie ceux-ci, à l'heure locale de chacun. Juste après minuit, celui de
-    /// la veille peut encore attendre : jusqu'à huit à la fois.
+    /// Removes the pending bedtime reminders, then schedules these, at each one's local time. Just after midnight, the previous
+    /// day's one may still be waiting: up to eight at a time.
     func replaceBedtimeReminders(with reminders: [BedtimeReminder]) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.bedtimePrefix) }
@@ -161,14 +161,14 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         }
     }
 
-    /// « fr.seonay.pulse.bedtime.2026-11-20 » : le jour du soir, même pour un rappel qui sonne après minuit.
+    /// « fr.seonay.pulse.bedtime.2026-11-20 »: the evening's day, even for a reminder that rings after midnight.
     static func bedtimeIdentifier(_ reminder: BedtimeReminder, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: reminder.evening)
         let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
         return "\(bedtimePrefix)\(day)"
     }
 
-    /// Sans catégorie ni bouton : touché, il ouvre l'écran Nuit.
+    /// No category or button: tapped, it opens the Night screen.
     static func bedtimeContent(_ reminder: BedtimeReminder) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
@@ -178,9 +178,9 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return content
     }
 
-    // MARK: - Course oubliée
+    // MARK: - Forgotten run
 
-    /// Remplace le rappel en attente, et retire celui d'un report précédent resté dans le centre de notifications.
+    /// Replaces the pending reminder, and removes the one of a previous postponement left in the notification center.
     func scheduleForgotten(at date: Date) async {
         let center = UNUserNotificationCenter.current()
         center.removeDeliveredNotifications(withIdentifiers: [Self.runForgottenIdentifier])
@@ -196,7 +196,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         center.removeDeliveredNotifications(withIdentifiers: [Self.runForgottenIdentifier])
     }
 
-    /// « Course toujours en cours ? », après 30 min sans déplacement hors pause.
+    /// « Course toujours en cours ? », after 30 min without movement outside a pause.
     static func runForgottenContent() -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Course toujours en cours ?")
@@ -205,9 +205,9 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return content
     }
 
-    // MARK: - Photos de corps
+    // MARK: - Body photos
 
-    /// Retire les rappels de photos de corps en attente et ceux déjà reçus, puis en planifie un à chaque date, à l'heure locale.
+    /// Removes the pending body photo reminders and the ones already received, then schedules one at each date, at local time.
     func replaceBodyPhotoReminders(at dates: [Date]) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.bodyPhotoPrefix) }
@@ -228,8 +228,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
             .count
     }
 
-    /// Neutre sur l'écran verrouillé : ni image, ni mot qui dise de quelles photos il s'agit. Touchée, elle ouvre les photos de
-    /// corps derrière Face ID.
+    /// Neutral on the Lock Screen: no image, no word saying which photos it is about. Tapped, it opens the body photos behind Face ID.
     static func bodyPhotoContent() -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "C'est le moment de ta photo de suivi")

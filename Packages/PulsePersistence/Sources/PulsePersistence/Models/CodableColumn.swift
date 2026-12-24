@@ -2,10 +2,10 @@ import Foundation
 import os
 import PulseDomain
 
-/// Stocke un tableau ou une structure `Codable` dans une colonne `Data?` (JSON), sans relation SwiftData.
+/// Stores an array or a `Codable` struct in a `Data?` column (JSON), without a SwiftData relationship.
 enum CodableColumn {
-    /// Les types dont une colonne illisible a déjà été journalisée : une ligne abîmée est relue à chaque rafraîchissement
-    /// d'écran, une seule entrée par type et par lancement suffit pour la retrouver dans les journaux.
+    /// The types for which an unreadable column has already been logged: a damaged row is read again on every screen
+    /// refresh, one entry per type and per launch is enough to find it in the logs.
     private static let reportedUnreadable = OSAllocatedUnfairLock(initialState: Set<String>())
 
     static func encode<T: Encodable>(_ value: T) -> Data? {
@@ -27,14 +27,14 @@ enum CodableColumn {
 }
 
 extension CodableColumn {
-    /// Relit une liste élément par élément : un élément illisible, par exemple une nature d'ajustement ajoutée par une version
-    /// plus récente, est sauté au lieu de vider toute la liste. Une colonne qui n'est pas une liste JSON rend une liste vide.
+    /// Reads a list back element by element: an unreadable element, for example an adjustment kind added by a newer version,
+    /// is skipped instead of emptying the whole list. A column that is not a JSON list returns an empty list.
     static func decodeList<T: Decodable>(_ type: T.Type, from data: Data?) -> [T] {
         decode([Lenient<T>].self, from: data, default: []).compactMap(\.value)
     }
 }
 
-/// Un élément de liste relu sans faire échouer la liste : `nil` s'il est illisible.
+/// A list element read back without making the list fail: `nil` if it is unreadable.
 private struct Lenient<T: Decodable>: Decodable {
     let value: T?
 
@@ -45,7 +45,7 @@ private struct Lenient<T: Decodable>: Decodable {
 }
 
 extension RawRepresentable where RawValue == String {
-    /// Relit une énumération stockée en texte, avec repli si la valeur est inconnue.
+    /// Reads back an enumeration stored as text, with a fallback if the value is unknown.
     static func stored(_ raw: String, default fallback: Self) -> Self {
         Self(rawValue: raw) ?? fallback
     }

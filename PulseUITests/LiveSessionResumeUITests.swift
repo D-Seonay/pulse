@@ -7,37 +7,37 @@ final class LiveSessionResumeUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Une séance Push du lundi 2 novembre 2026 : deux séries validées, arrêt forcé, reprise, dernière série, fin, récap.
+    /// A Push session on Monday, November 2, 2026: two sets validated, forced quit, resume, last set, finish, recap.
     @MainActor
     func testCompleteSessionSurvivesAForcedQuit() {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
-        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: Paris's keeps the same day, whatever
+        // the time zone of the Mac running the tests (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "Europe/Paris"
-        // Magasin sur disque et profil PPL créé au premier lancement : le second lancement retrouve la séance en cours.
+        // On-disk store and PPL profile created at the first launch: the second launch finds the session in progress.
         let arguments = [
             "-PulseStore", "disk",
             "-PulseSeed", "onboardedPPL",
             "-PulseHealthScenario", "goodNight",
             "-PulseNow", "2026-11-02T08:00:00+01:00",
-            // Textes en français, quelle que soit la langue du simulateur (les catalogues ont aussi l'anglais, #95).
+            // Texts in French, whatever the simulator's language (the catalogs also have English, #95).
             "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
         ]
         app.launchArguments = arguments + ["-PulseResetStore", "YES"]
         app.launch()
 
         tapWhenHittable(app.buttons["today.session.start"], in: app, timeout: 15)
-        // Sans historique, le développé couché n'a pas de charge proposée : la première coche ouvre le clavier.
+        // Without history, the bench press has no suggested load: the first check opens the keyboard.
         enterFirstSet(in: app, weight: [6, 0], reps: [8])
         let firstCheck = app.buttons["live.exercise.0.set.0.check"]
         tapWhenHittable(firstCheck, in: app)
         waitUntilValidated(firstCheck)
-        // La première série validée sert de référence aux suivantes : une seule touche valide la deuxième.
+        // The first validated set is the reference for the following ones: a single tap validates the second.
         let secondCheck = app.buttons["live.exercise.0.set.1.check"]
         tapWhenHittable(secondCheck, in: app)
         waitUntilValidated(secondCheck)
 
-        // Arrêt forcé, puis relance sans effacer le magasin.
+        // Forced quit, then relaunch without erasing the store.
         app.terminate()
         app.launchArguments = arguments
         app.launch()
@@ -51,7 +51,7 @@ final class LiveSessionResumeUITests: XCTestCase {
         tapWhenHittable(thirdCheck, in: app)
         waitUntilValidated(thirdCheck)
         tapWhenHittable(app.buttons["live.finish"], in: app)
-        // Il reste des séries prévues : « Terminer quand même » confirme.
+        // Planned sets remain: « Terminer quand même » confirms.
         tapWhenHittable(app.buttons["Terminer quand même"], in: app)
         tapWhenHittable(app.buttons["recap.save"], in: app, timeout: 15)
 
@@ -59,16 +59,16 @@ final class LiveSessionResumeUITests: XCTestCase {
             .waitForExistence(timeout: 15))
     }
 
-    /// Le minuteur de repos en plein écran (issue #184) : valider une série, toucher l'anneau du bandeau, le plein écran s'ouvre,
-    /// « Passer » arrête le repos et ramène à la séance.
+    /// The full-screen rest timer (issue #184): validate a set, tap the banner's ring, the full screen opens,
+    /// « Passer » stops the rest and goes back to the session.
     @MainActor
     func testRestFullScreenOpensFromTheRingAndSkipReturnsToTheSession() {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
-        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: Paris's keeps the same day, whatever
+        // the time zone of the Mac running the tests (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "Europe/Paris"
-        // Un lundi à venir : le repos part de cette heure fixe et reste en cours tant que l'horloge murale ne l'a pas rejointe
-        // (avec un lundi passé, le bandeau disparaîtrait dès la validation).
+        // An upcoming Monday: the rest starts from this fixed time and stays running until the wall clock has reached it
+        // (with a past Monday, the banner would disappear on validation).
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseSeed", "onboardedPPL",
@@ -97,8 +97,8 @@ final class LiveSessionResumeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["live.exercise.0.set.1.check"].waitForExistence(timeout: 5))
     }
 
-    /// La coche de la première série ouvre le clavier sur la charge : on la saisit, « Suivant » passe aux répétitions, qu'on saisit
-    /// aussi (la proposition éventuelle s'efface au premier chiffre), puis on ferme le clavier pour ne pas couvrir les coches.
+    /// The first set's check opens the keyboard on the load: we enter it, « Suivant » moves to the reps, which we enter
+    /// too (any suggestion disappears at the first digit), then we close the keyboard so it does not cover the checks.
     @MainActor
     private func enterFirstSet(in app: XCUIApplication, weight: [Int], reps: [Int]) {
         tapWhenHittable(app.buttons["live.exercise.0.set.0.check"], in: app, timeout: 15)
@@ -123,8 +123,8 @@ final class LiveSessionResumeUITests: XCTestCase {
         key.tap()
     }
 
-    /// La validation passe par le service : la valeur de la coche change après le toucher (le nom reste « Série N »). On attend
-    /// qu'elle soit exactement « validée » (et non « non validée »).
+    /// Validation goes through the service: the check's value changes after the tap (the name stays « Série N »). We wait
+    /// until it is exactly « validée » (and not « non validée »).
     @MainActor
     private func waitUntilValidated(_ check: XCUIElement, _ message: String = "Série non validée", timeout: TimeInterval = 10) {
         let validated = NSPredicate(format: "value == %@", "validée")
@@ -133,7 +133,7 @@ final class LiveSessionResumeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: timeout), .completed, "\(message) : \(state)")
     }
 
-    /// Attend l'élément, le fait défiler vers le haut jusqu'à ce qu'il soit touchable (au plus `maxSwipes` fois), puis le touche.
+    /// Waits for the element, scrolls it up until it is hittable (at most `maxSwipes` times), then taps it.
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")

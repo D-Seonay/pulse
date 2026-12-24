@@ -13,9 +13,9 @@ import SwiftUI
 import TodayFeature
 import TrainFeature
 
-/// Les cinq onglets de l'app. La séance en direct et la course s'ouvrent en plein écran par-dessus ; une séance en cours qui n'est
-/// pas à l'écran garde « Reprendre la séance » dans l'accessoire de la barre d'onglets (iOS 26.1, en haut avant), une course son
-/// bandeau « Reprendre » en haut.
+/// The five tabs of the app. The live session and the run open full screen over them; a session in progress that is
+/// not on screen keeps « Reprendre la séance » in the tab bar accessory (iOS 26.1, at the top before), a run its
+/// « Reprendre » banner at the top.
 struct MainTabView: View {
     enum Item: Hashable {
         case today
@@ -26,7 +26,7 @@ struct MainTabView: View {
     }
 
     let dependencies: AppDependencies
-    /// L'onglet affiché : un lien du widget ou la notification du matin le change aussi.
+    /// The tab shown: a widget link or the morning notification changes it too.
     @Bindable var router: AppRouter
     let today: TodayModel
     let train: TrainModel
@@ -34,22 +34,22 @@ struct MainTabView: View {
     let stats: StatsModel
     let profile: ProfileModel
     @Bindable var liveSession: LiveSessionCoordinator
-    /// La course : l'écran de départ, de course et de récap, le bandeau et les alertes de reprise et d'oubli.
+    /// The run: the start, run and recap screens, the banner and the resume and forgotten-run alerts.
     @Bindable var run: RunCoordinator
-    /// La saisie d'une séance passée, ouverte depuis l'onglet Séance.
+    /// Entering a past session, opened from the Session tab.
     @Bindable var pastSession: PastSessionCoordinator
     let supplements: SupplementsModel
-    /// Appelé après une suppression totale réussie depuis « Mes données » (ou l'écran de debug « Données »).
+    /// Called after a successful full erase from « Mes données » (or the « Données » debug screen).
     let onErased: () async -> Void
-    /// Vrai pendant l'enregistrement ou la suppression d'une course interrompue : l'alerte ne revient pas en attendant.
+    /// True while an interrupted run is being saved or deleted: the alert does not come back meanwhile.
     @State private var isAnsweringRecovery = false
-    /// « Abandonner » de l'accessoire « Reprendre la séance », en attente de confirmation.
+    /// « Abandonner » of the « Reprendre la séance » accessory, waiting for confirmation.
     @State private var confirmsAbandon = false
-    /// La demande de note, faite une fois l'écran de séance fermé.
+    /// The rating request, made once the session screen is closed.
     @Environment(\.requestReview) private var requestReview
 
     var body: some View {
-        // La course a son plein écran sur une vue à part : deux plein écrans sur la même vue se gênent.
+        // The run has its full screen on a separate view: two full screens on the same view get in each other's way.
         ZStack {
             tabsLayer
         }
@@ -73,7 +73,7 @@ struct MainTabView: View {
                                    isWeekReviewPresented: router.weekReview != nil))
     }
 
-    /// Les bandeaux « Reprendre », les onglets et le plein écran de la séance en direct.
+    /// The « Reprendre » banners, the tabs and the full screen of the live session.
     private var tabsLayer: some View {
         VStack(spacing: 0) {
             if !Self.usesResumeAccessory, let session = liveSession.bannerSession, !liveSession.isPresented {
@@ -96,20 +96,20 @@ struct MainTabView: View {
                     Button(String(localized: "OK")) { liveSession.dismissNotice() }
                 }
         }
-        // Une séance démarrée, terminée ou abandonnée change la carte de l'accueil et le haut de l'onglet Séance.
+        // A session started, finished or abandoned changes the Today card and the top of the Session tab.
         .onChange(of: liveSession.current?.id) { refreshTabs() }
-        // L'action « Pris » d'un rappel a enregistré une prise pendant que l'app tournait.
+        // The « Pris » action of a reminder recorded an intake while the app was running.
         .onChange(of: router.supplementsVersion) { Task { await supplements.load() } }
-        // Un lien du widget ou du contrôle vers l'accueil referme l'écran « Pourquoi » poussé.
+        // A widget or control link to Today closes the pushed « Pourquoi » screen.
         .onChange(of: router.todayRootVersion) { today.closeWhy() }
-        // Le contrôle « Séance du jour » : traité dès que les onglets sont là, au lancement à froid compris.
+        // The « Séance du jour » control: handled as soon as the tabs are there, cold launch included.
         .task(id: router.sessionStartRequests) { await startPendingSession() }
-        // Les raccourcis Siri « Pourquoi » (depuis le score) et « Lancer une course », traités de même.
+        // The « Pourquoi » (from the score) and « Lancer une course » Siri shortcuts, handled the same way.
         .task(id: router.whyRequests) { await openPendingWhy() }
         .task(id: router.runStartRequests) { await startPendingRun() }
-        // Un rappel de coucher touché ouvre l'écran Nuit, traité de même.
+        // A tapped bedtime reminder opens the Night screen, handled the same way.
         .task(id: router.nightRequests) { await openPendingNight() }
-        // Le rappel du dimanche touché, ou l'entrée de l'accueil, ouvre le bilan de la semaine en feuille.
+        // The tapped Sunday reminder, or the Today entry, opens the week recap as a sheet.
         .sheet(item: $router.weekReview) { weekReviewSheet($0) }
         .alert(liveSession.errorMessage ?? "", isPresented: isShowingError) {
             Button(String(localized: "OK")) { liveSession.dismissError() }
@@ -122,12 +122,12 @@ struct MainTabView: View {
         }
     }
 
-    /// L'accessoire de la barre d'onglets n'existe qu'à partir d'iOS 26.1 (`isEnabled`) : avant, le bandeau reste en haut.
+    /// The tab bar accessory only exists from iOS 26.1 (`isEnabled`): before, the banner stays at the top.
     private static var usesResumeAccessory: Bool {
         if #available(iOS 26.1, *) { true } else { false }
     }
 
-    /// « Reprendre la séance » sous les onglets, pour une séance en cours qui n'est pas à l'écran.
+    /// « Reprendre la séance » under the tabs, for a session in progress that is not on screen.
     @ViewBuilder
     private var resumeAccessory: some View {
         if let session = liveSession.bannerSession {
@@ -142,7 +142,7 @@ struct MainTabView: View {
                           onOpenProfile: { router.selectedTab = .profile }, onStartSession: start, onResumeSession: resume,
                           onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session },
                           onPlanChanged: catchUpDone, onOpenWeekReview: { router.weekReview = WeekReviewRequest(weekStart: $0) })
-                    // « Vérifier l'accès » du check-in, sous TodayView : le diagnostic Apple Santé des Paramètres, en feuille.
+                    // « Vérifier l'accès » of the check-in, under TodayView: the Apple Health diagnostics of Settings, as a sheet.
                     .environment(\.checkInHealthCheck, { router.showsHealthDiagnostics = true })
                     .sheet(isPresented: $router.showsHealthDiagnostics) { healthDiagnosticsSheet }
             }
@@ -163,11 +163,11 @@ struct MainTabView: View {
                               onOpenRecords: openRecords, onErased: onErased)
             }
         }
-        // La barre d'onglets se replie quand on descend : le contenu et l'action ancrée de l'accueil gagnent de la place.
+        // The tab bar collapses when scrolling down: the content and the anchored Today action gain room.
         .tabBarMinimizeBehavior(.onScrollDown)
-        // Au-dessus de la barre, et dans la barre quand elle se replie : la séance se reprend sans remonter en haut de l'écran.
+        // Above the bar, and in the bar when it collapses: the session resumes without scrolling back to the top of the screen.
         .resumeSessionAccessory(isEnabled: liveSession.current != nil && !liveSession.isPresented) { resumeAccessory }
-        // Sur les onglets plutôt qu'à côté de la séance en direct : deux plein écrans sur la même vue se gênent.
+        // On the tabs rather than next to the live session: two full screens on the same view get in each other's way.
         .fullScreenCover(isPresented: $pastSession.isPresented, onDismiss: refreshTabs) {
             FinishFlow(model: pastSession.model(), flow: pastSession.finishFlow())
         }
@@ -176,8 +176,8 @@ struct MainTabView: View {
         }
     }
 
-    /// Démarre la séance, ou présente celle déjà en cours (le coordinateur ne démarre jamais une seconde séance). Une course en
-    /// cours l'empêche : une seule activité à la fois.
+    /// Starts the session, or presents the one already in progress (the coordinator never starts a second session). A run in
+    /// progress prevents it: one activity at a time.
     private func start(_ launch: SessionLaunch) {
         guard run.current == nil else {
             run.errorMessage = String(localized: "Une course est en cours.")
@@ -186,14 +186,14 @@ struct MainTabView: View {
         Task { await liveSession.start(launch) }
     }
 
-    /// Le contrôle « Séance du jour » : rouvre la séance en cours, sinon relit l'accueil et lance la séance du jour telle que la
-    /// carte la montre. Un jour sans musculation à lancer (repos, course, séance faite), l'accueil reste simplement affiché.
+    /// The « Séance du jour » control: reopens the session in progress, otherwise reloads Today and starts the session of
+    /// the day as the card shows it. With no strength session to start (rest, run, session done), Today stays displayed.
     private func startPendingSession() async {
         guard router.pendingSessionStart else { return }
         router.pendingSessionStart = false
         if liveSession.current == nil {
-            // Une lecture déjà en cours (lancement à froid, retour au premier plan) fait revenir `refresh()` tout de suite : on
-            // l'attend, quelques secondes au plus.
+            // A read already in progress (cold launch, return to the foreground) makes `refresh()` come back right away: we
+            // wait for it, a few seconds at most.
             await today.refresh()
             var waits = 0
             while today.isLoading, waits < 50 {
@@ -208,29 +208,29 @@ struct MainTabView: View {
         }
     }
 
-    /// Ouvre l'écran de départ de la course, ou celui de la course déjà en cours.
+    /// Opens the run start screen, or the one of the run already in progress.
     private func startRun(_ launch: RunLaunch) {
         run.prepare(launch)
     }
 
-    /// Ouvre la saisie de la séance passée rendue par le formulaire de l'onglet Séance.
+    /// Opens the past session entry returned by the Session tab form.
     private func enterPastSession(_ launch: SessionLaunch) {
         Task { await pastSession.start(launch) }
     }
 
-    /// « Tout voir » du mur des records : l'onglet Stats, sur la vue Records.
+    /// « Tout voir » of the records wall: the Stats tab, on the Records view.
     private func openRecords() {
         stats.view = .records
         router.selectedTab = .stats
     }
 
-    /// Rouvre la séance en cours, sur l'alerte de la séance oubliée si elle est restée ouverte plus de 3 h.
+    /// Reopens the session in progress, on the forgotten session alert if it stayed open for more than 3 h.
     private func resume() {
         Task { await liveSession.resume() }
     }
 
-    /// Un déplacement dans le planning change la séance du jour et les jours d'entraînement : l'accueil, les rappels de
-    /// compléments et ceux du coucher suivent (le planning et la séance se relisent eux-mêmes).
+    /// A move in the planning changes the session of the day and the training days: Today, the supplement reminders and
+    /// the bedtime ones follow (the planning and the session reload themselves).
     private func planChanged() {
         Task {
             await today.refresh()
@@ -240,8 +240,8 @@ struct MainTabView: View {
         }
     }
 
-    /// Une séance rattrapée depuis l'accueil change le plan : l'accueil s'est déjà relu, les rappels de compléments et ceux du
-    /// coucher suivent.
+    /// A session caught up from Today changes the plan: Today already reloaded, the supplement reminders and the bedtime
+    /// ones follow.
     private func catchUpDone() {
         Task {
             await supplements.load()
@@ -250,9 +250,9 @@ struct MainTabView: View {
         }
     }
 
-    /// L'écran de séance s'est fermé : les onglets se relisent, puis la demande de note du récap, s'il en a voulu une, une
-    /// seconde plus tard, quand plus rien ne s'anime (StoreKit ignore une demande faite pendant la fermeture d'un plein écran).
-    /// iOS décide encore d'afficher ou non la fenêtre : jamais sur TestFlight, trois fois par an au plus sur l'App Store.
+    /// The session screen closed: the tabs reload, then the rating request from the recap, if it asked for one, a second
+    /// later, when nothing animates anymore (StoreKit ignores a request made while a full screen closes). iOS still
+    /// decides whether to show the window: never on TestFlight, at most three times a year on the App Store.
     private func liveSessionClosed() {
         refreshTabs()
         guard liveSession.takePendingReview() else { return }
@@ -267,18 +267,18 @@ struct MainTabView: View {
             await today.refresh()
             await train.refresh()
             await planning.load()
-            // Une séance finie place le rappel « après la séance » et peut changer les jours d'entraînement.
+            // A finished session sets the « après la séance » reminder and may change the training days.
             await supplements.load()
             await dependencies.supplementService.rescheduleReminders()
             await dependencies.bedtimeReminderService.reschedule()
-            // Les statistiques relisent tout l'historique : seulement une fois l'onglet ouvert (son `.task` charge la première fois).
+            // The stats reread the whole history: only once the tab is open (its `.task` loads the first time).
             if stats.hasLoaded { await stats.load() }
-            // Une séance finie change la série, le nombre de séances, les records et les badges du profil.
+            // A finished session changes the streak, the session count, the records and the badges of the profile.
             if profile.hasLoaded { await profile.load() }
         }
     }
 
-    // MARK: Course
+    // MARK: Run
 
     /// « Course interrompue : enregistrer 4,2 km jusqu'à 7 h 52 ? » (spec V2a §5.4).
     private var recoveryTitle: String {
@@ -315,9 +315,9 @@ struct MainTabView: View {
         }
     }
 
-    // L'alerte de reprise attend la réponse du coordinateur, et celle d'oubli se résout dans son bouton (« Terminer » lit l'heure
-    // proposée après la fermeture) : une fermeture sans bouton ne change rien. Un enregistrement en échec montre son erreur
-    // d'abord, puis l'alerte de reprise revient.
+    // The resume alert waits for the coordinator's answer, and the forgotten one resolves in its button (« Terminer » reads
+    // the proposed time after the dismissal): a dismissal without a button changes nothing. A failed save shows its error
+    // first, then the resume alert comes back.
     private var isShowingRecovery: Binding<Bool> {
         Binding(get: { run.recovery != nil && !run.isPresented && !isAnsweringRecovery && run.errorMessage == nil },
                 set: { _ in })
@@ -327,7 +327,7 @@ struct MainTabView: View {
         Binding(get: { run.forgottenEnd != nil }, set: { _ in })
     }
 
-    /// L'erreur de la course s'affiche sur l'écran de course quand il est ouvert, sur les onglets sinon.
+    /// The run error shows on the run screen when it is open, on the tabs otherwise.
     private func isShowingRunError(presented: Bool) -> Binding<Bool> {
         Binding(get: { run.errorMessage != nil && run.isPresented == presented },
                 set: { if !$0 { run.errorMessage = nil } })
@@ -347,8 +347,8 @@ struct MainTabView: View {
 }
 
 private extension View {
-    /// `tabViewBottomAccessory(isEnabled:)` à partir d'iOS 26.1 ; avant, rien (le bandeau du haut reste) : la variante sans
-    /// `isEnabled` d'iOS 26.0 laisserait une capsule vide sans séance en cours.
+    /// `tabViewBottomAccessory(isEnabled:)` from iOS 26.1; before, nothing (the top banner stays): the variant without
+    /// `isEnabled` of iOS 26.0 would leave an empty capsule with no session in progress.
     @ViewBuilder
     func resumeSessionAccessory<Accessory: View>(isEnabled: Bool, @ViewBuilder content: () -> Accessory) -> some View {
         if #available(iOS 26.1, *) {

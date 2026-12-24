@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// « Terminer » sans aucune série validée (issue #205) : l'abandon est proposé à la place du récap, et rien n'entre dans
-// l'historique ni dans Apple Santé.
+// « Terminer » with no validated set (issue #205): abandoning is offered in place of the recap, and nothing enters the
+// history or Apple Health.
 
 @MainActor
 private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSession] {
@@ -43,7 +43,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     flow.cancelConfirmation()
     #expect(flow.confirmation == nil && finished == 0)
     #expect(await fixture.service.current() != nil)
-    // Une série validée : « Terminer » retrouve la confirmation des séries restantes.
+    // One validated set: « Terminer » gets back the confirmation about the remaining sets.
     await live.tap(set: live.session.exercises[0].sets[0].id)
     await flow.finishTapped()
     #expect(flow.confirmation == .unfinished(remaining: 4))
@@ -58,7 +58,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     await live.tap(set: sets[0].id)
     let flow = FinishFlowModel(live: live, onFinished: {})
     await flow.finishTapped()
-    // Une série validée s'enregistre, comme à l'abandon : il reste la série de travail.
+    // One validated set is saved, as on abandon: the working set remains.
     #expect(flow.confirmation == .unfinished(remaining: 1))
 }
 
@@ -69,9 +69,9 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     fixture.clock.set("2026-11-02T14:00")
     var finished = 0
     let flow = FinishFlowModel(live: live, onFinished: { finished += 1 })
-    // À la reprise d'une séance oubliée, « Terminer à 08:00 » ne mène pas au récap d'une séance vide.
+    // When resuming a forgotten session, « Terminer à 08:00 » does not lead to the recap of an empty session.
     flow.offerToClose(at: LiveClock.date("2026-11-02T08:00"))
-    // Le bouton de l'alerte dit ce qu'il fait : « Abandonner », pas « Terminer à 08:00 ».
+    // The alert button says what it does: « Abandonner », not « Terminer à 08:00 ».
     #expect(flow.closingForgottenAbandons)
     await flow.chooseEnd(usingSuggestion: true)?.value
     #expect(flow.recap == nil)

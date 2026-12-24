@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les textes dits de l'onglet Profil : poids, records, badges, Apple Santé, graphique du poids et annonces. Jamais « kg »,
-/// « reps », « FC », « tiret », « point médian » ni un mois abrégé.
+/// The spoken texts of the Profile tab: weight, records, badges, Apple Health, weight chart and announcements. Never « kg »,
+/// « reps », « FC », « tiret », « point médian » nor an abbreviated month.
 private enum Spoken {
     static let calendar = ProfileTestClock.calendar
     static let today = ProfileTestClock.now
@@ -15,7 +15,7 @@ private enum Spoken {
     }
 }
 
-// MARK: - Poids
+// MARK: - Weight
 
 struct ProfileWeightSpokenTests {
     @Test func weightsAreSpokenInKilos() {
@@ -84,7 +84,7 @@ struct ProfileWeightSpokenTests {
     }
 }
 
-// MARK: - Graphique du poids
+// MARK: - Weight chart
 
 struct WeightChartSpokenTests {
     private func day(_ month: Int, _ dayOfMonth: Int, _ kilos: Double) -> WeightDay {
@@ -115,7 +115,7 @@ struct WeightChartSpokenTests {
     }
 }
 
-// MARK: - Records et badges
+// MARK: - Records and badges
 
 struct ProfileRecordSpokenTests {
     private func lift(kind: RecordKind = .estimatedOneRepMax, value: Double = 120, date: Date = Spoken.date(10, 28)) -> StrengthRecordLine {
@@ -170,7 +170,7 @@ struct ProfileRecordSpokenTests {
     }
 }
 
-// MARK: - Tuiles et en-tête
+// MARK: - Tiles and header
 
 struct ProfileHeaderSpokenTests {
     @Test func morningScoreIsSpokenOutOfOneHundred() {
@@ -202,7 +202,7 @@ struct ProfileHeaderSpokenTests {
     }
 }
 
-// MARK: - Paramètres
+// MARK: - Settings
 
 @MainActor
 struct SettingsSpokenTests {
@@ -262,7 +262,7 @@ struct SettingsSpokenTests {
     }
 }
 
-// MARK: - Annonces
+// MARK: - Announcements
 
 @MainActor
 struct ProfileAnnouncementTests {

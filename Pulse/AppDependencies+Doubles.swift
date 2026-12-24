@@ -6,9 +6,8 @@ import PulseServices
 
 extension AppDependencies.Wiring {
     #if DEBUG
-    /// Les modes des tests d'interface (mémoire, disque) n'écrivent ni dans les préférences, ni dans le groupe d'apps, ni dans
-    /// les notifications, ni dans le dossier des photos de corps de l'app réelle. L'écran en direct y a l'autorisation ;
-    /// l'onboarding garde le refus.
+    /// The UI test modes (memory, disk) write neither to preferences, nor to the app group, nor to notifications, nor to
+    /// the real app's body photos folder. The live screen is authorized there; onboarding keeps the denial.
     mutating func useMemoryDoubles(defaultsSuite suite: String) {
         defaultsSuite = suite
         notifications = StubNotificationAuthorizer(granted: false)

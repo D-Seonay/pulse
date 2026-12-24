@@ -1,10 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Doublures en mémoire des dépôts SwiftData, avec la même sémantique observable : `RepositoryContract` fait tourner les mêmes
-/// vérifications sur elles et sur les vrais dépôts (#216). Deux écarts restent, voulus ou hors de portée d'une doublure :
-/// `updatedAt` reste celui qu'on leur donne (le vrai dépôt y pose l'heure de l'écriture, les tests des services le comparent à
-/// leur horloge), et supprimer une séance n'emporte ni son tracé ni ses photos, qui vivent dans d'autres doublures.
+/// In-memory fakes of the SwiftData repositories, with the same observable semantics: `RepositoryContract` runs the same
+/// checks on them and on the real repositories (#216). Two gaps remain, intended or out of a fake's reach: `updatedAt`
+/// stays what it is given (the real repository sets the write time there, service tests compare it to their clock), and
+/// deleting a session does not take its track or its photos, which live in other fakes.
 
 public actor InMemoryProfileRepository: ProfileRepository {
     private var profiles: [UserProfile] = []
@@ -20,15 +20,15 @@ public actor InMemoryProfileRepository: ProfileRepository {
         store(profile)
     }
 
-    /// Suppression logique : le profil reste stocké mais n'est plus renvoyé.
+    /// Soft delete: the profile stays stored but is no longer returned.
     public func delete(id: UUID) async throws {
         if profiles.contains(where: { $0.id == id }) {
             deletedIDs.insert(id)
         }
     }
 
-    /// Sans suspension entre la lecture et l'écriture : l'acteur sérialise les mises à jour. `updatedAt` reste celui que
-    /// `transform` pose, pour que les tests le comparent à leur horloge.
+    /// No suspension between the read and the write: the actor serializes updates. `updatedAt` stays what `transform` sets, so
+    /// tests compare it to their clock.
     @discardableResult
     public func update(_ transform: @Sendable (inout UserProfile) throws -> Void) async throws -> ProfileUpdate? {
         guard let before = current() else { return nil }
@@ -71,7 +71,7 @@ public actor InMemoryProgramRepository: ProgramRepository {
         deletedIDs.contains(id) ? nil : stored.first { $0.id == id }
     }
 
-    /// Remplace le programme entier, jours et exercices compris.
+    /// Replaces the whole program, days and exercises included.
     public func save(_ program: Program) async throws {
         deletedIDs.remove(program.id)
         if let index = stored.firstIndex(where: { $0.id == program.id }) {
@@ -88,7 +88,7 @@ public actor InMemoryProgramRepository: ProgramRepository {
     }
 }
 
-/// Un enregistrement par jour local : le jour est normalisé avec `calendar`, `save` remplace en gardant `id` et `createdAt`.
+/// One record per local day: the day is normalized with `calendar`, `save` replaces while keeping `id` and `createdAt`.
 public actor InMemoryRecoveryRepository: RecoveryRepository {
     private let calendar: Calendar
     private var recoveries: [Date: DailyRecovery] = [:]
@@ -141,8 +141,7 @@ public actor InMemoryRecoveryRepository: RecoveryRepository {
     }
 }
 
-/// Les séances en mémoire : `sessions(from:to:)` renvoie celles dont `startedAt` est dans `[from, to)`, de la plus ancienne
-/// à la plus récente.
+/// The sessions in memory: `sessions(from:to:)` returns those whose `startedAt` is in `[from, to)`, from oldest to newest.
 public actor InMemoryWorkoutRepository: WorkoutRepository {
     private var stored: [UUID: WorkoutSession] = [:]
 
@@ -166,8 +165,7 @@ public actor InMemoryWorkoutRepository: WorkoutRepository {
         stored[id] = nil
     }
 
-    /// Séries hors échauffement de la dernière séance terminée ou abandonnée contenant l'exercice et commencée avant `date`,
-    /// dans l'ordre.
+    /// Non-warm-up sets of the last completed or abandoned session containing the exercise and started before `date`, in order.
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) async throws -> [WorkoutSet] {
         let finished = stored.values.filter { $0.status != .inProgress && $0.startedAt < date && !$0.isDeloaded }.sorted { lhs, rhs in
             lhs.startedAt != rhs.startedAt ? lhs.startedAt > rhs.startedAt : lhs.createdAt > rhs.createdAt
@@ -182,7 +180,7 @@ public actor InMemoryWorkoutRepository: WorkoutRepository {
     }
 }
 
-/// Les compléments et leurs prises en mémoire, triés comme le dépôt SwiftData ; `delete` les retire.
+/// The supplements and their intakes in memory, sorted like the SwiftData repository; `delete` removes them.
 public actor InMemorySupplementRepository: SupplementRepository {
     private var stored: [UUID: Supplement] = [:]
     private var storedIntakes: [UUID: SupplementIntake] = [:]
@@ -219,7 +217,7 @@ public actor InMemorySupplementRepository: SupplementRepository {
     }
 }
 
-/// Les tracés de course en mémoire, un par séance ; `delete` les retire des lectures.
+/// The run tracks in memory, one per session; `delete` removes them from reads.
 public actor InMemoryRunTrackRepository: RunTrackRepository {
     private var stored: [UUID: RunTrack] = [:]
 
@@ -238,7 +236,7 @@ public actor InMemoryRunTrackRepository: RunTrackRepository {
     }
 }
 
-/// Les photos de séance en mémoire : `delete` et `deleteAll` retirent la photo et son image, comme la suppression logique.
+/// The session photos in memory: `delete` and `deleteAll` remove the photo and its image, like the soft delete.
 public actor InMemorySessionPhotoRepository: SessionPhotoRepository {
     private var stored: [UUID: (photo: SessionPhoto, image: PhotoImage)] = [:]
 
@@ -266,10 +264,10 @@ public actor InMemorySessionPhotoRepository: SessionPhotoRepository {
     }
 }
 
-/// Les photos de corps en mémoire : `save` remplace la photo de même identifiant, `deleteAll` vide tout.
+/// The body photos in memory: `save` replaces the photo with the same identifier, `deleteAll` empties everything.
 public actor InMemoryBodyPhotoStore: BodyPhotoStore {
     private var stored: [UUID: (photo: BodyPhoto, image: PhotoImage)] = [:]
-    /// Les lectures d'images entières, pour vérifier qu'une liste de vignettes n'en fait aucune.
+    /// Reads of whole images, to check that a thumbnail list makes none.
     public private(set) var imageReads = 0
 
     public init() {}
@@ -299,7 +297,7 @@ public actor InMemoryBodyPhotoStore: BodyPhotoStore {
         stored = [:]
     }
 
-    /// Un vrai zip n'a pas de sens en mémoire : un fichier vide à la place, pour les tests de l'écran d'export.
+    /// A real zip makes no sense in memory: an empty file instead, for the export screen tests.
     public func exportArchive(to directory: URL) async throws -> URL {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("Pulse-photos-de-corps.zip")
@@ -308,7 +306,7 @@ public actor InMemoryBodyPhotoStore: BodyPhotoStore {
     }
 }
 
-/// Le brouillon de la course en cours en mémoire : un seul, remplacé à chaque écriture.
+/// The draft of the run in progress in memory: a single one, replaced on each write.
 public actor InMemoryRunDraftStore: RunDraftStore {
     private var draft: RunDraft?
 
@@ -329,7 +327,7 @@ public actor InMemoryRunDraftStore: RunDraftStore {
     }
 }
 
-/// Le journal en mémoire : une entrée par jour local, une entrée vide retire celle du jour.
+/// The journal in memory: one entry per local day, an empty entry removes the day's one.
 public actor InMemoryJournalRepository: JournalRepository {
     private let calendar: Calendar
     private var entriesByDay: [Date: JournalEntry] = [:]

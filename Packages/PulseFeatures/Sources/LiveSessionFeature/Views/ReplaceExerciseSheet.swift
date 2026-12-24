@@ -4,12 +4,12 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Remplacer un exercice (spec M4 §19.3, maquette `remplacer`) : la raison, puis trois alternatives du même mouvement avec leur
-/// charge proposée, ou un exercice cherché dans la bibliothèque. Les séries validées restent sur l'exercice d'origine.
+/// Replace an exercise (spec M4 §19.3, mockup `remplacer`): the reason, then three alternatives of the same movement with
+/// their proposed load, or an exercise searched in the library. Validated sets stay on the original exercise.
 struct ReplaceExerciseSheet: View {
     let model: LiveSessionModel
     let exercise: LiveExercise
-    /// « Machine occupée », la raison la plus courante, est choisie d'office : les alternatives s'affichent tout de suite.
+    /// « Machine occupée », the most common reason, is chosen by default: the alternatives show right away.
     @State private var reason: ReplacementReason? = .machineBusy
     @State private var options: [ReplacementOption] = []
     @State private var isLoading = false
@@ -42,7 +42,7 @@ struct ReplaceExerciseSheet: View {
         }
         .task(id: reason) { await loadOptions() }
         .sheet(isPresented: $isSearching) { library }
-        // Comme l'écran en direct et sa bibliothèque : la séance reste noire (spec M4 §14.2).
+        // Like the live screen and its library: the session stays black (spec M4 §14.2).
         .preferredColorScheme(.dark)
     }
 
@@ -60,7 +60,7 @@ struct ReplaceExerciseSheet: View {
         }
         ForEach(options) { option in
             Button {
-                // Un seul remplacement part : un second appui avant la fermeture de la feuille ne fait rien (issue #204).
+                // Only one replacement goes through: a second tap before the sheet closes does nothing (issue #204).
                 guard !model.isReplacing else { return }
                 Task {
                     await model.replace(exercise.id, with: option.exercise)
@@ -85,7 +85,7 @@ struct ReplaceExerciseSheet: View {
 
     private var library: some View {
         NavigationStack {
-            // Les exercices déjà faits ou remplacés dans la séance n'y sont pas proposés.
+            // Exercises already done or replaced in the session are not offered.
             LibraryView(model: LibraryModel(environment: model.train, mode: .pick(multiple: false),
                                             excluding: model.usedExercises)) { references in
                 isSearching = false
@@ -110,7 +110,7 @@ struct ReplaceExerciseSheet: View {
         isLoading = false
     }
 
-    // MARK: Textes
+    // MARK: Texts
 
     nonisolated static func label(for reason: ReplacementReason) -> String {
         switch reason {
@@ -120,7 +120,7 @@ struct ReplaceExerciseSheet: View {
         }
     }
 
-    /// « 2 séries · 24 kg × 10 · charge estimée » ; sans charge, les répétitions seules.
+    /// « 2 séries · 24 kg × 10 · charge estimée »; with no load, the reps alone.
     nonisolated static func proposalText(_ replacement: LiveExercise) -> String {
         let working = replacement.sets.filter { $0.setType != .warmup }
         let count = working.count == 1 ? String(localized: "1 série", bundle: .module)
@@ -138,12 +138,12 @@ struct ReplaceExerciseSheet: View {
         return parts.joined(separator: " · ")
     }
 
-    /// « Chargement des alternatives » : ce que la roue d'attente fait.
+    /// « Chargement des alternatives »: what the wait spinner does.
     nonisolated static var loadingSpokenText: String {
         String(localized: "Chargement des alternatives", bundle: .module)
     }
 
-    /// « 2 séries, 24 kilos, 10 répétitions, charge estimée » : `proposalText` dit en mots.
+    /// « 2 séries, 24 kilos, 10 répétitions, charge estimée »: `proposalText` said in words.
     nonisolated static func proposalSpokenText(_ replacement: LiveExercise) -> String {
         let working = replacement.sets.filter { $0.setType != .warmup }
         var parts = [PulseSpoken.count(working.count, singular: String(localized: "série", bundle: .module),
@@ -163,7 +163,7 @@ struct ReplaceExerciseSheet: View {
     }
 }
 
-/// Une alternative : sa silhouette (ou le symbole de son mouvement), son nom, la charge proposée et un chevron.
+/// One alternative: its figure (or the symbol of its movement), its name, the proposed load and a chevron.
 private struct ReplacementRow: View {
     let info: ExerciseInfo
     let detail: String

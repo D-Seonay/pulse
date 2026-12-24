@@ -5,13 +5,13 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les doublures des aperçus de la bibliothèque, de la fiche et du formulaire : trois séances de développé couché et un exercice
-/// perso, sur l'horloge fixe de `TrainPreviewSupport`.
+/// The fakes of the previews of the library, the detail screen and the form: three bench press sessions and a custom
+/// exercise, on the fixed clock of `TrainPreviewSupport`.
 @MainActor
 enum ExercisePreviewSupport {
     static let bench = ExerciseReference.content(id: "bench-press-barbell")
 
-    /// Le profil, les trois séances de développé couché, leurs records et un exercice perso, le tout enregistré.
+    /// The profile, the three bench press sessions, their records and a custom exercise, all saved.
     static func environment(painAreas: [PainArea] = []) async -> TrainEnvironment {
         let now = TrainPreviewSupport.date(day: 2, hour: 9)
         let environment = TrainPreviewSupport.environment(
@@ -44,7 +44,7 @@ enum ExercisePreviewSupport {
     }
 }
 
-/// Prépare l'environnement de l'aperçu puis affiche l'écran que `content` construit dessus.
+/// Prepares the preview environment then shows the screen that `content` builds on it.
 struct ExercisePreviewHost<Content: View>: View {
     var painAreas: [PainArea] = []
     @ViewBuilder let content: (TrainEnvironment) -> Content

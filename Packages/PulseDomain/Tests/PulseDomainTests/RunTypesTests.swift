@@ -2,9 +2,9 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-@Suite("Types de course du domaine")
+@Suite("Domain run types")
 struct RunTypesTests {
-    @Test("la progression vers l'objectif suit les minutes ou les kilomètres")
+    @Test("progress toward the goal follows the minutes or the kilometers")
     func targetProgressFollowsMinutesOrKilometres() {
         let timed = RunLaunch(title: "Footing", targetMinutes: 30)
         #expect(timed.targetProgress(movingSeconds: 900, distanceMeters: nil) == 0.5)
@@ -17,14 +17,14 @@ struct RunTypesTests {
         #expect(free.targetProgress(movingSeconds: 900, distanceMeters: 4_000) == nil)
     }
 
-    @Test("la progression n'est pas bornée à 1, l'objectif atteint se détecte à 1 ou plus")
+    @Test("progress is not capped at 1, a reached goal is detected at 1 or more")
     func targetProgressIsNotClamped() {
         let launch = RunLaunch(title: "Footing", targetMinutes: 30)
         #expect(launch.targetProgress(movingSeconds: 1_800, distanceMeters: nil) == 1)
         #expect(launch.targetProgress(movingSeconds: 2_700, distanceMeters: nil) == 1.5)
     }
 
-    @Test("le brouillon survit à un aller-retour JSON")
+    @Test("the draft survives a JSON round trip")
     func draftRoundTripsThroughJSON() throws {
         let start = Date(timeIntervalSince1970: 1_000)
         let draft = RunDraft(
@@ -50,7 +50,7 @@ struct RunTypesTests {
         #expect(try JSONDecoder().decode(RunDraft.self, from: data) == draft)
     }
 
-    @Test("un brouillon écrit avant l'identifiant Santé se relit sans lui")
+    @Test("a draft written before the Health identifier decodes without it")
     func draftWithoutHealthKitUUIDStillDecodes() throws {
         let draft = RunDraft(sessionID: UUID(), launch: RunLaunch(title: "Footing"), startedAt: Date(timeIntervalSince1970: 1_000),
                              updatedAt: Date(timeIntervalSince1970: 1_010))
@@ -61,7 +61,7 @@ struct RunTypesTests {
         #expect(decoded.healthKitUUID == nil)
     }
 
-    @Test("un brouillon écrit avant l'écriture Santé différée se relit sans elle")
+    @Test("a draft written before the deferred Health write decodes without it")
     func draftWithoutDeferredHealthWriteStillDecodes() throws {
         let draft = RunDraft(sessionID: UUID(), launch: RunLaunch(title: "Footing"), startedAt: Date(timeIntervalSince1970: 1_000),
                              updatedAt: Date(timeIntervalSince1970: 1_010))

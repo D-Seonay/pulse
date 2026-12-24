@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les doublures des aperçus : un accueil en mémoire, sur un scénario Apple Santé et une horloge fixes (lundi 2 novembre).
+/// The preview fakes: an in-memory Today tab, on a fixed Apple Health scenario and clock (Monday, November 2).
 @MainActor
 enum TodayPreviewSupport {
     static let calendar: Calendar = {
@@ -20,16 +20,16 @@ enum TodayPreviewSupport {
         return components.date ?? Date(timeIntervalSinceReferenceDate: 0)
     }
 
-    /// La charge d'entraînement d'un aperçu : cachée (onboarding du jour), ou 40 jours d'historique et quatre séances par semaine,
-    /// la dernière un peu plus longue pour donner le ratio voulu.
+    /// A preview's training load: hidden (today's onboarding), or 40 days of history and four sessions per week,
+    /// the last one a bit longer to give the wanted ratio.
     enum Load {
         case hidden
-        /// Ratio aigu / chronique de 1,12.
+        /// Acute / chronic ratio of 1.12.
         case optimal
-        /// Ratio aigu / chronique de 1,7.
+        /// Acute / chronic ratio of 1.7.
         case risk
 
-        /// La durée des séances de la dernière semaine, en minutes ; les trois semaines d'avant font quatre séances de 60 minutes.
+        /// The duration of the last week's sessions, in minutes; the three weeks before make four 60-minute sessions.
         var acuteMinutes: Double {
             switch self {
             case .hidden: 60
@@ -39,7 +39,7 @@ enum TodayPreviewSupport {
         }
     }
 
-    /// Quatre semaines de séances à RPE 7, finissant à `now`.
+    /// Four weeks of RPE 7 sessions, ending at `now`.
     private static func sessions(for load: Load, now: Date) -> [WorkoutSession] {
         (0..<4).flatMap { week in
             [0, 1, 3, 5].compactMap { offset -> WorkoutSession? in
@@ -52,8 +52,8 @@ enum TodayPreviewSupport {
         }
     }
 
-    /// Un modèle prêt à rafraîchir : profil et programme `templateID` déjà enregistrés (`nil` : « Je construis le mien »),
-    /// et `seeded` comme score du jour déjà enregistré (un score estimé reste tant que les nuits ne suffisent pas).
+    /// A model ready to refresh: profile and program `templateID` already saved (`nil`: « Je construis le mien »),
+    /// and `seeded` as the day's score already saved (an estimated score stays while the nights are not enough).
     static func model(scenario: HealthScenario, now: Date, templateID: String? = "ppl-3",
                       seeded: DailyRecovery? = nil, load: Load = .hidden) async -> TodayModel {
         let calendar = calendar
@@ -99,7 +99,7 @@ enum TodayPreviewSupport {
             nights: NightDetailService(cache: healthCache, calendar: calendar, now: { now })))
     }
 
-    /// Un score estimé de surmenage (check-in très bas), lundi 2 novembre.
+    /// An estimated overreaching score (very low check-in), Monday, November 2.
     static var overreached: DailyRecovery {
         let now = date(day: 2, hour: 8)
         return DailyRecovery(day: calendar.startOfDay(for: now), score: 25, category: .overreached, isEstimated: true,
@@ -107,7 +107,7 @@ enum TodayPreviewSupport {
     }
 }
 
-/// Prépare le modèle de l'aperçu puis affiche l'accueil, qui se rafraîchit à son apparition.
+/// Prepares the preview model then shows the Today tab, which refreshes when it appears.
 struct TodayPreviewHost: View {
     let scenario: HealthScenario
     let now: Date

@@ -5,9 +5,9 @@ import PulseServices
 import SwiftUI
 import TodayFeature
 
-/// « Quel est mon score de récupération ? » : lit le score du jour déjà calculé et enregistré par Pulse, sans ouvrir l'app, et
-/// le dit avec son état. Le score vient de données Apple Santé : comme pour le reste de l'app, rien ne s'affiche ni ne se dit
-/// iPhone verrouillé sans déverrouillage (Face ID ou code).
+/// « Quel est mon score de récupération ? »: reads today's score already computed and saved by Pulse, without opening the app,
+/// and says it with its state. The score comes from Apple Health data: as for the rest of the app, nothing is shown or said on a
+/// locked iPhone without unlocking (Face ID or passcode).
 struct RecoveryScoreIntent: AppIntent {
     static let title: LocalizedStringResource = "Score de récupération"
     static let description = IntentDescription("Dit ton score de récupération du jour et ton état, sans ouvrir Pulse.")
@@ -16,7 +16,7 @@ struct RecoveryScoreIntent: AppIntent {
     @Dependency private var dependencies: AppDependencies
 
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        // Sans magasin ouvert, « pas encore prêt » serait faux : le score existe, il n'est pas lisible (#216).
+        // With no open store, « pas encore prêt » would be wrong: the score exists, it is not readable (#216).
         if let refusal = dependencies.storageRefusal {
             return .result(dialog: IntentDialog("\(refusal)"), view: RecoveryScoreSnippet(recovery: nil, reply: refusal))
         }
@@ -26,15 +26,15 @@ struct RecoveryScoreIntent: AppIntent {
         let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? now
         let recoveries = try await dependencies.recovery.dailyRecoveries(from: dayStart, to: dayEnd)
         let recovery = ShortcutText.todaysRecovery(recoveries, now: now, calendar: calendar)
-        // Le marqueur de calibration tel que l'accueil le dit à VoiceOver (« en calibration, 9 nuits »).
+        // The calibration marker as Today says it to VoiceOver (« en calibration, 9 nuits »).
         let calibration = recovery.flatMap(FactorFormatter.spokenMarker(for:))
         let reply = ShortcutText.recoveryScore(recovery, calibration: calibration)
         return .result(dialog: IntentDialog("\(reply)"), view: RecoveryScoreSnippet(recovery: recovery, reply: reply))
     }
 }
 
-/// Sous la réponse de Siri : le score, son état et son marqueur comme sur l'accueil, et « Voir pourquoi » qui ouvre l'écran
-/// « Pourquoi » de l'app.
+/// Under Siri's answer: the score, its state and its marker as on Today, and « Voir pourquoi » which opens the app's
+/// « Pourquoi » screen.
 private struct RecoveryScoreSnippet: View {
     let recovery: DailyRecovery?
     let reply: String
@@ -48,7 +48,7 @@ private struct RecoveryScoreSnippet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(recovery.category.localizedName)
                             .font(.headline)
-                        // « Estimé » ou « En calibration (9 nuits) », comme sur la carte de l'accueil.
+                        // « Estimé » or « En calibration (9 nuits) », as on the Today card.
                         if let marker = FactorFormatter.marker(for: recovery) {
                             Text(marker)
                                 .font(.subheadline)

@@ -4,10 +4,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Séances (d'après Overload, `SPEC.md` §7.6) : le nombre de séances, l'effort moyen ressenti (le RPE), la durée
-/// moyenne et les objectifs atteints sur la période, puis les zones de répétitions, les séries par type et les routines les
-/// plus faites. Les séances de musculation terminées seulement. Comme dans toutes les vues de Stats, une tuile sans valeur
-/// reste à sa place et dit pourquoi (`StatsEmptyNote`).
+/// The Sessions view (after Overload, `SPEC.md` §7.6): the session count, the average perceived effort (RPE), the average
+/// duration and the goals reached over the period, then the rep zones, the sets per type and the most done routines.
+/// Finished strength sessions only. As in all Stats views, a tile with no value stays in place and says why
+/// (`StatsEmptyNote`).
 struct SessionsSection: View {
     let sessions: SessionStats
     let window: StatsWindow
@@ -21,8 +21,8 @@ struct SessionsSection: View {
         }
     }
 
-    /// « 12 », « de musculation » : les séances que cette vue compte. La Charge compte aussi les courses, les vélos et les
-    /// séances abandonnées, et le dit (« Séances, tous sports »).
+    /// « 12 », « de musculation »: the sessions this view counts. Load also counts runs, bike rides and abandoned
+    /// sessions, and says so (« Séances, tous sports »).
     private var countTile: StatsTileContent {
         StatsTileContent(
             title: String(localized: "Séances", bundle: .module),
@@ -62,7 +62,7 @@ struct SessionsSection: View {
             spokenDetails: sessions.averageMinutes.map { [StatsText.minutesDeltaSpoken($0, days: days)] })
     }
 
-    /// « 80 % » et « 32/40 exercices » : les exercices qui ont atteint l'objectif du jour sur chacune de leurs séries.
+    /// « 80 % » and « 32/40 exercices »: the exercises that reached the day's goal on each of their sets.
     private var goalsTile: StatsTileContent {
         let goals = sessions.goals
         return StatsTileContent(
@@ -74,11 +74,11 @@ struct SessionsSection: View {
     }
 }
 
-// MARK: - Barres
+// MARK: - Bars
 
-/// Une barre à tracer : son nom, son nombre, et ce que VoiceOver en dit.
+/// A bar to draw: its name, its count, and what VoiceOver says about it.
 private struct StatsBarItem: Identifiable {
-    /// Deux routines peuvent porter le même nom : leur clé les distingue.
+    /// Two routines can have the same name: their key tells them apart.
     let id: String
     let title: String
     let count: Int
@@ -86,9 +86,9 @@ private struct StatsBarItem: Identifiable {
     let spokenValue: String
 }
 
-/// Des barres en trame (`DotBar`, comme Stats › Muscles) : le nom, la barre proportionnelle à la plus longue, le nombre. Les
-/// lignes à zéro n'y sont pas : la carte les réunit en une phrase dessous (`StatsBarsNote`). Aux tailles d'accessibilité, le nom
-/// et le nombre sur une ligne, la barre dessous.
+/// Halftone bars (`DotBar`, like Stats › Muscles): the name, the bar proportional to the longest, the count. Rows at zero
+/// are not shown: the card gathers them in one sentence below (`StatsBarsNote`). At accessibility sizes, the name
+/// and the count on one line, the bar below.
 private struct StatsDotBars: View {
     let items: [StatsBarItem]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -148,8 +148,8 @@ private struct StatsDotBars: View {
     }
 }
 
-/// La phrase qui réunit les lignes à zéro sous les barres (« Aucune série d'échauffement, dégressive ou à l'échec. »), ou une
-/// précision de lecture : discrète.
+/// The sentence that gathers the zero rows under the bars (« Aucune série d'échauffement, dégressive ou à l'échec. »), or a
+/// reading note: discreet.
 private struct StatsBarsNote: View {
     let text: String
 
@@ -161,7 +161,7 @@ private struct StatsBarsNote: View {
     }
 }
 
-/// 1 à 5, 6 à 12, 13 répétitions et plus : les séries de travail chargées, à partir de 3 séances sur la période.
+/// 1 to 5, 6 to 12, 13 reps and more: loaded working sets, from 3 sessions in the period.
 private struct RepZonesCard: View {
     let sessions: SessionStats
 
@@ -186,7 +186,7 @@ private struct RepZonesCard: View {
     }
 }
 
-/// Les séries validées par type : normales, échauffement, dégressives, à l'échec.
+/// The validated sets per type: normal, warm-up, drop, to failure.
 private struct SetTypesCard: View {
     let sessions: SessionStats
 
@@ -207,7 +207,7 @@ private struct SetTypesCard: View {
     }
 }
 
-/// Les cinq routines les plus faites sur la période ; les séances libres sont regroupées.
+/// The five most done routines over the period; free sessions are grouped.
 private struct RoutinesCard: View {
     let routines: [RoutineCount]
 

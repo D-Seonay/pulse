@@ -1,25 +1,25 @@
 import Foundation
 
-/// Ce qu'un rapport de diagnostic MetricKit raconte, lu dans son JSON (`MXDiagnosticPayload.jsonRepresentation()`) : combien de
-/// plantages, de blocages et de lancements lents, la version de l'app et d'iOS, et la fin de la période couverte. Le rapport ne
-/// porte que des piles d'appels et des métadonnées de l'appareil ; aucune donnée Santé n'y entre.
+/// What a MetricKit diagnostic report says, read from its JSON (`MXDiagnosticPayload.jsonRepresentation()`): how many crashes,
+/// hangs and slow launches, the app and iOS versions, and the end of the covered period. The report only carries call stacks
+/// and device metadata; no Health data enters it.
 public struct DiagnosticReportSummary: Sendable, Equatable {
     public var crashes: Int
     public var hangs: Int
     public var slowLaunches: Int
-    /// Les exceptions de processeur et d'écriture disque : rares, gardées sans détail.
+    /// CPU and disk write exceptions: rare, kept without detail.
     public var otherExceptions: Int
-    /// « 1.0.4 (7) », lu dans le premier diagnostic qui la donne.
+    /// « 1.0.4 (7) », read from the first diagnostic that gives it.
     public var appVersion: String?
-    /// « iPhone OS 26.1 (23B85) », tel que MetricKit l'écrit.
+    /// « iPhone OS 26.1 (23B85) », as MetricKit writes it.
     public var osVersion: String?
-    /// La fin de la période couverte par le rapport ; `nil` quand la date ne se lit pas.
+    /// The end of the period covered by the report; `nil` when the date cannot be read.
     public var periodEnd: Date?
-    /// La raison du premier plantage (« Namespace SIGNAL, Code 0xb »), sinon son signal.
+    /// The reason of the first crash (« Namespace SIGNAL, Code 0xb »), otherwise its signal.
     public var crashReason: String?
-    /// Le plus long blocage du rapport, en secondes.
+    /// The longest hang in the report, in seconds.
     public var longestHangSeconds: Double?
-    /// Le plus long lancement lent du rapport, en secondes.
+    /// The longest slow launch in the report, in seconds.
     public var longestLaunchSeconds: Double?
 
     public init(crashes: Int = 0, hangs: Int = 0, slowLaunches: Int = 0, otherExceptions: Int = 0, appVersion: String? = nil,
@@ -37,11 +37,11 @@ public struct DiagnosticReportSummary: Sendable, Equatable {
         self.longestLaunchSeconds = longestLaunchSeconds
     }
 
-    /// Le nombre de diagnostics du rapport, toutes sortes confondues ; zéro pour un rapport vide.
+    /// The number of diagnostics in the report, all kinds together; zero for an empty report.
     public var total: Int { crashes + hangs + slowLaunches + otherExceptions }
 
-    /// `nil` quand les octets ne sont pas un objet JSON. Une clé absente ou d'un type inattendu compte pour rien : le format de
-    /// MetricKit peut gagner des champs d'une version d'iOS à l'autre.
+    /// `nil` when the bytes are not a JSON object. A missing key or one of an unexpected type counts for nothing: the MetricKit
+    /// format can gain fields from one iOS version to the next.
     public init?(json: Data) {
         // swiftlint:disable:next silent_try - un rapport illisible rend nil, contrat de init(json:)
         guard let root = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] else { return nil }
@@ -59,9 +59,9 @@ public struct DiagnosticReportSummary: Sendable, Equatable {
         longestLaunchSeconds = launches.compactMap { ($0["launchDuration"] as? String).flatMap(Self.seconds) }.max()
     }
 
-    // MARK: - Lecture
+    // MARK: - Reading
 
-    /// Les métadonnées (`diagnosticMetaData`) de chaque diagnostic d'une liste.
+    /// The metadata (`diagnosticMetaData`) of each diagnostic in a list.
     private static func diagnostics(_ value: Any?) -> [[String: Any]] {
         guard let list = value as? [[String: Any]] else { return [] }
         return list.map { $0["diagnosticMetaData"] as? [String: Any] ?? [:] }
@@ -79,7 +79,7 @@ public struct DiagnosticReportSummary: Sendable, Equatable {
         return nil
     }
 
-    /// « 3.5 sec », « 8000 ms », « 1.2 min » : la durée en secondes ; `nil` pour une unité inconnue.
+    /// « 3.5 sec », « 8000 ms », « 1.2 min »: the duration in seconds; `nil` for an unknown unit.
     static func seconds(_ text: String) -> Double? {
         let parts = text.split(separator: " ", omittingEmptySubsequences: true)
         guard parts.count == 2, let value = Double(parts[0]) else { return nil }
@@ -91,7 +91,7 @@ public struct DiagnosticReportSummary: Sendable, Equatable {
         }
     }
 
-    /// MetricKit écrit « 2026-11-24 09:30:00 », dans le fuseau de l'iPhone ; une date ISO 8601 se lit aussi.
+    /// MetricKit writes « 2026-11-24 09:30:00 », in the iPhone time zone; an ISO 8601 date is also read.
     static func date(_ text: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")

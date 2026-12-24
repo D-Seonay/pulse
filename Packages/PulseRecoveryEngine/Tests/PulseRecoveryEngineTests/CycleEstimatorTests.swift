@@ -2,12 +2,12 @@ import Foundation
 @testable import PulseRecoveryEngine
 import Testing
 
-/// La phase du cycle estimée à partir des jours de règles notés (#243).
+/// The cycle phase estimated from the logged period days (#243).
 @Suite struct CycleEstimatorTests {
     let calendar = TestCalendar.paris
     let day = TestCalendar.day(2026, 12, 8)
 
-    /// Des règles de `length` jours qui commencent `ago` jours avant `day`.
+    /// A period of `length` days starting `ago` days before `day`.
     func period(startingDaysAgo ago: Int, length: Int = 5) -> [Date] {
         (0..<length).map { TestCalendar.shift(day, by: -ago + $0) }
     }
@@ -33,7 +33,7 @@ import Testing
         #expect(result.previousLutealPhases.isEmpty)
     }
 
-    /// Un seul cycle complet, de 32 jours : la moyenne attend deux cycles, 28 reste.
+    /// A single complete cycle, of 32 days: the mean waits for two cycles, 28 stays.
     @Test func oneCompleteCycleKeepsTheDefaultLength() throws {
         let result = try #require(estimate(period(startingDaysAgo: 42) + period(startingDaysAgo: 10)))
         #expect(result.completeCycles == 1)
@@ -42,7 +42,7 @@ import Testing
     }
 
     @Test func averageOfTheLastCompleteCycles() throws {
-        // Cycles de 30 et 32 jours : moyenne 31.
+        // Cycles of 30 and 32 days: mean 31.
         let flow = period(startingDaysAgo: 72) + period(startingDaysAgo: 42) + period(startingDaysAgo: 10)
         let result = try #require(estimate(flow))
         #expect(result.completeCycles == 2)
@@ -58,7 +58,7 @@ import Testing
         #expect(CycleEstimator.averageLength([20, 30, 30, 30, 30, 30, 30]) == 30, "Seuls les six derniers comptent")
     }
 
-    /// Un intervalle de 60 jours veut dire des règles non notées : il ne compte ni dans la moyenne ni dans les phases lutéales.
+    /// A 60-day interval means unlogged periods: it counts neither in the mean nor in the luteal phases.
     @Test func implausiblyLongCyclesAreLeftOut() throws {
         let flow = period(startingDaysAgo: 150) + period(startingDaysAgo: 90) + period(startingDaysAgo: 62)
             + period(startingDaysAgo: 34) + period(startingDaysAgo: 6)
@@ -96,7 +96,7 @@ import Testing
         #expect(result.context == nil)
     }
 
-    /// Un saignement isolé dix jours après le début des règles n'ouvre pas un nouveau cycle.
+    /// Isolated bleeding ten days after the period started does not open a new cycle.
     @Test func spottingDoesNotStartACycle() throws {
         let flow = period(startingDaysAgo: 20) + [TestCalendar.shift(day, by: -10)]
         let result = try #require(estimate(flow))
@@ -104,7 +104,7 @@ import Testing
         #expect(result.lastPeriodEnd == TestCalendar.shift(day, by: -16))
     }
 
-    /// Un jour sans règles noté au milieu des règles ne les coupe pas en deux.
+    /// A day without period logged in the middle of the period does not split it in two.
     @Test func aGapOfAFewDaysStaysInTheSamePeriod() throws {
         let flow = [TestCalendar.shift(day, by: -5), TestCalendar.shift(day, by: -3), TestCalendar.shift(day, by: -2)]
         let result = try #require(estimate(flow))
@@ -113,7 +113,7 @@ import Testing
         #expect(result.phase == .follicular, "Jour 6, après le dernier jour de règles noté")
     }
 
-    /// Phase lutéale d'un cycle de 30 jours : du jour 18 (lendemain de l'ovulation, 16 ± 1) au jour 30.
+    /// Luteal phase of a 30-day cycle: from day 18 (the day after ovulation, 16 ± 1) to day 30.
     @Test func lutealPhaseOfACompleteCycle() throws {
         let start = TestCalendar.day(2026, 10, 1)
         let luteal = try #require(CycleEstimator.lutealPhase(start: start, length: 30, calendar: calendar))

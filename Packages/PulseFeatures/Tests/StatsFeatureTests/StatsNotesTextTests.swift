@@ -1,8 +1,8 @@
 @testable import StatsFeature
 import Testing
 
-/// Les précisions écrites de l'onglet Stats (issue #333) : ce que la période choisie ne change pas, ce que vaut la charge, ce
-/// qu'est la ligne de base.
+/// The written notes of the Stats tab (issue #333): what the chosen period does not change, what the load is worth, what
+/// the baseline is.
 @MainActor
 struct StatsNotesTextTests {
     @Test func theLoadHasItsFormula() {

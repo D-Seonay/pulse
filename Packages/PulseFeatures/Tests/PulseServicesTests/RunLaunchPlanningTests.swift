@@ -39,8 +39,8 @@ struct RunLaunchPlanningTests {
         #expect(launch.routineDayID == planned.id)
     }
 
-    /// Un fractionné guidé n'a pas d'objectif : échangé contre une sortie facile, il part avec sa durée estimée (10 min, 1 km à
-    /// 6 min/km, 10 min : 26 min).
+    /// A guided intervals run has no target: swapped for an easy run, it starts with its estimated duration (10 min, 1 km at
+    /// 6 min/km, 10 min: 26 min).
     @Test func swappedGuidedIntervalsRunTheirEstimatedDuration() {
         let planned = RoutineDay(order: 2, name: "Fractionné", kind: .run, runType: .intervals,
                                  runIntervals: IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(1_000),
@@ -75,12 +75,12 @@ struct RunLaunchPlanningTests {
         #expect(launch.runType == .long)
         #expect(launch.targetMinutes == 60 && launch.targetKm == 12)
         #expect(launch.adjustmentNote == "raccourcie de 20 %, fatigue modérée")
-        // « Séance d'origine » : la sortie part telle que prévue.
+        // « Séance d'origine »: the run starts as planned.
         let original = RunLaunch.planned(planned, programID: programID, adjusted: nil)
         #expect(original.targetMinutes == 75 && original.targetKm == 15 && original.adjustmentNote == nil)
     }
 
-    /// Un 5 km en 25:00 : allure 5 km de 5:00/km.
+    /// A 5 km in 25:00: 5 km pace of 5:00/km.
     private let fiveK = RunPaceEffort(meters: 5_000, seconds: 1_500, date: Date(timeIntervalSince1970: 1_790_000_000))
 
     @Test func plannedRunCarriesItsPaceTarget() throws {
@@ -97,7 +97,7 @@ struct RunLaunchPlanningTests {
         let intervals = RunLaunch.planned(guided, programID: programID, adjusted: nil, paceSource: fiveK)
         #expect(intervals.paceTarget?.kind == .effort)
         #expect(intervals.paceTarget?.range == RunPaceRange(fastest: 295, slowest: 305))
-        // Échangé contre une sortie facile en fatigue modérée : la cible devient celle d'une sortie facile, glissée de 10 s/km.
+        // Swapped for an easy run at moderate fatigue: the target becomes that of an easy run, slowed by 10 s/km.
         let single = RoutineDay(order: 2, name: "Fractionné", kind: .run, runType: .intervals,
                                 runIntervals: IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(1_000),
                                                               recoverySeconds: 0, cooldownMinutes: 10))
@@ -107,7 +107,7 @@ struct RunLaunchPlanningTests {
         let target = try #require(swapped.paceTarget)
         #expect(swapped.runType == .easy && target.kind == .steady && target.isEased)
         #expect(target.range == RunPaceRange(fastest: 370, slowest: 400))
-        // Un fractionné non guidé ne dit pas la longueur de ses efforts : pas de cible.
+        // An unguided intervals run does not give the length of its efforts: no target.
         #expect(RunLaunch.planned(day(.intervals, minutes: 40), programID: programID, adjusted: nil, paceSource: fiveK)
             .paceTarget == nil)
     }

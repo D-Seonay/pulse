@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les mesures du corps qu'Apple Santé apporte à Pulse : le poids et la masse grasse (spec M7 §14).
+/// The body measurements Apple Health brings to Pulse: weight and body fat (spec M7 §14).
 public enum BodySignal: String, Sendable, CaseIterable {
     case bodyMass
     case bodyFat
@@ -13,10 +13,10 @@ public enum BodySignal: String, Sendable, CaseIterable {
     }
 }
 
-/// Lecture ancrée du poids et de la masse grasse d'Apple Santé. Implémenté par `PulseHealth` ; à part de `HealthSampleSource`
-/// pour que les sources qui ne lisent que les nuits n'aient rien à fournir.
+/// Anchored read of weight and body fat from Apple Health. Implemented by `PulseHealth`; separate from `HealthSampleSource`
+/// so that sources that only read nights have nothing to provide.
 public protocol HealthBodySource: Sendable {
-    /// Comme `workoutChanges` : sans ancre utilisable, lecture complète (`isFullRead`) des échantillons postérieurs à `start`.
-    /// `value` en kg pour le poids, en pourcentage 0…100 pour la masse grasse.
+    /// Like `workoutChanges`: without a usable anchor, a full read (`isFullRead`) of the samples after `start`.
+    /// `value` in kg for weight, as a 0…100 percentage for body fat.
     func bodyChanges(of signal: BodySignal, since anchor: Data?, from start: Date) async throws -> HealthSampleChanges
 }

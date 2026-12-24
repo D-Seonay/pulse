@@ -6,9 +6,9 @@ import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
-/// Les bilans de l'année des aperçus, calculés par `YearReview.make` sur une horloge fixe (mercredi 9 décembre 2026, midi) :
-/// une année entière (historique depuis 2025, poussée-tirage-jambes et une course par semaine, des vélos l'été, quelques
-/// semaines manquées, des nuits mesurées dont la FC repos baisse), ou une personne arrivée le 24 novembre.
+/// The previews' year reviews, computed by `YearReview.make` on a fixed clock (Wednesday, December 9, 2026, noon): a full
+/// year (history since 2025, push-pull-legs and a run each week, bike rides in summer, a few missed weeks, measured nights
+/// where the resting heart rate drops), or a person who arrived on November 24.
 enum YearReviewPreviewSupport {
     static let calendar = StatsPreviewSupport.calendar
 
@@ -20,7 +20,7 @@ enum YearReviewPreviewSupport {
     static func review(sinceNovember: Bool = false) -> YearReview? {
         let first = date(sinceNovember ? "2026-11-24" : "2025-10-06")
         var sessions = sessions(from: first)
-        // Arrivée le mardi 24 novembre : sa première séance est ce jour-là, hors de la semaine type.
+        // Arrived on Tuesday, November 24: the first session is that day, outside the typical week.
         if sinceNovember { sessions.append(strength(push, start: date("2026-11-24", hour: 19), week: 0)) }
         let fitness = sinceNovember ? nil
             : YearFitnessAgeChange(then: FitnessAge(years: 31), thenDate: date("2026-04-01"), now: FitnessAge(years: 28),
@@ -60,7 +60,7 @@ enum YearReviewPreviewSupport {
                                Lift(id: "romanian-deadlift-barbell", name: "Soulevé de terre roumain", startKg: 80, weeklyKg: 0.4, reps: 8),
                                Lift(id: "standing-calf-raise-machine", name: "Mollets debout", startKg: 60, weeklyKg: 0.2, reps: 12)]
 
-    /// Lundi poussée, mercredi tirage, vendredi jambes, samedi course ; une semaine sur sept manquée, un vélo le dimanche l'été.
+    /// Monday push, Wednesday pull, Friday legs, Saturday run; one week in seven missed, a bike ride on Sunday in summer.
     private static func sessions(from first: Date) -> [WorkoutSession] {
         var sessions: [WorkoutSession] = []
         var monday = WeekSchedule.weekStart(of: first, calendar: calendar)
@@ -108,7 +108,7 @@ enum YearReviewPreviewSupport {
                               sets: sets, createdAt: start, updatedAt: start)
     }
 
-    /// Une nuit mesurée par jour de 2026 jusqu'à hier : la FC repos passe de 58 à 53, la VFC de 44 à 52.
+    /// One measured night per day of 2026 until yesterday: the resting heart rate goes from 58 to 53, the HRV from 44 to 52.
     private static func nights() -> [DailyRecovery] {
         let start = date("2026-01-01")
         let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0

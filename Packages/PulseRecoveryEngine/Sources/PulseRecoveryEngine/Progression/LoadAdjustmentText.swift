@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// L'ajustement nommé d'un exercice : « <Nom> : +2,5 kg sur 2 séries, 12 répétitions atteintes la dernière fois ». Une seule
-/// raison par exercice, dans cet ordre : la hausse (avec l'effort facile qui l'a doublée), l'assistance à 0, la charge gardée
-/// pour confirmer un maximum fait à un RPE dur, puis les deux répétitions de plus d'un effort facile.
+/// The named adjustment of an exercise: « <Nom> : +2,5 kg sur 2 séries, 12 répétitions atteintes la dernière fois ». Only one
+/// reason per exercise, in this order: the increase (with the easy effort that doubled it), assistance at 0, the load kept
+/// to confirm a max done at a hard RPE, then the two extra reps of an easy effort.
 enum LoadAdjustmentText {
     static func adjustment(name: String, outcomes: [LoadProgression.Outcome], context: LoadProgression.Context) -> SessionAdjustment? {
         let increases = outcomes.compactMap { outcome -> (deltaKg: Double, reached: Int)? in
@@ -33,8 +33,8 @@ enum LoadAdjustmentText {
         return SessionAdjustment(kind: .load, reason: reason, value: 0)
     }
 
-    /// « <Nom> : 12 répétitions à RPE 10 la dernière fois, même charge pour confirmer » : la première série gardée pour
-    /// confirmer, `nil` sans elle.
+    /// « <Nom> : 12 répétitions à RPE 10 la dernière fois, même charge pour confirmer »: the first set kept to confirm,
+    /// `nil` without one.
     private static func confirmation(in outcomes: [LoadProgression.Outcome], name: String,
                                      context: LoadProgression.Context) -> SessionAdjustment? {
         for case .confirming(let reachedValue, let effort, let weightKg) in outcomes {
@@ -59,8 +59,8 @@ enum LoadAdjustmentText {
         return nil
     }
 
-    /// Ce qu'une série gardée pour confirmer garde : sa durée pour un exercice tenu, ses répétitions sans charge (poids du
-    /// corps sans lest, assistance à 0), son assistance, sa charge sinon (lest compris).
+    /// What a set kept to confirm keeps: its duration for a held exercise, its reps without load (bodyweight without added
+    /// weight, assistance at 0), its assistance, its load otherwise (added weight included).
     private enum Kept { case duration, reps, assistance, load }
 
     private static func kept(weightKg: Double?, context: LoadProgression.Context) -> Kept {
@@ -86,12 +86,12 @@ enum LoadAdjustmentText {
             : String(localized: "\(reached) répétitions atteintes la dernière fois", bundle: .module)
     }
 
-    /// « 2,5 kg », « 1,25 kg » : à la française, sans « ,0 », dans l'unité de l'app (« 5 lb », au quart ou au dixième de livre).
+    /// « 2,5 kg », « 1,25 kg »: French style, without « ,0 », in the app's unit (« 5 lb », to the quarter or tenth of a pound).
     private static func weight(_ kilograms: Double) -> String {
         PulseUnits.current.weight(kilograms, maxFractionDigits: 2)
     }
 
-    /// 6,5 ; 10 : sans « ,0 », à la française en français (« 6.5 » en anglais).
+    /// 6.5; 10: without « ,0 », French style in French (« 6.5 » in English).
     private static func decimal(_ value: Double) -> String {
         value.formatted(.number.locale(PulseLocale.current).precision(.fractionLength(0...2)))
     }

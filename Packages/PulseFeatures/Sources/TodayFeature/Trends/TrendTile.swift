@@ -3,14 +3,14 @@ import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Une tuile de tendance sur 14 jours : le titre, la valeur à retenir et la série pour la courbe (un trou par nuit sans mesure).
+/// A 14-day trend tile: the title, the value to remember and the series for the curve (a gap for each night without a measure).
 ///
-/// Les 14 jours sont un choix d'affichage (spec M3 §12), pas une ligne de base : la tuile Sommeil donne la moyenne des nuits
-/// des 14 derniers jours, sa courbe et le sens de la dernière semaine contre la précédente. Le moteur n'a pas de ligne de base
-/// de sommeil : `SleepScorer` note chaque nuit contre l'objectif de sommeil du profil et 20 % de profond, et les 60 jours du cache
-/// (`NightHistory.historyDays`) servent à reconstituer les nuits, pas à les moyenner. Les trois tuiles partagent la même
-/// fenêtre que la ligne de base de variabilité (`RecoveryCalculator.hrvWindowDays`) et que l'écart à la moyenne de l'écran
-/// Nuit, pour qu'elles se lisent ensemble. Seule l'ouverture de l'écran Nuit regarde tout le cache (`TodayModel.canOpenNight`).
+/// The 14 days are a display choice (spec M3 §12), not a baseline: the Sleep tile gives the average of the nights of the last
+/// 14 days, its curve and the direction of the last week against the one before. The engine has no sleep baseline:
+/// `SleepScorer` scores each night against the profile's sleep goal and 20% deep sleep, and the 60 cached days
+/// (`NightHistory.historyDays`) rebuild the nights, they are not averaged. The three tiles share the same window as the
+/// variability baseline (`RecoveryCalculator.hrvWindowDays`) and as the gap to the average on the Night screen, so
+/// they read together. Only opening the Night screen looks at the whole cache (`TodayModel.canOpenNight`).
 struct TrendTile: Equatable {
     static let days = 14
     private static let dash = "\u{2014}"
@@ -18,11 +18,11 @@ struct TrendTile: Equatable {
     var factor: Factor
     var title: String
     var valueText: String
-    /// Du jour − 13 au jour, `nil` pour une nuit sans mesure.
+    /// From day − 13 to the day, `nil` for a night without a measure.
     var values: [Double?]
     var accessibilityLabel: String
 
-    /// Variabilité, FC repos et sommeil. La variabilité et la FC montrent leur dernière valeur, le sommeil sa moyenne.
+    /// Variability, resting heart rate and sleep. Variability and heart rate show their last value, sleep its average.
     static func make(nights: [NightSample], day: Date, calendar: Calendar) -> [TrendTile] {
         let byDay = Dictionary(nights.map { (calendar.startOfDay(for: $0.day), $0) }, uniquingKeysWith: { _, latest in latest })
         let window = (0..<days).map { offset -> NightSample? in
@@ -31,7 +31,7 @@ struct TrendTile: Equatable {
         }
         let hrv = window.map { night in night?.sdnnMs.flatMap { HRVBaseline.isValid(sdnnMs: $0) ? $0 : nil } }
         let heartRate = window.map { night in night?.restingHeartRate.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } }
-        // Une nuit incomplète (moins de 3 h enregistrées, #197) vaut une nuit sans mesure.
+        // An incomplete night (under 3 h recorded, #197) counts as a night without a measure.
         let sleep = window.map { night in
             night?.sleep.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0.asleepMinutes) ? nil : Double($0.asleepMinutes) }
         }
@@ -73,9 +73,9 @@ struct TrendTile: Equatable {
         String(localized: "\(title), aucune donnée", bundle: .module)
     }
 
-    // MARK: - Parlé
+    // MARK: - Spoken
 
-    /// Le titre tel que VoiceOver le dit : « Fréquence cardiaque au repos, 14 jours » (le titre affiché abrège en « FC repos »).
+    /// The title as VoiceOver says it: « Fréquence cardiaque au repos, 14 jours » (the displayed title shortens it to « FC repos »).
     static func spokenTitle(_ factor: Factor) -> String {
         switch factor {
         case .hrv: String(localized: "Variabilité, 14 jours", bundle: .module)
@@ -84,7 +84,7 @@ struct TrendTile: Equatable {
         }
     }
 
-    /// « 44 millisecondes », « 54 battements par minute », « 7 heures 12 » (le sommeil se donne en minutes).
+    /// « 44 millisecondes », « 54 battements par minute », « 7 heures 12 » (sleep is given in minutes).
     static func spokenValue(_ factor: Factor, _ value: Double) -> String {
         guard value.isFinite, abs(value) < 1e9 else { return "" }
         let rounded = Int(value.rounded())
@@ -101,7 +101,7 @@ struct TrendTile: Equatable {
         }
     }
 
-    /// Le sens de la tendance : la dernière semaine contre celle d'avant.
+    /// The trend direction: the last week against the one before.
     enum Direction: Equatable {
         case up, down, steady
 
@@ -114,8 +114,8 @@ struct TrendTile: Equatable {
         }
     }
 
-    /// Le sens de la tendance : la moyenne de la dernière semaine contre celle de la semaine d'avant, « stable » sous 5 % d'écart.
-    /// `nil` sans deux mesures de chaque côté (ou sans moyenne de référence) : une tendance ne se devine pas.
+    /// The trend direction: the average of the last week against the average of the week before, « stable » under a 5% gap.
+    /// `nil` without two measures on each side (or without a reference average): a trend cannot be guessed.
     static func direction(of values: [Double?]) -> Direction? {
         guard values.count >= days else { return nil }
         let window = Array(values.suffix(days))

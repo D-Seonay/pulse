@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le bloc du programme actif dans le Planning (#247), le mercredi 18 novembre 2026.
+/// The active program block in Planning (#247), on Wednesday, November 18, 2026.
 @MainActor
 struct PlanningBlockTests {
     private func model(block: TrainingBlock?, accepted: Date? = nil) async throws -> PlanningModel {
@@ -20,7 +20,7 @@ struct PlanningBlockTests {
     }
 
     @Test func theWeekOfTheBlockAndItsComingDeload() async throws {
-        // Bloc de 6 semaines depuis le 2 novembre : semaine 3, décharge la semaine du 7 décembre.
+        // A 6-week block from November 2: week 3, deload the week of December 7.
         let block = try #require(try await model(block: TrainingBlock(weeks: 6, startDayKey: "2026-11-02")).block)
         #expect(block.title == "Semaine 3 / 6 · Accumulation" && block.titleSpoken == "Semaine 3 sur 6, accumulation")
         #expect(block.detail == "Décharge prévue la semaine du 7 décembre." && block.current == 3 && block.weeks == 6)
@@ -35,7 +35,7 @@ struct PlanningBlockTests {
     }
 
     @Test func anEarlyDeloadReplacesThePlannedOne() async throws {
-        // Décharge anticipée acceptée le 16 novembre, la semaine de décharge prévue commence le 23 : moins de 10 jours.
+        // Early deload accepted on November 16, the planned deload week starts on the 23rd: less than 10 days.
         let block = try #require(try await model(block: TrainingBlock(weeks: 4, startDayKey: "2026-11-02"),
                                                  accepted: PlanningClock.date(day: 16, hour: 8)).block)
         #expect(block.detail == "Décharge prévue remplacée par ta décharge anticipée : la dernière semaine reste normale.")

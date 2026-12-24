@@ -1,6 +1,6 @@
 import Foundation
 
-/// Le meilleur temps d'une course sur une distance, mesuré sur un segment continu de son tracé.
+/// The best time of a run over a distance, measured on a continuous segment of its track.
 public struct RunBestEffort: Sendable, Equatable, Codable {
     public var meters: Double
     public var seconds: Double
@@ -11,10 +11,10 @@ public struct RunBestEffort: Sendable, Equatable, Codable {
     }
 }
 
-/// Les meilleurs segments d'une course Pulse (5 km, 10 km, semi), calculés une fois depuis son tracé. Une distance plus longue
-/// que la course n'y figure pas ; une course plus courte que toutes garde une liste vide, pour ne pas être recalculée.
+/// The best segments of a Pulse run (5 km, 10 km, half marathon), computed once from its track. A distance longer than the run
+/// is not listed; a run shorter than all of them keeps an empty list, so it is not recomputed.
 public struct RunBestEfforts: Sendable, Equatable, Codable, Identifiable {
-    /// L'identifiant de la séance.
+    /// The session identifier.
     public var id: UUID
     public var efforts: [RunBestEffort]
 
@@ -23,27 +23,27 @@ public struct RunBestEfforts: Sendable, Equatable, Codable, Identifiable {
         self.efforts = efforts
     }
 
-    /// Le temps du meilleur segment de `meters`, s'il a été trouvé.
+    /// The time of the best segment of `meters`, if one was found.
     public func seconds(for meters: Double) -> Double? {
         efforts.first { $0.meters == meters }?.seconds
     }
 }
 
-/// Le cache local des meilleurs segments, rempli à la fin d'une course et au passage du jour : les Stats le lisent sans relire
-/// les tracés. Il ne contient que des durées, jamais de position, et ne va pas sur iCloud.
+/// The local cache of best segments, filled at the end of a run and at the day change: Stats reads it without rereading the
+/// tracks. It holds only durations, never a position, and does not go to iCloud.
 public protocol RunBestEffortStore: Sendable {
-    /// Toutes les courses déjà calculées, par identifiant de séance.
+    /// All the runs already computed, by session identifier.
     func all() async -> [UUID: RunBestEfforts]
-    /// Ajoute ou remplace les courses données.
+    /// Adds or replaces the given runs.
     func save(_ efforts: [RunBestEfforts]) async
-    /// Oublie les courses données (séances supprimées).
+    /// Forgets the given runs (deleted sessions).
     func remove(_ sessionIDs: Set<UUID>) async
 }
 
-/// Doublure en mémoire, pour les tests et les aperçus.
+/// In-memory fake, for tests and previews.
 public actor InMemoryRunBestEffortStore: RunBestEffortStore {
     public private(set) var stored: [UUID: RunBestEfforts]
-    /// Le nombre d'appels à `save`, pour vérifier qu'un cache plein n'est pas réécrit.
+    /// The number of calls to `save`, to check that a full cache is not rewritten.
     public private(set) var saveCount = 0
 
     public init(_ efforts: [RunBestEfforts] = []) {

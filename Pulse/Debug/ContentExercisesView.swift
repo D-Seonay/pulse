@@ -3,7 +3,7 @@ import PulseContent
 import PulseDomain
 import SwiftUI
 
-/// Les exercices du contenu, groupés par plan de mouvement.
+/// The content exercises, grouped by movement plane.
 struct ContentExercisesView: View {
     let model: DataDebugModel
 

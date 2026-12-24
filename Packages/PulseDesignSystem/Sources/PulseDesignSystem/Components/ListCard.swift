@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Une carte de lignes : plusieurs entrées d'une même section dans une seule carte obsidienne, séparées d'un filet. Chaque
-/// ligne pose ses marges avec `pulseListRow()` ; la carte n'en a pas, pour qu'un fond de ligne (le jour courant) aille d'un bord
-/// à l'autre.
+/// A card of rows: several entries of the same section in a single obsidian card, separated by a hairline. Each row sets
+/// its margins with `pulseListRow()`; the card has none, so that a row background (the current day) runs from one edge to
+/// the other.
 public struct PulseListCard<Content: View>: View {
     private let content: Content
 
@@ -15,7 +15,7 @@ public struct PulseListCard<Content: View>: View {
             Group(subviews: content) { rows in
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     if index > 0 {
-                        // D'un bord à l'autre : un filet en retrait laisserait une encoche au bord d'une ligne teintée.
+                        // Edge to edge: an inset hairline would leave a notch at the edge of a tinted row.
                         PulsePalette.line
                             .frame(height: 1)
                             .accessibilityHidden(true)
@@ -39,8 +39,8 @@ public struct PulseListCard<Content: View>: View {
 }
 
 public extension View {
-    /// Les marges d'une ligne de `PulseListCard` : pleine largeur, au moins 44 pt de haut, toute la ligne se touche. `tinted`
-    /// pose un fond léger d'un bord à l'autre de la carte (le jour courant).
+    /// The margins of a `PulseListCard` row: full width, at least 44 pt tall, the whole row is tappable. `tinted` sets a light
+    /// background from one edge of the card to the other (the current day).
     func pulseListRow(tinted: Bool = false) -> some View {
         padding(.horizontal, PulseMetrics.spacing)
             .padding(.vertical, 10)

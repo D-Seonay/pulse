@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// La feuille de suppression totale de « Mes données » : elle garde son modèle d'une mise à jour de l'écran à l'autre, pour qu'un
-/// rafraîchissement pendant la suppression ne relance pas le bouton ni n'efface le message d'échec.
+/// The full deletion sheet of « Mes données »: it keeps its model from one screen update to the next, so that a refresh during the
+/// deletion does not restart the button or clear the failure message.
 struct EraseSheet: View {
     @State private var model: DataDebugModel
     private let onErased: () async -> Void
 
-    /// `onErased` part une fois tout supprimé et la feuille fermée. Seuls les échecs de la suppression s'y affichent.
+    /// `onErased` fires once everything is deleted and the sheet closed. Only deletion failures are shown there.
     init(dependencies: AppDependencies, onErased: @escaping () async -> Void) {
         _model = State(initialValue: DataDebugModel(dependencies: dependencies, showsStoreError: false))
         self.onErased = onErased

@@ -18,7 +18,7 @@ public enum SessionStatus: String, Sendable, Codable, CaseIterable {
     case abandoned
 }
 
-/// Nature d'un ajustement produit par le moteur (spec V1 §6.5, format fixé par la spec M2 §5.3).
+/// Kind of an adjustment produced by the engine (spec V1 §6.5, format set by spec M2 §5.3).
 public enum AdjustmentKind: String, Sendable, Codable, CaseIterable {
     case volume
     case rpeCap
@@ -27,17 +27,17 @@ public enum AdjustmentKind: String, Sendable, Codable, CaseIterable {
     case replaceWithMobility
     case suggestRest
     case swapIntervalsForEasy
-    /// Moins de répétitions dans un fractionné guidé.
+    /// Fewer reps in guided intervals.
     case lighterIntervals
-    /// Une sortie longue raccourcie (objectif de durée ou de distance réduit).
+    /// A long run shortened (reduced duration or distance target).
     case shorterRun
     case deload
-    /// La semaine d'intensification d'un bloc (#247) : RPE visé relevé. Une version plus ancienne de l'app saute cet ajustement à
-    /// la lecture (`CodableColumn.decodeList`).
+    /// The intensification week of a block (#247): target RPE raised. An older version of the app skips this adjustment
+    /// when reading (`CodableColumn.decodeList`).
     case blockIntensification
 }
 
-/// Un ajustement nommé avec sa raison en français au moment de la génération.
+/// An adjustment named with its reason in French at the time it was generated.
 public struct SessionAdjustment: Sendable, Equatable, Codable {
     public var kind: AdjustmentKind
     public var reason: String
@@ -50,7 +50,7 @@ public struct SessionAdjustment: Sendable, Equatable, Codable {
     }
 }
 
-/// Une séance : musculation Pulse, ou course / vélo lu dans Apple Santé (spec M2 §5.3).
+/// A session: Pulse strength training, or a run / ride read from Apple Health (spec M2 §5.3).
 public struct WorkoutSession: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var startedAt: Date
@@ -110,21 +110,21 @@ public struct WorkoutSession: Sendable, Equatable, Codable, Identifiable {
 }
 
 extension WorkoutSession {
-    /// La séance sans ses séries : ce que rend `WorkoutRepository.sessionHeaders(from:to:)`.
+    /// The session without its sets: what `WorkoutRepository.sessionHeaders(from:to:)` returns.
     public var header: WorkoutSession {
         var header = self
         header.sets = []
         return header
     }
 
-    /// Vrai pour une séance faite pendant une décharge appliquée (spec M6 §10) : ses charges, baissées de 10 %, ne sont ni un
-    /// niveau atteint (plateau) ni une référence pour les charges proposées ensuite. Une décharge refusée ne compte pas : la
-    /// séance a été faite aux charges habituelles.
+    /// True for a session done during an applied deload (spec M6 §10): its loads, lowered by 10%, are neither an
+    /// achieved level (plateau) nor a reference for the loads suggested afterwards. A declined deload does not count: the
+    /// session was done at the usual loads.
     public var isDeloaded: Bool {
         Self.isDeloaded(applied: appliedAdjustments)
     }
 
-    /// La même lecture sur les seuls ajustements appliqués, pour qui ne charge pas la séance entière.
+    /// The same reading on the applied adjustments alone, for callers that do not load the whole session.
     public static func isDeloaded(applied adjustments: [SessionAdjustment]) -> Bool {
         adjustments.contains { $0.kind == .deload }
     }

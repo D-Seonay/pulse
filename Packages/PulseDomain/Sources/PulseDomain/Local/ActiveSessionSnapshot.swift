@@ -1,6 +1,6 @@
 import Foundation
 
-/// La séance en cours, écrite localement à chaque validation (spec M2 §5.4). `payload` : JSON défini en M4.
+/// The session in progress, written locally at each validation (spec M2 §5.4). `payload`: JSON defined in M4.
 public struct ActiveSessionSnapshot: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var startedAt: Date

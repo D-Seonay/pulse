@@ -2,12 +2,12 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Dépôt de récupération en mémoire qui compte ses appels et ses enregistrements de score,
-/// et peut suspendre chacun de ces enregistrements derrière une porte.
+/// In-memory recovery repository that counts its calls and its score saves,
+/// and can suspend each of these saves behind a gate.
 actor CountingRecoveryRepository: RecoveryRepository {
     private let inner: InMemoryRecoveryRepository
     private var recoverySaveGate: Gate?
-    /// Tous les appels, lectures comprises.
+    /// All calls, reads included.
     private(set) var calls = 0
     private(set) var recoverySaves = 0
 

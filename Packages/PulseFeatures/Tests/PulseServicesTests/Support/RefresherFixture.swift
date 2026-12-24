@@ -5,7 +5,7 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// Une horloge que le test peut avancer.
+/// A clock the test can advance.
 final class MutableClock: Sendable {
     private let value: Mutex<Date>
 
@@ -28,7 +28,7 @@ final class MutableClock: Sendable {
     }
 }
 
-/// Une source Apple Santé qu'on peut faire échouer après coup, et qui compte les lectures de changements demandées.
+/// An Apple Health source that can be made to fail afterwards, and that counts the change reads requested.
 actor SwitchableHealthSource: HealthSampleSource {
     private let inner: any HealthSampleSource
     private var fails = false
@@ -60,7 +60,7 @@ actor SwitchableHealthSource: HealthSampleSource {
     }
 }
 
-/// Un planificateur qui suspend chaque planification derrière une porte avant de la confier à la doublure.
+/// A scheduler that suspends each scheduling behind a gate before handing it to the fake.
 struct HoldingNotificationScheduler: NotificationScheduling {
     let inner: StubNotificationScheduler
     let gate: Gate
@@ -75,7 +75,7 @@ struct HoldingNotificationScheduler: NotificationScheduling {
     }
 }
 
-/// Un publicateur qui suspend chaque publication derrière une porte avant de la confier à la doublure.
+/// A publisher that suspends each publication behind a gate before handing it to the fake.
 struct HoldingWidgetPublisher: WidgetPublishing {
     let inner: StubWidgetPublisher
     let gate: Gate
@@ -98,7 +98,7 @@ struct HoldingWidgetPublisher: WidgetPublishing {
     }
 }
 
-/// Une semaine datée qui suspend chaque écriture derrière une porte avant de la confier au dépôt.
+/// A dated week that suspends each write behind a gate before handing it to the repository.
 struct HoldingScheduledDayRepository: ScheduledDayRepository {
     let inner: any ScheduledDayRepository
     let gate: Gate
@@ -118,7 +118,7 @@ struct HoldingScheduledDayRepository: ScheduledDayRepository {
     }
 }
 
-/// Un rafraîchisseur du jour au-dessus de dépôts et de doublures en mémoire, que le test peut relire.
+/// A day refresher on top of in-memory repositories and fakes, that the test can read back.
 struct RefresherFixture {
     let profiles = InMemoryProfileRepository()
     let programs = FailingProgramRepository()
@@ -132,18 +132,18 @@ struct RefresherFixture {
     let measurements = InMemoryBodyMeasurementRepository()
     let runTracks = InMemoryRunTrackRepository()
     let runBestEfforts = InMemoryRunBestEffortStore()
-    /// Les douleurs en cours d'année (#245) que lit le passage.
+    /// The pains during the year (#245) that the run reads.
     let pains = InMemoryPainEpisodeRepository()
     let clock: MutableClock
     let refresher: DayRefresher
-    /// Le service du Planning donné au passage, avec `planning` : ses écritures passent par la file du passage.
+    /// The Planning service given to the run, with `planning`: its writes go through the run's queue.
     let planningService: PlanningService?
 
-    /// Sans `adopt`, il n'y a ni profil ni programme. Avec `gate`, chaque notification planifiée attend que la porte s'ouvre ;
-    /// avec `publishGate`, chaque publication de l'instantané. Avec `planning`, le passage applique les règles anti-interférence
-    /// et publie la série et la semaine ; avec `planningGate` en plus, chaque écriture du service du Planning attend la porte.
-    /// `relocation` est le déplacement des valeurs Apple Santé lancé avant les lectures. `nightSource` remplace le scénario pour
-    /// les nuits seulement : les séances et le corps le lisent toujours.
+    /// Without `adopt`, there is no profile and no program. With `gate`, each scheduled notification waits for the gate to open;
+    /// with `publishGate`, each snapshot publication. With `planning`, the run applies the anti-interference rules
+    /// and publishes the streak and the week; with `planningGate` as well, each write of the Planning service waits for the gate.
+    /// `relocation` is the move of Apple Health values started before the reads. `nightSource` replaces the scenario for
+    /// nights only: sessions and body still read it.
     init(scenario: HealthScenario, at start: String = "2026-11-02T08:00", holdingNotificationsAt gate: Gate? = nil,
          holdingPublishesAt publishGate: Gate? = nil, holdingPlanningWritesAt planningGate: Gate? = nil, planning: Bool = false,
          bodySamples: [BodySignal: [CachedHealthSample]] = [:], relocation: (any HealthDataRelocating)? = nil,
@@ -191,8 +191,8 @@ struct RefresherFixture {
             calendar: calendar, now: { clock.now })
     }
 
-    /// PPL 3 adopté (lundi Push, mardi repos), et un profil dont l'onboarding est terminé, sauf si `onboarded` est faux,
-    /// avec l'objectif de sommeil `sleepGoalMinutes`.
+    /// PPL 3 adopted (Monday Push, Tuesday rest), and a profile whose onboarding is finished, unless `onboarded` is false,
+    /// with the sleep goal `sleepGoalMinutes`.
     func adopt(onboarded: Bool = true, sleepGoalMinutes: Int? = nil) async throws {
         let library = ContentLibrary.bundled
         let template = try #require(library.programTemplate(id: "ppl-3"))

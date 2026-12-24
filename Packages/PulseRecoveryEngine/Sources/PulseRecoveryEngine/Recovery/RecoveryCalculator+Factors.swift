@@ -9,8 +9,8 @@ extension RecoveryCalculator {
         let baselineValue: Double?
     }
 
-    /// Les nuits de la ligne de base VFC : celles retenues, et celles écartées faute d'assez de mesures. `fromCycles` : ce sont
-    /// les nuits lutéales des cycles précédents, pas celles des 14 jours d'avant.
+    /// The nights of the HRV baseline: those kept, and those discarded for lack of enough measurements. `fromCycles`: these are
+    /// the luteal nights of the previous cycles, not those of the 14 days before.
     struct HRVNights {
         var values: [Double]
         var used: Int { values.count >= HRVBaseline.minimumNights ? values.count : 0 }
@@ -18,7 +18,7 @@ extension RecoveryCalculator {
         var fromCycles = false
     }
 
-    /// Le facteur VFC (absent sans ligne de base ou sans SDNN valide), l'état de la calibration et les nuits de la ligne de base.
+    /// The HRV factor (absent without baseline or without a valid SDNN), the calibration state and the baseline nights.
     struct HRVFactor {
         var score: PartialFactor?
         var calibration: CalibrationState
@@ -27,10 +27,10 @@ extension RecoveryCalculator {
 
     // MARK: - VFC
 
-    /// La ligne de base vient des nuits valides des 14 jours d'avant (ou, en phase lutéale, des nuits lutéales des cycles
-    /// précédents quand elles suffisent) ; la calibration, de celles des 28 jours d'avant : prête dès 14 nuits valides, sinon en
-    /// cours avec ce nombre de nuits (13 au plus). La calibration compte toutes les nuits valides, même peu mesurées : la règle
-    /// de #111 ne change pas, et le cycle n'y touche pas.
+    /// The baseline comes from the valid nights of the 14 days before (or, in the luteal phase, from the luteal nights of the
+    /// previous cycles when they are enough); calibration, from those of the 28 days before: ready from 14 valid nights, otherwise
+    /// in progress with that number of nights (13 at most). Calibration counts all valid nights, even little measured ones: the
+    /// rule of #111 does not change, and the cycle does not touch it.
     func hrvFactor(day: Date, today: NightSample, history: [NightSample], cycle: CycleContext? = nil) -> HRVFactor {
         let selection = hrvSelection(day: day, history: history, cycle: cycle)
         let calibrationNights = validSDNN(nights(of: history, before: day, days: Self.calibrationWindowDays)).count
@@ -45,15 +45,15 @@ extension RecoveryCalculator {
         return HRVFactor(score: factor, calibration: calibration, nights: selection)
     }
 
-    /// Les nuits lutéales des cycles précédents si la phase du jour est lutéale et qu'elles suffisent ; sinon celles des 14 jours
-    /// d'avant (`hrvNights`).
+    /// The luteal nights of the previous cycles if the day's phase is luteal and they are enough; otherwise those of the 14 days
+    /// before (`hrvNights`).
     func hrvSelection(day: Date, history: [NightSample], cycle: CycleContext?) -> HRVNights {
         lutealHRVNights(lutealNights(history: history, cycle: cycle)) ?? hrvNights(day: day, history: history)
     }
 
-    /// Les nuits valides des 14 jours d'avant, sans celles qui ont moins de `HRVBaseline.minimumSamplesPerNight` mesures. S'il
-    /// ne reste alors pas assez de nuits pour une ligne de base, toutes les nuits valides servent et aucune n'est écartée : une
-    /// montre qui ne mesure qu'une fois par nuit garde sa VFC.
+    /// The valid nights of the 14 days before, without those with fewer than `HRVBaseline.minimumSamplesPerNight` measurements. If
+    /// not enough nights remain for a baseline, all valid nights are used and none is discarded: a watch
+    /// that measures only once a night keeps its HRV.
     func hrvNights(day: Date, history: [NightSample]) -> HRVNights {
         let window = nights(of: history, before: day, days: Self.hrvWindowDays)
             .filter { $0.sdnnMs.map(HRVBaseline.isValid(sdnnMs:)) == true }
@@ -68,22 +68,22 @@ extension RecoveryCalculator {
         nights.compactMap(\.sdnnMs).filter { HRVBaseline.isValid(sdnnMs: $0) }
     }
 
-    // MARK: - FC de repos
+    // MARK: - Resting heart rate
 
-    /// La FC de repos qui compte et d'où elle vient. `fromCycles` : comparée aux nuits lutéales des cycles précédents.
+    /// The resting heart rate that counts and where it comes from. `fromCycles`: compared to the luteal nights of the previous cycles.
     struct RestingHeartRateFactor {
         var score: PartialFactor
         var source: RestingHeartRateSource?
         var fromCycles = false
     }
 
-    /// La référence est la moyenne des 7 jours d'avant, toujours lue à la même source que la valeur du jour : un minimum nocturne
-    /// face aux minima nocturnes, un échantillon Apple face aux échantillons Apple des mêmes nuits (gardés même quand la nuit a son
-    /// minimum). Une nuit « FC la plus basse » sans assez de nuits de même source se compare par son échantillon Apple ; sans
-    /// `restingHeartRateMinimumValues` valeurs comparables, pas de facteur : mieux vaut un facteur absent qu'un écart de source.
-    /// En phase lutéale, la référence est d'abord la moyenne des nuits lutéales des cycles précédents, de même source, quand elles
-    /// suffisent : la FC la plus basse de la nuit n'est gardée que 10 jours, une nuit qui l'a se compare alors par son
-    /// échantillon Apple.
+    /// The reference is the average of the 7 days before, always read from the same source as the day's value: a nightly minimum
+    /// against nightly minima, an Apple sample against the Apple samples of the same nights (kept even when the night has its
+    /// minimum). A « FC la plus basse » night without enough nights of the same source is compared by its Apple sample; without
+    /// `restingHeartRateMinimumValues` comparable values, no factor: better an absent factor than a source gap.
+    /// In the luteal phase, the reference is first the average of the luteal nights of the previous cycles, of the same source,
+    /// when they are enough: the lowest heart rate of the night is kept only 10 days, a night that has it is then compared by its
+    /// Apple sample.
     func restingHeartRateFactor(day: Date, today: NightSample, history: [NightSample],
                                 cycle: CycleContext? = nil) -> RestingHeartRateFactor? {
         let window = nights(of: history, before: day, days: Self.restingHeartRateWindowDays)
@@ -112,7 +112,7 @@ extension RecoveryCalculator {
         return nil
     }
 
-    /// La FC de repos de la nuit lue à `source` ; sans source connue (fixtures), celle des nuits sans source.
+    /// The night's resting heart rate read at `source`; without a known source (fixtures), that of nights without a source.
     static func restingHeartRate(of night: NightSample, from source: RestingHeartRateSource?) -> Double? {
         switch source {
         case .overnightLowest:
@@ -124,11 +124,11 @@ extension RecoveryCalculator {
         }
     }
 
-    // MARK: - Sommeil
+    // MARK: - Sleep
 
-    /// 70 % la dernière nuit (`SleepScorer`), 30 % la dette des 7 nuits (`SleepDebt`), la dernière comprise. Une dernière nuit
-    /// incomplète (`SleepGoal.isIncompleteNight`, moins de 3 h enregistrées) vaut une nuit sans donnée : pas de facteur, pas de
-    /// dette ; les nuits incomplètes de la semaine sortent de la dette (`SleepDebt.minutes`).
+    /// 70% the last night (`SleepScorer`), 30% the 7-night debt (`SleepDebt`), the last one included. An incomplete last
+    /// night (`SleepGoal.isIncompleteNight`, under 3 h recorded) counts as a night without data: no factor, no
+    /// debt; the week's incomplete nights leave the debt (`SleepDebt.minutes`).
     func sleepFactor(day: Date, today: NightSample, history: [NightSample],
                      goalMinutes: Int) -> (score: PartialFactor?, debtMinutes: Int?) {
         guard let sleep = today.sleep, !SleepGoal.isIncompleteNight(asleepMinutes: sleep.asleepMinutes) else { return (nil, nil) }

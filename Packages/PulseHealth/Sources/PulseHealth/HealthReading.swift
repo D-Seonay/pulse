@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Lecture d'Apple Santé derrière un protocole, pour que l'app et les tests utilisent une doublure.
+/// Apple Health reading behind a protocol, so the app and the tests use a fake.
 public protocol HealthReading: Sendable {
     func requestReadAuthorization() async throws
     func latestSample(of type: HealthDataType) async throws -> HealthSamplePoint?

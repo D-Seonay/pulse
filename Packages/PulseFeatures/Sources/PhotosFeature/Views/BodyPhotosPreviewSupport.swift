@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le code de l'iPhone des aperçus : `available` (un code existe) et `succeeds` (Face ID réussit) sont fixes.
+/// The iPhone passcode of the previews: `available` (a passcode exists) and `succeeds` (Face ID succeeds) are fixed.
 struct PreviewOwnerAuthentication: DeviceOwnerAuthenticating {
     var available = true
     var succeeds = true
@@ -18,8 +18,8 @@ struct PreviewOwnerAuthentication: DeviceOwnerAuthenticating {
     }
 }
 
-/// Des photos de corps pour les aperçus : trois jours de prise (trois poses il y a 110 jours, face et dos il y a 55 jours, trois
-/// poses il y a 27 jours) en images unies, et une pesée tous les trois jours qui descend doucement.
+/// Body photos for the previews: three shot days (three poses 110 days ago, front and back 55 days ago, three
+/// poses 27 days ago) as plain images, and a weigh-in every three days that slowly goes down.
 @MainActor
 enum BodyPhotosPreviewSupport {
     static func service() async -> BodyPhotoService {
@@ -46,7 +46,7 @@ enum BodyPhotosPreviewSupport {
         return service
     }
 
-    /// Un modèle sur le service garni ; sans verrou par défaut, pour voir la liste tout de suite.
+    /// A model on the filled service; without a lock by default, to see the list right away.
     static func model(lockEnabled: Bool = false,
                       authentication: PreviewOwnerAuthentication = PreviewOwnerAuthentication()) async -> BodyPhotosModel {
         BodyPhotosModel(service: await service(), authentication: authentication,

@@ -2,15 +2,15 @@ import Foundation
 import PulseServices
 
 extension TodayModel {
-    /// « Connecter Apple Santé » de la bannière du check-in : la demande d'accès de l'onboarding, puis l'actualisation du
-    /// retour au premier plan, pour qu'un score mesuré remplace le check-in sans relancer l'app. HealthKit ne dit pas si la
-    /// lecture est accordée : sans donnée lue, le check-in reste, avec la bannière « Pas de données de nuit ». Une demande qui
-    /// échoue (Apple Santé indisponible) le dit sur la bannière et garde l'offre.
+    /// « Connecter Apple Santé » on the check-in banner: the onboarding access request, then the refresh on
+    /// return to the foreground, so a measured score replaces the check-in without relaunching the app. HealthKit does not say
+    /// whether the read is granted: without data read, the check-in stays, with the « Pas de données de nuit » banner. A request that
+    /// fails (Apple Health unavailable) says so on the banner and keeps the offer.
     public func connectHealth() async {
         guard let access = environment.healthAccess, !isConnectingHealth else { return }
         isConnectingHealth = true
         defer { isConnectingHealth = false }
-        // Un second échec redit le même message : l'effacer d'abord le fait annoncer de nouveau à VoiceOver.
+        // A second failure repeats the same message: clearing it first makes VoiceOver announce it again.
         healthAccessError = nil
         do {
             try await access.request()

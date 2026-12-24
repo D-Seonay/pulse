@@ -3,19 +3,19 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Les objectifs du jour d'une séance passée : le compte des exercices atteints et, série par série, ✓ ou ce qui était visé.
+/// The goals of the day of a past session: the count of exercises reached and, set by set, ✓ or what was aimed for.
 extension SessionDetailModel {
-    /// « Objectifs atteints : 4/5 exercices » ; `nil` sans exercice qui ait un objectif.
+    /// « Objectifs atteints : 4/5 exercices »; `nil` without any exercise that has a goal.
     public var goalsText: String? {
         TrainText.goals(goalTally)
     }
 
-    /// Les exercices de la séance qui ont atteint leur objectif sur ceux qui en avaient un.
+    /// The exercises of the session that reached their goal out of those that had one.
     var goalTally: GoalTally {
         session.map { SessionGoals.tally(of: $0.sets, loadKind: directory.loadKind(of:)) } ?? GoalTally()
     }
 
-    /// ✓ pour un objectif atteint ; pour un objectif manqué, ce qui était visé, écrit comme une série (« 80 × 10 »).
+    /// ✓ for a reached goal; for a missed goal, what was aimed for, written like a set (« 80 × 10 »).
     static func goal(of set: WorkoutSet, loadKind: LoadKind) -> SessionSetGoal? {
         guard let outcome = SetGoal.outcome(of: set, loadKind: loadKind) else { return nil }
         guard !outcome.isReached else { return .reached }

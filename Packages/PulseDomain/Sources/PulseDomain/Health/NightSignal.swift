@@ -1,30 +1,29 @@
 import Foundation
 
-/// Les signaux de la nuit, dans l'ordre de lecture d'Apple Santé. La fréquence cardiaque brute ne sert qu'à la FC la plus basse
-/// du sommeil : elle n'est lue que sur `heartRateHistoryDays` jours et ne réveille jamais l'app en arrière-plan.
+/// The night signals, in the order Apple Health reads them. Raw heart rate is only used for the lowest sleep heart rate: it is
+/// only read over `heartRateHistoryDays` days and never wakes the app in the background.
 public enum NightSignal: String, Sendable, CaseIterable {
     case sdnn
     case restingHeartRate
     case sleep
     case heartRate
 
-    /// Les jours de fréquence cardiaque brute lus et gardés : la nuit du jour, les 7 de la référence de FC de repos, et de la marge.
+    /// The days of raw heart rate read and kept: the current night, the 7 of the resting heart rate reference, and some margin.
     public static let heartRateHistoryDays = 10
 
-    /// Les jours de VFC, de FC au repos et de sommeil lus et gardés pour la ligne de base lutéale (#278), quand le suivi du cycle
-    /// en a besoin : les phases lutéales des deux derniers cycles, qui commencent au plus 58 jours avant le cycle en cours
-    /// (`RecoveryCalculator.lutealBaselineReachDays`). Au pire, le jour 47 d'un cycle estimé à 40 jours (fin de la phase
-    /// lutéale, retard compris) : 46 + 58 = 104 jours, et la première nuit commence la veille au soir. La fréquence cardiaque
-    /// brute n'y est pas : elle ne sert qu'aux 10 derniers jours.
+    /// The days of HRV, resting heart rate and sleep read and kept for the luteal baseline (#278), when cycle tracking needs it:
+    /// the luteal phases of the last two cycles, which start at most 58 days before the current cycle
+    /// (`RecoveryCalculator.lutealBaselineReachDays`). At worst, day 47 of a cycle estimated at 40 days (end of the luteal phase,
+    /// delay included): 46 + 58 = 104 days, and the first night starts the evening before. Raw heart rate is not in it: it is only
+    /// used for the last 10 days.
     public static let cycleHistoryDays = 110
 
-    /// Vrai pour les signaux lus jusqu'à `cycleHistoryDays` quand la ligne de base lutéale le demande.
+    /// True for the signals read up to `cycleHistoryDays` when the luteal baseline asks for it.
     public var servesCycleBaseline: Bool {
         self != .heartRate
     }
 
-    /// Les signaux dont un nouvel échantillon doit déclencher une lecture en arrière-plan : tous sauf la fréquence cardiaque
-    /// brute, écrite plusieurs fois par heure.
+    /// The signals whose new sample must trigger a background read: all except raw heart rate, written several times an hour.
     public static var observed: [NightSignal] {
         allCases.filter { $0 != .heartRate }
     }

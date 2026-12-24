@@ -3,11 +3,11 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// Une source de poids et de masse grasse qui rend, par signal, la réponse préparée et note les ancres reçues.
+/// A weight and body fat source that returns, per signal, the prepared answer and records the anchors received.
 private actor ScriptedBodySource: HealthBodySource {
     var samples: [BodySignal: [CachedHealthSample]] = [:]
     var deleted: [String] = []
-    /// Vrai : la source rend toujours une lecture complète, comme quand l'ancre stockée est illisible.
+    /// True: the source always returns a full read, as when the stored anchor is unreadable.
     var alwaysFullRead = false
     private var anchors: [BodySignal: [Data?]] = [:]
 
@@ -113,14 +113,14 @@ struct BodyHistoryTests {
         #expect(await !history.refresh(now: now))
         #expect(try await stored().count == 3)
         #expect(windows.days(for: .bodyMass) == 60)
-        // Retentée à la passe suivante : toujours en lecture complète, sans ancre.
+        // Retried at the next run: still a full read, with no anchor.
         await history.refresh(now: now)
         #expect(await source.anchorsSeen(for: .bodyMass).suffix(2) == [nil, nil])
         #expect(try await stored().count == 3)
     }
 
     @Test func emptyFullReadWithCurrentWindowKeepsMeasurements() async throws {
-        // Fenêtre à jour, mais l'ancre est illisible : la source relit tout et ne rend rien (accès révoqué).
+        // Window up to date, but the anchor is unreadable: the source rereads everything and returns nothing (access revoked).
         await source.set(threeSamples)
         await history.refresh(now: now)
         #expect(windows.days(for: .bodyMass) == BodyHistory.historyDays)
@@ -133,7 +133,7 @@ struct BodyHistoryTests {
     }
 
     @Test func syncedMeasurementsSurviveAnEmptyFullReadWithAnEmptyCache() async throws {
-        // Second appareil ou réinstallation : les mesures importées arrivent par iCloud, le cache local est vide.
+        // Second device or reinstall: the imported measurements arrive through iCloud, the local cache is empty.
         var weight = BodyMeasurement(date: TestClock.date("2026-11-18T07:30"), weightKg: 78.4, source: .appleHealth,
                                      createdAt: now, updatedAt: now)
         weight.healthKitUUID = "w1"
@@ -190,7 +190,7 @@ struct BodyHistoryTests {
         await source.set([.bodyMass: [sample(.bodyMass, "w1", 77.9, at: "2026-11-19T07:30")]])
 
         #expect(await history.refresh(now: now))
-        // Seules des pesées Apple Santé existent : le profil, synchronisé par iCloud, n'en garde rien.
+        // Only Apple Health weigh-ins exist: the profile, synced through iCloud, keeps none of them.
         #expect(try await profiles.load()?.weightKg == nil)
     }
 

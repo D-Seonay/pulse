@@ -2,9 +2,9 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-@Suite("Meilleur segment d'une course")
+@Suite("Best segment of a run")
 struct RunSegmentsTests {
-    /// Une sortie à allure par kilomètre donnée, un instant par kilomètre : `paces[i]` est le temps du (i+1)e km.
+    /// A run at a given pace per kilometer, one instant per kilometer: `paces[i]` is the time of the (i+1)th km.
     private static func kilometres(_ paces: [Double]) -> [RunSegmentSample] {
         var samples = [RunSegmentSample(seconds: 0, meters: 0)]
         for pace in paces {
@@ -14,9 +14,9 @@ struct RunSegmentsTests {
         return samples
     }
 
-    @Test("un 5 km rapide au milieu d'une sortie de 12 km est trouvé, pas l'allure moyenne")
+    @Test("a fast 5 km in the middle of a 12 km outing is found, not the average pace")
     func fastFiveKInsideALongerRun() throws {
-        // 3 km à 6:00, 5 km à 4:30, 4 km à 6:00.
+        // 3 km at 6:00, 5 km at 4:30, 4 km at 6:00.
         let samples = Self.kilometres(Array(repeating: 360, count: 3) + Array(repeating: 270, count: 5)
             + Array(repeating: 360, count: 4))
         let best = try #require(RunSegments.fastest(meters: 5_000, in: samples))
@@ -25,18 +25,18 @@ struct RunSegmentsTests {
         #expect(best < average)
     }
 
-    @Test("le bord de la fenêtre tombe entre deux instants : il est interpolé")
+    @Test("the window edge falls between two instants: it is interpolated")
     func windowEdgeIsInterpolated() throws {
-        // 0 → 1 000 m en 300 s, puis 1 000 → 3 000 m en 400 s (allure plus rapide) : le meilleur 1,5 km est dans la partie
-        // rapide, ses deux bords entre deux instants.
+        // 0 → 1 000 m in 300 s, then 1 000 → 3 000 m in 400 s (faster pace): the best 1.5 km is in the fast part, both its edges between
+        // two instants.
         let samples = [RunSegmentSample(seconds: 0, meters: 0), RunSegmentSample(seconds: 300, meters: 1_000),
                        RunSegmentSample(seconds: 700, meters: 3_000)]
         #expect(RunSegments.fastest(meters: 1_500, in: samples) == 300)
-        // 2 500 m : la fenêtre doit déborder sur la partie lente, de 500 m à 3 000 m.
+        // 2 500 m: the window must spill into the slow part, from 500 m to 3 000 m.
         #expect(RunSegments.fastest(meters: 2_500, in: samples) == 550)
     }
 
-    @Test("une distance couverte tout juste rend le temps total ; une plus longue ne rend rien")
+    @Test("a distance covered exactly returns the total time; a longer one returns nothing")
     func exactAndTooLongDistances() {
         let samples = Self.kilometres([300, 310, 320, 330, 340])
         #expect(RunSegments.fastest(meters: 5_000, in: samples) == 1_600)
@@ -46,18 +46,18 @@ struct RunSegmentsTests {
         #expect(RunSegments.fastest(meters: 0, in: samples) == nil)
     }
 
-    @Test("un arrêt (distance immobile) n'est compté que s'il est dans la fenêtre")
+    @Test("a stop (stationary distance) is counted only if it is inside the window")
     func stopsOnlyCountInsideTheWindow() throws {
-        // 2 km en 600 s, arrêt de 120 s, 2 km en 500 s.
+        // 2 km in 600 s, 120 s stop, 2 km in 500 s.
         let samples = [RunSegmentSample(seconds: 0, meters: 0), RunSegmentSample(seconds: 600, meters: 2_000),
                        RunSegmentSample(seconds: 720, meters: 2_000), RunSegmentSample(seconds: 1_220, meters: 4_000)]
-        // Le meilleur 2 km est la seconde moitié, qui part à la fin de l'arrêt.
+        // The best 2 km is the second half, which starts at the end of the stop.
         #expect(RunSegments.fastest(meters: 2_000, in: samples) == 500)
-        // 3 km doivent traverser l'arrêt : 1 km de la première moitié (300 s) + l'arrêt + 2 km (500 s).
+        // 3 km must cross the stop: 1 km of the first half (300 s) + the stop + 2 km (500 s).
         #expect(RunSegments.fastest(meters: 3_000, in: samples) == 920)
     }
 
-    @Test("sur une suite irrégulière, la fenêtre glissante égale la recherche exhaustive")
+    @Test("on an irregular series, the sliding window equals the exhaustive search")
     func matchesABruteForceSearch() throws {
         var generator = SeededGenerator(seed: 42)
         var samples = [RunSegmentSample(seconds: 0, meters: 0)]
@@ -74,10 +74,10 @@ struct RunSegmentsTests {
         }
     }
 
-    @Test("les instants d'un tracé suivent le temps du premier point et se recalent sur la distance de la séance")
+    @Test("the instants of a track follow the time of the first point and are rescaled to the session distance")
     func samplesFromTrackPoints() throws {
         let start = Date(timeIntervalSince1970: 1_000)
-        // Trois points vers le nord, environ 111 m entre deux (0,001° de latitude).
+        // Three points heading north, about 111 m between two (0.001° of latitude).
         let points = (0..<3).map {
             RunTrackPoint(timestamp: start.addingTimeInterval(Double($0) * 30), latitude: 48.0 + Double($0) * 0.001,
                           longitude: 2.0, horizontalAccuracy: 5)
@@ -86,14 +86,14 @@ struct RunSegmentsTests {
         #expect(raw.map(\.seconds) == [0, 30, 60])
         #expect(abs(raw[2].meters - 222.4) < 0.5)
 
-        // Une séance plus courte que le tracé le raccourcit, le dernier instant pile sur sa distance.
+        // A session shorter than the track shortens it, the last instant exactly on its distance.
         let shortened = RunSegments.samples(from: points, totalMeters: 200)
         #expect(shortened[2].meters == 200)
         #expect(abs(shortened[1].meters - 100) < 0.1)
         #expect(RunSegments.samples(from: []).isEmpty)
     }
 
-    @Test("une séance plus longue que le tracé ne le rallonge jamais : un segment relu n'est pas plus rapide que la réalité")
+    @Test("a session longer than the track never extends it: a reloaded segment is no faster than reality")
     func longerSessionNeverStretchesTheTrack() {
         let start = Date(timeIntervalSince1970: 1_000)
         let points = (0..<3).map {
@@ -103,10 +103,10 @@ struct RunSegmentsTests {
         #expect(RunSegments.samples(from: points, totalMeters: 250) == RunSegments.samples(from: points))
     }
 
-    @Test("un saut trop rapide pour une course (en bus pendant une pause) ne compte pas en distance")
+    @Test("a jump too fast for a run (on a bus during a pause) does not count toward distance")
     func jumpsFasterThanRunningAreIgnored() throws {
         let start = Date(timeIntervalSince1970: 1_000)
-        // 2 km en 600 s, puis 3 km en 300 s (36 km/h, en bus pendant une pause), puis 2 km en 600 s.
+        // 2 km in 600 s, then 3 km in 300 s (36 km/h, on a bus during a pause), then 2 km in 600 s.
         let degree = 1_000 / 111_195.0
         let marks: [(seconds: Double, kilometres: Double)] = [(0, 0), (600, 2), (900, 5), (1_500, 7)]
         let points = marks.map {
@@ -116,12 +116,12 @@ struct RunSegmentsTests {
         let samples = RunSegments.samples(from: points, maxSpeed: 25 / 3.6)
         #expect(abs(samples[3].meters - 4_000) < 5)
         #expect(abs(samples[2].meters - samples[1].meters) < 0.001)
-        // Sans le filtre, le saut ferait un 5 km en 900 s ; avec lui, il n'y a même pas 5 km.
+        // Without the filter, the jump would make a 5 km in 900 s; with it, there is not even 5 km.
         #expect(RunSegments.fastest(meters: 5_000, in: RunSegments.samples(from: points)) != nil)
         #expect(RunSegments.fastest(meters: 5_000, in: samples) == nil)
     }
 
-    /// Une sortie d'Apple Santé, un échantillon de distance toutes les 10 s : `speeds[i]` est la vitesse (m/s) du (i+1)e km.
+    /// An Apple Health run, one distance sample every 10 s: `speeds[i]` is the speed (m/s) of the (i+1)th km.
     private static func healthDistances(_ speeds: [Double], start: Date) -> [RunDistanceSample] {
         var samples: [RunDistanceSample] = []
         var time = start
@@ -134,26 +134,26 @@ struct RunSegmentsTests {
         return samples
     }
 
-    @Test("les échantillons de distance d'Apple Santé donnent le 5 km rapide au milieu d'une sortie de 12 km")
+    @Test("the Apple Health distance samples give the fast 5 km in the middle of a 12 km outing")
     func fastFiveKFromHealthDistances() throws {
         let start = Date(timeIntervalSince1970: 1_000)
-        // 3 km à 2,5 m/s (6:40/km), 5 km à 4 m/s (4:10/km), 4 km à 2,5 m/s.
+        // 3 km at 2.5 m/s (6:40/km), 5 km at 4 m/s (4:10/km), 4 km at 2.5 m/s.
         let distances = Self.healthDistances(Array(repeating: 2.5, count: 3) + Array(repeating: 4, count: 5)
             + Array(repeating: 2.5, count: 4), start: start)
         let samples = RunSegments.samples(from: distances.shuffled())
         #expect(samples.first == RunSegmentSample(seconds: 0, meters: 0))
         #expect(abs((samples.last?.meters ?? 0) - 12_000) < 1e-6)
-        // Des échantillons qui se suivent ne doublent pas les instants.
+        // Consecutive samples do not double the instants.
         #expect(samples.count == distances.count + 1)
         let best = try #require(RunSegments.fastest(meters: 5_000, in: samples))
         #expect(abs(best - 1_250) < 1e-3)
         #expect(best < samples[samples.count - 1].seconds * 5_000 / 12_000)
     }
 
-    @Test("une pause entre deux échantillons compte en temps, pas en distance")
+    @Test("a pause between two samples counts in time, not in distance")
     func healthPauseCountsAsTime() throws {
         let start = Date(timeIntervalSince1970: 1_000)
-        // 2 km en 600 s, pause de 120 s sans échantillon, 2 km en 500 s.
+        // 2 km in 600 s, 120 s pause with no sample, 2 km in 500 s.
         let distances = [RunDistanceSample(start: start, end: start.addingTimeInterval(600), meters: 2_000),
                          RunDistanceSample(start: start.addingTimeInterval(720), end: start.addingTimeInterval(1_220),
                                            meters: 2_000)]
@@ -163,15 +163,15 @@ struct RunSegmentsTests {
         #expect(RunSegments.fastest(meters: 3_000, in: samples) == 920)
     }
 
-    @Test("un échantillon qui chevauche, trop rapide, sans durée ou sans distance est écarté")
+    @Test("a sample that overlaps, is too fast, or has no duration or no distance is discarded")
     func healthOutliersAreIgnored() {
         let start = Date(timeIntervalSince1970: 1_000)
         let at = { (seconds: Double) in start.addingTimeInterval(seconds) }
         let distances = [RunDistanceSample(start: at(0), end: at(100), meters: 300),
-                         // Doublon d'une autre source, à cheval sur le premier.
+                         // Duplicate from another source, straddling the first.
                          RunDistanceSample(start: at(50), end: at(150), meters: 300),
                          RunDistanceSample(start: at(100), end: at(200), meters: 300),
-                         // 30 m/s : un saut, pas une course.
+                         // 30 m/s: a jump, not a run.
                          RunDistanceSample(start: at(200), end: at(210), meters: 300),
                          RunDistanceSample(start: at(210), end: at(210), meters: 5),
                          RunDistanceSample(start: at(210), end: at(220), meters: 0)]
@@ -181,7 +181,7 @@ struct RunSegmentsTests {
         #expect(RunSegments.samples(from: []).isEmpty)
     }
 
-    /// Chaque instant comme début et comme fin, avec interpolation : la référence lente.
+    /// Every instant as start and as end, with interpolation: the slow reference.
     private static func bruteForce(meters distance: Double, in samples: [RunSegmentSample]) -> Double? {
         func time(at meters: Double, latest: Bool) -> Double? {
             let indices = latest ? Array(samples.indices.reversed()) : Array(samples.indices)
@@ -214,7 +214,7 @@ struct RunSegmentsTests {
     }
 }
 
-/// Un générateur reproductible (SplitMix64) : la fixture aléatoire est la même à chaque passage.
+/// A reproducible generator (SplitMix64): the random fixture is the same on every run.
 private struct SeededGenerator: RandomNumberGenerator {
     private var state: UInt64
 

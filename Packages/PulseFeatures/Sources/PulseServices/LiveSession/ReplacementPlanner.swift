@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Le remplacement d'un exercice en séance (spec M4 §8.3, §19.3) : les alternatives à proposer, puis l'exercice remplaçant
-/// prêt à saisir. Pur : l'historique, les réglages et le profil sont lus avant l'appel.
+/// The replacement of an exercise in a session (spec M4 §8.3, §19.3): the alternatives to offer, then the replacement
+/// exercise ready to log. Pure: the history, settings and profile are read before the call.
 public enum ReplacementPlanner {
     public static let alternativeCount = 3
 
-    /// Jusqu'à trois alternatives : celles que le contenu donne pour l'exercice, puis d'autres exercices du même plan de
-    /// mouvement, toutes faisables avec le matériel du profil et sans zone à risque qu'il déclare douloureuse, ni zone d'une
-    /// douleur en cours (`avoiding`, #245). Les exercices de `excluding` (ceux déjà faits ou remplacés dans la séance) sont écartés.
+    /// Up to three alternatives: those the content gives for the exercise, then other exercises of the same movement pattern,
+    /// all doable with the profile's equipment and with no risk area the profile declares painful, nor an area of a current
+    /// pain (`avoiding`, #245). The exercises of `excluding` (those already done or replaced in the session) are left out.
     public static func alternatives(for reference: ExerciseReference, directory: ExerciseDirectory, profile: UserProfile?,
                                     excluding: Set<ExerciseReference>, avoiding: Set<PainArea> = []) -> [ExerciseInfo] {
         guard let original = directory.info(reference) else { return [] }
@@ -31,13 +31,12 @@ public enum ReplacementPlanner {
     }
 
     // swiftlint:disable function_parameter_count
-    /// Les séries restantes de `exercise` passées à `reference` : autant de séries de travail que celles qui n'étaient pas
-    /// validées, la même fourchette (`targetRange`), le même repos et le même plafond de RPE. Une machine de cardio qui
-    /// remplace un exercice chargé, ou l'inverse, prend sa cible par défaut (`RoutineRules.defaultTarget(for:)`). Avec un
-    /// historique, les valeurs proposées viennent de lui (§8.1) ; sans, de la charge équivalente au 1RM estimé de l'exercice
-    /// remplacé, affichée comme une proposition à ajuster. `nil` quand il ne reste aucune série à remplacer. `loadFactor`
-    /// baisse les charges venues de l'historique comme au lancement (0,9 en décharge) ; la charge équivalente part de
-    /// l'exercice remplacé, déjà baissé.
+    /// The remaining sets of `exercise` moved to `reference`: as many working sets as those that were not validated, the same
+    /// range (`targetRange`), the same rest and the same RPE cap. A cardio machine that replaces a loaded exercise, or the
+    /// reverse, takes its default target (`RoutineRules.defaultTarget(for:)`). With a history, the proposed values come from
+    /// it (§8.1); without, from the load equivalent to the estimated 1RM of the replaced exercise, shown as a proposal to
+    /// adjust. `nil` when no set is left to replace. `loadFactor` lowers the loads from the history like at launch (0.9 in
+    /// deload); the equivalent load starts from the replaced exercise, already lowered.
     public static func replacement(of exercise: LiveExercise, with reference: ExerciseReference, reason: ReplacementReason,
                                    directory: ExerciseDirectory, history: [WorkoutSet], settings: ExerciseSettings?,
                                    profile: UserProfile?, policy: ProgressionPolicy, loadFactor: Double = 1) -> LiveExercise? {
@@ -56,7 +55,7 @@ public enum ReplacementPlanner {
             workedMuscles: Set(directory.info(exercise.exercise)?.primaryMuscles ?? []), routineExercise: routineExercise,
             loadFactor: loadFactor)
         replacement.restSeconds = exercise.restSeconds
-        // Un remplaçant dont le RPE est coupé n'a pas de plafond de RPE (issue #153).
+        // A replacement with RPE off has no RPE cap (issue #153).
         replacement.rpeCap = replacement.asksRPE ? exercise.rpeCap : nil
         replacement.supersetGroup = exercise.supersetGroup
         replacement.replacedExercise = exercise.exercise
@@ -78,9 +77,9 @@ public enum ReplacementPlanner {
     }
     // swiftlint:enable function_parameter_count
 
-    /// La fourchette des séries restantes, en secondes pour un exercice tenu, en répétitions sinon. Un remplaçant qui ne se
-    /// compte pas de la même façon (secondes contre répétitions), ou des séries sans valeur, reprennent la fourchette d'un
-    /// exercice ajouté (`RoutineEditor.defaultRange`).
+    /// The range of the remaining sets, in seconds for a held exercise, in reps otherwise. A replacement that is not counted
+    /// the same way (seconds versus reps), or sets with no value, take the range of an added exercise
+    /// (`RoutineEditor.defaultRange`).
     static func targetRange(of remaining: [LiveSet], from exercise: LiveExercise, to tracksDuration: Bool) -> ClosedRange<Int> {
         let fallback = RoutineEditor.defaultRange(tracksDuration: tracksDuration)
         guard exercise.tracksDuration == tracksDuration else { return fallback }
@@ -91,9 +90,9 @@ public enum ReplacementPlanner {
         return low...high
     }
 
-    /// La charge équivalente (§8.3) : le 1RM estimé sur ce que l'exercice remplacé allait faire (première série restante),
-    /// à défaut sur sa meilleure série validée, passé d'un matériel à l'autre, et arrondi sur la barre de l'exercice remplaçant
-    /// (retenue dans `settings`, sinon devinée). Rien pour un exercice tenu : une durée ne s'échange pas contre une charge.
+    /// The equivalent load (§8.3): the 1RM estimated from what the replaced exercise was about to do (first remaining set),
+    /// otherwise from its best validated set, converted from one equipment to the other, and rounded on the replacement
+    /// exercise's bar (saved in `settings`, otherwise guessed). Nothing for a held exercise: a duration is not traded for a load.
     static func equivalentLoad(from original: LiveExercise, to replacement: LiveExercise, targetReps: Int,
                                directory: ExerciseDirectory, profile: UserProfile?, settings: ExerciseSettings? = nil) -> Double? {
         guard original.loadKind == .external, replacement.loadKind == .external,

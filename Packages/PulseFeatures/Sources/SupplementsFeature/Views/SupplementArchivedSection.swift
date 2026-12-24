@@ -3,11 +3,11 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// « Archivés » : les compléments archivés, au bas de l'écran Compléments, chacun avec « Désarchiver » qui le remet dans la
-/// liste et replanifie ses rappels. L'écran ne la montre que s'il y a au moins un complément archivé.
+/// « Archivés »: the archived supplements, at the bottom of the Supplements screen, each with « Désarchiver » that puts it
+/// back in the list and reschedules its reminders. The screen only shows it if there is at least one archived supplement.
 struct SupplementArchivedSection: View {
     let model: SupplementsModel
-    /// Le complément en cours de désarchivage : une deuxième touche attend la première.
+    /// The supplement being unarchived: a second tap waits for the first.
     @State private var restoring: UUID?
 
     var body: some View {

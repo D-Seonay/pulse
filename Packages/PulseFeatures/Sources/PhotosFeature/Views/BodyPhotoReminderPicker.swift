@@ -5,9 +5,9 @@ import SwiftUI
 import UIKit
 #endif
 
-/// « Rappel de photo » dans les options des photos de corps : désactivé, toutes les 2 semaines ou tous les mois, et la note qui
-/// dit ce que montre la notification, ou que les notifications sont coupées, avec « Ouvrir les réglages d'iOS ». Aux tailles
-/// d'accessibilité, le menu passe sous le titre.
+/// « Rappel de photo » in the body photo options: off, every 2 weeks or every month, and the note that
+/// says what the notification shows, or that notifications are off, with « Ouvrir les réglages d'iOS ». At
+/// accessibility sizes, the menu moves under the title.
 struct BodyPhotoReminderPicker: View {
     let model: BodyPhotosModel
     @Environment(\.openURL) private var openURL
@@ -53,7 +53,7 @@ struct BodyPhotoReminderPicker: View {
                 #endif
             }
         }
-        // Relue à l'apparition et au retour des réglages d'iOS.
+        // Read again on appearing and on returning from iOS settings.
         .task(id: scenePhase) {
             if scenePhase == .active { await model.refreshNotificationStatus() }
         }

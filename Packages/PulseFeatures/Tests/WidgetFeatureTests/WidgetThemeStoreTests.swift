@@ -3,9 +3,9 @@ import PulseDomain
 import Testing
 @testable import WidgetFeature
 
-/// L'ambiance partagée avec les widgets : Ivoire par défaut, réécrite seulement quand elle change, effacée avec les données.
+/// The mood shared with the widgets: Ivory by default, rewritten only when it changes, erased with the data.
 struct WidgetThemeStoreTests {
-    /// Une suite neuve par test, vidée à la fin : jamais les préférences du groupe d'apps.
+    /// A fresh suite per test, emptied at the end: never the app group preferences.
     private func withStore(_ body: (WidgetThemeStore, UserDefaults) throws -> Void) rethrows {
         let suiteName = "fr.seonay.pulse.tests.widget-theme.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName) }
@@ -40,7 +40,7 @@ struct WidgetThemeStoreTests {
         }
     }
 
-    /// L'apparence (issue #185) : Clair sans valeur écrite, réécrite seulement quand elle change, effacée avec les données.
+    /// The appearance (issue #185): Light with no value written, rewritten only when it changes, erased with the data.
     @Test func appearanceDefaultsToLightAndIsRewrittenOnlyWhenItChanges() {
         withStore { store, defaults in
             #expect(store.readAppearance() == .light)
@@ -60,7 +60,7 @@ struct WidgetThemeStoreTests {
         withStore { store, defaults in
             defaults.set("sépia", forKey: WidgetThemeStore.key)
             #expect(store.read() == .amber)
-            // Une valeur inconnue n'est pas l'ambiance demandée : l'écrire la remplace.
+            // An unknown value is not the requested mood: writing it replaces it.
             #expect(store.write(.amber))
         }
     }

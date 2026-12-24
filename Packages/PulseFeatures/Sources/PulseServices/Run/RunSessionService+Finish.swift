@@ -4,12 +4,12 @@ import PulseDomain
 extension RunSessionService {
     // MARK: Fin
 
-    /// Termine, écrit dans Santé (si autorisé), sauve séance + tracé, vide le brouillon. Rend la séance enregistrée.
+    /// Finishes, writes to Health (if allowed), saves session + track, empties the draft. Returns the saved session.
     public func finish() async throws -> RunRecapData {
         try await finish(at: now())
     }
 
-    /// Termine à l'heure du dernier déplacement (oubli).
+    /// Finishes at the time of the last movement (forgotten run).
     public func finish(at end: Date) async throws -> RunRecapData {
         guard let active = run, !isTransitioning else { throw RunSessionError.noRun }
         run = nil
@@ -17,22 +17,22 @@ extension RunSessionService {
         if !active.draft.locationDenied { await location.stop() }
         var draft = active.draft
         draft.pauses = Self.pauses(draft.pauses, closedAt: end)
-        // Une fin avant le dernier point (oubli) rejoue la course jusqu'à elle ; sinon le builder en direct suffit.
+        // An end before the last point (forgotten run) replays the run up to it; otherwise the live builder is enough.
         let builder = end < (draft.points.last?.timestamp ?? end)
             ? RunTrackBuilder.replay(startedAt: draft.startedAt, points: draft.points.filter { $0.timestamp <= end }, pauses: draft.pauses)
             : active.builder
-        // Un échec de l'écriture dans Santé n'empêche pas d'enregistrer la course dans Pulse.
+        // A failed write to Health does not prevent saving the run in Pulse.
         let entry = Self.healthEntry(draft, builder: builder, end: end)
         var health = RunHealthWrite.none
         if active.recordsHealth { health = await healthWrite { try await self.recorder.finish(entry) } }
-        // Sans séance vivante à terminer (arrêtée par le système, en échec ou jamais partie), l'entraînement est écrit sans elle.
-        // Un entraînement que HealthKit écrira au déverrouillage ne l'est pas une seconde fois.
+        // With no live session to finish (stopped by the system, failed or never started), the workout is written without it.
+        // A workout that HealthKit will write on unlock is not written a second time.
         if health == .none, await recorder.writeAccess() == .authorized {
             health = await healthWrite { try await self.recorder.save(entry) }
         }
         if health != .none {
-            // Gardé avant d'enregistrer la séance : si l'enregistrement échoue, la reprise réutilise cet entraînement. Seule
-            // l'écriture est reportée sur le brouillon d'origine, dont les pauses ne sont pas bornées à la fin.
+            // Kept before saving the session: if saving fails, the retry reuses this workout. Only
+            // the write is carried over to the original draft, whose pauses are not bounded at the end.
             draft.healthWrite = health
             var kept = active.draft
             kept.healthWrite = health
@@ -47,8 +47,8 @@ extension RunSessionService {
         return recap
     }
 
-    /// Enregistre la course du brouillon, interrompue sans séance HealthKit vivante : elle s'arrête à son dernier déplacement.
-    /// L'entraînement est écrit dans Santé, sauf s'il l'a déjà été par une fin interrompue.
+    /// Saves the draft's run, interrupted with no live HealthKit session: it stops at its last movement.
+    /// The workout is written to Health, unless an interrupted finish already did.
     public func saveInterrupted() async throws -> RunRecapData {
         guard !isTransitioning else { throw RunSessionError.noRun }
         let stored: RunDraft
@@ -60,7 +60,7 @@ extension RunSessionService {
             stored = active.draft
         } else {
             guard let loaded = try await drafts.load(), await !clearIfAlreadySaved(loaded) else { throw RunSessionError.noRun }
-            // Une séance HealthKit rattachée au lancement, sans course pour la mener, est terminée avant d'écrire l'entraînement.
+            // A HealthKit session attached to the launch, with no run to drive it, is finished before writing the workout.
             await recorder.discard()
             stored = loaded
         }
@@ -69,21 +69,21 @@ extension RunSessionService {
         draft.pauses = Self.pauses(stored.pauses, closedAt: end)
         let builder = RunTrackBuilder.replay(
             startedAt: draft.startedAt, points: draft.points.filter { $0.timestamp <= end }, pauses: draft.pauses)
-        // Une fin dont l'enregistrement a échoué a déjà écrit l'entraînement, ou l'a laissé à HealthKit pour le déverrouillage :
-        // il n'est pas écrit une seconde fois.
+        // A finish whose save failed has already written the workout, or left it to HealthKit for the unlock:
+        // it is not written a second time.
         if draft.healthWrite == .none, await recorder.writeAccess() == .authorized {
             let entry = Self.healthEntry(draft, builder: builder, end: end)
             draft.healthWrite = await healthWrite { try await self.recorder.save(entry) }
-            // Gardé avant d'enregistrer la séance, comme à la fin : un nouvel essai ne réécrit pas l'entraînement. Seule
-            // l'écriture est reportée sur le brouillon d'origine : ses pauses non bornées redonnent au nouvel essai la même fin
-            // et la même distance que l'entraînement écrit.
+            // Kept before saving the session, as at the finish: a new attempt does not rewrite the workout. Only
+            // the write is carried over to the original draft: its unbounded pauses give the new attempt the same end
+            // and the same distance as the workout written.
             if draft.healthWrite != .none {
                 var kept = stored
                 kept.healthWrite = draft.healthWrite
                 try? await drafts.save(kept)
             }
         }
-        // La Live Activity du processus interrompu peut encore être affichée.
+        // The interrupted process's Live Activity may still be displayed.
         await activity.endAll()
         await reminders.cancelForgotten()
         let recap = try await persist(draft, builder: builder, end: end, healthKitID: draft.healthWrite.workoutID)
@@ -93,7 +93,7 @@ extension RunSessionService {
         return recap
     }
 
-    /// Abandonne la course en cours, ou le brouillon d'une course interrompue : rien n'est enregistré.
+    /// Abandons the run in progress, or the draft of an interrupted run: nothing is saved.
     public func discard() async {
         let active = run
         run = nil
@@ -112,9 +112,9 @@ extension RunSessionService {
         endSnapshots()
     }
 
-    // MARK: Récap
+    // MARK: Recap
 
-    /// Écrit le RPE et la note du récap. `rpe: nil` laisse la séance sans RPE noté : la charge prend alors le RPE estimé.
+    /// Writes the recap's RPE and note. `rpe: nil` leaves the session with no RPE noted: the load then takes the estimated RPE.
     public func completeRecap(sessionID: UUID, rpe: Double?, note: String?) async throws {
         guard var session = try await workouts.session(id: sessionID) else { throw RunSessionError.noRun }
         let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -124,9 +124,9 @@ extension RunSessionService {
         try await workouts.save(session)
     }
 
-    /// Supprime la séance, son tracé, son fichier GPX et l'entraînement écrit dans Santé. Un échec côté Santé ne bloque pas la
-    /// suppression. Sans identifiant Santé (écriture laissée à HealthKit, iPhone verrouillé), l'entraînement est cherché par
-    /// celui de la course.
+    /// Deletes the session, its track, its GPX file and the workout written to Health. A Health failure does not block
+    /// the deletion. With no Health identifier (write left to HealthKit, iPhone locked), the workout is looked up by
+    /// the run's own identifier.
     public func deleteRun(sessionID: UUID) async throws {
         let session = try await workouts.session(id: sessionID)
         try await tracks.delete(sessionID: sessionID)
@@ -140,10 +140,10 @@ extension RunSessionService {
         }
     }
 
-    // MARK: Internes
+    // MARK: Internals
 
-    /// Sauve la séance puis le tracé. La première sauvegarde porte déjà la FC moyenne et le RPE estimé, que le dépôt garde en
-    /// local (frontière M8) : les sauvegardes suivantes reprennent ces valeurs stockées.
+    /// Saves the session then the track. The first save already carries the average heart rate and the estimated RPE, which the
+    /// repository keeps local (M8 boundary): later saves reuse these stored values.
     private func persist(_ draft: RunDraft, builder: RunTrackBuilder, end: Date, healthKitID: UUID?) async throws -> RunRecapData {
         let date = now()
         let moving = RunClock.movingSeconds(from: draft.startedAt, pauses: draft.pauses, at: end)
@@ -160,7 +160,7 @@ extension RunSessionService {
         try await workouts.save(session)
         guard !builder.accepted.isEmpty else { return RunRecapData(session: session, track: nil) }
         let samples = builder.segmentSamples(pauses: draft.pauses)
-        // Les efforts d'un fractionné guidé, recalculés jusqu'à la fin comme pendant la course, pour leur allure.
+        // The efforts of a guided intervals workout, recomputed up to the end as during the run, for their pace.
         let efforts = draft.launch.intervals.map { workout in
             IntervalTimeline.progress(of: workout, samples: samples, skips: draft.intervalSkips, movingSeconds: moving)
                 .efforts(hasDistance: !draft.locationDenied)
@@ -170,12 +170,12 @@ extension RunSessionService {
             splits: builder.splits(pauses: draft.pauses, end: end), elevationGainMeters: builder.elevationGainMeters(),
             intervalEfforts: efforts, createdAt: date, updatedAt: date)
         try await tracks.save(track)
-        // Les meilleurs segments viennent des points bruts en temps de mouvement : plus justes que ceux relus sur le tracé simplifié.
+        // The best segments come from the raw points in moving time: more accurate than those read back from the simplified track.
         await bestEfforts?.save([RunBestEffortIndex.efforts(sessionID: draft.sessionID, samples: samples)])
         return RunRecapData(session: session, track: track)
     }
 
-    /// Les pauses bornées à `end` : une pause ouverte s'y ferme, une pause commencée après disparaît.
+    /// The pauses bounded at `end`: an open pause closes there, a pause started later disappears.
     static func pauses(_ pauses: [RunPause], closedAt end: Date) -> [RunPause] {
         pauses.compactMap { pause in
             guard pause.start < end else { return nil }
@@ -183,7 +183,7 @@ extension RunSessionService {
         }
     }
 
-    /// Une écriture dans Santé : un échec ou l'absence de séance vivante ne donnent rien, et le repli peut écrire l'entraînement.
+    /// A write to Health: a failure or the absence of a live session gives nothing, and the fallback can write the workout.
     func healthWrite(_ write: () async throws -> UUID?) async -> RunHealthWrite {
         do {
             return try await write().map(RunHealthWrite.written) ?? .none
@@ -201,12 +201,12 @@ extension RunSessionService {
     }
 }
 
-/// Ce qu'a donné l'écriture de la course dans Santé.
+/// What writing the run to Health produced.
 enum RunHealthWrite: Equatable {
-    /// Rien d'écrit : pas d'accès, pas de séance vivante ou un échec.
+    /// Nothing written: no access, no live session or a failure.
     case none
     case written(UUID)
-    /// HealthKit l'écrira au déverrouillage de l'iPhone, sans identifiant connu pour l'instant.
+    /// HealthKit will write it when the iPhone unlocks, with no identifier known for now.
     case deferred
 
     var workoutID: UUID? {
@@ -215,7 +215,7 @@ enum RunHealthWrite: Equatable {
 }
 
 extension RunDraft {
-    /// L'écriture dans Santé déjà faite pour cette course, gardée dans le brouillon pour ne jamais la refaire.
+    /// The Health write already done for this run, kept in the draft so it is never done again.
     var healthWrite: RunHealthWrite {
         get {
             if let healthKitUUID { return .written(healthKitUUID) }

@@ -1,25 +1,25 @@
 import Foundation
 
-/// L'état d'une course en cours, écrit régulièrement pour la reprendre après une interruption.
+/// The state of a run in progress, written regularly so it can be resumed after an interruption.
 public struct RunDraft: Sendable, Equatable, Codable {
     public var sessionID: UUID
     public var launch: RunLaunch
     public var startedAt: Date
     public var pauses: [RunPause]
-    /// Points bruts, avant filtrage et simplification.
+    /// Raw points, before filtering and simplification.
     public var points: [RunTrackPoint]
-    /// Fréquences cardiaques livrées par la séance HealthKit ; elles restent locales (frontière M8).
+    /// Heart rates delivered by the HealthKit session; they stay local (M8 boundary).
     public var heartRates: [Double]
-    /// Vrai si la localisation a été refusée : la course continue sans tracé.
+    /// True if location was denied: the run goes on without a track.
     public var locationDenied: Bool
-    /// L'entraînement déjà écrit dans Santé par une fin dont l'enregistrement a échoué : la reprise le réutilise au lieu d'en
-    /// écrire un second. Absent des brouillons plus anciens.
+    /// The workout already written to Health by a finish whose recording failed: the resume reuses it instead of writing a second
+    /// one. Absent from older drafts.
     public var healthKitUUID: UUID?
-    /// Vrai si HealthKit a gardé l'entraînement pour l'écrire au déverrouillage : il n'est jamais écrit une seconde fois.
-    /// Faux pour les brouillons plus anciens.
+    /// True if HealthKit kept the workout to write it at unlock: it is never written a second time.
+    /// False for older drafts.
     public var healthWriteDeferred: Bool
-    /// Les gestes « Bloc suivant » du fractionné, chacun avec le bloc qu'il termine : le bloc en cours se recalcule ainsi après
-    /// un crash. Vide pour les brouillons plus anciens.
+    /// The « Bloc suivant » gestures of the intervals, each with the block it ends: the current block is recomputed this way after
+    /// a crash. Empty for older drafts.
     public var intervalSkips: [RunIntervalSkip]
     public var updatedAt: Date
 
@@ -44,8 +44,8 @@ public struct RunDraft: Sendable, Equatable, Codable {
              updatedAt
     }
 
-    /// Un brouillon écrit avant l'ajout de `healthWriteDeferred` ou de `intervalSkips` se relit sans eux ; des gestes écrits sans
-    /// leur bloc se relisent sans bloc (voir `RunIntervalSkip`).
+    /// A draft written before `healthWriteDeferred` or `intervalSkips` were added reads back without them; gestures written without
+    /// their block read back without a block (see `RunIntervalSkip`).
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionID = try container.decode(UUID.self, forKey: .sessionID)
@@ -62,12 +62,12 @@ public struct RunDraft: Sendable, Equatable, Codable {
     }
 }
 
-/// Un geste « Bloc suivant » : le bloc qu'il termine (son rang dans `IntervalWorkout.blocks`) et l'instant du geste, en temps en
-/// mouvement (s). Le geste ne termine que ce bloc, et seulement s'il n'était pas déjà fini : un geste fait juste après la fin d'un
-/// bloc ne saute pas le suivant. En JSON, `{"block": 3, "seconds": 95.5}`.
+/// A « Bloc suivant » gesture: the block it ends (its index in `IntervalWorkout.blocks`) and the moment of the gesture, in moving
+/// time (s). The gesture only ends that block, and only if it was not already finished: a gesture made just after the end of a
+/// block does not skip the next one. In JSON, `{"block": 3, "seconds": 95.5}`.
 ///
-/// Les premiers brouillons du fractionné ne gardaient que l'instant, un nombre seul : `blockIndex` est alors `nil`, et le geste
-/// termine le bloc en cours à cet instant, comme avant.
+/// The first interval drafts kept only the moment, a single number: `blockIndex` is then `nil`, and the gesture ends the current
+/// block at that moment, as before.
 public struct RunIntervalSkip: Sendable, Equatable, Codable {
     public var blockIndex: Int?
     public var seconds: Double

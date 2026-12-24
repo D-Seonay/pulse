@@ -4,7 +4,7 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Les doublures des aperçus : un parcours en mémoire, à l'étape demandée, sur un scénario Apple Santé et une horloge fixes.
+/// The preview fakes: an in-memory flow, at the requested step, on a fixed Apple Health scenario and clock.
 @MainActor
 enum OnboardingPreviewSupport {
     static let calendar: Calendar = {
@@ -19,7 +19,7 @@ enum OnboardingPreviewSupport {
         return components.date ?? Date(timeIntervalSinceReferenceDate: 0)
     }()
 
-    /// Le modèle d'un parcours qui reprend à `step` (le magasin d'étape le retient, `start()` le restaure).
+    /// The model of a flow that resumes at `step` (the step store keeps it, `start()` restores it).
     static func model(step: OnboardingStep, scenario: HealthScenario = .goodNight) -> OnboardingModel {
         let now = now
         let calendar = calendar

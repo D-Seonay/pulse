@@ -4,13 +4,13 @@ import Foundation
 import PulsePersistence
 import SwiftData
 
-/// Crée tout le schéma CloudKit du magasin synchronisé dans l'environnement de développement, comme Apple le documente pour
-/// SwiftData (`NSPersistentCloudKitContainer.initializeCloudKitSchema()`). Sans cela, un build Debug ne crée que les types et
-/// les champs qui ont déjà reçu une valeur sur l'appareil, et « Deploy Schema Changes… » enverrait en production un schéma
-/// incomplet. Debug seulement : un build Release synchronise avec la production, où le schéma ne s'initialise pas.
+/// Creates the whole CloudKit schema of the synced store in the development environment, as Apple documents it for SwiftData
+/// (`NSPersistentCloudKitContainer.initializeCloudKitSchema()`). Without this, a Debug build only creates the types and fields that
+/// already received a value on the device, and « Deploy Schema Changes… » would send an incomplete schema to production. Debug only:
+/// a Release build syncs with production, where the schema is not initialized.
 ///
-/// Le conteneur CloudKit est monté sur un magasin temporaire à part, jamais sur `synced.store` qu'ouvre le `ModelContainer`
-/// actif ; le magasin est retiré puis effacé à la fin, même en cas d'échec.
+/// The CloudKit container is mounted on a separate temporary store, never on `synced.store` that the active `ModelContainer` opens;
+/// the store is removed then erased at the end, even on failure.
 enum CloudKitSchemaInitializer {
     enum Failure: Error, CustomStringConvertible {
         case unbuildableModel
@@ -20,8 +20,8 @@ enum CloudKitSchemaInitializer {
         }
     }
 
-    /// Initialise le schéma et rend le nombre de types créés ou vérifiés (`CD_…` dans la console). Bloquant : à appeler hors
-    /// du fil principal.
+    /// Initializes the schema and returns the number of types created or verified (`CD_…` in the console). Blocking: call it off
+    /// the main thread.
     static func run() throws -> Int {
         guard let model = NSManagedObjectModel.makeManagedObjectModel(for: PersistenceStack.syncedModels) else {
             throw Failure.unbuildableModel
@@ -34,7 +34,7 @@ enum CloudKitSchemaInitializer {
         let description = NSPersistentStoreDescription(url: directory.appending(path: "schema.store"))
         description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(
             containerIdentifier: PersistenceStack.cloudContainerIdentifier)
-        // Chargé tout de suite : le schéma ne s'initialise qu'une fois le magasin ouvert.
+        // Loaded right away: the schema is only initialized once the store is open.
         description.shouldAddStoreAsynchronously = false
         let container = NSPersistentCloudKitContainer(name: "PulseCloudKitSchema", managedObjectModel: model)
         container.persistentStoreDescriptions = [description]

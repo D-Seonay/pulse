@@ -4,12 +4,12 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Le carnet (issue #140) : les jours non vides, du plus récent au plus ancien, lus par pages de 30 jours, et ce que chaque tag
-/// change au lendemain (issue #141).
+/// The log (issue #140): the non-empty days, from newest to oldest, read in pages of 30 days, and what each tag changes the
+/// next day (issue #141).
 @MainActor
 @Observable
 final class CarnetModel {
-    /// Après ce nombre de pages vides d'affilée, le carnet arrête de proposer les jours d'avant.
+    /// After this number of empty pages in a row, the log stops offering the earlier days.
     static let emptyPagesBeforeEnd = 3
 
     private(set) var days: [CarnetDay] = []
@@ -17,18 +17,18 @@ final class CarnetModel {
     private(set) var hasLoaded = false
     private(set) var isLoading = false
     private(set) var errorMessage: String?
-    /// Change à chaque échec : l'annonce se répète même au texte identique.
+    /// Changes on every failure: the announcement repeats even with identical text.
     private(set) var failureCount = 0
 
     @ObservationIgnored let service: JournalService
     @ObservationIgnored let calendar: Calendar
-    /// Le nom d'un exercice, pour les notes par exercice de la fiche d'un jour.
+    /// An exercise's name, for the per-exercise notes of a day's detail screen.
     @ObservationIgnored let exerciseName: (ExerciseReference) -> String
-    /// Le début de la plus ancienne page lue : la suivante finit là.
+    /// The start of the oldest page read: the next one ends there.
     @ObservationIgnored private var oldestStart: Date?
     @ObservationIgnored private var emptyPagesInARow = 0
     @ObservationIgnored private var pageCount = 0
-    /// Une relecture demandée pendant une lecture : elle repart à la fin de celle-ci.
+    /// A reload requested during a read: it restarts at the end of that read.
     @ObservationIgnored private var needsReload = false
 
     init(service: JournalService, calendar: Calendar, exerciseName: @escaping (ExerciseReference) -> String) {
@@ -41,7 +41,7 @@ final class CarnetModel {
         hasLoaded && emptyPagesInARow < Self.emptyPagesBeforeEnd
     }
 
-    /// Lit la première page et les écarts ; un appel pendant une lecture est ignoré.
+    /// Reads the first page and the gaps; a call during a read is ignored.
     func load() async {
         guard !isLoading else { return }
         isLoading = true
@@ -62,7 +62,7 @@ final class CarnetModel {
         hasLoaded = true
     }
 
-    /// Ajoute la page d'avant la plus ancienne lue.
+    /// Adds the page before the oldest one read.
     func loadMore() async {
         guard canLoadMore, !isLoading, let end = oldestStart else { return }
         isLoading = true
@@ -79,7 +79,7 @@ final class CarnetModel {
         }
     }
 
-    /// Relit d'un coup toutes les pages déjà affichées, et les écarts : après une modification du journal.
+    /// Reads all the pages already shown again at once, and the gaps: after a journal edit.
     func reload() async {
         guard hasLoaded else { return }
         needsReload = true
@@ -100,7 +100,7 @@ final class CarnetModel {
         }
     }
 
-    /// L'éditeur du soir de `day`, qui relit le carnet après chaque enregistrement.
+    /// The evening editor of `day`, which reads the log again after each save.
     func editor(for day: Date) -> JournalEditorModel {
         let editor = JournalEditorModel(service: service, day: day)
         editor.onSaved = { [weak self] in
@@ -109,7 +109,7 @@ final class CarnetModel {
         return editor
     }
 
-    /// Le jour affiché pour `day`, s'il y en a un.
+    /// The day shown for `day`, if there is one.
     func day(_ day: Date) -> CarnetDay? {
         days.first { $0.day == day }
     }

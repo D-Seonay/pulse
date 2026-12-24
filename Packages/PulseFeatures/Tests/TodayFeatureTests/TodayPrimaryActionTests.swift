@@ -4,8 +4,8 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// L'action ancrée en bas de l'accueil (#334) : une seule à la fois, la même que la carte proposait, et rien tant que le
-/// check-in attend.
+/// The action docked at the bottom of Today (#334): only one at a time, the same one the card offered, and nothing while the
+/// check-in waits.
 struct TodayPrimaryActionTests {
     private static var scored: TodayScore {
         let now = TodayClock.date("2026-11-02T08:00")
@@ -32,8 +32,8 @@ struct TodayPrimaryActionTests {
         #expect(TodayPrimaryAction.make(card: .inProgress(title: "Push"), score: Self.scored) == .resumeSession)
     }
 
-    /// Un repos (même avec la mobilité suggérée, un choix secondaire), une course faite, sans programme ou avant la lecture :
-    /// rien n'est ancré.
+    /// A rest (even with mobility suggested, a secondary choice), a finished run, no program or before the read:
+    /// nothing is docked.
     @Test func cardsWithoutAMainActionDockNothing() {
         #expect(TodayPrimaryAction.make(card: .rest(next: nil, suggestsMobility: true), score: Self.scored) == nil)
         #expect(TodayPrimaryAction.make(card: Self.run(isDone: true), score: Self.scored) == nil)
@@ -41,7 +41,7 @@ struct TodayPrimaryActionTests {
         #expect(TodayPrimaryAction.make(card: .loading, score: nil) == nil)
     }
 
-    /// Le check-in garde son bouton principal : la carte offre alors la séance, la course ou la reprise en secondaire.
+    /// The check-in keeps its main button: the card then offers the session, the run or the resume as secondary.
     @Test func nothingIsDockedWhileTheCheckInWaits() {
         let waiting = TodayScore.needsCheckIn(missing: Factor.allCases)
         #expect(TodayPrimaryAction.make(card: Self.strength, score: waiting) == nil)
@@ -49,7 +49,7 @@ struct TodayPrimaryActionTests {
         #expect(TodayPrimaryAction.make(card: .inProgress(title: "Push"), score: waiting) == nil)
     }
 
-    /// Le bouton ancré garde l'identifiant que les tests d'interface cherchaient dans la carte.
+    /// The docked button keeps the identifier that the UI tests looked for in the card.
     @Test func theDockedButtonKeepsItsIdentifier() {
         #expect(TodayPrimaryAction.startSession(title: "Démarrer").identifier == TodayIdentifiers.sessionStart)
         #expect(TodayPrimaryAction.startMobility.identifier == TodayIdentifiers.sessionStart)

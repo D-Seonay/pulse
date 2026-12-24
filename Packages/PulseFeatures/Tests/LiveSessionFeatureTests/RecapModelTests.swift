@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un snapshot dont on peut faire échouer l'effacement : `finish` a alors écrit la séance, mais le snapshot reste.
+/// A snapshot whose clearing can be made to fail: `finish` then wrote the session, but the snapshot remains.
 private actor ClearFailingStore: ActiveSessionStore {
     struct Failure: Error {}
 
@@ -24,7 +24,7 @@ private actor ClearFailingStore: ActiveSessionStore {
     }
 }
 
-/// Bench puis pec deck, avec les trois séries du bench validées au RPE donné.
+/// Bench then pec deck, with the three bench sets validated at the given RPE.
 @MainActor
 private func validateBench(_ model: LiveSessionModel, rpes: [Double?]) async {
     for (index, rpe) in rpes.enumerated() {
@@ -34,7 +34,7 @@ private func validateBench(_ model: LiveSessionModel, rpes: [Double?]) async {
     }
 }
 
-/// Les séances enregistrées pendant le test, sans l'historique de la semaine dernière.
+/// The sessions saved during the test, without last week's history.
 @MainActor
 private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSession] {
     try await fixture.workouts.sessions(from: LiveClock.date("2026-11-02T00:00"), to: .distantFuture)
@@ -132,16 +132,16 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     try await fixture.seedBenchHistory()
     let live = try await fixture.startedModel()
     await validateBench(live, rpes: [nil])
-    // Sous 3 h sans action, la séance n'est pas oubliée.
+    // Under 3 h without action, the session is not forgotten.
     fixture.clock.set("2026-11-02T10:30")
     #expect(await fixture.service.suggestedEnd() == nil)
 
-    // Le repos du bench est de 120 s : la série validée à 08:00 laisse 08:02 comme heure proposée.
+    // The bench rest is 120 s: the set validated at 08:00 leaves 08:02 as the suggested time.
     fixture.clock.set("2026-11-02T14:00")
     var finished = 0
     let flow = FinishFlowModel(live: live, onFinished: { finished += 1 })
     await flow.finishTapped()
-    // Il reste des séries prévues : la confirmation d'abord.
+    // Planned sets remain: the confirmation first.
     #expect(flow.confirmation == .unfinished(remaining: 4))
     #expect(flow.forgotten == nil)
     await flow.confirm()?.value
@@ -198,7 +198,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     #expect(finished == 0)
     #expect(try await savedSessions(fixture).isEmpty)
     #expect(await fixture.service.current() != nil)
-    // « Terminer » rouvre un récap neuf.
+    // « Terminer » reopens a new recap.
     await flow.finishTapped()
     #expect(flow.recap != nil)
 }
@@ -251,7 +251,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     model.rpe = 7
     #expect(model.effortText == "7 · dur")
     #expect(model.effortSpokenText == "7 sur 10, dur")
-    // L'échelle du récap : dix cases, que VoiceOver dit comme le détail de la carte.
+    // The recap scale: ten boxes, which VoiceOver says like the card's detail.
     #expect(RecapView.effortOptions.map(\.value) == Array(1...10))
     #expect(RecapView.effortOptions[6].spokenLabel == "7 sur 10, dur")
     #expect(RecapView.effortOptions[6].identifier == "recap.rpe.7")
@@ -274,7 +274,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     let flow = FinishFlowModel(live: live, onFinished: {})
     await flow.finishTapped()
     #expect(flow.confirmation != nil)
-    // Le système ferme la fenêtre sans bouton : la liaison appelle `cancelConfirmation`.
+    // The system closes the dialog without a button: the binding calls `cancelConfirmation`.
     flow.cancelConfirmation()
     #expect(flow.confirmation == nil)
     await flow.finishTapped()
@@ -292,9 +292,9 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     let flow = FinishFlowModel(live: live, onFinished: {})
     await flow.finishTapped()
     let task = flow.confirm()
-    // La fermeture de la fenêtre arrive après le bouton, avant que la tâche ne tourne.
+    // The dialog closes after the button, before the task runs.
     flow.cancelConfirmation()
-    // Un second « Terminer » ou « Abandonner » attend la fin du premier.
+    // A second « Terminer » or « Abandonner » waits for the first to end.
     await flow.finishTapped()
     flow.abandonTapped()
     #expect(flow.confirmation == nil)
@@ -337,7 +337,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     #expect(await fixture.service.current() == nil)
 }
 
-// MARK: - Apple Santé (spec M4 §19.5)
+// MARK: - Apple Health (spec M4 §19.5)
 
 @MainActor @Test func theFirstSaveExplainsAppleHealthBeforeAskingThenWrites() async throws {
     let writer = StubWorkoutHealthWriter(access: .notDetermined, grantedOnRequest: .authorized)

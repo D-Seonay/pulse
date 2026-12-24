@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Un seul emplacement : la séance en cours.
+/// A single slot: the session in progress.
 @ModelActor
 public actor SwiftDataActiveSessionStore: ActiveSessionStore {
     public func load() throws -> ActiveSessionSnapshot? {

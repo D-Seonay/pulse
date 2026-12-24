@@ -4,19 +4,19 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'en-tête de la séance (spec M4 §14.2) : le chevron qui réduit l'écran (séance en direct seulement), le titre, « Terminer »,
-/// le menu « Abandonner », puis la durée écoulée, le tonnage et les séries de travail faites sur prévues. Une séance passée
-/// (§19.4) montre sa date, sa durée saisie, et « Annuler la saisie » à la place d'« Abandonner ». Avec `photos`, le bouton
-/// appareil photo précède le menu. Les confirmations sont celles de l'appelant. Aux tailles d'accessibilité, les boutons
-/// passent sous le titre et les statistiques en colonne.
+/// The session header (spec M4 §14.2): the chevron that minimizes the screen (live session only), the title, « Terminer »,
+/// the « Abandonner » menu, then the elapsed time, the tonnage and the working sets done out of planned. A past session
+/// (§19.4) shows its date, its entered duration, and « Annuler la saisie » in place of « Abandonner ». With `photos`, the
+/// camera button comes before the menu. The confirmations are the caller's. At accessibility sizes, the buttons go below
+/// the title and the stats in a column.
 struct LiveHeader: View {
     let session: LiveSession
     let onFinish: () -> Void
     let onAbandon: () -> Void
     var calendar: Calendar = .current
-    /// Les photos de la séance ; `nil` sans bouton photo (pas de service, saisie après coup, ou récap ouvert par-dessus).
+    /// The session's photos; `nil` without a photo button (no service, after-the-fact entry, or recap opened on top).
     var photos: SessionPhotosModel?
-    /// Réduit l'écran, la séance continue ; `nil` sans chevron (saisie après coup).
+    /// Minimizes the screen, the session continues; `nil` without a chevron (after-the-fact entry).
     var onMinimize: (() -> Void)?
     @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -39,7 +39,7 @@ struct LiveHeader: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                 }
-                // Les boutons gardent leur largeur : c'est le titre qui passe à la ligne, jamais « Terminer ».
+                // The buttons keep their width: the title wraps, never « Terminer ».
                 HStack(spacing: PulseSpacing.sm) {
                     if let photos { LiveCameraButton(model: photos) }
                     menu
@@ -61,8 +61,8 @@ struct LiveHeader: View {
                         Text(PulseFormat.duration(minutes: minutes))
                     }
                 } else {
-                    // Le chrono visible se met à jour seul, avec les heures comme la Live Activity (« 1:15:12 ») ; VoiceOver
-                    // dit la durée à la minute près.
+                    // The visible timer updates itself, with hours like the Live Activity (« 1:15:12 »); VoiceOver
+                    // says the duration to the nearest minute.
                     TimelineView(.periodic(from: session.startedAt, by: 60)) { context in
                         stat(String(localized: "Durée", bundle: .module),
                              spoken: Self.elapsedSpokenText(from: session.startedAt, to: context.date), updatesFrequently: true) {
@@ -87,7 +87,7 @@ struct LiveHeader: View {
         .padding(.horizontal, PulseSpacing.lg)
         .padding(.top, PulseSpacing.xs)
         .padding(.bottom, PulseSpacing.sm)
-        // Une série validée fait rouler le tonnage et le compte des séries.
+        // A validated set rolls the tonnage and the set count.
         .pulseAnimation(.snappy, value: session.tonnageKg)
         .pulseAnimation(.snappy, value: session.doneWorkingSets)
     }
@@ -122,7 +122,7 @@ struct LiveHeader: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.finishButton)
     }
 
-    /// Le chevron qui réduit l'écran, comme celui de la course : la séance continue et le bandeau « Reprendre » la rouvre.
+    /// The chevron that minimizes the screen, like the one on the run: the session continues and the « Reprendre » banner reopens it.
     private func minimizeButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: "chevron.down")
@@ -145,7 +145,7 @@ struct LiveHeader: View {
             }
             .accessibilityIdentifier(LiveSessionIdentifiers.abandonButton)
         } label: {
-            // Le même rond que l'appareil photo à côté.
+            // The same circle as the camera next to it.
             IconChip(systemName: "ellipsis", size: PulseMetrics.minTapTarget)
                 .contentShape(Circle())
         }
@@ -153,8 +153,8 @@ struct LiveHeader: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.menuButton)
     }
 
-    /// Une statistique : VoiceOver lit son nom puis `spoken`. `numeric` fait rouler les chiffres quand la valeur change ;
-    /// `updatesFrequently` pour la durée qui court.
+    /// A statistic: VoiceOver reads its name then `spoken`. `numeric` rolls the digits when the value changes;
+    /// `updatesFrequently` for the running duration.
     private func stat(_ name: String, spoken: String, numeric: Double? = nil, updatesFrequently: Bool = false,
                       @ViewBuilder value: () -> some View) -> some View {
         let isLarge = typeSize.isAccessibilitySize
@@ -179,15 +179,15 @@ struct LiveHeader: View {
     }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
 extension LiveHeader {
-    /// Le titre de la séance ; « Séance » quand elle n'en a pas.
+    /// The session title; « Séance » when it has none.
     nonisolated static func titleText(_ title: String) -> String {
         title.isEmpty ? String(localized: "Séance", bundle: .module) : title
     }
 
-    /// « 4 / 14 » : les séries de travail faites sur prévues.
+    /// « 4 / 14 »: the working sets done out of planned.
     nonisolated static func progressText(done: Int, planned: Int) -> String {
         "\(done) / \(planned)"
     }
@@ -198,7 +198,7 @@ extension LiveHeader {
             : String(localized: "\(done) séries faites sur \(planned)", bundle: .module)
     }
 
-    /// « Mercredi 28 octobre · 18:00 – 19:05 », en heure du calendrier de l'app.
+    /// « Mercredi 28 octobre · 18:00 – 19:05 », in the time of the app's calendar.
     nonisolated static func pastDateText(start: Date, end: Date, calendar: Calendar) -> String {
         let locale = PulseLocale.current
         let day = start.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
@@ -207,7 +207,7 @@ extension LiveHeader {
         return "\(day.prefix(1).uppercased())\(day.dropFirst()) · \(time(start)) – \(time(end))"
     }
 
-    /// « Mercredi 28 octobre, de 18 heures à 19 heures 5 » : `pastDateText` dit en mots.
+    /// « Mercredi 28 octobre, de 18 heures à 19 heures 5 »: `pastDateText` said in words.
     nonisolated static func pastDateSpokenText(start: Date, end: Date, calendar: Calendar) -> String {
         let weekday = PulseSpoken.weekday(start, calendar: calendar)
         let day = "\(weekday.prefix(1).uppercased())\(weekday.dropFirst()) \(PulseSpoken.date(start, calendar: calendar))"
@@ -218,7 +218,7 @@ extension LiveHeader {
         return String(localized: "\(day), de \(clock(start)) à \(clock(end))", bundle: .module)
     }
 
-    /// La durée saisie, en minutes arrondies.
+    /// The entered duration, in rounded minutes.
     nonisolated static func minutes(from start: Date, to end: Date) -> Int {
         Int((max(0, end.timeIntervalSince(start)) / 60).rounded())
     }
@@ -233,12 +233,12 @@ extension LiveHeader {
         PulseSpoken.kilos((kg * 10).rounded() / 10)
     }
 
-    /// « 1 heure 5 minutes » : la durée saisie d'une séance passée.
+    /// « 1 heure 5 minutes »: the entered duration of a past session.
     nonisolated static func durationSpokenText(minutes: Int) -> String {
         PulseSpoken.duration(seconds: max(0, minutes) * 60)
     }
 
-    /// « 12 minutes » : la durée écoulée à la minute près ; « Moins d'une minute » au début.
+    /// « 12 minutes »: the elapsed time to the nearest minute; « Moins d'une minute » at the start.
     nonisolated static func elapsedSpokenText(from start: Date, to now: Date) -> String {
         let minutes = Int(max(0, now.timeIntervalSince(start)) / 60)
         guard minutes > 0 else { return String(localized: "Moins d'une minute", bundle: .module) }

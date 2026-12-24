@@ -2,11 +2,11 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran 1, `bienvenue` : le logo, la promesse, un exemple de ce que le score change à la séance et « Commencer ».
+/// Screen 1, `bienvenue`: the logo, the promise, an example of what the score changes in the session and « Commencer ».
 struct WelcomeView: View {
     let model: OnboardingModel
     @Environment(\.pulseTheme) private var theme
-    /// Le carré du logo grandit avec son pictogramme, en `.title` comme lui.
+    /// The logo square grows with its pictogram, in `.title` like it.
     @ScaledMetric(relativeTo: .title) private var logoSize: CGFloat = 56
 
     var body: some View {

@@ -6,7 +6,7 @@ import Testing
 struct TemplateRecommenderTests {
     private let templates = ContentLibrary.bundled.programTemplates
 
-    /// Le modèle est choisi pour les séances de musculation que le curseur laisse, pas pour le total de la semaine.
+    /// The template is chosen for the strength sessions the cursor leaves, not for the week's total.
     @Test func recommendations() {
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 3, templates: templates) == "ppl-3")
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 6, templates: templates) == "ppl-6")
@@ -50,7 +50,7 @@ struct TemplateRecommenderTests {
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 2, templates: templates) == "ppl-3")
     }
 
-    /// À distance égale, le premier modèle du focus dans l'ordre de la bibliothèque l'emporte.
+    /// At equal distance, the first template of the focus in library order wins.
     @Test func aTieKeepsTheLibraryOrder() {
         func template(_ id: String, strengthDays: Int) -> ProgramTemplate {
             let days = (0..<strengthDays).map { TemplateDay(id: "d\($0)", name: LocalizedText(fr: "J\($0)"), kind: .strength) }

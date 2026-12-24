@@ -1,7 +1,7 @@
 import PulseServices
 import Testing
 
-/// Le journal des étapes franchies par les opérations, dans l'ordre où elles arrivent.
+/// The log of the steps the operations went through, in the order they arrive.
 private actor StepLog {
     private(set) var steps: [String] = []
 

@@ -5,7 +5,7 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// La demande d'ajout : le jour qu'une case vide complète, et la pose que « + » propose.
+/// The add request: the day that an empty slot completes, and the pose that « + » proposes.
 @MainActor
 struct BodyPhotoAddRequestTests: BodyPhotosModelTesting {
     let service = Self.makeService()

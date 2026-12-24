@@ -5,16 +5,16 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// L'historique des douleurs en cours d'année (#245) dans le Profil : les épisodes actifs et passés, « J'ai une douleur », la
-/// correction et la suppression d'un épisode.
+/// The history of pains during the year (#245) in the Profile: active and past episodes, « J'ai une douleur », the correction
+/// and deletion of an episode.
 @MainActor
 @Observable
 public final class PainsModel {
     public private(set) var episodes: [PainEpisode] = []
     public private(set) var hasLoaded = false
-    /// L'échec de la lecture, montré en haut de l'écran.
+    /// The read failure, shown at the top of the screen.
     public private(set) var errorMessage: String?
-    /// La feuille ouverte : un signalement ou une correction.
+    /// The open sheet: a report or a correction.
     var form: PainEpisodeForm?
 
     private let service: PainService
@@ -27,10 +27,10 @@ public final class PainsModel {
         self.now = now
     }
 
-    /// Les douleurs en cours, de la plus ancienne à la plus récente.
+    /// The current pains, from the oldest to the most recent.
     var active: [PainEpisode] { episodes.filter(\.isActive).sorted { $0.startedAt < $1.startedAt } }
 
-    /// Les douleurs guéries, de la plus récente à la plus ancienne.
+    /// The healed pains, from the most recent to the oldest.
     var past: [PainEpisode] {
         episodes.filter { !$0.isActive }.sorted { ($0.healedAt ?? $0.startedAt) > ($1.healedAt ?? $1.startedAt) }
     }
@@ -49,7 +49,7 @@ public final class PainsModel {
         PainRules.advisesConsulting(episode, now: now(), calendar: calendar)
     }
 
-    /// « Depuis 4 jours » pour une douleur en cours ; « 6 jours · guérie le 3 nov. » pour une douleur passée.
+    /// « Depuis 4 jours » for a current pain; « 6 jours · guérie le 3 nov. » for a past pain.
     func duration(_ episode: PainEpisode) -> String {
         let days = PainRules.days(of: episode, now: now(), calendar: calendar)
         guard let healedAt = episode.healedAt else { return PainText.activeDuration(days: days) }
@@ -65,8 +65,7 @@ public final class PainsModel {
         form = PainEpisodeForm(editing: episode, now: now())
     }
 
-    /// Enregistre la feuille : un nouveau signalement, ou la correction. Fermée et relue en cas de succès ; ouverte avec son
-    /// message sinon.
+    /// Saves the sheet: a new report, or the correction. Closed and reloaded on success; left open with its message otherwise.
     func save() async {
         guard let form, form.canSave, let area = form.area, let intensity = form.intensity else { return }
         form.isSaving = true
@@ -86,7 +85,7 @@ public final class PainsModel {
         await load()
     }
 
-    /// Supprime l'épisode de la feuille ouverte.
+    /// Deletes the episode of the open sheet.
     func delete() async {
         guard let form, let id = form.original?.id else { return }
         do {

@@ -6,7 +6,7 @@ import Testing
 
 @MainActor
 struct OnboardingResumeTests {
-    /// Quitte l'application à `.program` ou `.calibration` : seul ce que l'onboarding a enregistré survit au relancement.
+    /// Quits the app at `.program` or `.calibration`: only what onboarding saved survives the relaunch.
     private func relaunch(_ fixture: OnboardingFixture) async -> OnboardingModel {
         let model = fixture.makeModel()
         await model.start()

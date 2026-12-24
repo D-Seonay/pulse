@@ -7,7 +7,7 @@ import SwiftUI
 struct JournalCard: View {
     let model: JournalEditorModel
     let onOpenCarnet: () -> Void
-    /// Minuit du soir masqué, en secondes depuis la date de référence ; 0 : rien de masqué.
+    /// Midnight of the hidden evening, in seconds since the reference date; 0: nothing hidden.
     @AppStorage("today.journal.hiddenEvening") private var hiddenEvening: Double = 0
     /// The evening the user opened again after it folded itself; 0: none.
     @AppStorage("today.journal.openedEvening") private var openedEvening: Double = 0
@@ -37,7 +37,7 @@ struct JournalCard: View {
                     Text(JournalText.foldedSummary(tags: model.orderedTags, note: model.note))
                         .font(.subheadline)
                         .foregroundStyle(PulsePalette.text)
-                        // Deux lignes, quatre aux tailles d'accessibilité : le résumé reste lisible sans déplier.
+                        // Two lines, four at accessibility sizes: the summary stays readable without expanding.
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {

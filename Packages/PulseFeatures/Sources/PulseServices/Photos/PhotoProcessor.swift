@@ -4,7 +4,7 @@ import ImageIO
 import PulseDomain
 import UniformTypeIdentifiers
 
-/// Une photo prête à être stockée : image et vignette sans métadonnées, plus la date de prise de vue lue avant le nettoyage.
+/// A photo ready to store: image and thumbnail without metadata, plus the capture date read before cleaning.
 public struct ProcessedPhoto: Sendable, Equatable {
     public var image: PhotoImage
     public var capturedAt: Date?
@@ -16,21 +16,21 @@ public struct ProcessedPhoto: Sendable, Equatable {
 }
 
 public enum PhotoProcessingError: Error, Equatable {
-    /// Les données ne sont pas une image que ImageIO sait lire.
+    /// The data is not an image that ImageIO can read.
     case unreadable
-    /// L'image a été lue, mais son réencodage en JPEG a échoué.
+    /// The image was read, but re-encoding it to JPEG failed.
     case encodingFailed
 }
 
-/// Traite toute photo avant stockage : redressée selon l'orientation EXIF, réduite, réencodée en JPEG **sans aucune métadonnée**
-/// (ni GPS, ni EXIF, ni TIFF). Les propriétés de la source ne sont jamais recopiées vers la sortie.
+/// Processes every photo before storage: straightened by the EXIF orientation, shrunk, re-encoded to JPEG **with no metadata at
+/// all** (no GPS, no EXIF, no TIFF). The source's properties are never copied to the output.
 public enum PhotoProcessor {
     public static let longSide = 2048
     public static let thumbnailLongSide = 400
     public static let quality = 0.8
 
-    /// Redresse selon l'orientation EXIF, réduit, réencode en JPEG sans aucune métadonnée. `capturedAt` vient de
-    /// `DateTimeOriginal`, lu dans `timeZone` (l'EXIF n'a pas de fuseau).
+    /// Straightens by the EXIF orientation, shrinks, re-encodes to JPEG with no metadata at all. `capturedAt` comes from
+    /// `DateTimeOriginal`, read in `timeZone` (EXIF has no time zone).
     public static func process(_ data: Data, timeZone: TimeZone) throws -> ProcessedPhoto {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else {
             throw PhotoProcessingError.unreadable
@@ -42,9 +42,9 @@ public enum PhotoProcessor {
                               capturedAt: captureDate(in: properties, timeZone: timeZone))
     }
 
-    /// Redresse et réduit l'image au grand côté demandé (sans jamais agrandir), puis l'encode en JPEG.
+    /// Straightens and shrinks the image to the requested long side (never enlarging), then encodes it to JPEG.
     private static func encodedJPEG(from source: CGImageSource, longSide: Int, properties: [CFString: Any]?) throws -> Data {
-        // `kCGImageSourceThumbnailMaxPixelSize` agrandirait une petite image : on plafonne au grand côté d'origine.
+        // `kCGImageSourceThumbnailMaxPixelSize` would enlarge a small image: we cap at the original long side.
         let width = (properties?[kCGImagePropertyPixelWidth] as? Int) ?? longSide
         let height = (properties?[kCGImagePropertyPixelHeight] as? Int) ?? longSide
         let options: [CFString: Any] = [
@@ -60,13 +60,13 @@ public enum PhotoProcessor {
         guard let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil) else {
             throw PhotoProcessingError.encodingFailed
         }
-        // Seule la qualité est fournie : aucune propriété de la source n'est recopiée.
+        // Only the quality is supplied: no property of the source is copied.
         CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { throw PhotoProcessingError.encodingFailed }
         return output as Data
     }
 
-    /// `DateTimeOriginal` est écrit « 2026:08:01 07:30:00 », sans fuseau : on le lit dans celui de l'appelant.
+    /// `DateTimeOriginal` is written « 2026:08:01 07:30:00 », with no time zone: we read it in the caller's.
     private static func captureDate(in properties: [CFString: Any]?, timeZone: TimeZone) -> Date? {
         let exif = properties?[kCGImagePropertyExifDictionary] as? [CFString: Any]
         guard let text = exif?[kCGImagePropertyExifDateTimeOriginal] as? String else { return nil }

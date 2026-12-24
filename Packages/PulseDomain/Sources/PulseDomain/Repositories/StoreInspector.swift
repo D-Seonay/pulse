@@ -5,9 +5,9 @@ public enum CloudAccountStatus: String, Sendable, Equatable {
     case unknown
 }
 
-/// État du magasin pour l'écran de debug (spec M2 §8).
+/// State of the store for the debug screen (spec M2 §8).
 public protocol StoreInspector: Sendable {
-    /// Enregistrements non supprimés par table.
+    /// Non-deleted records per table.
     func counts() async throws -> [StoreTable: Int]
     func cloudAccountStatus() async -> CloudAccountStatus
 }

@@ -1,22 +1,22 @@
 import Foundation
 
-/// L'écart entre la tendance du poids et le poids visé. Il se dit dans les deux sens : un objectif dépassé redevient un écart
-/// à reprendre, sans supposer qu'on voulait maigrir ou grossir.
+/// The gap between the weight trend and the target weight. It is stated both ways: a goal that was passed becomes a gap to
+/// recover again, without assuming the user wanted to lose or gain.
 public struct WeightGoal: Sendable, Equatable {
-    /// Sous cet écart, en kilos, l'objectif est atteint : la tendance bouge encore de quelques centaines de grammes.
+    /// Under this gap, in kilos, the goal is reached: the trend still moves by a few hundred grams.
     public static let reachedToleranceKg = 0.5
 
     public let targetKg: Double
     public let currentKg: Double
 
-    /// Nul sans objectif ou sans tendance.
+    /// Nil without a goal or without a trend.
     public init?(targetKg: Double?, currentKg: Double?) {
         guard let targetKg, let currentKg, targetKg.isFinite, currentKg.isFinite else { return nil }
         self.targetKg = targetKg
         self.currentKg = currentKg
     }
 
-    /// Les kilos qui restent, toujours positifs ; `direction` dit s'il faut les perdre ou les prendre.
+    /// The kilos that remain, always positive; `direction` says whether to lose or gain them.
     public var remainingKg: Double { abs(targetKg - currentKg) }
 
     public var isReached: Bool { remainingKg < Self.reachedToleranceKg }
@@ -26,6 +26,6 @@ public struct WeightGoal: Sendable, Equatable {
         case gain
     }
 
-    /// Perdre si la tendance est au-dessus de l'objectif, prendre sinon.
+    /// Lose if the trend is above the goal, gain otherwise.
     public var direction: Direction { currentKg > targetKg ? .lose : .gain }
 }

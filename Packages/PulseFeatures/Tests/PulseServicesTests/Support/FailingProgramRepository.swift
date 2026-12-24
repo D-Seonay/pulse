@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Un dépôt de programmes en mémoire dont les lectures lèvent sur commande.
+/// An in-memory program repository whose reads throw on demand.
 actor FailingProgramRepository: ProgramRepository {
     enum Failure: Error { case unreadable }
 

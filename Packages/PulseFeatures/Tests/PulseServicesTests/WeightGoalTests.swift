@@ -19,7 +19,7 @@ struct WeightGoalTests {
         #expect(goal.direction == .gain && goal.remainingKg == 3.5 && !goal.isReached)
     }
 
-    /// Moins d'un demi-kilo d'écart, dans un sens ou dans l'autre : atteint.
+    /// Less than half a kilo apart, either way: reached.
     @Test func withinHalfAKiloIsReached() throws {
         #expect(try #require(WeightGoal(targetKg: 75, currentKg: 75.4)).isReached)
         #expect(try #require(WeightGoal(targetKg: 75, currentKg: 74.6)).isReached)

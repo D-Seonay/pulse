@@ -5,12 +5,12 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// Les réglages, l'ajout et la suppression des photos de corps.
+/// The settings, adding and deleting of body photos.
 @MainActor
 struct BodyPhotosModelActionsTests: BodyPhotosModelTesting {
     let service = Self.makeService()
 
-    // MARK: Réglages
+    // MARK: Settings
 
     @Test func disablingTheLockNeedsAuthentication() async {
         let authentication = StubOwnerAuthentication()
@@ -26,7 +26,7 @@ struct BodyPhotosModelActionsTests: BodyPhotosModelTesting {
         #expect(!model.isLockEnabled)
         #expect(!lock.isLockEnabled)
         #expect(authentication.reasons == Array(repeating: BodyPhotosTestText.unlockReason, count: 3))
-        // Réactiver le verrou ne demande rien.
+        // Turning the lock back on asks for nothing.
         await model.setLockEnabled(true)
         #expect(model.isLockEnabled)
         #expect(lock.isLockEnabled)
@@ -90,7 +90,7 @@ struct BodyPhotosModelActionsTests: BodyPhotosModelTesting {
         #expect(model.announcement == "Photos de corps supprimées")
     }
 
-    // MARK: Ajout et suppression
+    // MARK: Adding and deleting
 
     @Test func draftWithoutCaptureDateTakesToday() async throws {
         let model = await unlockedModel(StubOwnerAuthentication())
@@ -130,7 +130,7 @@ struct BodyPhotosModelActionsTests: BodyPhotosModelTesting {
         #expect(await model.photoToReplace(pose: .front, on: PhotosTestClock.date("2026-11-02T08:00")) == nil)
     }
 
-    /// Le remplacement confirmé ne supprime que la photo montrée, jamais les autres du même créneau.
+    /// The confirmed replacement deletes only the photo shown, never the others of the same slot.
     @Test func confirmedReplaceDeletesOnlyTheShownPhoto() async throws {
         let hidden = try await seed(.front, "2026-11-01T08:00")
         let shown = try await seed(.front, "2026-11-01T09:00")

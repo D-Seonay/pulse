@@ -1,17 +1,17 @@
 import Foundation
 
-/// La pose d'une photo de corps ; l'ordre des cas est l'ordre d'affichage : face, profil, dos.
+/// The pose of a body photo; the order of the cases is the display order: front, side, back.
 public enum BodyPose: String, Sendable, Codable, CaseIterable {
     case front
     case side
     case back
 }
 
-/// Une photo de corps. Elle n'a ni modèle SwiftData ni copie iCloud : seul son fichier, sur l'iPhone, la garde.
+/// A body photo. It has no SwiftData model and no iCloud copy: only its file, on the iPhone, keeps it.
 public struct BodyPhoto: Sendable, Equatable, Identifiable, Codable {
     public var id: UUID
     public var pose: BodyPose
-    /// La date choisie : celle des métadonnées de l'image, sinon aujourd'hui, modifiable.
+    /// The chosen date: the one from the image metadata, otherwise today, editable.
     public var takenAt: Date
     public var createdAt: Date
 

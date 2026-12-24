@@ -1,24 +1,24 @@
 import Foundation
 
-/// Cache local des échantillons Apple Santé et des ancres de lecture (spec M2 §5.4).
+/// Local cache of Apple Health samples and read anchors (spec M2 §5.4).
 public protocol HealthSampleCache: Sendable {
     func samples(kind: HealthSampleKind, from: Date, to: Date) async throws -> [CachedHealthSample]
     func insert(_ samples: [CachedHealthSample]) async throws
-    /// Applique une lecture ancrée en une seule écriture : retire les échantillons du type (tous si lecture complète, sinon ceux
-    /// supprimés ou revenus dans `added`), insère `added`, élague ceux du type commencés plus de `healthCacheRetention(for:)` avant
-    /// le plus récent, puis enregistre la nouvelle ancre. Les autres types ne bougent pas. Un échec ne laisse rien à moitié.
+    /// Applies an anchored read in a single write: removes the samples of the type (all if full read, otherwise those
+    /// deleted or returned in `added`), inserts `added`, prunes those of the type started more than `healthCacheRetention(for:)` before
+    /// the most recent, then saves the new anchor. Other types do not move. A failure leaves nothing half done.
     func apply(_ changes: HealthSampleChanges) async throws
     func anchor(for kind: HealthSampleKind) async throws -> Data?
     func saveAnchor(_ data: Data, for kind: HealthSampleKind) async throws
-    /// Vide échantillons et ancres.
+    /// Clears samples and anchors.
     func clear() async throws
 }
 
-/// Ce que le cache garde avant l'échantillon le plus récent d'un type. Les nuits : les `NightSignal.cycleHistoryDays` jours que
-/// lit la ligne de base lutéale quand le suivi du cycle l'active (le score n'en lit d'habitude que 60), plus deux jours de marge
-/// (une nuit commence la veille). Les entraînements, le poids et la masse grasse : un an, plus deux jours, pour les
-/// statistiques et la courbe de poids (spec M7 §6 et §14). La fréquence cardiaque brute, écrite plusieurs fois par heure : les
-/// `NightSignal.heartRateHistoryDays` jours que lit la FC de repos nocturne, plus deux jours.
+/// What the cache keeps before the most recent sample of a type. Nights: the `NightSignal.cycleHistoryDays` days that
+/// the luteal baseline reads when cycle tracking enables it (the score usually reads only 60), plus two days of margin
+/// (a night starts the day before). Workouts, weight and body fat: one year, plus two days, for the
+/// stats and the weight curve (spec M7 §6 and §14). Raw heart rate, written several times an hour: the
+/// `NightSignal.heartRateHistoryDays` days that the nighttime resting heart rate reads, plus two days.
 public func healthCacheRetention(for kind: HealthSampleKind) -> TimeInterval {
     switch kind {
     case .sdnn, .restingHeartRate, .sleep: Double(NightSignal.cycleHistoryDays + 2) * 86_400

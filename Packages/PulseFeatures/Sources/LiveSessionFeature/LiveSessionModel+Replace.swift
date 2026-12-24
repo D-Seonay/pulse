@@ -2,9 +2,9 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-// Remplacer un exercice (spec M4 §19.3). Hors du corps de la classe, qui touche la limite de longueur de SwiftLint.
+// Replacing an exercise (spec M4 §19.3). Outside the class body, which hits SwiftLint's length limit.
 extension LiveSessionModel {
-    /// Les alternatives à l'exercice, planifiées avec leur charge proposée (spec M4 §19.3) ; aucune si la lecture échoue.
+    /// The alternatives to the exercise, planned with their suggested load (spec M4 §19.3); none if the read fails.
     public func replacementOptions(for exercise: UUID, reason: ReplacementReason) async -> [ReplacementOption] {
         do {
             return try await environment.service.replacementOptions(for: exercise, reason: reason)
@@ -14,12 +14,12 @@ extension LiveSessionModel {
         }
     }
 
-    /// Les exercices déjà faits, prévus ou remplacés dans la séance : la bibliothèque ouverte pour remplacer les cache.
+    /// The exercises already done, planned or replaced in the session: the library opened to replace hides them.
     public var usedExercises: Set<ExerciseReference> {
         session.usedExercises
     }
 
-    /// Remplace l'exercice par une alternative déjà planifiée. Sans effet pendant un autre remplacement.
+    /// Replaces the exercise with an already planned alternative. No effect during another replacement.
     public func replace(_ exercise: UUID, with replacement: LiveExercise) async {
         await replacing {
             self.focus(nil)
@@ -27,7 +27,7 @@ extension LiveSessionModel {
         }
     }
 
-    /// Remplace l'exercice par un exercice choisi dans la bibliothèque. Sans effet pendant un autre remplacement.
+    /// Replaces the exercise with one picked from the library. No effect during another replacement.
     public func replace(_ exercise: UUID, withPicked reference: ExerciseReference, reason: ReplacementReason) async {
         await replacing {
             do {
@@ -41,9 +41,8 @@ extension LiveSessionModel {
         }
     }
 
-    /// Un seul remplacement à la fois (issue #204) : le drapeau est levé avant la première attente, sur le fil principal, et un
-    /// second appui arrivé pendant l'enregistrement du premier ne fait rien. La feuille « Remplacer » le lit pour griser ses
-    /// lignes.
+    /// A single replacement at a time (issue #204): the flag is raised before the first await, on the main thread, and a second tap
+    /// arriving while the first is saving does nothing. The « Remplacer » sheet reads it to gray out its rows.
     private func replacing(_ work: () async -> Void) async {
         guard !isReplacing else { return }
         isReplacing = true

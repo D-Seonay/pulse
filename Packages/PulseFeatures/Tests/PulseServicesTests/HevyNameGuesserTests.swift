@@ -47,7 +47,7 @@ struct HevyNameGuesserTests {
     }
 
     @Test func keywordsMatchWordStartsOnly() {
-        // « unilateral » ne contient pas le mot « lateral » : la presse reste une presse.
+        // « unilateral » does not contain the word « lateral »: the press stays a press.
         #expect(HevyNameGuesser.draft(for: "Presse Unilateral").pattern == .squat)
         #expect(HevyNameGuesser.draft(for: "Presse Unilateral").isUnilateral)
     }

@@ -6,7 +6,7 @@ import Testing
 
 private let bench = ExerciseReference.content(id: "bench-press-barbell")
 
-/// Huit lundis de développé couché, du 7 septembre au 26 octobre, de 60 à 77,5 kg × 5 : une progression de débutant.
+/// Eight Mondays of bench press, from September 7 to October 26, from 60 to 77.5 kg × 5: a beginner's progression.
 @MainActor
 private func risingFixture() async throws -> TrainFixture {
     let fixture = TrainFixture()
@@ -31,7 +31,7 @@ private func risingFixture() async throws -> TrainFixture {
     #expect(model.projection.first?.date == fixture.now)
     #expect(model.trendText?.hasPrefix("Rythme actuel : +") == true)
     #expect(model.trendText?.hasSuffix("de 1RM estimé par mois") == true)
-    // Sans ancienneté, la projection part de la première séance : la fiche le signale.
+    // Without training age, the projection starts from the first session: the detail screen flags it.
     #expect(model.asksTrainingAge)
 }
 
@@ -43,7 +43,7 @@ private func risingFixture() async throws -> TrainFixture {
     let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
     await model.load()
     #expect(!model.asksTrainingAge)
-    // Huit semaines à +2,5 kg vues après trois ans et demi : la pente serait énorme, le plafond de 4 % par mois la borne.
+    // Eight weeks at +2.5 kg seen after three and a half years: the slope would be huge, the cap of 4% per month bounds it.
     guard case .rising(let rate) = model.trendState, let current = model.projection.first?.value else {
         Issue.record("Tendance attendue en hausse")
         return
@@ -111,7 +111,7 @@ private func risingFixture() async throws -> TrainFixture {
     #expect(model.goalStatusText == "Atteint le 2 novembre")
 }
 
-/// Réenregistrer l'objectif sans le changer garde sa date de fixation : la série qui l'avait atteint garde son 🎯.
+/// Saving the same goal again without changing it keeps its set date: the set that had reached it keeps its 🎯.
 @MainActor @Test func savingTheSameGoalKeepsItsDate() async throws {
     let fixture = try await risingFixture()
     let earlier = TrainClock.date(month: 10, day: 1, hour: 9)
@@ -123,7 +123,7 @@ private func risingFixture() async throws -> TrainFixture {
     await model.setLongTermGoal(weightKg: 80, reps: 5)
     #expect(model.longTermGoal == goal)
     #expect(try await fixture.environment.exerciseSettings.settings(for: bench)?.longTermGoal?.setAt == earlier)
-    // Une autre charge ou d'autres répétitions font un nouvel objectif, daté de maintenant.
+    // Another load or other reps make a new goal, dated now.
     await model.setLongTermGoal(weightKg: 80, reps: 6)
     #expect(model.longTermGoal == LongTermGoal(weightKg: 80, reps: 6, setAt: fixture.now))
 }

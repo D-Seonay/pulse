@@ -4,19 +4,19 @@ import PulseServices
 import StatsFeature
 import SwiftUI
 
-// MARK: - Mur des records
+// MARK: - Records wall
 
-/// Quatre levés et les trois chronos de course, toujours affichés ; « Tout voir » ouvre Stats → Records. Les levés sont ceux de
-/// `RecordStats.wall` (les levés de base qui ont un record, puis les exercices les plus pratiqués) ; tant qu'il en manque, les
-/// levés de base sans record complètent le mur avec « Pas encore de record ». Avec `opensLifts`, un levé qui a un record ouvre la
-/// progression de l'exercice, comme une ligne de Stats → Records.
+/// Four lifts and the three run times, always shown; « Tout voir » opens Stats → Records. The lifts are those of
+/// `RecordStats.wall` (main lifts that have a record, then the most practiced exercises); while some are missing, main
+/// lifts without a record fill the wall with « Pas encore de record ». With `opensLifts`, a lift that has a record opens the
+/// exercise progression, like a Stats → Records row.
 struct RecordsWall: View {
-    /// `RecordStats.wall`, dans son ordre.
+    /// `RecordStats.wall`, in its order.
     let lifts: [StrengthRecordLine]
     let runs: [RunBest]
     let calendar: Calendar
     let today: Date
-    /// Vrai quand le profil peut pousser la fiche d'un exercice (`ProfileDestination.exercise`).
+    /// True when the profile can push an exercise detail screen (`ProfileDestination.exercise`).
     var opensLifts = false
     let onOpenRecords: () -> Void
     @State private var sharing: ShareCardContent?
@@ -51,14 +51,14 @@ struct RecordsWall: View {
         .shareCardSheet(content: $sharing)
     }
 
-    /// Les levés de base sans record qui complètent le mur jusqu'à `RecordStats.wallSize` lignes, dans leur ordre.
+    /// The main lifts without a record that fill the wall up to `RecordStats.wallSize` rows, in their order.
     nonisolated static func emptyMainLifts(besides lifts: [StrengthRecordLine]) -> [String] {
         let missing = RecordStats.mainLifts.filter { id in !lifts.contains { $0.exercise == .content(id: id) } }
         return Array(missing.prefix(max(RecordStats.wallSize - lifts.count, 0)))
     }
 
-    /// Le record d'un levé, nommé par le répertoire d'exercices ; sans record (un levé de base qui complète le mur), son nom
-    /// français et « Pas encore de record ».
+    /// The record of a lift, named by the exercise directory; without a record (a main lift filling the wall), its French name
+    /// and « Pas encore de record ».
     @ViewBuilder
     private func liftRow(_ line: StrengthRecordLine?, title: String) -> some View {
         let spoken = ProfileText.liftRecordSpoken(title: title, line: line, calendar: calendar, today: today)
@@ -82,8 +82,8 @@ struct RecordsWall: View {
         }
     }
 
-    /// Sans valeur (un levé sans record, une distance jamais couverte) : `missing`.
-    /// Titre et valeur côte à côte ; aux tailles d'accessibilité, la valeur sous le titre. VoiceOver lit `spoken`, la valeur d'abord.
+    /// Without a value (a lift with no record, a distance never covered): `missing`.
+    /// Title and value side by side; at accessibility sizes, the value under the title. VoiceOver reads `spoken`, value first.
     private func row(title: String, detail: String?, value: String?, missing: String, spoken: String,
                      showsChevron: Bool = false) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize

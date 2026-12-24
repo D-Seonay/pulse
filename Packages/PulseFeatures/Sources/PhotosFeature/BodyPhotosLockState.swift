@@ -1,16 +1,16 @@
 import Foundation
 import PulseServices
 
-/// Le verrou des photos de corps. `unavailable` : l'iPhone n'a pas de code, il n'y a ni verrou ni chiffrement.
+/// The body photos lock. `unavailable`: the iPhone has no passcode, so there is neither lock nor encryption.
 public enum BodyPhotosLockState: Equatable, Sendable {
     case locked
     case unlocked
     case unavailable
 }
 
-/// Une photo prête à enregistrer : l'image déjà redressée, réduite et nettoyée, et la date proposée.
+/// A photo ready to save: the image already straightened, downsized and cleaned, and the proposed date.
 public struct BodyPhotoDraft: Equatable, Sendable {
     public var processed: ProcessedPhoto
-    /// La date de prise de vue des métadonnées, sinon maintenant ; jamais dans le futur.
+    /// The capture date from the metadata, otherwise now; never in the future.
     public var takenAt: Date
 }

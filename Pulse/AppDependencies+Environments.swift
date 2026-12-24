@@ -12,11 +12,11 @@ import SupplementsFeature
 import TodayFeature
 import TrainFeature
 
-// MARK: - Environnements des fonctionnalités
+// MARK: - Feature environments
 
 extension AppDependencies {
-    /// Les nuits lues dans la source Apple Santé, mises en cache dans le magasin : celles du passage du jour, avec le même
-    /// stockage des fenêtres lues (#278). Une lecture complète faite à l'accueil (cache vide) les tient donc à jour.
+    /// The nights read from the Apple Health source, cached in the store: those of the day's pass, with the same
+    /// storage of the read windows (#278). A full read done on the Today tab (empty cache) therefore keeps them up to date.
     var nightHistory: NightHistory {
         refresher.nightHistory
     }
@@ -27,23 +27,23 @@ extension AppDependencies {
                               calendar: calendar, now: now, once: once, train: trainEnvironment(), analytics: analytics.tracker)
     }
 
-    /// « Connecter Apple Santé » (Paramètres, bannière du check-in) : la demande d'accès de l'onboarding, retenue dans les mêmes
-    /// préférences. Comme à la fin de l'onboarding, les observateurs lancés au démarrage, avant l'accès, sont relancés.
+    /// « Connecter Apple Santé » (Settings, check-in banner): the onboarding access request, kept in the same
+    /// preferences. As at the end of onboarding, the observers started at launch, before access, are restarted.
     var healthAccess: HealthAccess {
         let delivery = backgroundDelivery
         return HealthAccess(source: healthSource, cache: healthCache, once: once, afterRequest: { delivery?.restart() },
                             analytics: analytics.tracker)
     }
 
-    /// Les autres entraînements d'Apple Santé (natation, HIIT, sport…), lus dans le cache : la charge de l'accueil et des Stats,
-    /// et la grille d'assiduité. Ceux que Pulse a écrits ne comptent pas.
+    /// The other Apple Health workouts (swimming, HIIT, sports…), read from the cache: the load on the Today tab and Stats,
+    /// and the attendance grid. Those Pulse wrote do not count.
     var healthActivities: HealthActivities {
         HealthActivities(healthCache, profiles, calendar)
     }
 
-    /// `onDataChanged` : ce que la racine fait quand un écran change des données que d'autres onglets affichent (un check-in ici ;
-    /// une séance supprimée ou corrigée, un import Hevy dans les environnements qui suivent). Rien par défaut (onboarding, séance
-    /// en direct, tests).
+    /// `onDataChanged`: what the root does when a screen changes data that other tabs display (a check-in here;
+    /// a deleted or corrected session, a Hevy import in the environments below). Nothing by default (onboarding, live
+    /// session, tests).
     func todayEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> TodayEnvironment {
         TodayEnvironment(refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
                          activeSession: liveSession, library: content, calendar: calendar, now: now,
@@ -54,8 +54,8 @@ extension AppDependencies {
                          analytics: analytics.tracker)
     }
 
-    /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
-    /// chaque environnement peut avoir le sien.
+    /// The only path to the evening journal: the Today card, the log and the tag ↔ biometrics gaps. Stateless:
+    /// each environment can have its own.
     func journal() -> JournalService {
         JournalService(journal: SwiftDataJournalRepository(modelContainer: container, calendar: calendar), recovery: recovery,
                        workouts: workouts, calendar: calendar, now: now)
@@ -74,7 +74,7 @@ extension AppDependencies {
                             tracks: run.tracks)
     }
 
-    /// Le service des statistiques ne garde rien (il relit les dépôts à chaque lecture) : on le construit ici, avec les dépôts de l'app.
+    /// The stats service keeps nothing (it rereads the repositories on each read): it is built here, with the app's repositories.
     func statsEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> StatsEnvironment {
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                    records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
@@ -87,17 +87,17 @@ extension AppDependencies {
                                 yearReview: yearReview())
     }
 
-    /// Le bilan de l'année (« Ton année avec Pulse ») : il relit les dépôts à chaque ouverture, et la VO2 max d'Apple Santé pour
-    /// l'âge de forme aux deux bouts de l'année, sans jamais demander l'accès.
+    /// The year recap (« Ton année avec Pulse »): it rereads the repositories on each open, and Apple Health VO2 max for
+    /// the fitness age at both ends of the year, without ever asking for access.
     func yearReview() -> YearReviewService {
         YearReviewService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                           userExercises: userExercises, library: content, calendar: calendar, now: now, fitnessAge: fitnessAge())
     }
 
-    /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo). Le bouton
-    /// de la carte passe par la demande d'accès de l'app, qui porte sur tous les types lus et relance les observateurs : la carte
-    /// l'appelle « Connecter Apple Santé » tant qu'Apple Santé n'a jamais été demandé, « Autoriser la VO2 max » ensuite. La
-    /// demande passée, les onglets se relisent (`onAccessRequested`) : la bannière « Connecter Apple Santé » de l'accueil suit.
+    /// Fitness age: VO2 max is read on demand by the app's Apple Health source (the scenario in demo mode). The card's
+    /// button goes through the app's access request, which covers all the types read and restarts the observers: the card
+    /// calls it « Connecter Apple Santé » as long as Apple Health was never requested, « Autoriser la VO2 max » after that. Once
+    /// the request is made, the tabs reread (`onAccessRequested`): the Today tab's « Connecter Apple Santé » banner follows.
     func fitnessAge(onAccessRequested: @escaping DataChangeHandler = {}) -> FitnessAgeService {
         let access = healthAccess
         return FitnessAgeService(
@@ -110,9 +110,9 @@ extension AppDependencies {
             calendar: calendar, now: now)
     }
 
-    /// L'onglet Profil : le résumé et les pesées relisent les dépôts à chaque lecture, les réglages passent par le service partagé,
-    /// et « Relire maintenant » lance le passage du jour comme un retour au premier plan. Les photos de corps arrivent avec leur
-    /// authentification : sans elle, la ligne n'est pas proposée.
+    /// The Profile tab: the summary and the weigh-ins reread the repositories on each read, the settings go through the
+    /// shared service, and « Relire maintenant » starts the day's pass like a return to the foreground. Body photos arrive
+    /// with their authentication: without it, the row is not offered.
     func profileEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> ProfileEnvironment {
         let profile = ProfileService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                      records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
@@ -135,16 +135,16 @@ extension AppDependencies {
             cycle: cycle, yearReview: yearReview(), analytics: analytics.tracker, analyticsPreferences: analytics.preferences)
     }
 
-    /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
+    /// « 1.0.2 (14) »: the export and the « À propos » screen.
     static var appVersion: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
         return "\(short) (\(build))"
     }
 
-    /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou
-    /// n'est pas une adresse web (M8 la remplit). La clé est traduite dans `InfoPlist.xcstrings` : la page française en français,
-    /// `/en/privacy` dans les autres langues (#270). C'est la seule source de l'adresse.
+    /// The privacy policy, read from the Info.plist (`PulsePrivacyPolicyURL`); `nil` while the key is empty or
+    /// is not a web address (M8 fills it in). The key is translated in `InfoPlist.xcstrings`: the French page in French,
+    /// `/en/privacy` in other languages (#270). This is the only source of the address.
     static var privacyPolicyURL: URL? {
         guard let text = Bundle.main.object(forInfoDictionaryKey: "PulsePrivacyPolicyURL") as? String else { return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -153,41 +153,41 @@ extension AppDependencies {
         return url
     }
 
-    /// L'écran en direct passe par le même service que l'accueil et l'onglet Séance ; il demande l'autorisation des notifications
-    /// par l'autorisateur de l'app (une doublure accordée dans les modes des tests d'interface, refusée dans les tests).
+    /// The live screen goes through the same service as the Today tab and the Session tab; it asks for notification
+    /// permission through the app's authorizer (a granted fake in the UI test modes, denied in tests).
     func liveSessionEnvironment() -> LiveSessionEnvironment {
         LiveSessionEnvironment(service: liveSession, train: trainEnvironment(), notifications: liveSessionNotifications,
                                supplements: supplementsEnvironment(), calendar: calendar, now: now, reviewPrompt: reviewPrompt,
                                once: once, soundPreferences: restSounds)
     }
 
-    /// La demande de note au récap (au plus une par version, gardée dans `UserDefaults`) ; aucune dans les modes des tests
-    /// d'interface (`-PulseStore`), où la fenêtre système gênerait.
+    /// The rating request at the recap (at most one per version, kept in `UserDefaults`); none in the UI test modes
+    /// (`-PulseStore`), where the system dialog would get in the way.
     var reviewPrompt: ReviewPrompt? {
         guard !launch.storeInMemory, !launch.storeOnDisk else { return nil }
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         return ReviewPrompt(store: UserDefaultsReviewRequestStore(suiteName: nil), appVersion: version)
     }
 
-    /// La course passe par le seul service de course de l'app. Elle ne démarre pas pendant une séance de musculation, que la
-    /// racine lit dans la séance des onglets.
+    /// The run goes through the app's single run service. It does not start during a strength session, which the
+    /// root reads from the tabs' session.
     func runEnvironment(isStrengthSessionActive: @escaping @MainActor () -> Bool) -> RunEnvironment {
         RunEnvironment(service: run.service, tracks: run.tracks, preferences: run.preferences,
                        isStrengthSessionActive: isStrengthSessionActive, now: now, calendar: calendar,
                        sessionPhotos: photos.sessions)
     }
 
-    /// Les compléments demandent l'autorisation des notifications comme l'écran en direct : par l'autorisateur de l'app (une
-    /// doublure dans les modes des tests d'interface et dans les tests). Une pesée ajoutée depuis le formulaire (dose selon le
-    /// poids, #182) passe par le même service que l'écran Poids.
+    /// Supplements ask for notification permission like the live screen: through the app's authorizer (a fake in the UI
+    /// test modes and in tests). A weigh-in added from the form (dose by weight, #182) goes through the same service as
+    /// the Weight screen.
     func supplementsEnvironment() -> SupplementsEnvironment {
         SupplementsEnvironment(service: supplementService, notifications: liveSessionNotifications,
                                body: BodyService(measurements: bodyMeasurements, profiles: profiles, calendar: calendar, now: now),
                                calendar: calendar, now: now)
     }
 
-    /// La saisie d'une séance passée (spec M4 §19.4) : un service à part, en mémoire, sans notification ni Live Activity, pour
-    /// ne jamais toucher à la séance en direct. Un appel, un service : le coordinateur garde le sien.
+    /// Entering a past session (spec M4 §19.4): a separate, in-memory service, with no notification or Live Activity, so
+    /// as never to touch the live session. One call, one service: the coordinator keeps its own.
     func pastSessionEnvironment() -> LiveSessionEnvironment {
         let service = ActiveSessionService.pastSessions(
             workouts: workouts, profiles: profiles, settings: exerciseSettings, userExercises: userExercises, records: records,
@@ -198,7 +198,7 @@ extension AppDependencies {
 }
 
 extension HealthActivities {
-    /// Les autres entraînements d'Apple Santé lus par l'app : ceux qu'elle a elle-même écrits (son identifiant) ne comptent pas.
+    /// The other Apple Health workouts read by the app: those it wrote itself (its identifier) do not count.
     init(_ cache: any HealthSampleCache, _ profiles: any ProfileRepository, _ calendar: Calendar) {
         self.init(cache: cache, profiles: profiles, calendar: calendar, ownBundleIdentifier: Bundle.main.bundleIdentifier)
     }

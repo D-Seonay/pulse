@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// Une séance passée vue depuis un exercice : ses séries hors échauffement et sa note, reprise par la séance suivante.
+/// A past session seen from an exercise: its non-warm-up sets and its note, carried over by the next session.
 struct RecentExerciseSessionTests {
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
     private let row = ExerciseReference.content(id: "row")
@@ -16,7 +16,7 @@ struct RecentExerciseSessionTests {
     }
 
     @Test func theSameExerciseTwiceKeepsBothNotes() {
-        // Le bench deux fois dans la routine : la note modifiée sur la seconde carte n'est pas perdue.
+        // The bench twice in the routine: the note edited on the second card is not lost.
         let notes = [ExerciseNote(exercise: bench, text: "Banc cran 3"), ExerciseNote(exercise: row, text: "Sangles"),
                      ExerciseNote(exercise: bench, text: "Prise serrée")]
         #expect(RecentExerciseSession(session(notes: notes), exercise: bench)?.note == "Banc cran 3\nPrise serrée")

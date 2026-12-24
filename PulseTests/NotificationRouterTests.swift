@@ -6,18 +6,18 @@ import Testing
 import UserNotifications
 
 @Suite struct NotificationRouterTests {
-    /// L'écran de séance voit la fin du repos et joue le son : la notification se tait, pas de son en double.
+    /// The session screen sees the end of rest and plays the sound: the notification stays quiet, no double sound.
     @Test func restEndStaysSilentWhileTheSessionScreenWatchesIt() {
         #expect(UserNotificationScheduler.restTimerIdentifier == "fr.seonay.pulse.rest-timer")
         #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier,
                                                        sessionWatchesRestEnd: true).isEmpty)
     }
 
-    /// App ouverte sur un autre onglet, ou séance recouverte (#186) : la notification sonne, avec le son Pulse.
+    /// App open on another tab, or session covered (#186): the notification sounds, with the Pulse sound.
     @Test func restEndSoundsWhenTheSessionScreenDoesNotWatchIt() {
         #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier,
                                                        sessionWatchesRestEnd: false) == [.banner, .sound])
-        // Les autres notifications ne dépendent pas de l'écran de séance.
+        // The other notifications do not depend on the session screen.
         #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.morningScoreIdentifier,
                                                        sessionWatchesRestEnd: false).isEmpty)
     }
@@ -30,8 +30,8 @@ import UserNotifications
         #expect(content.body == "Développé couché, série 3 : 70 kg × 5")
     }
 
-    /// Le son Pulse, le même que dans l'app, et pas le son système (#186) ; le fichier est à la racine du paquet de l'app, le
-    /// seul endroit où la notification le cherche.
+    /// The Pulse sound, the same as in the app, not the system sound (#186); the file is at the root of the app bundle, the
+    /// only place where the notification looks for it.
     @Test func restEndPlaysThePulseSound() {
         let content = UserNotificationScheduler.restEndContent(RestEndMessage(title: "Repos terminé", body: ""))
         #expect(UserNotificationScheduler.restEndSoundName.rawValue == "pulse-rest-end.caf")
@@ -42,7 +42,7 @@ import UserNotifications
         }
     }
 
-    // MARK: Rappel de coucher
+    // MARK: Bedtime reminder
 
     private static let paris: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -50,7 +50,7 @@ import UserNotifications
         return calendar
     }()
 
-    /// Le soir du vendredi 20 novembre 2026, rappel à 22 h 15.
+    /// The evening of Friday, November 20, 2026, reminder at 22:15.
     private static func bedtimeReminder() -> BedtimeReminder {
         let evening = paris.date(from: DateComponents(year: 2026, month: 11, day: 20)) ?? .distantPast
         return BedtimeReminder(evening: evening, fireDate: evening.addingTimeInterval(22 * 3600 + 15 * 60),
@@ -83,9 +83,9 @@ import UserNotifications
         #expect(UserNotificationScheduler.restEndDelay(until: now.addingTimeInterval(-30), now: now) == 1)
     }
 
-    // MARK: Stockage indisponible (#216)
+    // MARK: Storage unavailable (#216)
 
-    /// Magasin non ouvert : « Pris » et la réponse rapide au check-in sont refusés ; toucher la notification ouvre encore l'app.
+    /// Store not open: « Pris » and the quick check-in answer are refused; tapping the notification still opens the app.
     @Test func backgroundWritesAreRefusedWhenTheStoreDidNotOpen() {
         let supplement: [AnyHashable: Any] = [UserNotificationScheduler.supplementIDKey: UUID().uuidString,
                                               UserNotificationScheduler.supplementCivilDayKey: "2026-11-20"]
@@ -101,13 +101,13 @@ import UserNotifications
             #expect(NotificationRouter.refusedWrite(action: identifier, userInfo: checkIn, storageUnavailable: false) == nil)
         }
         #expect(NotificationRouter.refusedWrite(action: take, userInfo: supplement, storageUnavailable: false) == nil)
-        // Toucher la notification n'écrit rien : l'app s'ouvre sur l'écran « stockage indisponible ».
+        // Tapping the notification writes nothing: the app opens on the « stockage indisponible » screen.
         #expect(NotificationRouter.refusedWrite(action: UNNotificationDefaultActionIdentifier, userInfo: supplement,
                                                 storageUnavailable: true) == nil)
         #expect(NotificationRouter.refusedWrite(action: take, userInfo: [:], storageUnavailable: true) == nil)
     }
 
-    /// Le refus est dit par une notification immédiate, qui ouvre l'app.
+    /// The refusal is said by an immediate notification, which opens the app.
     @Test func aRefusalIsSaidByANotification() {
         for refusal in StorageUnavailableText.Refusal.allCases {
             let request = NotificationRouter.refusalRequest(refusal)
@@ -119,7 +119,7 @@ import UserNotifications
         }
     }
 
-    /// Les raccourcis Siri répondent par le refus au lieu de lire le magasin de secours.
+    /// Siri shortcuts answer with the refusal instead of reading the fallback store.
     @Test func shortcutsRefuseWhenTheStoreDidNotOpen() {
         let failed = AppDependencies.testing(storeError: "Le stockage n'a pas pu être ouvert")
         #expect(failed.isStorageUnavailable && failed.storageRefusal == StorageUnavailableText.shortcutReply)

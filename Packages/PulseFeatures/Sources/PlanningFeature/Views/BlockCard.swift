@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le bloc du programme actif dans le Planning (#247) : la semaine et sa phase, une rangée d'une marque par semaine (pleines
-/// les semaines passées, la semaine en cours plus grande, un anneau pour la décharge) et la décharge à venir.
+/// The block of the active program in Planning (#247): the week and its phase, a row with one mark per week (filled
+/// for past weeks, the current week larger, a ring for the deload) and the upcoming deload.
 struct BlockCard: View {
     let block: PlanningBlock
 
@@ -30,7 +30,7 @@ struct BlockCard: View {
         .accessibilityIdentifier(PlanningIdentifiers.block)
     }
 
-    /// Décoratif : le titre dit déjà la semaine.
+    /// Decorative: the title already says the week.
     private var weeks: some View {
         HStack(spacing: 6) {
             ForEach(1...max(block.weeks, 1), id: \.self) { number in

@@ -4,7 +4,7 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Un point de la courbe de progression : le meilleur 1RM estimé d'une séance.
+/// A point of the progression curve: the best estimated 1RM of a session.
 public struct ChartPoint: Identifiable, Equatable, Sendable {
     public var date: Date
     public var value: Double
@@ -17,14 +17,14 @@ public struct ChartPoint: Identifiable, Equatable, Sendable {
     public var id: Date { date }
 }
 
-/// Une séance d'un exercice, résumée pour la liste « Dernières séances ».
+/// A session of an exercise, summarized for the « Dernières séances » list.
 public struct ExerciseHistoryLine: Identifiable, Equatable, Sendable {
-    /// L'identifiant de la séance.
+    /// The session identifier.
     public var id: UUID
     public var date: Date
-    /// Les séries hors échauffement : « 70 × 5 · 5 », « 60 × 8 · 70 × 5 · 5 », « 45 s · 40 s ».
+    /// The sets excluding warm-up: « 70 × 5 · 5 », « 60 × 8 · 70 × 5 · 5 », « 45 s · 40 s ».
     public var setsText: String
-    /// Les mêmes séries dites en mots : « 70 kilos, 2 séries de 5 répétitions ». Vaut `setsText` quand rien d'autre n'est donné.
+    /// The same sets spoken in words: « 70 kilos, 2 séries de 5 répétitions ». Equals `setsText` when nothing else is given.
     public var spokenSetsText: String
     public var maxRPE: Double?
     public var tonnageKg: Double
@@ -45,14 +45,14 @@ public struct ExerciseHistoryLine: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Une série retenue comme la meilleure : sa charge, ses répétitions et la date de sa séance.
+/// A set kept as the best: its load, its reps and the date of its session.
 public struct BestSet: Equatable, Sendable {
-    /// La charge saisie ; pour un exercice assisté, l'assistance.
+    /// The entered load; for an assisted exercise, the assistance.
     public var weightKg: Double
     public var reps: Int
     public var date: Date
     public var isAssisted: Bool
-    /// Vrai pour un exercice au poids du corps, dont la charge est un lest.
+    /// True for a bodyweight exercise, whose load is added weight.
     public var isBodyweight: Bool
 
     public init(weightKg: Double, reps: Int, date: Date, isAssisted: Bool = false, isBodyweight: Bool = false) {
@@ -63,21 +63,21 @@ public struct BestSet: Equatable, Sendable {
         self.isBodyweight = isBodyweight
     }
 
-    /// « 72,5 × 5 », « −15 × 8 » pour une assistance ; « 12 répétitions » sans charge.
+    /// « 72,5 × 5 », « −15 × 8 » for an assistance; « 12 répétitions » without a load.
     public var text: String {
         guard weightKg > 0 else { return PulseSpoken.repetitions(reps) }
         return "\(ExerciseHistory.weightText(weightKg, isAssisted: isAssisted)) × \(reps)"
     }
 
-    /// « 72,5 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 12 répétitions » : `text` dit en mots.
+    /// « 72,5 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 12 répétitions »: `text` spoken in words.
     public var spokenText: String {
         TrainText.spokenBestSet(self)
     }
 }
 
-/// Ce que l'historique des séances dit d'un exercice : courbe, meilleure série, dernières séances. Calcul pur.
+/// What the session history says about an exercise: curve, best set, last sessions. Pure computation.
 struct ExerciseHistory {
-    /// Une séance terminée ou abandonnée avec ses séries réellement faites (hors échauffement) de l'exercice.
+    /// A finished or abandoned session with the exercise's sets actually done (excluding warm-up).
     private struct Performance {
         var session: WorkoutSession
         var sets: [WorkoutSet]
@@ -86,8 +86,8 @@ struct ExerciseHistory {
     private let performances: [Performance]
     private let loadKind: LoadKind
 
-    /// Les séances de `sessions` où `exercise` a été fait, de la plus récente à la plus ancienne. Le 1RM estimé ne vaut que pour
-    /// une charge externe, comme pour les records.
+    /// The sessions of `sessions` where `exercise` was done, from most recent to oldest. The estimated 1RM only applies to an
+    /// external load, as for records.
     init(sessions: [WorkoutSession], exercise: ExerciseReference, loadKind: LoadKind) {
         self.loadKind = loadKind
         performances = sessions
@@ -101,7 +101,7 @@ struct ExerciseHistory {
             .sorted { $0.session.startedAt > $1.session.startedAt }
     }
 
-    /// Le meilleur 1RM estimé de chaque séance depuis `start`, de la plus ancienne à la plus récente.
+    /// The best estimated 1RM of each session since `start`, from oldest to most recent.
     func chart(since start: Date) -> [ChartPoint] {
         performances
             .filter { $0.session.startedAt >= start }
@@ -111,13 +111,13 @@ struct ExerciseHistory {
             .reversed()
     }
 
-    /// Le meilleur 1RM estimé des séances commencées avant `date`.
+    /// The best estimated 1RM of the sessions started before `date`.
     func bestEstimate(before date: Date) -> Double? {
         performances.filter { $0.session.startedAt < date }.compactMap { bestEstimate(in: $0.sets) }.max()
     }
 
-    /// La série au plus fort 1RM estimé, puis à la plus lourde charge, puis aux plus nombreuses répétitions ; la plus récente à égalité.
-    /// Pour un exercice assisté, la moins assistée, puis aux plus nombreuses répétitions.
+    /// The set with the highest estimated 1RM, then the heaviest load, then the most reps; the most recent on a tie.
+    /// For an assisted exercise, the least assisted, then the most reps.
     var bestSet: BestSet? {
         let isAssisted = loadKind == .assisted
         var best: (set: BestSet, key: [Double])?
@@ -135,8 +135,8 @@ struct ExerciseHistory {
         return best?.set
     }
 
-    /// Les `limit` dernières séances. Sans `showsRPE` (RPE coupé sur la fiche, Overload `SPEC.md` §7.8), aucune ne montre de
-    /// RPE : ils restent enregistrés et reviennent quand on le réactive.
+    /// The last `limit` sessions. Without `showsRPE` (RPE turned off on the detail screen, Overload `SPEC.md` §7.8), none shows
+    /// an RPE: they stay saved and come back when it is turned on again.
     func lines(limit: Int, showsRPE: Bool = true) -> [ExerciseHistoryLine] {
         let loadKind = self.loadKind
         return performances.prefix(limit).map { performance in
@@ -151,12 +151,12 @@ struct ExerciseHistory {
         }
     }
 
-    /// « 72,5 », ou « −15 » pour une assistance, dans l'unité affichée.
+    /// « 72,5 », or « −15 » for an assistance, in the displayed unit.
     static func weightText(_ weight: Double, isAssisted: Bool, units: PulseUnits = .current) -> String {
         (isAssisted ? "\u{2212}" : "") + units.weightNumber(weight, maxFractionDigits: 2)
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private static func isPerformed(_ set: WorkoutSet) -> Bool {
         (set.actualReps ?? 0) > 0 || (set.durationSeconds ?? 0) > 0
@@ -170,13 +170,13 @@ struct ExerciseHistory {
         sets.compactMap { set in set.actualReps.flatMap { estimate(weight: set.actualWeightKg ?? 0, reps: $0) } }.max()
     }
 
-    /// Les séries de même charge se suivent derrière une seule charge : « 70 × 5 · 5 », « −25 × 8 » pour une assistance. Une série
-    /// sans charge n'affiche que ses répétitions, une série chronométrée que sa durée.
+    /// Sets with the same load follow each other behind a single load: « 70 × 5 · 5 », « −25 × 8 » for an assistance. A set
+    /// without a load shows only its reps, a timed set only its duration.
     private static func setsText(_ sets: [WorkoutSet], isAssisted: Bool) -> String {
         var groups: [(weight: Double, tokens: [String])] = []
         for set in sets {
             let weight = set.actualWeightKg ?? 0
-            // Une série de cardio garde sa distance entre parenthèses : « 20 min (3,2 km) ».
+            // A cardio set keeps its distance in parentheses: « 20 min (3,2 km) ».
             let distance = set.distanceMeters.map { " (" + SetDistanceText.written(meters: $0) + ")" } ?? ""
             let token = set.actualReps.map(String.init) ?? PulseFormat.restDuration(seconds: set.durationSeconds ?? 0) + distance
             if let last = groups.last, last.weight == weight {

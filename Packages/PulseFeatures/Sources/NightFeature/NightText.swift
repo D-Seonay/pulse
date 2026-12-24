@@ -3,7 +3,7 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Une ligne de la répartition : la phase, ses minutes, sa part de la nuit (0…1) et l'écart à la moyenne (« +12 min »).
+/// One row of the breakdown: the stage, its minutes, its share of the night (0…1) and the gap to the average (« +12 min »).
 struct BreakdownRow: Equatable, Identifiable {
     var stage: SleepStage
     var minutes: Int
@@ -12,15 +12,15 @@ struct BreakdownRow: Equatable, Identifiable {
 
     var id: SleepStage { stage }
 
-    /// Les lignes n'existent que pour une nuit à phases : le reste sans phase s'y nomme « Sans phase ».
+    /// The rows exist only for a night with stages: the remainder with no stage is named « Sans phase » there.
     var name: String { NightText.stageName(stage, hasStages: true) }
 }
 
-/// Les textes de l'écran Nuit, affichés et parlés. Vocabulaire neutre : l'écran montre, il ne diagnostique pas.
+/// The texts of the Night screen, shown and spoken. Neutral vocabulary: the screen shows, it does not diagnose.
 enum NightText {
-    // MARK: - Affichés
+    // MARK: - Shown
 
-    /// « Nuit du 19 au 20 nov. », « Nuit du 31 oct. au 1 nov. » : du soir au jour de réveil. En anglais « Night of Nov 19–20 »,
+    /// « Nuit du 19 au 20 nov. », « Nuit du 31 oct. au 1 nov. »: from the evening to the wake-up day. In English « Night of Nov 19–20 »,
     /// « Night of Oct 31–Nov 1 ».
     static func title(_ night: NightSleep, calendar: Calendar) -> String {
         let evening = calendar.date(byAdding: .day, value: -1, to: night.day) ?? night.day
@@ -42,7 +42,7 @@ enum NightText {
         return String(localized: "Endormi à \(asleep) · Réveillé à \(awake) · \(awakenings(night.awakenings))", bundle: .module)
     }
 
-    /// « 23:10 → 06:50 · 1 réveil » : la même ligne en court, sur l'écran ; VoiceOver garde `times`.
+    /// « 23:10 → 06:50 · 1 réveil »: the same line short, on the screen; VoiceOver keeps `times`.
     static func shortTimes(_ night: NightSleep, calendar: Calendar) -> String {
         let asleep = PulseDateText.time(night.fellAsleep, calendar: calendar)
         let awake = PulseDateText.time(night.wokeUp, calendar: calendar)
@@ -51,7 +51,7 @@ enum NightText {
 
     /// « Objectif 8 h · 50 min de moins », « Objectif 8 h atteint ».
     static func goalGap(asleepMinutes: Int, goalMinutes: Int) -> String {
-        // Une nuit incomplète (moins de 3 h enregistrées, #197) ne se mesure pas à l'objectif.
+        // An incomplete night (under 3 h recorded, #197) is not measured against the goal.
         guard !SleepGoal.isIncompleteNight(asleepMinutes: asleepMinutes) else { return incompleteNight }
         let goal = PulseFormat.duration(minutes: goalMinutes)
         guard asleepMinutes < goalMinutes else { return String(localized: "Objectif \(goal) atteint", bundle: .module) }
@@ -59,13 +59,13 @@ enum NightText {
         return String(localized: "Objectif \(goal) · \(missing) de moins", bundle: .module)
     }
 
-    /// Ce qui remplace l'écart à l'objectif quand trop peu de sommeil est enregistré : la nuit ne compte ni dans le score ni
-    /// dans la dette.
+    /// What replaces the gap to the goal when too little sleep is recorded: the night counts neither in the score nor
+    /// in the debt.
     static var incompleteNight: String {
         String(localized: "Trop peu de sommeil enregistré pour compter", bundle: .module)
     }
 
-    /// « 3 h 40 de retard sur 7 nuits », « Aucun retard de sommeil sur 7 nuits » : la dette pondérée des 7 nuits (`SleepDebt`).
+    /// « 3 h 40 de retard sur 7 nuits », « Aucun retard de sommeil sur 7 nuits »: the weighted debt of the 7 nights (`SleepDebt`).
     static func sleepDebt(minutes: Int) -> String {
         guard minutes > 0 else { return String(localized: "Aucun retard de sommeil sur 7 nuits", bundle: .module) }
         return String(localized: "\(PulseFormat.duration(minutes: minutes)) de retard sur 7 nuits", bundle: .module)
@@ -77,7 +77,7 @@ enum NightText {
         return String(localized: "\(spokenMinutes(minutes)) de retard de sommeil sur 7 nuits", bundle: .module)
     }
 
-    /// « Coucher régulier, à ± 25 min sur 14 nuits » ; assez régulier ou irrégulier selon `BedtimeRegularity.level` ; sans écart,
+    /// « Coucher régulier, à ± 25 min sur 14 nuits »; fairly regular or irregular according to `BedtimeRegularity.level`; with no gap,
     /// « à la même heure ».
     static func regularity(minutes: Int) -> String {
         let gap = PulseFormat.duration(minutes: minutes)
@@ -104,7 +104,7 @@ enum NightText {
         PulseFormat.integer(share * 100, unit: "%")
     }
 
-    /// « +12 min », « −5 min » ; rien sans moyenne ou quand l'écart arrondi est nul.
+    /// « +12 min », « −5 min »; nothing with no average or when the rounded gap is zero.
     static func delta(minutes: Int, average: Double?) -> String? {
         guard let average, average.isFinite else { return nil }
         let difference = Double(minutes) - average
@@ -120,23 +120,23 @@ enum NightText {
         return String(localized: "Aussi compté : \(start)–\(end), \(duration)", bundle: .module)
     }
 
-    /// Le nom d'une phase dans l'écran Nuit. Le reste « sans phase » d'une nuit à phases se nomme « Sans phase » : à côté de
-    /// Profond, Léger et Paradoxal, « Endormi » laisserait croire à une phase de plus. Sans phases, il reste « Endormi ».
+    /// The name of a stage on the Night screen. The « sans phase » remainder of a night with stages is named « Sans phase »: next
+    /// to Deep, Light and REM, « Endormi » would suggest one more stage. Without stages, it stays « Endormi ».
     static func stageName(_ stage: SleepStage, hasStages: Bool) -> String {
         guard hasStages, stage == .asleepUnspecified else { return stage.displayName }
         return String(localized: "Sans phase", bundle: .module)
     }
 
-    /// Les rangées de l'hypnogramme, de haut en bas : Éveil, Paradoxal, Léger, Profond, puis Sans phase si la nuit en a. Le
-    /// temps sans phase a sa propre rangée, sous l'échelle des phases : il n'est ni du léger ni une profondeur connue. Sans
-    /// phases, deux rangées : Éveil et Endormi.
+    /// The hypnogram rows, from top to bottom: Awake, REM, Light, Deep, then Unspecified if the night has
+    /// one. The time with no stage has its own row, under the stage scale: it is neither light nor a known depth. Without
+    /// stages, two rows: Awake and Asleep.
     static func hypnogramRows(_ night: NightSleep) -> [SleepStage] {
         guard night.hasStages else { return [.awake, .asleepUnspecified] }
         return SleepStage.chartOrder + (showsUnspecifiedRow(night) ? [.asleepUnspecified] : [])
     }
 
-    /// Vrai quand le temps sans phase du bloc principal d'une nuit à phases dure au moins une minute une fois arrondi : le seuil
-    /// de la répartition, qui compte en minutes entières. Quelques secondes d'un échantillon iPhone n'ouvrent pas de rangée.
+    /// True when the time with no stage in the main block of a night with stages lasts at least one minute once rounded: the threshold
+    /// of the breakdown, which counts in whole minutes. A few seconds from an iPhone sample do not open a row.
     static func showsUnspecifiedRow(_ night: NightSleep) -> Bool {
         let seconds = night.segments.filter { $0.stage == .asleepUnspecified }
             .reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }
@@ -153,8 +153,8 @@ enum NightText {
         String(localized: "Aucune nuit enregistrée ces 60 derniers jours.", bundle: .module)
     }
 
-    /// Profond, léger, paradoxal, éveil, puis endormi sans phase s'il y en a. La part se calcule sur la somme des lignes ;
-    /// vide quand la source ne donne pas de phases.
+    /// Deep, light, REM, awake, then asleep with no stage if there is any. The share is computed on the sum of the rows;
+    /// empty when the source gives no stages.
     static func breakdownRows(_ detail: NightDetail) -> [BreakdownRow] {
         let night = detail.night
         guard night.hasStages else { return [] }
@@ -178,7 +178,7 @@ enum NightText {
         }
     }
 
-    // MARK: - Parlés
+    // MARK: - Spoken
 
     /// « Endormi à 23 heures 10, réveillé à 6 heures 50, 1 réveil, 7 heures 30 minutes de sommeil, dont 1 heure 30 minutes de
     /// profond, 5 heures de léger, 1 heure de paradoxal ».
@@ -210,7 +210,7 @@ enum NightText {
         return String(localized: "Objectif \(goal), \(missing) de moins", bundle: .module)
     }
 
-    /// « Coucher régulier, à plus ou moins 25 minutes sur 14 nuits » ; sans écart, « à la même heure ».
+    /// « Coucher régulier, à plus ou moins 25 minutes sur 14 nuits »; with no gap, « à la même heure ».
     static func spokenRegularity(minutes: Int) -> String {
         let gap = spokenMinutes(minutes)
         let nights = BedtimeRegularity.windowNights
@@ -223,7 +223,7 @@ enum NightText {
         }
     }
 
-    /// « La nuit du 19 au 20 novembre », pour les boutons ‹ ›.
+    /// « La nuit du 19 au 20 novembre », for the ‹ › buttons.
     static func spokenTitle(_ night: NightSleep, calendar: Calendar) -> String {
         let evening = calendar.date(byAdding: .day, value: -1, to: night.day) ?? night.day
         let sameMonth = calendar.component(.month, from: evening) == calendar.component(.month, from: night.day)

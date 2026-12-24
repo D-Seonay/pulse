@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-/// « −30 s » : raccourcit le repos en cours, sans le faire finir avant maintenant.
+/// « −30 s »: shortens the current rest, without making it end before now.
 public struct RestMinus30Intent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Repos moins 30 secondes"
     public static let isDiscoverable = false
@@ -14,7 +14,7 @@ public struct RestMinus30Intent: LiveActivityIntent {
     }
 }
 
-/// « +30 s » : allonge le repos en cours.
+/// « +30 s »: lengthens the current rest.
 public struct RestPlus30Intent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Repos plus 30 secondes"
     public static let isDiscoverable = false
@@ -27,7 +27,7 @@ public struct RestPlus30Intent: LiveActivityIntent {
     }
 }
 
-/// « Passer » : arrête le repos en cours.
+/// « Passer »: stops the current rest.
 public struct SkipRestIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Passer le repos"
     public static let isDiscoverable = false
@@ -40,8 +40,8 @@ public struct SkipRestIntent: LiveActivityIntent {
     }
 }
 
-/// « Valider » : coche la série suivante affichée, avec sa proposition, et lance le repos comme dans l'app. L'identifiant de la
-/// série voyage avec le bouton : une activité en retard sur la séance ne coche pas une autre série.
+/// « Valider »: checks off the next displayed set, with its suggestion, and starts the rest as in the app. The set
+/// identifier travels with the button: an activity lagging behind the session does not check off another set.
 public struct ValidateSetIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Valider la série"
     public static let isDiscoverable = false
@@ -63,5 +63,5 @@ public struct ValidateSetIntent: LiveActivityIntent {
     }
 }
 
-/// Les intentions du package, que l'app et `PulseWidgets` déclarent dans leur propre `AppIntentsPackage`.
+/// The package's intents, which the app and `PulseWidgets` declare in their own `AppIntentsPackage`.
 public struct PulseLiveActivityIntents: AppIntentsPackage {}

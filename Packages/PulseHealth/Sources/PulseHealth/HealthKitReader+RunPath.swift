@@ -3,20 +3,20 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// Le parcours d'une course d'Apple Santé, pour son meilleur segment : les échantillons de distance associés à l'entraînement,
-/// sinon son tracé (`HKWorkoutRoute`). Rien n'est gardé ni journalisé : seules les durées calculées sont rangées par l'appelant.
+/// The path of an Apple Health run, for its best segment: the distance samples tied to the workout, otherwise its route
+/// (`HKWorkoutRoute`). Nothing is kept or logged: only the computed durations are stored by the caller.
 extension HealthKitReader: HealthRunPathSource {
-    /// Moins d'échantillons que cela ne dessine pas une course : le tracé est lu à la place.
+    /// Fewer samples than this do not draw a run: the route is read instead.
     static let minimumDistanceSamples = 2
 
-    /// Les types lus pour le parcours, ajoutés après la première demande d'accès de certaines installations. Le tracé ne va
-    /// jamais sans l'entraînement auquel il se rattache : sans lui, Apple Santé lève une exception qui fait planter l'app.
+    /// The types read for the path, added after the first access request on some installs. The route never goes without
+    /// the workout it belongs to: without it, Apple Health raises an exception that crashes the app.
     static var runPathTypes: Set<HKObjectType> {
         [HKWorkoutType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKSeriesType.workoutRoute()]
     }
 
-    /// Tant que la lecture de la distance et du tracé n'a jamais été demandée, Apple Santé rendrait un parcours vide : la lecture
-    /// échoue, et la course est relue au passage suivant plutôt que retenue à l'allure moyenne.
+    /// As long as reading distance and route has never been requested, Apple Health would return an empty path: the read
+    /// fails, and the run is read again on the next run rather than kept at its average pace.
     public func runPath(healthKitUUID: String) async throws -> HealthRunPath? {
         guard let uuid = UUID(uuidString: healthKitUUID) else { return nil }
         let status = try await store.statusForAuthorizationRequest(toShare: [], read: Self.runPathTypes)
@@ -36,7 +36,7 @@ extension HealthKitReader: HealthRunPathSource {
         return HealthRunPath(distances: distances, route: try await routePoints(linked: linked))
     }
 
-    /// Les points du premier tracé de l'entraînement, dans l'ordre du temps, sans les positions invalides ; vide s'il n'en a pas.
+    /// The points of the workout's first route, in time order, without invalid locations; empty if it has none.
     private func routePoints(linked: NSPredicate) async throws -> [RunTrackPoint] {
         let routeQuery = HKSampleQueryDescriptor(
             predicates: [.workoutRoute(linked)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
@@ -53,5 +53,5 @@ extension HealthKitReader: HealthRunPathSource {
     }
 }
 
-/// La lecture du parcours des courses n'a pas encore été demandée sur cet appareil.
+/// Reading the run paths has not been requested yet on this device.
 struct RunPathNotRequested: Error {}

@@ -7,7 +7,7 @@ import Testing
 struct BodyPhotoServiceTests {
     private let store = InMemoryBodyPhotoStore()
     private let measurements = InMemoryBodyMeasurementRepository()
-    /// Propre au test : les tests tournent en parallèle et `discardExport` supprime tout le dossier.
+    /// Specific to the test: tests run in parallel and `discardExport` deletes the whole folder.
     private let exportDirectory = FileManager.default.temporaryDirectory
         .appendingPathComponent("PulseBodyPhotoExport-\(UUID().uuidString)", isDirectory: true)
 
@@ -36,7 +36,7 @@ struct BodyPhotoServiceTests {
         #expect(try await service.thumbnail(of: second.id) != nil)
     }
 
-    /// La liste des photos ne lit que les vignettes : aucune image entière n'est ouverte (#208).
+    /// The photo list reads only the thumbnails: no full image is opened (#208).
     @Test func thumbnailsDoNotReadTheFullImages() async throws {
         let service = makeService()
         let processed = try processed()
@@ -47,7 +47,7 @@ struct BodyPhotoServiceTests {
         #expect(try await service.thumbnail(of: UUID()) == nil)
     }
 
-    /// Seule la photo confirmée part : les autres photos du même créneau (cachées par la frise, qui n'en montre qu'une) restent.
+    /// Only the confirmed photo leaves: the other photos of the same slot (hidden by the timeline, which shows only one) stay.
     @Test func saveDeletesOnlyTheConfirmedPhotoOfTheSlot() async throws {
         let service = makeService()
         let day = TestClock.date("2026-11-01T08:00")
@@ -61,7 +61,7 @@ struct BodyPhotoServiceTests {
         #expect(Set(try await service.photos().map(\.id)) == Set(slot.prefix(3).map(\.id) + [new.id]))
     }
 
-    /// Sans remplacement confirmé, rien n'est supprimé.
+    /// Without a confirmed replacement, nothing is deleted.
     @Test func saveWithoutConfirmationDeletesNothing() async throws {
         let service = makeService()
         let old = try await service.save(processed(), pose: .front, takenAt: TestClock.date("2026-11-01T08:00"))
@@ -88,7 +88,7 @@ struct BodyPhotoServiceTests {
         #expect(saved.pose == .back && saved.takenAt == taken && saved.createdAt == TestClock.date("2026-11-20T12:00"))
     }
 
-    /// Des enregistrements concurrents qui remplacent la même photo confirmée : elle seule part, chaque nouvelle reste.
+    /// Concurrent saves replacing the same confirmed photo: only it leaves, each new one stays.
     @Test func concurrentSavesReplacingOnePhotoDeleteOnlyIt() async throws {
         let service = makeService()
         let photo = try processed()
@@ -102,7 +102,7 @@ struct BodyPhotoServiceTests {
         #expect(stored.count == 5 && !stored.contains { $0.id == confirmed.id })
     }
 
-    /// Les photos de corps n'ont aucune autre copie : un remplacement dont l'écriture échoue garde l'ancienne photo.
+    /// Body photos have no other copy: a replacement whose write fails keeps the old photo.
     @Test func aFailedReplaceKeepsTheOldPhoto() async throws {
         let failing = FailingBodyPhotoStore()
         let service = BodyPhotoService(store: failing, measurements: measurements, calendar: TestClock.calendar, timeZone: .gmt,
@@ -116,8 +116,8 @@ struct BodyPhotoServiceTests {
         #expect(try await service.image(of: old.id) != nil)
     }
 
-    /// La nouvelle photo est écrite : un échec de suppression de l'ancienne ne fait pas échouer l'ajout. L'ancienne reste, en trop
-    /// mais jamais supprimée sans confirmation ; le remplacement suivant ne retire que la photo confirmée.
+    /// The new photo is written: a failure to delete the old one does not make the add fail. The old one stays, extra
+    /// but never deleted without confirmation; the next replacement removes only the confirmed photo.
     @Test func aFailedDeleteOfTheOldPhotoStillSavesTheNewOne() async throws {
         let failing = FailingBodyPhotoStore()
         let service = BodyPhotoService(store: failing, measurements: measurements, calendar: TestClock.calendar, timeZone: .gmt,
@@ -163,7 +163,7 @@ struct BodyPhotoServiceTests {
     }
 
     @Test func weightChangeReadsEnoughWeighingsForTheTrendBeforeTheFirstDate() async throws {
-        // La tendance du 14 août (point le plus récent dans les 7 jours avant le 20) moyenne le 8 (71) et le 14 (70) : 70,5.
+        // The trend of August 14 (most recent point in the 7 days before the 20th) averages the 8th (71) and the 14th (70): 70.5.
         for weighing in [weighing("2026-08-08T07:00", 71), weighing("2026-08-14T07:00", 70), weighing("2026-10-28T07:00", 68.5)] {
             try await measurements.save(weighing)
         }
@@ -239,7 +239,7 @@ struct BodyPhotoServiceTests {
     }
 }
 
-/// Des photos de corps en mémoire dont l'écriture ou la suppression échoue sur demande (disque plein, protection des fichiers).
+/// In-memory body photos whose write or delete fails on demand (disk full, file protection).
 private actor FailingBodyPhotoStore: BodyPhotoStore {
     struct Failure: Error {}
 

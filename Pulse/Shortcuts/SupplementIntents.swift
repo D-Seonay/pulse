@@ -3,7 +3,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Un complément de Pulse, pour Siri et l'app Raccourcis : son nom suffit à le désigner.
+/// A Pulse supplement, for Siri and the Shortcuts app: its name is enough to designate it.
 struct SupplementEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Complément"
     static let defaultQuery = SupplementEntityQuery()
@@ -25,12 +25,12 @@ struct SupplementEntity: AppEntity {
     }
 }
 
-/// Les compléments proposés et cherchés : non archivés, ceux du jour encore à prendre en premier (`SupplementShortcut`).
+/// The supplements offered and searched: not archived, those still to take today first (`SupplementShortcut`).
 struct SupplementEntityQuery: EntityStringQuery {
     @Dependency private var dependencies: AppDependencies
 
-    /// Archivés compris : un raccourci enregistré avant l'archivage se résout, et l'intention dit que le complément n'est plus
-    /// dans Pulse plutôt qu'une erreur.
+    /// Archived ones included: a shortcut saved before archiving still resolves, and the intent says the supplement is no longer
+    /// in Pulse rather than failing.
     func entities(for identifiers: [UUID]) async throws -> [SupplementEntity] {
         try dependencies.requireStorage()
         let overview = try await dependencies.supplementService.overview()
@@ -51,9 +51,9 @@ struct SupplementEntityQuery: EntityStringQuery {
     }
 }
 
-/// « J'ai pris ma créatine » : coche le complément pour aujourd'hui, comme l'action « Pris » d'un rappel, sans ouvrir l'app. Le
-/// stock, Apple Santé et les rappels suivent par le service des compléments. Demande le déverrouillage : on ne coche rien depuis
-/// un iPhone verrouillé.
+/// « J'ai pris ma créatine »: checks the supplement for today, like the « Pris » action of a reminder, without opening the app.
+/// Stock, Apple Health and reminders follow through the supplement service. Asks for unlocking: nothing is checked from a
+/// locked iPhone.
 struct TakeSupplementIntent: AppIntent {
     static let title: LocalizedStringResource = "Cocher un complément"
     static let description = IntentDescription("Coche la prise du jour d'un complément dans Pulse.")
@@ -66,10 +66,10 @@ struct TakeSupplementIntent: AppIntent {
     @Dependency private var router: AppRouter
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        // Sans magasin ouvert, le complément serait inconnu du magasin de secours : la prise est refusée, et dite (#216).
+        // With no open store, the supplement would be unknown to the fallback store: the intake is refused, and said (#216).
         if let refusal = dependencies.storageRefusal { return .result(dialog: IntentDialog("\(refusal)")) }
         let service = dependencies.supplementService
-        // Un complément archivé depuis l'enregistrement du raccourci n'est pas coché : le service accepterait la prise.
+        // A supplement archived since the shortcut was saved is not checked: the service would accept the intake.
         if let refusal = SupplementShortcut.refusal(supplementID: supplement.id, in: try await service.overview()) {
             return .result(dialog: IntentDialog("\(ShortcutText.supplement(refusal, name: supplement.name))"))
         }

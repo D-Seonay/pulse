@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Une alternative proposée au remplacement : l'exercice et le remplaçant déjà planifié, avec sa charge proposée.
+/// An alternative offered for the replacement: the exercise and the already planned replacement, with its proposed load.
 public struct ReplacementOption: Sendable, Identifiable {
     public let info: ExerciseInfo
     public let exercise: LiveExercise
@@ -14,8 +14,8 @@ public struct ReplacementOption: Sendable, Identifiable {
 }
 
 extension ActiveSessionService {
-    /// Les alternatives à l'exercice `exerciseID` de la séance en cours (spec M4 §19.3), chacune planifiée avec son historique
-    /// ou sa charge équivalente. La séance n'est pas changée : `apply(.replaceExercise(…))` fait le remplacement.
+    /// The alternatives to the exercise `exerciseID` of the session in progress (spec M4 §19.3), each planned with its history
+    /// or its equivalent load. The session is not changed: `apply(.replaceExercise(…))` does the replacement.
     public func replacementOptions(for exerciseID: UUID, reason: ReplacementReason) async throws -> [ReplacementOption] {
         try await queue.run {
             guard let session = try await self.loadSession() else { throw ActiveSessionError.noSession }
@@ -35,13 +35,13 @@ extension ActiveSessionService {
                     planned.append((info, replacement))
                 }
             }
-            // Chaque remplaçant porte son propre objectif à long terme, figé en une seule lecture de l'historique.
+            // Each replacement carries its own long-term target, frozen in a single read of the history.
             let frozen = try await self.freezingLongTermGoals(of: planned.map(\.exercise), start: session.startedAt, known: known)
             return zip(planned, frozen).map { ReplacementOption(info: $0.info, exercise: $1) }
         }
     }
 
-    /// Le remplaçant de `exerciseID` par un exercice choisi dans la bibliothèque, ou `nil` s'il ne reste rien à remplacer.
+    /// The replacement of `exerciseID` by an exercise chosen from the library, or `nil` if there is nothing left to replace.
     public func replacement(for exerciseID: UUID, with reference: ExerciseReference,
                             reason: ReplacementReason) async throws -> LiveExercise? {
         try await queue.run {
@@ -51,13 +51,13 @@ extension ActiveSessionService {
             guard let replacement = try await self.plannedReplacement(
                 of: exercise, with: reference, settings: settings, reason: reason, session: session,
                 directory: try await self.directory(), profile: try await self.profiles.load()) else { return nil }
-            // Le remplaçant porte son propre objectif à long terme, pas celui de l'exercice remplacé.
+            // The replacement carries its own long-term target, not that of the replaced exercise.
             let known: [ExerciseReference: ExerciseSettings?] = [reference: settings]
             return try await self.freezingLongTermGoals(of: [replacement], start: session.startedAt, known: known).first
         }
     }
 
-    // Le remplaçant planifié avec son historique et ses réglages, sans objectif à long terme : l'appelant le fige.
+    // The replacement planned with its history and its settings, without a long-term target: the caller freezes it.
     // swiftlint:disable:next function_parameter_count
     private func plannedReplacement(of exercise: LiveExercise, with reference: ExerciseReference, settings: ExerciseSettings?,
                                     reason: ReplacementReason, session: LiveSession, directory: ExerciseDirectory,

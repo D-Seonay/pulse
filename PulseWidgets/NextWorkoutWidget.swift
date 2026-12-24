@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetFeature
 import WidgetKit
 
-/// Le widget « Prochaine séance » : horaire, séance et allure/zone sur l'accueil et l'écran verrouillé.
+/// The « Prochaine séance » widget: time, session and pace/zone on the Home Screen and the Lock Screen.
 struct NextWorkoutWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: NextWorkoutWidgetContent.kind, provider: NextWorkoutTimelineProvider()) { entry in
@@ -24,7 +24,7 @@ private struct NextWorkoutWidgetEntryView: View {
 
     var body: some View {
         content
-            // La prochaine séance se retrouve dans l'onglet Planning.
+            // The next session is found in the Planning tab.
             .widgetURL(AppLink.planning.url)
             .containerBackground(for: .widget) { background.pulseAppearance(for: family) }
             .pulseAppearance(for: family)

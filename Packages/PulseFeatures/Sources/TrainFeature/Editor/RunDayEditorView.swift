@@ -4,10 +4,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'éditeur d'une course du programme : son type (sortie facile, fractionné, sortie longue) et son objectif, une durée, une
-/// distance ou rien ; pour un fractionné, ses blocs (échauffement, répétitions d'effort et de récupération, retour au calme).
-/// Comme l'éditeur d'une routine, il travaille sur un brouillon, enregistré par « Enregistrer » et abandonné, après
-/// confirmation, à la sortie. À présenter dans une pile de navigation : l'écran fournit « Annuler » et « Enregistrer ».
+/// The editor of a run of the program: its type (easy outing, intervals, long outing) and its goal, a duration, a
+/// distance or nothing; for intervals, its blocks (warm-up, effort and recovery repeats, cool-down).
+/// Like the routine editor, it works on a draft, saved by « Enregistrer » and discarded, after
+/// confirmation, on exit. To present in a navigation stack: the screen provides « Annuler » and « Enregistrer ».
 public struct RunDayEditorView: View {
     @State private var model: RunDayEditorModel
     @State private var confirmsDiscard = false
@@ -15,7 +15,7 @@ public struct RunDayEditorView: View {
     @State private var errorMessage: String?
     @Environment(\.dismiss) private var dismiss
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The model is kept by the screen: the first one received wins, as `@State` does.
     public init(model: RunDayEditorModel) {
         _model = State(initialValue: model)
     }
@@ -61,7 +61,7 @@ public struct RunDayEditorView: View {
         .task { await model.load() }
     }
 
-    /// La lecture a échoué : le message et de quoi réessayer, plutôt qu'un indicateur sans fin.
+    /// The read failed: the message and a way to retry, rather than an endless indicator.
     private func loadFailure(_ message: String) -> some View {
         VStack(spacing: 12) {
             Text(message)
@@ -86,7 +86,7 @@ public struct RunDayEditorView: View {
                 .listRowBackground(PulsePalette.surface)
             }
             Section {
-                // Une ligne par type, cochée : le choix reste lisible aux grandes tailles de texte.
+                // One row per type, checked: the choice stays readable at large text sizes.
                 Picker(String(localized: "Type de course", bundle: .module),
                        selection: Binding(get: { model.type }, set: { model.setType($0) })) {
                     ForEach(RunType.allCases, id: \.self) { type in
@@ -136,7 +136,7 @@ public struct RunDayEditorView: View {
             .listRowBackground(PulsePalette.surface)
     }
 
-    /// Le pas à pas de la durée ou de la distance ; rien sans objectif.
+    /// The stepper for the duration or the distance; nothing without a goal.
     @ViewBuilder
     private var goalStepper: some View {
         let value = TrainText.runGoalValue(model.goal) ?? ""
@@ -154,7 +154,7 @@ public struct RunDayEditorView: View {
             .accessibilityValue(spoken)
             .frame(minHeight: 44)
         case .kilometres(let kilometres):
-            // Le réglage se fait en kilomètres ou en miles, selon la région ; l'objectif reste stocké en kilomètres.
+            // The setting is done in kilometers or miles, depending on the region; the goal stays stored in kilometers.
             let units = PulseUnits.current
             Stepper(value: Binding(get: { TrainUnits.displayedDistance(kilometres: kilometres, units: units) },
                                    set: { model.setKilometres(TrainUnits.storedKilometres(displayed: $0, units: units)) }),
@@ -191,7 +191,7 @@ public struct RunDayEditorView: View {
 }
 
 extension RunGoalKind {
-    /// « Aucun », « Durée », « Distance » : le choix de l'objectif.
+    /// « Aucun », « Durée », « Distance »: the choice of the goal.
     var trainName: String {
         switch self {
         case .none: String(localized: "Aucun", bundle: .module)

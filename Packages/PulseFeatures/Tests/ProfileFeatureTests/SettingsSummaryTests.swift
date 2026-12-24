@@ -6,7 +6,7 @@ import PulseLocaleTesting
 import PulseServices
 import Testing
 
-/// Les résumés du sommaire des Paramètres : chaque entrée, ses états vides, les unités et l'anglais.
+/// The Settings overview summaries: each entry, its empty states, the units and English.
 struct SettingsSummaryTests {
     let calendar = ProfileTestClock.calendar
     let today = ProfileTestClock.date(2026, 12, 7, hour: 12)
@@ -19,7 +19,7 @@ struct SettingsSummaryTests {
         return profile
     }
 
-    // MARK: Mon profil
+    // MARK: My profile
 
     @Test func profileShowsWhatIsFilledIn() {
         let full = profile {
@@ -48,7 +48,7 @@ struct SettingsSummaryTests {
     @Test func ageTakesTheSingularAndWaitsForTheBirthday() {
         let baby = profile { $0.birthDate = ProfileTestClock.date(2025, 6, 1, hour: 9) }
         #expect(SettingsSummary.profile(baby, units: kilos, calendar: calendar, today: today).text == "1 an")
-        // L'anniversaire est le 24 décembre : encore 27 ans le 7.
+        // The birthday is December 24: still 27 years old on the 7th.
         let beforeBirthday = profile { $0.birthDate = ProfileTestClock.date(1998, 12, 24, hour: 9) }
         #expect(SettingsSummary.profile(beforeBirthday, units: kilos, calendar: calendar, today: today).text == "27 ans")
     }
@@ -60,7 +60,7 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.height(155, units: pounds).spoken == "5 pieds, 1 pouce")
     }
 
-    // MARK: Apple Santé
+    // MARK: Apple Health
 
     @Test func healthTellsWhenTheLastDataArrived() {
         let ago = { (seconds: TimeInterval) in
@@ -76,18 +76,18 @@ struct SettingsSummaryTests {
         #expect(ago(47 * 3_600).text == "Dernière donnée reçue il y a 47 h")
         #expect(ago(3 * 86_400).text == "Dernière donnée reçue il y a 3 j")
         #expect(ago(3 * 86_400).spoken == "Dernière donnée reçue il y a 3 jours")
-        // Une donnée datée d'après maintenant (horloge décalée) ne donne pas une durée négative.
+        // A data point dated after now (shifted clock) does not give a negative duration.
         #expect(ago(-600).text == "Dernière donnée reçue à l'instant")
     }
 
     @Test func healthWithoutDataOrAccess() {
         #expect(SettingsSummary.health(accessRequested: true, lastRead: nil, now: today).text == "Jamais de donnée reçue")
         #expect(SettingsSummary.health(accessRequested: false, lastRead: nil, now: today).text == "Non connecté")
-        // Sans demande d'accès, une vieille donnée du cache ne dit pas « connecté ».
+        // Without an access request, an old data point in the cache does not say « connecté ».
         #expect(SettingsSummary.health(accessRequested: false, lastRead: today, now: today).text == "Non connecté")
     }
 
-    // MARK: Entraînement
+    // MARK: Training
 
     @Test func adaptationCountsTheActiveRules() {
         #expect(SettingsSummary.adaptation(profile()).text == "Séances ajustées · 3 règles actives")
@@ -96,7 +96,7 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.adaptation(one).text == "Séances ajustées · 1 règle active")
         let none = profile { $0.antiInterferenceRulesDisabled = AntiInterferenceRule.allCases }
         #expect(SettingsSummary.adaptation(none).text == "Séances ajustées · aucune règle active")
-        // Une règle notée deux fois ne compte qu'une fois.
+        // A rule noted twice counts only once.
         let twice = profile { $0.antiInterferenceRulesDisabled = [.fullRestDay, .fullRestDay] }
         #expect(SettingsSummary.adaptation(twice).text == "Séances ajustées · 2 règles actives")
         #expect(SettingsSummary.adaptation(profile { $0.adaptationEnabled = false }).text == "Ajustement désactivé")
@@ -155,7 +155,7 @@ struct SettingsSummaryTests {
     @Test func notificationsListTheOnesThatAreOn() {
         let all = SettingsSummary.notifications(profile(), checkInReminder: CheckInReminderSettings(enabled: true))
         #expect(all.text == "Score du matin, check-in, compléments, fin de repos")
-        // Sans rappel de check-in offert par l'app, ou éteint, il n'est pas cité.
+        // Without a check-in reminder offered by the app, or when off, it is not mentioned.
         #expect(SettingsSummary.notifications(profile(), checkInReminder: nil).text == "Score du matin, compléments, fin de repos")
         let some = SettingsSummary.notifications(profile { $0.morningScoreNotification = false },
                                                  checkInReminder: CheckInReminderSettings(enabled: false))
@@ -166,7 +166,7 @@ struct SettingsSummaryTests {
             $0.restTimerNotificationEnabled = false
         }, checkInReminder: nil)
         #expect(none.text == "Aucune")
-        // Le bilan de la semaine vient en dernier, seulement allumé.
+        // The weekly recap comes last, only when on.
         let review = SettingsSummary.notifications(profile(), checkInReminder: nil,
                                                    weekReviewReminder: WeekReviewReminderSettings(enabled: true))
         #expect(review.text == "Score du matin, compléments, fin de repos, bilan de la semaine")
@@ -192,7 +192,7 @@ struct SettingsSummaryTests {
         #expect(SettingsSummary.about(appVersion: "1.0.7 (10)").text == "Version 1.0.7 (10)")
     }
 
-    // MARK: Anglais
+    // MARK: English
 
     @Test func summariesAreInEnglish() {
         let full = profile {

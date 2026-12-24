@@ -2,20 +2,20 @@ import Foundation
 import PulseServices
 import TrainFeature
 
-/// Tout ce dont l'onglet Stats a besoin du dehors : le calcul des six vues, l'environnement de l'onglet Séance (pour la fiche
-/// d'un exercice), les bilans de la semaine et l'horloge.
+/// Everything the Stats tab needs from outside: the computation of the six views, the environment of the Session tab (for the detail screen
+/// of an exercise), the week recaps and the clock.
 public struct StatsEnvironment: Sendable {
     public var service: StatsService
     public var train: TrainEnvironment
     public var calendar: Calendar
     public var now: @Sendable () -> Date
-    /// Les nuits du cache, pour l'écran Nuit ouvert depuis la carte Sommeil.
+    /// The cached nights, for the Night screen opened from the Sleep card.
     public var nights: NightDetailService
-    /// L'âge de forme de la vue Biométrie : la VO2 max d'Apple Santé, lue à la demande.
+    /// The fitness age of the Biometrics view: the VO2 max from Apple Health, read on demand.
     public var fitnessAge: FitnessAgeService
-    /// Les bilans de la semaine ; `nil` : ni la ligne « Bilans de la semaine », ni la feuille d'un bilan.
+    /// The week recaps; `nil`: neither the « Bilans de la semaine » row, nor the recap sheet.
     public var weekReviews: WeekReviewService?
-    /// Le bilan de l'année ; `nil` : pas de carte « Ton année » en tête de l'onglet.
+    /// The year recap; `nil`: no « Ton année » card at the top of the tab.
     public var yearReview: YearReviewService?
 
     public init(service: StatsService, train: TrainEnvironment, calendar: Calendar, now: @escaping @Sendable () -> Date,
@@ -32,7 +32,7 @@ public struct StatsEnvironment: Sendable {
     }
 }
 
-/// Les six vues du sélecteur de l'onglet Stats (spec M7 §5, Séances ajoutée d'après Overload).
+/// The six views of the Stats tab selector (spec M7 §5, Sessions added after Overload).
 public enum StatsView: String, CaseIterable, Sendable, Identifiable {
     case load
     case biometry

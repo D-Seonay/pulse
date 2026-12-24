@@ -3,15 +3,14 @@ import Foundation
 import LocalAuthentication
 #endif
 
-/// La biométrie de l'appareil, pour nommer le verrou des photos de corps : Face ID, Touch ID, ou rien (le verrou demande
-/// alors le code de l'iPhone).
+/// The device biometry, to name the body photo lock: Face ID, Touch ID, or nothing (the lock then asks for the iPhone passcode).
 enum DeviceBiometry: Equatable, Sendable {
     case faceID
     case touchID
     case none
 
-    /// Lue une fois : le matériel ne change pas. `biometryType` n'est renseigné qu'après `canEvaluatePolicy`, quel que soit son
-    /// résultat : une biométrie présente mais pas configurée garde son nom. Optic ID n'existe pas sur iPhone, il vaut `none`.
+    /// Read once: the hardware does not change. `biometryType` is only set after `canEvaluatePolicy`, whatever its result: a biometry
+    /// that is present but not set up keeps its name. Optic ID does not exist on iPhone, it maps to `none`.
     static let current: DeviceBiometry = {
         #if canImport(LocalAuthentication)
         let context = LAContext()

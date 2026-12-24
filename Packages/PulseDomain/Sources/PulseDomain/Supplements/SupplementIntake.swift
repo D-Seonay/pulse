@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une prise horodatée d'un complément.
+/// A timestamped intake of a supplement.
 public struct SupplementIntake: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var supplementID: UUID

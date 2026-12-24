@@ -5,8 +5,8 @@ import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
-/// Le détail de l'âge de forme, poussé depuis sa carte : la VO2 max retenue et sa date, la moyenne des gens de son âge, le
-/// calcul et sa source en clair, ce qui fait bouger le chiffre, et la mention « Repère d'entraînement, pas un avis médical. ».
+/// The fitness age detail, pushed from its card: the VO2 max used and its date, the average of people of the same age,
+/// the calculation and its source in plain words, what moves the number, and the line « Repère d'entraînement, pas un avis médical. ».
 /// The VO2 max card carries the curve of the 90 days' measures once there are at least two.
 struct FitnessAgeDetailScreen: View {
     let model: StatsModel
@@ -18,7 +18,7 @@ struct FitnessAgeDetailScreen: View {
                 if case .estimate(let estimate) = model.fitnessAge {
                     content(estimate)
                 } else {
-                    // La mesure a disparu pendant que l'écran était ouvert (relecture) : la carte dit quoi faire.
+                    // The measurement disappeared while the screen was open (re-read): the card says what to do.
                     FitnessAgeCard(reading: model.fitnessAge, failed: model.fitnessAgeFailed, isAuthorizing: model.isAuthorizingFitnessAge,
                                    calendar: model.environment.calendar, today: model.environment.now(),
                                    onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: {},
@@ -65,7 +65,7 @@ struct FitnessAgeDetailScreen: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// « 44,8 mL/kg/min » et sa précision ; VoiceOver dit l'unité en toutes lettres.
+    /// « 44,8 mL/kg/min » and its precision; VoiceOver says the unit in full words.
     private func measure(value: Double, caption: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(FitnessAgeText.vo2Max(value))

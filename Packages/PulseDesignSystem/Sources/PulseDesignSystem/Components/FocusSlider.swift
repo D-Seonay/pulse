@@ -1,7 +1,7 @@
 import PulseDomain
 import SwiftUI
 
-/// Curseur force / endurance de l'écran `objectifs`, avec le libellé « 60 / 40 ». 0 = force, 1 = endurance.
+/// Strength / endurance slider of the `objectifs` screen, with the label « 60 / 40 ». 0 = strength, 1 = endurance.
 public struct FocusSlider: View {
     @Binding private var focus: Double
     @Environment(\.pulseTheme) private var theme
@@ -11,7 +11,7 @@ public struct FocusSlider: View {
         _focus = focus
     }
 
-    /// Le curseur avance par dixièmes ; ce qu'il écrit dans le profil est arrondi au dixième exact.
+    /// The slider moves in tenths; what it writes to the profile is rounded to the exact tenth.
     private var snappedFocus: Binding<Double> {
         Binding(get: { focus }, set: { focus = FocusSplit.snapped($0) })
     }
@@ -34,7 +34,7 @@ public struct FocusSlider: View {
         }
     }
 
-    /// « Force | 60 / 40 | Endurance » : sur une rangée, en colonne aux tailles d'accessibilité.
+    /// « Force | 60 / 40 | Endurance »: in a row, in a column at accessibility sizes.
     @ViewBuilder
     private var captions: some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -55,7 +55,7 @@ public struct FocusSlider: View {
         }
     }
 
-    /// « 100 % musculation | Hybride | 100 % running » : même règle.
+    /// « 100 % musculation | Hybride | 100 % running »: same rule.
     @ViewBuilder
     private var extremes: some View {
         if dynamicTypeSize.isAccessibilitySize {

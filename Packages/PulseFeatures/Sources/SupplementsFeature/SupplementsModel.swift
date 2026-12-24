@@ -4,12 +4,12 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// L'état des compléments du jour (spec M5 §10), partagé par l'écran Compléments, la carte de l'accueil et celle du récap :
-/// cocher d'un côté se voit de l'autre. Toutes les écritures passent par `SupplementService`.
+/// The state of today's supplements (spec M5 §10), shared by the Supplements screen, the Today tab card and the recap
+/// card: checking on one side shows on the other. All writes go through `SupplementService`.
 @MainActor
 @Observable
 public final class SupplementsModel {
-    /// Le formulaire ouvert : un nouveau complément, ou celui à modifier.
+    /// The open form: a new supplement, or the one being edited.
     public struct Editor: Identifiable, Equatable {
         public let id = UUID()
         public var supplement: Supplement?
@@ -17,22 +17,22 @@ public final class SupplementsModel {
 
     public private(set) var overview: SupplementOverview
     public private(set) var errorMessage: String?
-    /// L'erreur du formulaire ouvert (un enregistrement raté), affichée dans le formulaire plutôt que derrière lui.
+    /// The error of the open form (a failed save), shown in the form rather than behind it.
     public private(set) var editorError: String?
     public private(set) var isSaving = false
-    /// L'erreur de la pesée saisie depuis le formulaire (#182), affichée dans sa feuille.
+    /// The error of the weigh-in entered from the form (#182), shown in its sheet.
     public private(set) var weighInError: String?
-    /// Vrai après la première lecture : avant, la carte de l'accueil ne montre pas d'état vide.
+    /// True after the first read: before that, the Today tab card shows no empty state.
     public private(set) var hasLoaded = false
     public var editor: Editor?
 
     @ObservationIgnored let environment: SupplementsEnvironment
-    /// Dit une phrase à VoiceOver (une prise, un archivage, une erreur) ; les tests la remplacent. Le modèle est partagé par l'écran,
-    /// la carte de l'accueil et le récap : l'annonce part une seule fois, d'ici.
+    /// Speaks a sentence to VoiceOver (an intake, an archiving, an error); tests replace it. The model is shared by the screen,
+    /// the Today tab card and the recap: the announcement goes out only once, from here.
     @ObservationIgnored var announce: @MainActor (_ text: String, _ isError: Bool) -> Void = { text, isError in
         PulseAnnouncement.post(text, isError: isError)
     }
-    /// Les compléments en cours d'écriture : une deuxième touche sur la même coche attend la première.
+    /// The supplements being written: a second tap on the same checkmark waits for the first.
     @ObservationIgnored private var toggling: Set<UUID> = []
 
     public init(environment: SupplementsEnvironment) {
@@ -45,9 +45,9 @@ public final class SupplementsModel {
         overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PulseLocale.current))
     }
 
-    /// Relit les compléments du jour. Une lecture qui échoue garde l'affichage précédent et le dit.
-    /// `announcesFailure` dit l'erreur à VoiceOver : seul l'écran Compléments, qui l'affiche, le demande. La carte de l'accueil et les
-    /// relectures qui suivent une écriture restent muettes (l'écriture dit déjà son erreur).
+    /// Reads today's supplements again. A read that fails keeps the previous display and says so.
+    /// `announcesFailure` speaks the error to VoiceOver: only the Supplements screen, which shows it, asks for it. The Today tab
+    /// card and the reads that follow a write stay silent (the write already speaks its error).
     public func load(announcesFailure: Bool = false) async {
         do {
             overview = try await environment.service.overview()
@@ -58,7 +58,7 @@ public final class SupplementsModel {
         hasLoaded = true
     }
 
-    /// Coche ou décoche le complément pour aujourd'hui.
+    /// Checks or unchecks the supplement for today.
     public func toggle(_ item: SupplementDueItem) async {
         let id = item.supplement.id
         guard toggling.insert(id).inserted else { return }
@@ -76,24 +76,24 @@ public final class SupplementsModel {
             return
         }
         await load()
-        // L'élément du jour, à jour : le bouton qu'on vient de toucher a peut-être disparu (la prochaine prise le remplace).
+        // Today's item, up to date: the button just tapped may be gone (the next intake replaces it).
         if let updated = self.item(for: id), updated.isTaken != item.isTaken {
             announce(Self.takenAnnouncement(item: updated, taken: overview.takenCount, due: overview.dueCount), false)
         }
     }
 
-    /// L'élément du jour d'un complément, à jour.
+    /// A supplement's item for today, up to date.
     public func item(for id: UUID) -> SupplementDueItem? {
         overview.items.first { $0.supplement.id == id }
     }
 
-    /// Les compléments qui existent mais ne sont pas dus aujourd'hui.
+    /// The supplements that exist but are not due today.
     public var notDueToday: [Supplement] {
         let due = Set(overview.items.map(\.supplement.id))
         return overview.supplements.filter { !due.contains($0.id) }
     }
 
-    /// Les moments du jour qui ont au moins un complément, dans l'ordre.
+    /// The moments of the day that have at least one supplement, in order.
     public var moments: [(moment: SupplementMoment, items: [SupplementDueItem])] {
         SupplementMoment.allCases.compactMap { moment in
             let items = overview.items.filter { $0.moment == moment }
@@ -101,20 +101,20 @@ public final class SupplementsModel {
         }
     }
 
-    // MARK: - Formulaire
+    // MARK: - Form
 
     public func startNew() {
         editorError = nil
         editor = Editor(supplement: nil)
     }
 
-    /// Le brouillon du formulaire : un nouveau complément, ou celui à modifier avec son réglage « Suivre mes nuits ».
+    /// The form draft: a new supplement, or the one to edit with its « Suivre mes nuits » setting.
     public func draft(for supplement: Supplement?) -> SupplementDraft {
         guard let supplement else { return SupplementDraft() }
         return SupplementDraft(supplement, followsNights: overview.followingNights.contains(supplement.id))
     }
 
-    /// La ligne sous « Suivre mes nuits » : l'heure habituelle et celle du rappel, ou pourquoi l'heure fixe s'applique.
+    /// The line under « Suivre mes nuits »: the usual time and the reminder time, or why the fixed time applies.
     public var followNightsNote: String {
         guard let habitual = overview.habitualBedtimeMinutes else {
             return String(localized: "Moins de 5 nuits dans Apple Santé ces 14 derniers jours : Pulse garde l'heure ci-dessous.",
@@ -137,8 +137,8 @@ public final class SupplementsModel {
         editor = Editor(supplement: supplement)
     }
 
-    /// Enregistre le formulaire. La première fois, demande l'autorisation des notifications pour un rappel, et l'accès à Apple
-    /// Santé pour un type. Vrai quand le complément est enregistré ; un échec garde le formulaire ouvert avec `editorError`.
+    /// Saves the form. The first time, asks for notification authorization for a reminder, and Apple Health access for a type.
+    /// True when the supplement is saved; a failure keeps the form open with `editorError`.
     public func save(_ draft: SupplementDraft, editing existing: Supplement?) async -> Bool {
         guard problem(of: draft) == nil, !isSaving else { return false }
         isSaving = true
@@ -166,21 +166,21 @@ public final class SupplementsModel {
         return true
     }
 
-    // MARK: - Dose selon le poids (#182)
+    // MARK: - Weight-based dose (#182)
 
-    /// Le poids des calculs, en kilos ; `nil` sans poids connu.
+    /// The weight used for calculations, in kilograms; `nil` without a known weight.
     public var weightKg: Double? { overview.weightKg }
 
-    /// Ce qui manque au formulaire pour être enregistré, avec le poids du jour.
+    /// What the form lacks to be saved, with today's weight.
     public func problem(of draft: SupplementDraft) -> String? {
         draft.problem(weightKg: weightKg)
     }
 
-    /// Une pesée peut être ajoutée depuis le formulaire.
+    /// A weigh-in can be added from the form.
     public var canAddWeight: Bool { environment.body != nil }
 
-    /// Enregistre une pesée manuelle, maintenant, comme l'écran Poids (le profil suit), puis relit le poids et replanifie les
-    /// rappels. Faux avec un poids refusé (hors de 20 à 400 kg) ou une écriture ratée, et `weighInError` le dit.
+    /// Saves a manual weigh-in, now, like the Weight screen (the profile follows), then reads the weight again and reschedules
+    /// the reminders. False with a rejected weight (outside 20 to 400 kg) or a failed write, and `weighInError` says so.
     public func addWeight(kilograms: Double) async -> Bool {
         guard let body = environment.body else { return false }
         guard BodyService.weightRange.contains(kilograms) else {
@@ -198,18 +198,18 @@ public final class SupplementsModel {
         }
         weighInError = nil
         await load()
-        // Les rappels disent la dose : celle d'un complément selon le poids vient de changer.
+        // The reminders state the dose: that of a weight-based supplement just changed.
         await environment.service.rescheduleReminders()
         return true
     }
 
-    /// La feuille de pesée se ferme : son message part avec elle.
+    /// The weigh-in sheet closes: its message goes with it.
     public func clearWeighInError() {
         weighInError = nil
     }
 
-    /// « Entre un poids entre 20 et 400 kilos. », « … entre 45 et 881 livres. » : les bornes de l'écran Poids, dans l'unité de
-    /// l'app, arrondies vers l'intérieur en livres.
+    /// « Entre un poids entre 20 et 400 kilos. », « … entre 45 et 881 livres. »: the bounds of the Weight screen, in the unit of
+    /// the app, rounded inward in pounds.
     static var invalidWeightMessage: String {
         let units = PulseUnits.current
         let range = BodyService.weightRange
@@ -221,7 +221,7 @@ public final class SupplementsModel {
         return String(localized: "Entre un poids entre \(lowText) et \(highText) \(name).", bundle: .module)
     }
 
-    /// Archive le complément : il quitte la liste et ses rappels, ses prises restent dans l'export.
+    /// Archives the supplement: it leaves the list and its reminders, its intakes stay in the export.
     public func archive(_ supplement: Supplement) async {
         do {
             try await environment.service.archive(id: supplement.id)
@@ -234,8 +234,8 @@ public final class SupplementsModel {
         await load()
     }
 
-    /// Remet un complément archivé dans la liste. Avec un rappel, demande l'autorisation des notifications comme à la création
-    /// (sans effet si elle a déjà été donnée ou refusée) ; le service replanifie les rappels.
+    /// Puts an archived supplement back in the list. With a reminder, asks for notification authorization as at creation (no
+    /// effect if it was already granted or denied); the service reschedules the reminders.
     public func unarchive(_ supplement: Supplement) async {
         do {
             if supplement.reminderEnabled {
@@ -250,31 +250,31 @@ public final class SupplementsModel {
         await load()
     }
 
-    /// Affiche l'erreur et l'annonce, chaque fois : la même erreur deux fois de suite est dite deux fois.
+    /// Shows the error and announces it, every time: the same error twice in a row is spoken twice.
     private func fail(_ message: String, announces: Bool = true) {
         errorMessage = message
         if announces { announce(message, true) }
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     /// « 2 sur 5 ».
     public var countText: String {
         String(localized: "\(overview.takenCount) sur \(overview.dueCount)", bundle: .module)
     }
 
-    /// « 1 000 UI · 8:00 », la dose et l'heure prévue.
+    /// « 1 000 UI · 8:00 », the dose and the planned time.
     public static func detail(_ item: SupplementDueItem) -> String {
         "\(SupplementText.dose(of: item.supplement)) · \(SupplementText.planned(item))"
     }
 
-    /// « 1 000 unités internationales, à 8 heures » : la dose et l'heure prévue, dites.
+    /// « 1 000 unités internationales, à 8 heures »: the dose and the planned time, spoken.
     public static func detailSpoken(_ item: SupplementDueItem) -> String {
         let dose = SupplementLabels.doseSpoken(item.supplement.dose, unit: item.supplement.unit)
         return "\(dose), \(SupplementLabels.plannedSpoken(item))"
     }
 
-    /// « Vitamine D3, 1 000 unités internationales, Jours d'entraînement » : la ligne d'un complément pas prévu aujourd'hui.
+    /// « Vitamine D3, 1 000 unités internationales, Jours d'entraînement »: the row of a supplement not due today.
     static func notDueRowSpoken(_ supplement: Supplement, days: String) -> String {
         "\(supplement.name), \(notDueSpoken(supplement, days: days))"
     }
@@ -284,18 +284,18 @@ public final class SupplementsModel {
         String(localized: "Prochaine prise, \(item.supplement.name), \(detailSpoken(item))", bundle: .module)
     }
 
-    /// « 1 000 unités internationales, Jours d'entraînement » : un complément pas prévu aujourd'hui.
+    /// « 1 000 unités internationales, Jours d'entraînement »: a supplement not due today.
     public static func notDueSpoken(_ supplement: Supplement, days: String) -> String {
         "\(SupplementLabels.doseSpoken(supplement.dose, unit: supplement.unit)), \(days)"
     }
 
-    /// « Pris » ou « Pas pris » : la valeur de la coche d'un complément.
+    /// « Pris » or « Pas pris »: the value of a supplement's checkmark.
     static func takenValue(_ isTaken: Bool) -> String {
         isTaken ? String(localized: "Pris", bundle: .module) : String(localized: "Pas pris", bundle: .module)
     }
 
-    /// « Vitamine D3, 1 000 unités internationales, à 8 heures, pris » : la ligne d'un complément, son état avec.
-    /// Le stock bas dit ce qui reste, et le conseil écrit sous la ligne se lit en entier, même coupé à l'écran.
+    /// « Vitamine D3, 1 000 unités internationales, à 8 heures, pris »: a supplement's row, its state included.
+    /// Low stock says what remains, and the advice written under the row is read in full, even if cut off on screen.
     static func rowSpoken(_ item: SupplementDueItem, advice: SupplementAdvice? = nil) -> String {
         var parts = [item.supplement.name, detailSpoken(item), takenValue(item.isTaken).lowercased()]
         if let remaining = lowStockText(item.supplement) {
@@ -312,8 +312,8 @@ public final class SupplementsModel {
         String(localized: "\(PulseSpoken.outOf(taken, due)) pris", bundle: .module)
     }
 
-    /// « Vitamine D3 pris. 3 sur 5 pris. » ; décochée, « Vitamine D3, pas pris. 2 sur 5 pris. ». `item` est l'élément après la
-    /// touche, `taken` et `due` les comptes du jour après elle.
+    /// « Vitamine D3 pris. 3 sur 5 pris. »; unchecked, « Vitamine D3, pas pris. 2 sur 5 pris. ». `item` is the item after the
+    /// tap, `taken` and `due` are today's counts after it.
     static func takenAnnouncement(item: SupplementDueItem, taken: Int, due: Int) -> String {
         let name = item.supplement.name
         let count = summarySpoken(taken: taken, due: due)
@@ -333,13 +333,13 @@ public final class SupplementsModel {
         String(localized: "\(name) de retour dans tes compléments.", bundle: .module)
     }
 
-    /// « 85 pour cent », ou « pas encore de jour prévu » : la régularité dite.
+    /// « 85 pour cent », or « pas encore de jour prévu »: the regularity, spoken.
     static func rateSpoken(_ regularity: SupplementRegularity?) -> String {
         guard let rate = regularity?.rate else { return String(localized: "pas encore de jour prévu", bundle: .module) }
         return String(localized: "\(Int((rate * 100).rounded())) pour cent", bundle: .module)
     }
 
-    /// « 85 % », ou « — » sans jour dû.
+    /// « 85 % », or « — » with no day due.
     public static func rateText(_ regularity: SupplementRegularity?) -> String {
         guard let rate = regularity?.rate else { return "—" }
         return (rate).formatted(.percent.precision(.fractionLength(0)).locale(PulseLocale.current))

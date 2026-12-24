@@ -1,4 +1,4 @@
-/// Les identifiants d'accessibilité de l'onglet Planning, pour les tests d'interface.
+/// The accessibility identifiers of the Planning tab, for the UI tests.
 public enum PlanningIdentifiers {
     public static let todayCard = "planning.today"
     public static let start = "planning.today.start"
@@ -11,7 +11,7 @@ public enum PlanningIdentifiers {
     public static let month = "planning.month"
     public static let monthPrevious = "planning.month.previous"
     public static let monthNext = "planning.month.next"
-    /// Une case touchable du calendrier, par son numéro.
+    /// A tappable calendar cell, by its number.
     public static let monthDayPrefix = "planning.month.day."
     public static let breakCard = "planning.break"
     public static let breakEntry = "planning.break.entry"

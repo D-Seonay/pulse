@@ -26,7 +26,7 @@ import Testing
         #expect(content.doneSets == 0 && content.plannedSets == 0)
     }
 
-    /// Une activité lancée avant le compte des séries n'a pas ces clés : elle se relit, sans progression.
+    /// An activity started before the set counts does not have these keys: it is read back, without progress.
     @Test func contentWithoutTheSetCountsStillDecodes() throws {
         let json = Data(#"{"title":"Push","startedAt":0}"#.utf8)
         let content = try JSONDecoder().decode(PulseSessionAttributes.ContentState.self, from: json)

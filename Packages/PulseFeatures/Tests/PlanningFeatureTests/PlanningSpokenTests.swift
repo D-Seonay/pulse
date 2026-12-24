@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les textes lus par VoiceOver à l'onglet Planning : les jours, les allures et les détails sans abréviation.
+/// The texts read by VoiceOver in the Planning tab: the days, the paces and the details without abbreviations.
 @MainActor
 struct PlanningSpokenTests {
     @Test func paceIsSpokenInMinutesPerKilometer() {

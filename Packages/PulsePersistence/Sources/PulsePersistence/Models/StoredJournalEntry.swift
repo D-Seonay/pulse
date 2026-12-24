@@ -2,13 +2,13 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Le journal d'un jour civil (V10), synchronisé. Les tags sont gardés en texte brut (JSON) : une valeur inconnue, écrite par
-/// une version plus récente, est ignorée à la lecture.
+/// The journal of a civil day (V10), synced. The tags are kept as raw text (JSON): an unknown value, written by
+/// a newer version, is ignored when read.
 @Model
 public final class StoredJournalEntry {
     public var id: UUID = UUID()
     public var day: Date = Date()
-    /// Le jour civil, « 2026-11-27 », toujours rempli à l'écriture ; optionnel pour suivre `StoredCheckIn.dayKey`.
+    /// The civil day, « 2026-11-27 », always filled in on write; optional to follow `StoredCheckIn.dayKey`.
     public var dayKey: String?
     public var tags: Data?
     public var note: String?

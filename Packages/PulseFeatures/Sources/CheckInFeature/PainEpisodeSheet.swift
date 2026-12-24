@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La feuille d'une douleur en cours d'année (#245), partagée par l'accueil et le Profil : la zone et l'intensité ; en
-/// correction, le début, la guérison et la suppression. À présenter dans une `NavigationStack` : elle fournit « Annuler » et
-/// « Enregistrer ». L'appelant enregistre, puis ferme la feuille ou y laisse le message d'échec (`form.errorMessage`).
+/// The sheet for a pain during the year (#245), shared by Today and Profile: the area and the intensity; when correcting, the start,
+/// the healing and the deletion. To present in a `NavigationStack`: it provides « Annuler » and « Enregistrer ». The caller saves,
+/// then closes the sheet or leaves the failure message in it (`form.errorMessage`).
 @MainActor
 public struct PainEpisodeSheet: View {
     private let form: PainEpisodeForm
@@ -16,7 +16,7 @@ public struct PainEpisodeSheet: View {
     private let onDelete: (() -> Void)?
     @State private var isConfirmingDelete = false
 
-    /// `onDelete` : en correction seulement, la suppression de l'épisode, après confirmation.
+    /// `onDelete`: only when correcting, the deletion of the episode, after confirmation.
     public init(form: PainEpisodeForm, calendar: Calendar, now: Date, onCancel: @escaping () -> Void,
                 onSave: @escaping () -> Void, onDelete: (() -> Void)? = nil) {
         self.form = form
@@ -99,7 +99,7 @@ public struct PainEpisodeSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    /// Le début et, une fois guérie, le jour de la guérison : jamais après maintenant, la guérison jamais avant le début.
+    /// The start and, once healed, the healing day: never after now, the healing never before the start.
     private var datesSection: some View {
         @Bindable var form = form
         return Section {
@@ -121,7 +121,7 @@ public struct PainEpisodeSheet: View {
     }
 }
 
-/// Les textes de la feuille d'une douleur.
+/// The texts of the pain sheet.
 enum PainSheetText {
     static var reportTitle: String { String(localized: "J'ai une douleur", bundle: .module) }
     static var editTitle: String { String(localized: "Modifier la douleur", bundle: .module) }

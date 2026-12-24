@@ -4,13 +4,13 @@ import SwiftData
 
 @ModelActor
 public actor SwiftDataWorkoutRepository: WorkoutRepository {
-    /// Fusionne les séances Pulse (magasin synchronisé) et les séances importées d'Apple Health (magasin local).
-    /// Les courses Pulse retrouvent leur FC et leur RPE estimé dans le résumé local.
+    /// Merges the Pulse sessions (synced store) and the sessions imported from Apple Health (local store).
+    /// Pulse runs get their heart rate and estimated RPE back from the local summary.
     public func sessions(from: Date, to: Date) throws -> [WorkoutSession] {
         try read(from: from, to: to) { $0.toDomain() }
     }
 
-    /// Les mêmes séances sans leurs séries : la relation `sets` n'est jamais touchée, aucune série n'est chargée (#214).
+    /// The same sessions without their sets: the `sets` relationship is never touched, no set is loaded (#214).
     public func sessionHeaders(from: Date, to: Date) throws -> [WorkoutSession] {
         try read(from: from, to: to) { $0.toHeader() }
     }
@@ -24,10 +24,10 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return (synced + imported).sorted { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }
     }
 
-    /// Part des séries de ces exercices, puis de leurs séances : aucune autre séance n'est chargée (#214). Les séances
-    /// importées d'Apple Santé n'ont pas de série. La date reste hors du prédicat, comme dans `lastSets`.
+    /// Starts from the sets of these exercises, then their sessions: no other session is loaded (#214). Sessions imported from
+    /// Apple Health have no sets. The date stays out of the predicate, as in `lastSets`.
     public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) throws -> [WorkoutSession] {
-        // Une série dont les colonnes d'exercice sont illisibles se lit `.content(id: "")` : aucune colonne ne la retrouve.
+        // A set whose exercise columns are unreadable reads as `.content(id: "")`: no column finds it again.
         guard !exercises.contains(.content(id: "")) else {
             return try sessions(from: from, to: to).filter { session in session.sets.contains { exercises.contains($0.exercise) } }
         }
@@ -55,7 +55,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try modelContext.first(StoredImportedWorkout.self, where: #Predicate { $0.id == id && $0.deletedAt == nil })?.toDomain()
     }
 
-    /// Une requête de comptage sur le magasin synchronisé, où vivent toutes les séances Pulse.
+    /// A count query on the synced store, where all Pulse sessions live.
     public func completedPulseSessionCount(kind: SessionKind) throws -> Int {
         let completed = SessionStatus.completed.rawValue
         let pulse = SessionSource.pulse.rawValue
@@ -65,8 +65,8 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         }))
     }
 
-    /// Une seule ligne lue, la plus ancienne du magasin synchronisé : les séances importées d'Apple Health vivent dans le
-    /// magasin local et ne comptent pas.
+    /// A single row read, the oldest of the synced store: sessions imported from Apple Health live in the local store and do
+    /// not count.
     public func oldestRecordedStart() throws -> Date? {
         let health = SessionSource.appleHealth.rawValue
         var descriptor = FetchDescriptor<StoredWorkoutSession>(
@@ -75,7 +75,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try modelContext.fetch(descriptor).first?.startedAt
     }
 
-    /// Deux lignes lues au plus : la plus ancienne d'avant `date`, ou la suivante quand la plus ancienne est `excluded`.
+    /// At most two rows read: the oldest before `date`, or the next one when the oldest is `excluded`.
     public func oldestRecordedStart(before date: Date, excluding excluded: UUID?) throws -> Date? {
         let health = SessionSource.appleHealth.rawValue
         var descriptor = FetchDescriptor<StoredWorkoutSession>(
@@ -85,9 +85,9 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try modelContext.fetch(descriptor).first { $0.id != excluded }?.startedAt
     }
 
-    /// Une séance importée d'Apple Health (`source == .appleHealth`) va dans le magasin local, les autres dans le magasin synchronisé.
-    /// Si la même séance existe dans l'autre magasin (changement de source), elle y est supprimée dans le même `save()`.
-    /// Une course Pulse écrit sa FC et son RPE estimé dans le résumé local et `nil` dans le magasin synchronisé (frontière M8).
+    /// A session imported from Apple Health (`source == .appleHealth`) goes to the local store, the others to the synced store.
+    /// If the same session exists in the other store (source change), it is deleted there in the same `save()`.
+    /// A Pulse run writes its heart rate and estimated RPE to the local summary and `nil` to the synced store (M8 boundary).
     public func save(_ session: WorkoutSession) throws {
         var stamped = try RunHealthSummaryJoin.store(session, in: modelContext)
         stamped.updatedAt = Date()
@@ -95,7 +95,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         if session.source == .appleHealth {
             if let other = try modelContext.first(StoredWorkoutSession.self, where: #Predicate { $0.id == id }) {
                 modelContext.delete(other)
-                // Ses séries partent sans laisser de ligne : leurs records partent avec elles, au lieu d'être attendus (#275).
+                // Its sets leave without leaving a row: their records leave with them, instead of being waited for (#275).
                 try markRecordsDeleted(sessionID: id, at: stamped.updatedAt)
             }
             if let existing = try modelContext.first(StoredImportedWorkout.self, where: #Predicate { $0.id == id && $0.deletedAt == nil }) {
@@ -125,8 +125,8 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         }
     }
 
-    /// Les séries supprimées gardent leur ligne (suppression logique) : seule une série jamais arrivée n'en a pas. Une série
-    /// arrivée avant sa séance n'est pas encore rattachée à elle.
+    /// Deleted sets keep their row (soft delete): only a set that never arrived has none. A set that arrived before its session
+    /// is not yet attached to it.
     public func missingSets(among ids: Set<UUID>) throws -> Set<UUID> {
         guard !ids.isEmpty else { return [] }
         let wanted = Array(ids)
@@ -135,7 +135,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return ids.subtracting(present)
     }
 
-    /// Une séance Pulse emporte son résumé cardio local, son tracé et ses photos (suppression logique, comme la séance).
+    /// A Pulse session takes its local cardio summary, its track and its photos with it (soft delete, like the session).
     public func delete(id: UUID) throws {
         let now = Date()
         if let stored = try modelContext.first(StoredWorkoutSession.self, where: #Predicate { $0.id == id && $0.deletedAt == nil }) {
@@ -157,10 +157,10 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         try modelContext.saveOrRollback()
     }
 
-    /// Séries hors échauffement de la dernière séance terminée ou abandonnée contenant l'exercice et commencée avant `date`,
-    /// dans l'ordre. Une séance qui ne contient que des échauffements de l'exercice est ignorée, une séance faite en décharge
-    /// appliquée aussi : ses charges baissées ne sont pas une référence.
-    /// Lit les séries de l'exercice (et non chaque séance) : seules les séries à retenir deviennent des valeurs du domaine.
+    /// Non-warm-up sets of the last finished or abandoned session containing the exercise and started before `date`, in order.
+    /// A session that only contains warm-ups of the exercise is ignored, and so is a session done with an applied deload: its
+    /// lowered loads are not a reference.
+    /// Reads the exercise's sets (not each session): only the sets to keep become domain values.
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) throws -> [WorkoutSet] {
         let contentID = exercise.contentID
         let userID = exercise.userID
@@ -170,19 +170,19 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
             $0.deletedAt == nil && $0.setType != warmup && $0.contentExerciseID == contentID && $0.userExerciseID == userID
                 && $0.session != nil && $0.session?.deletedAt == nil && $0.session?.status != inProgress
         })
-        // La date reste hors du prédicat, qui la comparerait à une relation optionnelle : les séries sont déjà celles d'un exercice.
+        // The date stays out of the predicate, which would compare it to an optional relationship: the sets are already one exercise's.
         let candidates = try modelContext.fetch(descriptor).compactMap { stored in
             stored.session.flatMap { $0.startedAt < date ? (session: $0, set: stored) : nil }
         }
-        // De la plus récente à la plus ancienne : les ajustements ne sont décodés que jusqu'à la première séance hors décharge.
+        // From the most recent to the oldest: the adjustments are only decoded up to the first non-deload session.
         let sessions = candidates.map(\.session).sorted { Self.isEarlier($1, $0) }
         guard let latest = sessions.first(where: { !Self.isDeloaded($0) }) else { return [] }
         return candidates.filter { $0.session === latest }.map { $0.set.toDomain() }.sorted { $0.order < $1.order }
     }
 
-    /// Les `limit` dernières séances terminées ou abandonnées contenant l'exercice hors échauffement et commencées avant `date`,
-    /// de la plus récente à la plus ancienne, décharges comprises. Lit les séries de l'exercice, comme `lastSets`, et la note de
-    /// l'exercice sur la colonne des notes de chaque séance retenue.
+    /// The last `limit` finished or abandoned sessions containing the exercise outside warm-up and started before `date`, from
+    /// the most recent to the oldest, deloads included. Reads the exercise's sets, like `lastSets`, and the exercise's note on
+    /// the notes column of each session kept.
     public func recentSessions(for exercise: ExerciseReference, startedBefore date: Date, limit: Int) throws
         -> [RecentExerciseSession] {
         let contentID = exercise.contentID
@@ -207,7 +207,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         }
     }
 
-    /// Vrai pour une séance faite en décharge appliquée, lue sur la colonne des ajustements sans charger la séance.
+    /// True for a session done with an applied deload, read on the adjustments column without loading the session.
     private static func isDeloaded(_ session: StoredWorkoutSession) -> Bool {
         WorkoutSession.isDeloaded(
             applied: CodableColumn.decodeList(SessionAdjustment.self, from: session.appliedAdjustments))
@@ -219,7 +219,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
 }
 
 extension StoredWorkoutSession {
-    /// L'en-tête de la séance : les mêmes colonnes que `toDomain()`, sans lire la relation `sets`. Un test compare les deux.
+    /// The session header: the same columns as `toDomain()`, without reading the `sets` relationship. A test compares the two.
     func toHeader() -> WorkoutSession {
         WorkoutSession(id: id, startedAt: startedAt, endedAt: endedAt, kind: .stored(kind, default: .strength),
                        source: .stored(source, default: .pulse), status: .stored(status, default: .inProgress),

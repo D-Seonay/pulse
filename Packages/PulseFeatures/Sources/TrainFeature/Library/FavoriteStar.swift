@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// L'étoile qui met un exercice en favori ou l'en retire : pleine à l'encre en favori, vide et discrète sinon, zone de toucher
-/// de 44 points.
+/// The star that marks an exercise as a favorite or removes it: filled in ink when a favorite, empty and discreet otherwise, 44-point
+/// touch target.
 struct FavoriteStar: View {
     let name: String
     let isFavorite: Bool

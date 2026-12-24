@@ -4,8 +4,7 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// La barre de charge et la carte musculaire, dans les widgets teintés, transparents ou en veille : la forme et l'opacité
-/// remplacent la couleur.
+/// The load bar and the muscle map, in tinted, clear or standby widgets: shape and opacity replace color.
 
 @Test func loadBarDotsFollowTheZoneBounds() {
     #expect(LoadGaugeBar.zone(for: 0.1) == .underTraining)
@@ -26,7 +25,7 @@ import Testing
     }
 }
 
-/// En monochrome, chaque zone garde une forme ou une opacité à elle : anneau, point plein, point pâle, carré.
+/// In monochrome, each zone keeps its own shape or opacity: ring, solid dot, faded dot, square.
 @Test func monochromeLoadZonesStayDistinct() {
     #expect(LoadGaugeBar.shape(for: .underTraining, monochrome: true) == .ring)
     #expect(LoadGaugeBar.shape(for: .optimal, monochrome: true) == .disc)
@@ -49,7 +48,7 @@ import Testing
     }
 }
 
-/// En monochrome, la carte musculaire s'étage du corps aux régions éteintes puis aux niveaux 1 à 4.
+/// In monochrome, the muscle map stacks from the body to the muted regions, then to levels 1 to 4.
 @Test func monochromeMuscleMapLayersStack() {
     let levels: [MuscleMapRegion: Int] = [.chest: 4, .triceps: 1, .frontDeltoid: 2]
     let body = MuscleMapView.monochromeOpacity(for: nil, levels: levels) ?? 0

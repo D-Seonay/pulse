@@ -1,29 +1,29 @@
 import PulseDomain
 import SwiftUI
 
-/// Passe des poids par muscle aux niveaux 1 à 4 de la carte, et des niveaux aux couleurs. Chaque cas est un niveau :
-/// `light` (1) à `maximum` (4).
+/// Turns per-muscle weights into levels 1 to 4 of the map, and levels into colors. Each case is a level:
+/// `light` (1) to `maximum` (4).
 public enum MuscleIntensity: Int, Sendable, CaseIterable, Comparable {
     case light = 1
     case moderate
     case strong
     case maximum
 
-    /// Part d'accent dans le mélange avec `muscleOff` pour les niveaux 1 à 4. Le niveau 1 ressort à 3:1 contre le gris
-    /// éteint (élément graphique porteur d'information, WCAG 1.4.11) ; la maquette partait de 0,32 / 0,56 / 0,80.
+    /// Share of accent in the mix with `muscleOff` for levels 1 to 4. Level 1 comes out at 3:1 against the unlit gray
+    /// (graphic element carrying information, WCAG 1.4.11); the mockup started from 0.32 / 0.56 / 0.80.
     static let accentShares = [0.5, 0.7, 0.85, 1]
 
     public static func < (lhs: MuscleIntensity, rhs: MuscleIntensity) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
 
-    /// Niveau = `max(1, ceil(poids / poidsMax × 4))` ; `nil` pour un poids nul ou sans poids maximal.
+    /// Level = `max(1, ceil(poids / poidsMax × 4))`; `nil` for a zero weight or without a maximum weight.
     private static func level(weight: Double, heaviest: Double) -> Int? {
         guard heaviest > 0, weight > 0 else { return nil }
         return max(1, Int((weight * 4 / heaviest).rounded(.up)))
     }
 
-    /// Une région prend le niveau le plus haut des muscles qui la couvrent.
+    /// A region takes the highest level of the muscles that cover it.
     public static func levels(weights: [Muscle: Double]) -> [MuscleMapRegion: Int] {
         let heaviest = weights.values.max() ?? 0
         var levels: [MuscleMapRegion: Int] = [:]
@@ -36,7 +36,7 @@ public enum MuscleIntensity: Int, Sendable, CaseIterable, Comparable {
         return levels
     }
 
-    /// Le niveau de chaque muscle travaillé, par la même règle ; sert au résumé lu par VoiceOver.
+    /// The level of each worked muscle, by the same rule; used for the summary read by VoiceOver.
     public static func byMuscle(weights: [Muscle: Double]) -> [Muscle: MuscleIntensity] {
         let heaviest = weights.values.max() ?? 0
         return weights.reduce(into: [:]) { result, entry in
@@ -46,7 +46,7 @@ public enum MuscleIntensity: Int, Sendable, CaseIterable, Comparable {
         }
     }
 
-    /// Le mélange sRGB de l'accent et de `muscleOff` pour ce niveau (`color-mix(in srgb, accent n%, off)`).
+    /// The sRGB mix of the accent and `muscleOff` for this level (`color-mix(in srgb, accent n%, off)`).
     public static func color(level: Int, accent: PulseRGBA, off: PulseRGBA = PulsePalette.muscleOffRGBA) -> PulseRGBA {
         let share = accentShares[min(max(level, 1), accentShares.count) - 1]
         func mix(_ lit: Double, _ unlit: Double) -> Double { lit * share + unlit * (1 - share) }
@@ -57,7 +57,7 @@ public enum MuscleIntensity: Int, Sendable, CaseIterable, Comparable {
 }
 
 public extension MuscleIntensity {
-    /// La couleur de ce niveau dans les deux apparences : l'accent du thème mêlé au `muscleOff` clair ou sombre.
+    /// The color of this level in both appearances: the theme accent mixed with the light or dark `muscleOff`.
     static func color(level: Int, accent: PulseTone) -> Color {
         Color(light: color(level: level, accent: accent.light, off: PulsePalette.muscleOffLightRGBA),
               dark: color(level: level, accent: accent.dark))

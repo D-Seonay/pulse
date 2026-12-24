@@ -2,8 +2,8 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// Barre de 45 lb, disques de 2,5 lb : les charges faisables vont de 5 lb en 5 lb. Tout est stocké en kilos, et une charge
-/// passée par `nearestLoad` ou `floorLoad` est arrondie au centième (150 lb : 68,04 kg pour 68,0389), d'où l'issue #196.
+/// 45 lb bar, 2.5 lb plates: feasible loads go from 5 lb to 5 lb. Everything is stored in kilograms, and a load that went
+/// through `nearestLoad` or `floorLoad` is rounded to the hundredth (150 lb: 68.04 kg for 68.0389), hence issue #196.
 struct PlateRoundingPoundsTests {
     private static let units = PulseUnits(weightUnit: .lb, measurementSystem: .us)
     private static let feasiblePounds = Array(stride(from: 45.0, through: 400, by: 5))
@@ -13,7 +13,7 @@ struct PlateRoundingPoundsTests {
 
     private let bar = WeightRounding.plates(barKg: kilograms(45), smallestPlateKg: kilograms(2.5))
 
-    /// Les charges faisables telles qu'elles peuvent être stockées : exactes (saisie au clavier) ou au centième de kilo.
+    /// Feasible loads as they can be stored: exact (typed on the keyboard) or to the hundredth of a kilogram.
     private func storedLoads(_ pounds: Double) -> [Double] {
         let exact = Self.kilograms(pounds)
         return [exact, PlateRounding.cents(exact)]
@@ -23,7 +23,7 @@ struct PlateRoundingPoundsTests {
         abs(Self.pounds(kilograms) - expected) < 0.001
     }
 
-    /// Pour une charge rendue au centième de kilo : un demi-centième vaut 0,011 lb.
+    /// For a load rounded to the hundredth of a kilogram: a half-hundredth is 0.011 lb.
     private func isCloseToTheCent(_ kilograms: Double, toPounds expected: Double) -> Bool {
         abs(Self.pounds(kilograms) - expected) < 0.012
     }
@@ -44,7 +44,7 @@ struct PlateRoundingPoundsTests {
         }
     }
 
-    /// Un pas plus petit que la paire de disques monte à la charge faisable suivante, pas à celle d'après.
+    /// A step smaller than the plate pair goes up to the next feasible load, not the one after.
     @Test(arguments: feasiblePounds)
     func aRaiseSmallerThanAPairReachesTheNextPair(pounds: Double) {
         for stored in storedLoads(pounds) {
@@ -53,7 +53,7 @@ struct PlateRoundingPoundsTests {
         }
     }
 
-    /// Une hausse repart d'une charge exacte : l'écart du centième ne se cumule pas d'une séance à l'autre.
+    /// A raise starts again from an exact load: the hundredth gap does not add up from one session to the next.
     @Test func successiveRaisesWalkTheWholeRange() {
         var load = PlateRounding.cents(Self.kilograms(45))
         for expected in Self.feasiblePounds.dropFirst() {
@@ -72,7 +72,7 @@ struct PlateRoundingPoundsTests {
         }
     }
 
-    /// Sans barre (machine, haltères) : un pas de 5 lb, mêmes charges stockées au centième.
+    /// Without a bar (machine, dumbbells): a 5 lb step, same loads stored to the hundredth.
     @Test(arguments: feasiblePounds)
     func anIncrementLoadIsItsOwnFloor(pounds: Double) {
         for stored in storedLoads(pounds) {
@@ -81,7 +81,7 @@ struct PlateRoundingPoundsTests {
         }
     }
 
-    /// L'échauffement à 50 % d'une charge de travail stockée au centième : 170 lb (77,11 kg) donnent 85 lb, pas 80.
+    /// The 50% warmup of a working load stored to the hundredth: 170 lb (77.11 kg) gives 85 lb, not 80.
     @Test(arguments: Array(stride(from: 50.0, through: 400, by: 10)))
     func halfOfAStoredLoadFloorsToTheFeasibleHalf(pounds: Double) {
         for stored in storedLoads(pounds) {
@@ -91,8 +91,8 @@ struct PlateRoundingPoundsTests {
         }
     }
 
-    /// Le scénario de l'issue #196 : 150 lb stockées 68,04 kg, le haut de la fourchette atteint, un pas de 5 lb. La proposition
-    /// est 155 lb et se lit « +5 lb », pas 160 lb.
+    /// The scenario of issue #196: 150 lb stored as 68.04 kg, the top of the range reached, a 5 lb step. The proposal is
+    /// 155 lb and reads « +5 lb », not 160 lb.
     @Test func theProgressionProposesFivePoundsMore() {
         let exercise = RoutineExercise(order: 0, exercise: .content(id: "exercise"), sets: 1, repsMin: 8, repsMax: 12,
                                        targetRPE: 8, restSeconds: 90)

@@ -26,7 +26,7 @@ import Testing
     #expect(try await cache.samples(kind: .sdnn, from: .distantPast, to: .distantFuture).isEmpty)
 }
 
-/// Reconstruire le cache Apple Santé ne doit jamais toucher à la séance en cours (spec M2 §5.4).
+/// Rebuilding the Apple Health cache must never touch the session in progress (spec M2 §5.4).
 @Test func cacheClearKeepsTheActiveSession() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataActiveSessionStore(modelContainer: container)

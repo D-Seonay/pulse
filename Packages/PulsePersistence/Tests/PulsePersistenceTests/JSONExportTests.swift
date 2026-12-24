@@ -21,7 +21,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(doc.format == "pulse-export" && doc.formatVersion == 1 && doc.contentVersion == "1.0.0")
     #expect(doc.appVersion == "1.0 (1)" && doc.units.weight == "kg")
     #expect(doc.workoutSessions.count == 1 && doc.workoutSessions[0].sets.count == 9)
-    // Le format est à la seconde près : on compare au document attendu passé par le même encodage.
+    // The format is accurate to the second: we compare with the expected document passed through the same encoding.
     let metadata = ExportMetadata(appVersion: "1.0 (1)", contentVersion: "1.0.0", locale: doc.locale, exportedAt: doc.exportedAt)
     let expected = JSONExportWriter.document(from: snapshot, metadata: metadata,
                                              exerciseNames: { ["bench-press-barbell": "Développé couché à la barre"][$0] })
@@ -79,7 +79,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).count == 1)
 }
 
-/// L'export annonce la version courante du schéma, la dernière du plan de migration, sans constante à tenir à jour.
+/// The export announces the current schema version, the last of the migration plan, with no constant to keep up to date.
 @Test func exportAnnouncesTheCurrentSchemaVersion() async throws {
     let box = try ModelContainerBox()
     let url = try await makeExporter(box).exportJSON()
@@ -114,7 +114,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(json.contains("\"healthKitUUID\" : \"ABC\""))
 }
 
-/// Les tracés vivants partent dans l'export ; une course Pulse y retrouve sa FC et son RPE estimé, lus dans le résumé local.
+/// Live tracks go into the export; a Pulse run gets its heart rate and estimated RPE back there, read from the local summary.
 @Test func exportCarriesRunTracksAndPulseRunHeartRate() async throws {
     let box = try ModelContainerBox()
     let run = Sample.pulseRun()
@@ -131,7 +131,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(doc.workoutSessions.map(\.averageHeartRate) == [150] && doc.workoutSessions.map(\.estimatedRPE) == [8])
 }
 
-/// Le JSON liste les photos vivantes, jamais leurs octets.
+/// The JSON lists the live photos, never their bytes.
 @Test func jsonExportListsPhotosWithoutImages() async throws {
     let box = try ModelContainerBox()
     let photos = SwiftDataSessionPhotoRepository(modelContainer: box.container)
@@ -152,7 +152,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(json.firstMatch(of: base64Run) == nil)
 }
 
-/// Une photo sans séance n'est pas exportée : aucun identifiant de séance inventé.
+/// A photo with no session is not exported: no session identifier is made up.
 @Test func exportSkipsPhotosWithoutASession() async throws {
     let box = try ModelContainerBox()
     let photos = SwiftDataSessionPhotoRepository(modelContainer: box.container)
@@ -169,8 +169,8 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(snapshot.sessionPhotos.map(\.id) == [kept.id])
 }
 
-/// Une photo dont la séance n'existe pas (séance abandonnée, supprimée) n'apparaît nulle part (spec §5.1) : ni dans le JSON, ni dans
-/// le CSV, ni dans le dossier photos/ de l'archive.
+/// A photo whose session does not exist (abandoned or deleted session) appears nowhere (spec §5.1): not in the JSON, not in
+/// the CSV, not in the archive's photos/ folder.
 @Test func exportSkipsPhotosOfAMissingSession() async throws {
     let box = try ModelContainerBox()
     let photos = SwiftDataSessionPhotoRepository(modelContainer: box.container)
@@ -195,8 +195,8 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(bytes == Sample.photoImage(seed: 1).image)
 }
 
-/// Deux appareils hors ligne ont chacun écrit le score et le check-in du même jour : l'export n'en garde qu'un de chaque, le plus
-/// récent, comme l'app.
+/// Two offline devices each wrote the score and the check-in of the same day: the export keeps only one of each, the most
+/// recent, like the app.
 @Test func exportKeepsOneRecoveryAndOneCheckInPerDay() async throws {
     let box = try ModelContainerBox()
     let context = ModelContext(box.container)

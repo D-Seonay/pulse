@@ -16,9 +16,9 @@ private func session(_ offset: Double, _ exercises: [ExerciseReference], status:
     return session
 }
 
-/// La lecture limitée à des exercices (#214) rend exactement la lecture entière filtrée : mêmes séances, entières, dans le
-/// même ordre. Séance à plusieurs exercices, exercice perso, séance en cours, échauffements seuls, séance supprimée, séance
-/// sans série, course Pulse, séance importée d'Apple Santé et bornes de dates comprises.
+/// Reading limited to some exercises (#214) returns exactly the full read, filtered: same sessions, whole, in the same order.
+/// Session with several exercises, custom exercise, session in progress, warm-ups only, deleted session, session without sets,
+/// Pulse run, session imported from Apple Health and date bounds included.
 @Test func sessionsContainingExercisesAreTheFilteredSessions() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     let deleted = session(5, [bench])
@@ -47,7 +47,7 @@ private func session(_ offset: Double, _ exercises: [ExerciseReference], status:
     #expect(benchSessions.count == 4 && benchSessions.first?.sets.count == 3)
 }
 
-/// Le début de l'historique d'avant une date, sans une séance : le même que sur les en-têtes lus un à un.
+/// The start of the history before a date, without a session: the same as on the headers read one by one.
 @Test func oldestRecordedStartHonoursTheLimitAndTheExclusion() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     #expect(try await repo.oldestRecordedStart(before: .distantFuture, excluding: nil) == nil)
@@ -72,7 +72,7 @@ private func session(_ offset: Double, _ exercises: [ExerciseReference], status:
     #expect(try await repo.oldestRecordedStart() == first.startedAt)
 }
 
-/// Le remplacement limité à des exercices ne touche pas aux records des autres.
+/// Replacing limited to some exercises does not touch the records of the others.
 @Test func replacingTheRecordsOfSomeExercisesLeavesTheOthersAlone() async throws {
     let repo = SwiftDataPersonalRecordRepository(modelContainer: try TestContainer.make())
     let (setA, setB, setC) = (UUID(), UUID(), UUID())
@@ -85,7 +85,7 @@ private func session(_ offset: Double, _ exercises: [ExerciseReference], status:
     let other = record(squat, set: setB, kind: .maxWeight, value: 120)
     for original in [kept, retired, other] { try await repo.save(original) }
 
-    // Le record du squat passé ici n'est pas de ces exercices : il est ignoré.
+    // The squat record passed here is not one of these exercises: it is ignored.
     try await repo.replace(with: [record(bench, set: setA, kind: .maxWeight, value: 75),
                                   record(bench, set: setC, kind: .maxWeight, value: 80),
                                   record(squat, set: setC, kind: .maxWeight, value: 200)], for: [bench])

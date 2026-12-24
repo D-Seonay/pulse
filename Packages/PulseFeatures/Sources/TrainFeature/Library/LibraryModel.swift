@@ -4,29 +4,29 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Ce que fait un toucher dans la bibliothèque.
+/// What a tap does in the library.
 public enum LibraryMode: Equatable, Sendable {
-    /// Consultation : toucher une ligne ouvre la fiche.
+    /// Browsing: tapping a row opens the detail screen.
     case browse
-    /// Choix : toucher une ligne la (dé)sélectionne ; `multiple` autorise plusieurs exercices.
+    /// Picking: tapping a row (de)selects it; `multiple` allows several exercises.
     case pick(multiple: Bool)
 }
 
-/// La bibliothèque d'exercices : le contenu non retiré et les exercices perso non archivés, recherchés et filtrés (spec M4 §10.1).
+/// The exercise library: content not removed and custom exercises not archived, searched and filtered (spec M4 §10.1).
 @MainActor
 @Observable
 public final class LibraryModel {
-    /// Un exercice est « récent » quand il a été fait durant les 30 derniers jours.
+    /// An exercise is « récent » when it was done during the last 30 days.
     private static let recentDays = 30
 
     public let mode: LibraryMode
-    /// Les exercices cachés de la liste : en séance, ceux déjà faits ou remplacés, qu'un remplacement ne doit pas reproposer.
+    /// The exercises hidden from the list: in a session, those already done or swapped out, which a replacement must not offer again.
     public let excluded: Set<ExerciseReference>
     public var query = ""
-    /// Groupe musculaire, muscle précis, matériels, type, un côté à la fois, favoris seulement.
+    /// Muscle group, specific muscle, equipment, type, one side at a time, favorites only.
     public var filter = ExerciseFilter()
     public private(set) var errorMessage: String?
-    /// Les exercices choisis, dans l'ordre des touches.
+    /// The exercises chosen, in the order of the taps.
     private var selectionOrder: [ExerciseReference] = []
     private var exercises: [ExerciseInfo] { didSet { searchCache = nil } }
     private var recent: [ExerciseReference] = [] { didSet { searchCache = nil } }
@@ -35,11 +35,11 @@ public final class LibraryModel {
     private var favorites: Set<ExerciseReference> = [] { didSet { searchCache = nil } }
 
     @ObservationIgnored private let environment: TrainEnvironment
-    /// Le dernier calcul de la recherche, rendu tant que le texte et les filtres n'ont pas changé ; une relecture des exercices,
-    /// des récents ou des favoris l'oublie. La liste, la feuille de filtres et le compte sans filtres le partagent au lieu de
-    /// relancer la recherche (et sa recherche approchée) à chaque rendu.
+    /// The last search result, returned as long as the text and the filters have not changed; a reload of the exercises,
+    /// recents or favorites forgets it. The list, the filters sheet and the count without filters share it instead of
+    /// running the search (and its fuzzy search) again at each render.
     @ObservationIgnored private var searchCache: SearchCache?
-    /// Le nombre de recherches lancées, pour les tests.
+    /// The number of searches run, for tests.
     @ObservationIgnored private(set) var searchCount = 0
 
     private struct SearchCache {
@@ -57,10 +57,10 @@ public final class LibraryModel {
             .filter { !excluded.contains($0.reference) }
     }
 
-    /// La recherche et les filtres appliqués : avec une recherche, les plus pertinents d'abord ; sinon les favoris, puis les
-    /// récents, puis l'ordre alphabétique.
+    /// The search and the filters applied: with a search, the most relevant first; otherwise favorites, then
+    /// recents, then alphabetical order.
     public var outcome: ExerciseSearchOutcome {
-        // Chaque entrée est lue même quand le calcul gardé sert : l'écran reste abonné à ce qui le change.
+        // Every input is read even when the kept result is used: the screen stays subscribed to what changes it.
         let (query, filter, exercises, recent, favorites) = (query, filter, exercises, recent, favorites)
         if let searchCache, searchCache.query == query, searchCache.filter == filter { return searchCache.outcome }
         searchCount += 1
@@ -69,17 +69,17 @@ public final class LibraryModel {
         return outcome
     }
 
-    /// Les exercices de `outcome`.
+    /// The exercises of `outcome`.
     public var results: [ExerciseInfo] {
         outcome.exercises
     }
 
-    /// Vrai quand une recherche est tapée : la liste est alors rangée par pertinence, sans sections.
+    /// True when a search is typed: the list is then ordered by relevance, without sections.
     public var isSearching: Bool {
         !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Combien d'exercices répondraient à la recherche sans les filtres : la piste donnée quand les filtres vident la liste.
+    /// How many exercises would match the search without the filters: the hint given when the filters empty the list.
     public var countWithoutFilters: Int {
         let filtered = outcome
         if filter.isEmpty { return filtered.exercises.count }
@@ -90,7 +90,7 @@ public final class LibraryModel {
         return count
     }
 
-    /// Retire tous les filtres, groupe compris ; la recherche reste.
+    /// Removes all the filters, group included; the search stays.
     public func clearFilters() {
         filter = ExerciseFilter()
     }
@@ -107,13 +107,13 @@ public final class LibraryModel {
         favorites.contains(reference)
     }
 
-    /// Le 1RM estimé actuel de l'exercice d'après ses records ; `nil` sans record.
+    /// The current estimated 1RM of the exercise from its records; `nil` without a record.
     public func oneRepMax(for reference: ExerciseReference) -> Double? {
         oneRepMaxes[reference]
     }
 
-    /// Relit les exercices de l'utilisateur, les séances récentes et les records. Chaque lecture qui échoue laisse l'état précédent
-    /// en place et affiche une erreur.
+    /// Reads the user's exercises, the recent sessions and the records again. Each read that fails leaves the previous state
+    /// in place and shows an error.
     public func load() async {
         let userExercises = try? await environment.userExercises.all(includeArchived: false)
         let sessions = try? await environment.workouts.sessions(from: recentStart() ?? .distantPast, to: .distantFuture)
@@ -139,14 +139,14 @@ public final class LibraryModel {
         errorMessage = failed ? String(localized: "Pulse n'a pas pu lire toute la bibliothèque.", bundle: .module) : nil
     }
 
-    /// Relit les favoris seuls, au retour d'une fiche où l'étoile a pu changer. Un échec garde les favoris affichés.
+    /// Reads only the favorites again, on return from a detail screen where the star may have changed. A failure keeps the favorites shown.
     public func reloadFavorites() async {
         guard let settings = try? await environment.exerciseSettings.all() else { return }
         favorites = settings.favoriteExercises
     }
 
-    /// Met l'exercice en favori, ou l'en retire, en gardant ses autres réglages. L'étoile change tout de suite ; si l'écriture
-    /// échoue, elle revient et une erreur s'affiche.
+    /// Marks the exercise as a favorite, or removes it, keeping its other settings. The star changes at once; if the write
+    /// fails, it goes back and an error is shown.
     public func toggleFavorite(_ reference: ExerciseReference) async {
         let favorite = !favorites.contains(reference)
         setFavorite(favorite, for: reference)
@@ -163,7 +163,7 @@ public final class LibraryModel {
         if favorite { favorites.insert(reference) } else { favorites.remove(reference) }
     }
 
-    /// Ajoute l'exercice au choix, ou l'en retire. Sans effet en consultation ; en choix unique, il remplace le précédent.
+    /// Adds the exercise to the choice, or removes it. No effect when browsing; in single choice, it replaces the previous one.
     public func toggle(_ reference: ExerciseReference) {
         guard case .pick(let multiple) = mode else { return }
         if let index = selectionOrder.firstIndex(of: reference) {
@@ -175,23 +175,23 @@ public final class LibraryModel {
         }
     }
 
-    /// Les exercices choisis, dans l'ordre des touches.
+    /// The exercises chosen, in the order of the taps.
     public func confirm() -> [ExerciseReference] {
         selectionOrder
     }
 
-    /// La fiche d'un exercice de la bibliothèque.
+    /// The detail screen of a library exercise.
     public func sheet(for reference: ExerciseReference) -> ExerciseSheetModel {
         ExerciseSheetModel(environment: environment, reference: reference)
     }
 
-    /// Le formulaire de création d'un exercice perso, nommé `name` s'il n'est pas vide (la recherche restée sans résultat).
+    /// The creation form of a custom exercise, named `name` if it is not empty (the search left without results).
     public func creator(name: String = "") -> CustomExerciseModel {
         CustomExerciseModel(environment: environment, draft: nil, editing: nil, name: name)
     }
 
-    /// Un exercice vient d'être créé : la bibliothèque est relue et, en choix, l'exercice est choisi. Vrai en choix unique, où
-    /// il est alors le choix complet à rendre.
+    /// An exercise has just been created: the library is reloaded and, when picking, the exercise is chosen. True in single choice, where
+    /// it is then the complete choice to return.
     public func didCreate(_ exercise: UserExercise) async -> Bool {
         await load()
         let reference = ExerciseReference.user(id: exercise.id)

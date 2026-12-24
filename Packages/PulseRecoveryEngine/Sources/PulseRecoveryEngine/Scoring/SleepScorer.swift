@@ -1,7 +1,7 @@
 import PulseDomain
 
-/// Score de sommeil : durée (70) et part de sommeil profond (30) ; durée seule (100) sans phases (cahier des charges §4.4, spec §6.1).
-/// La durée se mesure contre `targetMinutes`, l'objectif de sommeil du profil (8 h par défaut).
+/// Sleep score: duration (70) and deep sleep share (30); duration alone (100) without stages (requirements §4.4, spec §6.1).
+/// Duration is measured against `targetMinutes`, the profile's sleep goal (8 h by default).
 public enum SleepScorer {
     static let targetDeepRatio = 0.20
 

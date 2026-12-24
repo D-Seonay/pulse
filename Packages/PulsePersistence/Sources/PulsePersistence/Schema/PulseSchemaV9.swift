@@ -1,16 +1,16 @@
 import SwiftData
 
-/// Neuvième version (jours civils, brouillon en paquets) : `StoredDailyRecovery` et `StoredCheckIn`, synchronisés, et
-/// `StoredRecoveryReading`, local, gagnent `dayKey` (« 2026-11-27 »), optionnelle ; `StoredRunDraft`, local, gagne le format en
-/// paquets et ses compteurs, avec valeur par défaut ; `StoredRunDraftChunk`, local, porte les points ajoutés (migration légère).
-/// Les clés des lignes existantes sont remplies, et les doublons d'un même jour retirés, par `DayKeyRepair` à l'ouverture du magasin.
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Ninth version (civil days, draft in chunks): `StoredDailyRecovery` and `StoredCheckIn`, synced, and
+/// `StoredRecoveryReading`, local, gain `dayKey` (« 2026-11-27 »), optional; `StoredRunDraft`, local, gains the chunk format
+/// and its counters, with a default value; `StoredRunDraftChunk`, local, carries the added points (lightweight migration).
+/// The keys of existing rows are filled in, and duplicates for the same day removed, by `DayKeyRepair` when the store opens.
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV9: VersionedSchema {
     public static let versionIdentifier = Schema.Version(9, 0, 0)
 
-    /// Les 17 modèles synchronisés, figés en V10 : `StoredJournalEntry`, ajouté en V10, n'en fait pas partie ; `StoredProfile`
-    /// et `StoredExerciseSettings`, qui changent en V11, par leur copie figée en V10.
+    /// The 17 synced models, frozen in V10: `StoredJournalEntry`, added in V10, is not part of it; `StoredProfile`
+    /// and `StoredExerciseSettings`, which change in V11, by their frozen copy in V10.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV10.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self,
@@ -22,7 +22,7 @@ public enum PulseSchemaV9: VersionedSchema {
         PulseSchemaV10.StoredExerciseSettings.self, PulseSchemaV11.StoredRunTrack.self, StoredSessionPhoto.self
     ]
 
-    /// Les 9 modèles locaux, figés en V10.
+    /// The 9 local models, frozen in V10.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,

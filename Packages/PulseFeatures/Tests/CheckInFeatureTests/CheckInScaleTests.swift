@@ -1,7 +1,7 @@
 @testable import CheckInFeature
 import Testing
 
-/// L'échelle du check-in : cinq cases numérotées sur une ligne, les mots aux deux bouts et pour la réponse choisie.
+/// The check-in scale: five numbered boxes on one line, the words at both ends and for the chosen answer.
 struct CheckInScaleTests {
     @Test func everyQuestionNumbersItsAnswersFromOneToFive() {
         for question in CheckInQuestion.allCases {

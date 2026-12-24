@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un inspecteur qui rend ce que le test lui donne, ou échoue.
+/// An inspector that returns what the test gives it, or fails.
 private struct ScriptedInspector: StoreInspector {
     var counts: [StoreTable: Int] = [:]
     var status: CloudAccountStatus = .unknown
@@ -18,7 +18,7 @@ private struct ScriptedInspector: StoreInspector {
     func cloudAccountStatus() async -> CloudAccountStatus { status }
 }
 
-/// Un exporteur qui rend deux adresses distinctes, ou échoue.
+/// An exporter that returns two distinct addresses, or fails.
 private struct ScriptedExporter: DataExporter {
     static let json = URL(fileURLWithPath: "/tmp/pulse.json")
     static let csv = URL(fileURLWithPath: "/tmp/pulse.zip")
@@ -37,7 +37,7 @@ private struct ScriptedExporter: DataExporter {
 
 private struct MyDataFailure: Error {}
 
-/// Un état de synchronisation fixe.
+/// A fixed sync state.
 struct FixedCloudSync: CloudSyncMonitoring {
     var value: CloudSyncStatus?
 
@@ -65,7 +65,7 @@ struct MyDataModelTests {
         return MyDataModel(environment: environment)
     }
 
-    /// La synchronisation se relit avec le reste ; sans iCloud sur l'appareil, rien n'est dit.
+    /// Sync is reread with the rest; without iCloud on the device, nothing is said.
     @Test func refreshReadsTheSyncStatus() async {
         let synced = CloudSyncStatus(lastSuccess: ProfileTestClock.now.addingTimeInterval(-180))
         let model = model(inspector: ScriptedInspector(status: .available), cloudSync: FixedCloudSync(value: synced))

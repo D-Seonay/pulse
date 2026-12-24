@@ -39,7 +39,7 @@ import Testing
     #expect(reading.coreMinutes == 300 && reading.awakeMinutes == 10)
 }
 
-/// Une nuit avec phases rattachée à `day`, de 420 min par défaut comme `Sample.recovery`.
+/// A night with stages attached to `day`, of 420 min by default like `Sample.recovery`.
 private func stagedNight(day: Date, asleep: Int = 420) -> NightSample {
     NightSample(day: day, sdnnMs: nil, restingHeartRate: nil,
                 sleep: SleepSummary(asleepMinutes: asleep, deepMinutes: 80, coreMinutes: 250, remMinutes: 90,
@@ -66,8 +66,8 @@ private func stagedNight(day: Date, asleep: Int = 420) -> NightSample {
     #expect(read[0].coreMinutes == nil && read[0].awakeMinutes == nil)
 }
 
-/// Le total est resté le même mais le profond a changé (phases arrivées après le figeage, sur une nuit enregistrée sans phases) :
-/// les phases n'iraient pas avec le profond enregistré, la lecture reste sans phases.
+/// The total stayed the same but the deep sleep changed (stages arrived after freezing, on a night saved without stages):
+/// the stages would not match the saved deep sleep, so the reading stays without stages.
 @Test func backfillSkipsAReadingWhoseDeepNoLongerMatches() async throws {
     let repo = SwiftDataRecoveryRepository(modelContainer: try TestContainer.make(), calendar: Fixed.calendar)
     let today = Fixed.calendar.startOfDay(for: Fixed.t0)
@@ -93,8 +93,8 @@ private func stagedNight(day: Date, asleep: Int = 420) -> NightSample {
     #expect(read[0].coreMinutes == 200 && read[0].remMinutes == 140 && read[0].awakeMinutes == 5)
 }
 
-/// Toute la plage en une fois : chaque nuit va à sa lecture, une lecture sans nuit, une lecture hors plage, une lecture qui a
-/// déjà ses phases et une nuit sans lecture ne changent rien.
+/// The whole range at once: each night goes to its reading; a reading with no night, a reading outside the range, a reading that
+/// already has its stages and a night with no reading change nothing.
 @Test func backfillFillsEveryMatchingReadingOfTheRange() async throws {
     let repo = SwiftDataRecoveryRepository(modelContainer: try TestContainer.make(), calendar: Fixed.calendar)
     let cal = Fixed.calendar
@@ -109,7 +109,7 @@ private func stagedNight(day: Date, asleep: Int = 420) -> NightSample {
     staged.unspecifiedMinutes = 0
     staged.awakeMinutes = 5
     try await repo.save(staged)
-    // Nuits à phases : -6, -3 (déjà à phases), -1, et -2 sans lecture ; -5 n'a qu'une nuit sans phases ; 0 aucune nuit.
+    // Nights with stages: -6, -3 (already with stages), -1, and -2 with no reading; -5 has only a night without stages; 0 has no night.
     let unstaged = NightSample(day: day(-5), sdnnMs: nil, restingHeartRate: nil,
                                sleep: SleepSummary(asleepMinutes: 420, deepMinutes: nil))
     try await repo.backfillSleepStages([stagedNight(day: day(-1)), stagedNight(day: day(-6)), stagedNight(day: day(-3)),

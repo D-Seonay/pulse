@@ -4,13 +4,13 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Les textes de la vue Séances (zones de répétitions, séries par type, RPE et durée moyens, routines, objectifs) : écrits et
-/// dits par VoiceOver. Des fonctions pures, testées.
+/// The texts of the Sessions view (rep zones, sets per type, average RPE and duration, routines, goals): written and spoken by
+/// VoiceOver. Pure functions, tested.
 extension StatsText {
-    // MARK: Écarts
+    // MARK: Deltas
 
-    /// « +0,4 vs 30 j préc. » : l'écart du RPE moyen, en points, écrit en court. Sans série notée dans la fenêtre
-    /// d'avant : « pas de période précédente » sans séance dedans (`previousSessions`), sinon « aucune série notée sur la
+    /// « +0,4 vs 30 j préc. »: the change in average RPE, in points, written short. With no rated set in the previous window:
+    /// « pas de période précédente » when it has no session (`previousSessions`), otherwise « aucune série notée sur la
     /// période précédente ».
     static func rpeDelta(_ comparison: StatsComparison, days: Int, previousSessions: Int) -> String {
         guard let previous = comparison.previous else { return noPreviousRPE(previousSessions: previousSessions) }
@@ -28,7 +28,7 @@ extension StatsText {
             : String(localized: "aucune série notée sur la période précédente", bundle: .module)
     }
 
-    /// « +4 min vs 30 j préc. » ; « pas de période précédente ».
+    /// « +4 min vs 30 j préc. »; « pas de période précédente ».
     static func minutesDelta(_ comparison: StatsComparison, days: Int) -> String {
         guard let previous = comparison.previous else { return noPreviousPeriod }
         return shortDelta(PulseFormat.signedInteger(comparison.value - previous, unit: "min"), days: days)
@@ -53,7 +53,7 @@ extension StatsText {
             : String(localized: "\(value) par rapport aux \(days) jours précédents", bundle: .module)
     }
 
-    /// « +0,4 », « −1,2 », « 0 » : une décimale.
+    /// « +0,4 », « −1,2 », « 0 »: one decimal.
     private static func signedDecimal(_ value: Double) -> String {
         let rounded = (value * 10).rounded() / 10
         let number = PulseFormat.decimal(abs(rounded), maxFractionDigits: 1)
@@ -69,7 +69,7 @@ extension StatsText {
         return text
     }
 
-    // MARK: Catégories
+    // MARK: Categories
 
     /// « 1 à 5 reps », « 6 à 12 reps », « 13 reps et plus ».
     static func repZoneTitle(_ zone: RepZone) -> String {
@@ -99,7 +99,7 @@ extension StatsText {
         }
     }
 
-    /// Le nom d'une routine ; « Séance sans titre » pour un titre vide.
+    /// The name of a routine; « Séance sans titre » for an empty title.
     static func routineName(_ routine: RoutineCount) -> String {
         routine.name.isEmpty ? String(localized: "Séance sans titre", bundle: .module) : routine.name
     }
@@ -116,16 +116,16 @@ extension StatsText {
                           plural: String(localized: "séances", bundle: .module))
     }
 
-    /// « Encore 2 séances » (« Encore 1 séance ») avant d'afficher les zones de répétitions.
+    /// « Encore 2 séances » (« Encore 1 séance ») before showing the rep zones.
     static func sessionsToGo(_ sessions: Int) -> String {
         let missing = max(1, SessionStats.minimumSessionsForZones - sessions)
         return String(localized: "Encore \(sessionCount(missing)) sur la période", bundle: .module)
     }
 
-    // MARK: Objectifs
+    // MARK: Goals
 
-    /// « 99 % » : la part des exercices atteints, arrondie à l'inférieur pour que seul un compte plein fasse 100 % (249/250
-    /// fait 99 %). `nil` sans exercice qui ait un objectif.
+    /// « 99 % »: the share of exercises reached, rounded down so that only a full count makes 100% (249/250 gives 99%).
+    /// `nil` when no exercise has a goal.
     static func goalsRate(_ tally: GoalTally) -> String? {
         guard tally.total > 0 else { return nil }
         return PulseFormat.integer(Double(tally.reached * 100 / tally.total), unit: "%")

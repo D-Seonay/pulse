@@ -4,10 +4,10 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// La semaine de décharge vue de l'accueil (spec M6 §10). Lundi 2 novembre, PPL 3 : Push.
+/// The deload week as seen from Today (M6 spec §10). Monday November 2, PPL 3: Push.
 @MainActor
 struct TodayModelDeloadTests {
-    /// Trois semaines calmes de 30 min, puis sept jours de 120 min jusqu'à hier : le ratio dépasse 1,5 hier et aujourd'hui.
+    /// Three calm weeks of 30 min, then seven days of 120 min up to yesterday: the ratio exceeds 1.5 yesterday and today.
     private func logRisingLoad(_ fixture: TodayFixture) async throws {
         let calendar = TodayClock.calendar
         let start = TodayClock.date("2026-10-05T18:00")
@@ -62,8 +62,8 @@ struct TodayModelDeloadTests {
         #expect(model.sessionLaunch(startsOriginal: false)?.refused.first?.kind == .deload)
     }
 
-    /// L'onboarding date d'aujourd'hui (`adopt`), l'historique de deux mois : la plus ancienne séance est hors des 28 jours,
-    /// mais l'accueil lit le début de l'historique sur toutes les séances, comme les Stats, et montre le ratio.
+    /// Onboarding dates from today (`adopt`), the history is two months: the oldest session is outside the 28 days,
+    /// but Today reads the start of the history over all sessions, like Stats, and shows the ratio.
     @Test func theRatioReadsTheHistoryStartFromEverySession() async throws {
         let fixture = TodayFixture()
         try await fixture.adopt("ppl-3")
@@ -83,7 +83,7 @@ struct TodayModelDeloadTests {
         #expect(value == 1)
     }
 
-    /// Trois semaines sans séance puis une semaine normale : le ratio vaut 4, mais c'est une reprise. Rien n'est proposé.
+    /// Three weeks without a session then a normal week: the ratio is 4, but it is a comeback. Nothing is offered.
     @Test func aComebackWeekOffersNoDeload() async throws {
         let fixture = TodayFixture()
         try await fixture.adopt("ppl-3")

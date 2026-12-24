@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// L'état du signal GPS : sans point, avec des points trop imprécis, ou « Prêt » (précision ≤ 20 m).
+/// The state of the GPS signal: no point, points too inaccurate, or « Prêt » (accuracy ≤ 20 m).
 public enum RunGPSQuality: Sendable, Equatable {
     case searching
     case weak
@@ -12,8 +12,8 @@ public enum RunGPSQuality: Sendable, Equatable {
     }
 }
 
-/// Ce que l'écran de course affiche. Le temps en mouvement est celui de la publication : l'écran le recalcule chaque seconde
-/// depuis `startedAt` et `pauses`.
+/// What the run screen shows. The moving time is the one at publication: the screen recomputes it every second from
+/// `startedAt` and `pauses`.
 public struct RunSnapshot: Sendable, Equatable {
     public var sessionID: UUID
     public var launch: RunLaunch
@@ -21,22 +21,22 @@ public struct RunSnapshot: Sendable, Equatable {
     public var pauses: [RunPause]
     public var isPaused: Bool
     public var movingSeconds: Double
-    /// `nil` si la localisation est refusée.
+    /// `nil` if location is denied.
     public var distanceMeters: Double?
     public var currentKilometerPace: Int?
     public var averagePace: Int?
-    /// La dernière FC livrée par la séance HealthKit ; elle reste locale (frontière M8).
+    /// The last heart rate delivered by the HealthKit workout; it stays local (M8 boundary).
     public var heartRate: Double?
     public var targetProgress: Double?
     public var gps: RunGPSQuality
     public var locationDenied: Bool
-    /// Où en est le fractionné guidé ; `nil` pour une course libre.
+    /// Where the guided intervals session is; `nil` for a free run.
     public var interval: IntervalProgress?
-    /// Vrai quand le signal, déjà reçu pendant cette course, ne donne plus de point : `gps` est repassé en recherche et la
-    /// distance n'avance plus (issue #206). Faux tant que la course attend son premier point.
+    /// True when the signal, already received during this run, no longer gives a point: `gps` went back to searching and the
+    /// distance no longer advances (issue #206). False while the run waits for its first point.
     public var signalLost: Bool
-    /// Vrai quand le flux de localisation s'est fermé et n'a pas pu être relancé : la course continue au temps, sans promesse
-    /// de retour de la distance.
+    /// True when the location stream closed and could not be restarted: the run continues on time, with no promise that the
+    /// distance comes back.
     public var positionUnavailable: Bool
 
     public init(sessionID: UUID, launch: RunLaunch, startedAt: Date, pauses: [RunPause], isPaused: Bool, movingSeconds: Double,
@@ -62,12 +62,12 @@ public struct RunSnapshot: Sendable, Equatable {
     }
 }
 
-/// Une course restée en brouillon au lancement : vivante côté HealthKit (à rattacher) ou interrompue (à enregistrer).
+/// A run left as a draft at launch: alive on the HealthKit side (to reattach) or interrupted (to save).
 public struct RunRecoveryOffer: Sendable, Equatable {
     public var sessionID: UUID
-    /// Distance rejouée depuis le brouillon ; `nil` si la localisation était refusée.
+    /// Distance replayed from the draft; `nil` if location was denied.
     public var distanceMeters: Double?
-    /// L'heure où la course s'arrêtera si elle est enregistrée : son dernier déplacement, pas un point à l'arrêt.
+    /// The time at which the run will end if it is saved: its last movement, not a point while stopped.
     public var lastPointAt: Date
     public var isStillRecording: Bool
 
@@ -79,7 +79,7 @@ public struct RunRecoveryOffer: Sendable, Equatable {
     }
 }
 
-/// Une course enregistrée, pour le récap : la séance et son tracé (`nil` sans point GPS retenu).
+/// A saved run, for the recap: the session and its track (`nil` without a retained GPS point).
 public struct RunRecapData: Sendable, Equatable {
     public var session: WorkoutSession
     public var track: RunTrack?
@@ -91,8 +91,8 @@ public struct RunRecapData: Sendable, Equatable {
 }
 
 public enum RunSessionError: Error, Equatable {
-    /// Une course est déjà en cours, ou un brouillon attend d'être repris.
+    /// A run is already in progress, or a draft is waiting to be resumed.
     case alreadyRunning
-    /// Pas de course en cours, ou séance introuvable.
+    /// No run in progress, or session not found.
     case noRun
 }

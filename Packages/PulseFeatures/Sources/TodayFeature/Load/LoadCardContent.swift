@@ -2,19 +2,19 @@ import Foundation
 import PulseDesignSystem
 import PulseRecoveryEngine
 
-/// Ce que la carte « Charge d'entraînement » affiche : le ratio aigu / chronique avec sa zone en toutes lettres,
-/// ou rien tant que l'historique ne couvre pas 28 jours.
+/// What the « Charge d'entraînement » card shows: the acute / chronic ratio with its zone spelled out,
+/// or nothing until the history covers 28 days.
 enum LoadCardContent: Equatable {
     case hidden
     case ratio(value: Double, valueText: String, zoneTitle: String, advice: String)
 
-    /// Remplace la jauge tant qu'il n'y a pas de ratio.
+    /// Replaces the gauge while there is no ratio.
     static var hiddenText: String {
         String(localized: "La jauge de charge apparaîtra après 28 jours d'entraînement : elle compare ta dernière semaine à ton mois.",
                bundle: .module)
     }
 
-    /// « Charge d'entraînement : ratio 1,12, zone optimale » ; `nil` tant que la jauge est cachée.
+    /// « Charge d'entraînement : ratio 1,12, zone optimale »; `nil` while the gauge is hidden.
     var accessibilityLabel: String? {
         guard case .ratio(_, let valueText, let zoneTitle, _) = self else { return nil }
         let zone = zoneTitle.lowercased()

@@ -1,48 +1,48 @@
 import Foundation
 import PulseDomain
 
-/// Ce que la voix dit quand l'allure sort de la cible : « Ralentis » sur une sortie facile ou longue, « Trop rapide » ou « Trop
-/// lent » pendant un effort de fractionné. La fourchette est rappelée.
+/// What the voice says when the pace leaves the target: « Ralentis » on an easy or long outing, « Trop rapide » or « Trop
+/// lent » during an intervals effort. The range is repeated.
 public enum RunPaceAlert: Sendable, Equatable {
     case slowDown(RunPaceRange)
     case tooFast(RunPaceRange)
     case tooSlow(RunPaceRange)
 }
 
-/// Ce que la course mesure de l'allure à un instant, pour la comparer à la cible.
+/// What the run measures of the pace at a given moment, to compare it with the target.
 public enum RunPaceReading: Sendable, Equatable {
-    /// Une sortie tenue à allure régulière : l'allure glissante du km en cours (celle de l'écran), `nil` sans allure.
+    /// An outing held at a steady pace: the rolling pace of the current km (the one on screen), `nil` with no pace.
     case steady(pace: Int?)
-    /// Un effort de fractionné : son rang dans les blocs, le temps passé dedans (s) et son allure depuis son début (`nil` sous
+    /// An intervals effort: its index in the blocks, the time spent in it (s) and its pace since its start (`nil` under
     /// 50 m).
     case effort(index: Int, elapsed: Double, pace: Int?)
-    /// Rien à surveiller : échauffement, récupération, retour au calme, fractionné fini ou pas de distance.
+    /// Nothing to watch: warm-up, recovery, cool-down, intervals finished or no distance.
     case idle
 }
 
-/// Décide quand annoncer une allure hors cible. Pur calcul sur le temps en mouvement, sans horloge :
-/// - sortie facile ou longue : plus rapide que la borne rapide 60 s d'affilée ; plus lent n'est jamais annoncé ;
-/// - effort de fractionné : au plus une annonce par effort, après ses 30 premières secondes, trop rapide ou trop lent ;
-/// - jamais deux annonces d'allure à moins de 3 min d'écart.
-/// Le service ne l'interroge que quand rien d'autre n'est à dire : l'annonce d'allure ne couvre ni un km ni un bloc.
+/// Decides when to announce an off-target pace. Pure computation on moving time, with no clock:
+/// - easy or long outing: faster than the fast bound for 60 s in a row; slower is never announced;
+/// - intervals effort: at most one announcement per effort, after its first 30 seconds, too fast or too slow;
+/// - never two pace announcements less than 3 min apart.
+/// The service only queries it when there is nothing else to say: the pace announcement covers neither a km nor a block.
 public struct RunPaceCoach: Sendable, Equatable {
-    /// Le temps d'affilée au-dessus de l'allure facile avant de dire « Ralentis » (s).
+    /// The time in a row above the easy pace before saying « Ralentis » (s).
     public static let steadyDelay = 60.0
-    /// Le temps laissé à un effort pour trouver son allure (s).
+    /// The time given to an effort to find its pace (s).
     public static let effortDelay = 30.0
-    /// L'écart minimal entre deux annonces d'allure (s).
+    /// The minimum gap between two pace announcements (s).
     public static let minimumGap = 180.0
 
-    /// Le début de la série en cours d'allures trop rapides (temps en mouvement) ; `nil` dans la cible.
+    /// The start of the current run of too-fast paces (moving time); `nil` when in the target.
     public private(set) var fastSince: Double?
-    /// La dernière annonce d'allure (temps en mouvement).
+    /// The last pace announcement (moving time).
     public private(set) var lastAlertAt: Double?
-    /// Le rang du dernier effort annoncé.
+    /// The index of the last effort announced.
     public private(set) var alertedEffort: Int?
 
     public init() {}
 
-    /// L'annonce due à `movingSeconds` pour la lecture donnée ; `nil` sinon. Une annonce faite est retenue.
+    /// The announcement due at `movingSeconds` for the given reading; `nil` otherwise. An announcement made is remembered.
     public mutating func alert(target: RunPaceTarget, reading: RunPaceReading, movingSeconds: Double) -> RunPaceAlert? {
         let range = target.range
         switch (target.kind, reading) {
@@ -71,7 +71,7 @@ public struct RunPaceCoach: Sendable, Equatable {
         }
     }
 
-    /// Une pause coupe la série d'allures trop rapides : elle repart de zéro à la reprise.
+    /// A pause cuts the run of too-fast paces: it starts again from zero on resume.
     public mutating func pause() {
         fastSince = nil
     }

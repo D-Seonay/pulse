@@ -11,7 +11,7 @@ public final class StoredRoutineDay {
     public var runType: String?
     public var runTargetMinutes: Int?
     public var runTargetKm: Double?
-    /// Le fractionné guidé (`IntervalWorkout` en JSON) ; `nil` pour une course libre ou une séance de musculation (V12).
+    /// The guided intervals (`IntervalWorkout` as JSON); `nil` for a free run or a strength session (V12).
     public var runIntervals: Data?
     public var program: StoredProgram?
     @Relationship(deleteRule: .cascade, inverse: \StoredRoutineExercise.day) public var exercises: [StoredRoutineExercise]? = []
@@ -19,7 +19,7 @@ public final class StoredRoutineDay {
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
 
-    /// `updatedAt` : celui du programme, seule source des dates d'un jour et de ses exercices.
+    /// `updatedAt`: the program's, the only source of the dates of a day and its exercises.
     public init(_ day: RoutineDay, updatedAt: Date) {
         id = day.id
         createdAt = updatedAt
@@ -51,9 +51,9 @@ public final class StoredRoutineDay {
         }
     }
 
-    /// Le fractionné n'est réécrit que s'il diffère de celui stocké. Une colonne illisible (écrite par une version plus récente,
-    /// avec un cas que celle-ci ne connaît pas) n'est jamais effacée : le jour relu sans fractionné le réécrirait sans, et CloudKit
-    /// effacerait le fractionné sur tous les appareils. Seul un fractionné choisi ici la remplace.
+    /// The intervals are rewritten only if they differ from the stored ones. An unreadable column (written by a newer version,
+    /// with a case this one does not know) is never erased: the day read back without intervals would rewrite it without, and
+    /// CloudKit would erase the intervals on all devices. Only intervals chosen here replace it.
     private func applyIntervals(_ intervals: IntervalWorkout?) {
         if let stored = runIntervals {
             // swiftlint:disable:next silent_try - une colonne illisible est gardée telle quelle (documenté), déjà journalisée à la lecture
@@ -68,7 +68,7 @@ public final class StoredRoutineDay {
         runIntervals = intervals.flatMap { CodableColumn.encode($0) }
     }
 
-    /// Suppression logique du jour et de ses exercices.
+    /// Soft deletion of the day and its exercises.
     func markDeleted() {
         let now = Date()
         deletedAt = now

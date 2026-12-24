@@ -5,7 +5,7 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// Le rappel de reprendre des photos de corps : réglé dans la section déverrouillée, replanifié à chaque photo.
+/// The reminder to take body photos again: set in the unlocked section, rescheduled at each photo.
 @MainActor
 struct BodyPhotosReminderTests: BodyPhotosModelTesting {
     let service = Self.makeService()

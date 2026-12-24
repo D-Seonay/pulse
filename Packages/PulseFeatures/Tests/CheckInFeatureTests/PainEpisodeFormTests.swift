@@ -3,7 +3,7 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// La feuille d'une douleur (#245) : un signalement complet, le conseil de consulter, la correction d'un épisode.
+/// The pain sheet (#245): a complete report, the advice to see a doctor, the correction of an episode.
 @MainActor
 struct PainEpisodeFormTests {
     private let t0 = Date(timeIntervalSince1970: 1_800_000_000)

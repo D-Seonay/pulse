@@ -4,23 +4,23 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La bibliothèque d'exercices (spec M4 §10.1) : recherche par nom, muscle ou matériel, groupes musculaires sur une ligne et
-/// filtres fins dans une feuille, puis « Favoris », « Récents » et le reste ; avec une recherche, une seule liste rangée par
-/// pertinence. L'étoile de chaque ligne met l'exercice en favori.
-/// En consultation, toucher une ligne ouvre la fiche (l'écran doit être dans une pile de navigation) ; en choix, `onPick` reçoit
-/// les exercices dans l'ordre des touches.
+/// The exercise library (spec M4 §10.1): search by name, muscle or equipment, muscle groups on a line and
+/// fine filters in a sheet, then « Favoris », « Récents » and the rest; with a search, a single list ordered by
+/// relevance. The star of each row marks the exercise as a favorite.
+/// When browsing, tapping a row opens the detail screen (the screen must be in a navigation stack); when picking, `onPick` receives
+/// the exercises in the order of the taps.
 public struct LibraryView: View {
     @State private var model: LibraryModel
     private let onPick: ([ExerciseReference]) -> Void
     @State private var opened: ExerciseReference?
     @State private var isCreating = false
-    /// Le nom donné au formulaire de création : la recherche restée sans résultat, ou rien.
+    /// The name given to the creation form: the search left without results, or nothing.
     @State private var creationName = ""
-    /// Un exercice créé en choix unique, à rendre une fois le formulaire refermé : deux fermetures de feuille en même temps se
-    /// perdent.
+    /// An exercise created in single choice, to return once the form is closed: two sheet dismissals at the same time
+    /// get lost.
     @State private var picksAfterCreation = false
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The screen keeps the model: the first one received wins, as `@State` works.
     public init(model: LibraryModel, onPick: @escaping ([ExerciseReference]) -> Void = { _ in }) {
         _model = State(initialValue: model)
         self.onPick = onPick
@@ -36,7 +36,7 @@ public struct LibraryView: View {
                         .foregroundStyle(PulsePalette.bad)
                 }
                 list
-                // Sans résultat, la recherche propose déjà de créer l'exercice cherché.
+                // With no result, the search already offers to create the exercise searched for.
                 if !(model.isSearching && model.results.isEmpty) {
                     Button(String(localized: "Créer un exercice", bundle: .module)) { create(named: "") }
                         .buttonStyle(SecondaryButtonStyle())
@@ -63,7 +63,7 @@ public struct LibraryView: View {
             ExerciseSheetView(model: model.sheet(for: reference))
         }
         .onChange(of: opened) { _, now in
-            // L'étoile a pu changer dans la fiche refermée.
+            // The star may have changed in the detail screen just closed.
             if now == nil { Task { await model.reloadFavorites() } }
         }
         .sheet(isPresented: $isCreating, onDismiss: pickCreated) {
@@ -75,7 +75,7 @@ public struct LibraryView: View {
         .task { await model.load() }
     }
 
-    // MARK: - Liste
+    // MARK: - List
 
     @ViewBuilder
     private var list: some View {
@@ -94,7 +94,7 @@ public struct LibraryView: View {
                 .accessibilityAddTraits(.updatesFrequently)
         }
         if model.isSearching {
-            // Une recherche range par pertinence : pas de sections, qui casseraient l'ordre.
+            // A search orders by relevance: no sections, which would break the order.
             rows(results)
         } else {
             let favorites = results.filter { model.isFavorite($0.reference) }
@@ -107,7 +107,7 @@ public struct LibraryView: View {
         }
     }
 
-    /// Rien ne correspond : la piste des filtres s'ils vident la liste, puis la création de l'exercice cherché.
+    /// Nothing matches: the filters hint if they empty the list, then the creation of the exercise searched for.
     @ViewBuilder
     private func emptyState(searched: String) -> some View {
         Text(String(localized: "Aucun exercice ne correspond.", bundle: .module))
@@ -140,8 +140,8 @@ public struct LibraryView: View {
         }
     }
 
-    /// Une liste qu'on parcourt : les lignes dans une seule carte, séparées d'un filet. Rien sans exercice, pas de carte vide.
-    /// La carte est paresseuse : la bibliothèque compte plus de cent exercices, chacun avec son illustration.
+    /// A list to browse: the rows in a single card, separated by a divider. Nothing without an exercise, no empty card.
+    /// The card is lazy: the library has more than a hundred exercises, each with its illustration.
     @ViewBuilder
     private func rows(_ exercises: [ExerciseInfo]) -> some View {
         if !exercises.isEmpty {
@@ -160,14 +160,14 @@ public struct LibraryView: View {
         isCreating = true
     }
 
-    /// Un exercice créé est choisi en mode choix ; en choix unique, il est rendu dès que le formulaire est refermé.
+    /// A created exercise is chosen in picking mode; in single choice, it is returned as soon as the form is closed.
     private func didCreate(_ exercise: UserExercise) async {
         guard await model.didCreate(exercise) else { return }
         picksAfterCreation = true
         if !isCreating { pickCreated() }
     }
 
-    /// Rend l'exercice créé en choix unique, une seule fois, quel que soit l'ordre entre la fermeture et l'enregistrement.
+    /// Returns the exercise created in single choice, only once, whatever the order between the dismissal and the save.
     private func pickCreated() {
         guard picksAfterCreation else { return }
         picksAfterCreation = false
@@ -186,9 +186,9 @@ public struct LibraryView: View {
         }
     }
 
-    // MARK: - Choix
+    // MARK: - Picking
 
-    /// Le bouton d'ajout, ancré en bas en choix multiple seulement.
+    /// The add button, anchored at the bottom in multiple choice only.
     private var confirmButton: some View {
         let count = model.selection.count
         return Button(TrainText.addSelectionTitle(count: count)) {
@@ -200,8 +200,8 @@ public struct LibraryView: View {
     }
 }
 
-/// Une ligne de `PulseListCard` : nom, « groupe · matériel · 1RM », un chevron (consultation) ou une coche (choix), puis
-/// l'étoile du favori, bouton à part. Toute la ligne, hors de l'étoile, se touche : les marges sont dans le bouton.
+/// A `PulseListCard` row: name, « groupe · matériel · 1RM », a chevron (browsing) or a checkmark (picking), then
+/// the favorite star, a separate button. The whole row, except the star, is tappable: the margins are in the button.
 private struct ExerciseRow: View {
     let info: ExerciseInfo
     let oneRepMax: Double?
@@ -219,7 +219,7 @@ private struct ExerciseRow: View {
         }
         .padding(.trailing, PulseSpacing.xxs)
         .frame(maxWidth: .infinity, minHeight: PulseMetrics.minTapTarget)
-        // En choix, la ligne cochée prend le fond léger de `pulseListRow(tinted:)`, d'un bord à l'autre de la carte.
+        // When picking, the checked row takes the light background of `pulseListRow(tinted:)`, edge to edge of the card.
         .background(isSelected ? PulsePalette.surface2.opacity(0.7) : Color.clear)
     }
 
@@ -242,7 +242,7 @@ private struct ExerciseRow: View {
                 trailing
             }
             .padding(.vertical, PulseSpacing.md)
-            // La marge des lignes de `PulseListCard` : le texte s'aligne sur celui des autres cartes de lignes.
+            // The margin of `PulseListCard` rows: the text lines up with that of the other row cards.
             .padding(.leading, PulseMetrics.spacing)
             .padding(.trailing, PulseSpacing.xs)
             .contentShape(Rectangle())

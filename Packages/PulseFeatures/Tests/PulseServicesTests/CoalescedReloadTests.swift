@@ -4,7 +4,7 @@ import Testing
 
 @MainActor
 struct CoalescedReloadTests {
-    /// Compte les relectures et peut suspendre la prochaine.
+    /// Counts the reloads and can suspend the next one.
     @MainActor
     final class Counter {
         var reloads = 0
@@ -24,7 +24,7 @@ struct CoalescedReloadTests {
             held = nil
         }
 
-        /// Faux si aucune relecture ne s'est suspendue après un nombre borné de tours.
+        /// False if no reload was suspended after a bounded number of turns.
         func waitUntilHeld() async -> Bool {
             var polls = 0
             while held == nil {
@@ -61,7 +61,7 @@ struct CoalescedReloadTests {
             return
         }
 
-        // Trois écritures pendant la relecture : elle a pu lire avant elles, une relecture les suit, une seule.
+        // Three writes during the reload: it may have read before them, one reload follows them, only one.
         reload.request()
         reload.request()
         reload.request()

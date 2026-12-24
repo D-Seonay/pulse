@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// Ce qu'un départ du suivi fait de la session d'arrière-plan (#279) : une relance du GPS en pleine course, souvent écran
-/// verrouillé, garde la session qui tient la course au lieu d'en créer une qu'iOS n'activerait pas hors du premier plan.
+/// What a tracking start does to the background session (#279): a GPS restart mid-run, often with the screen locked, keeps the
+/// session that holds the run instead of creating one that iOS would not activate outside the foreground.
 @Suite struct RunBackgroundSessionTests {
     @Test func aRestartDuringARunKeepsTheSessionHoldingIt() {
         #expect(RunBackgroundSessionStep.onStart(hasSession: true, keepsRunningInBackground: true) == .keep)
@@ -13,7 +13,7 @@ import Testing
         #expect(RunBackgroundSessionStep.onStart(hasSession: false, keepsRunningInBackground: true) == .create)
     }
 
-    /// L'aperçu du départ ne garde jamais la flèche de localisation : une session restée ouverte est fermée.
+    /// The start preview never keeps the location arrow: a session left open is closed.
     @Test func thePreviewEndsALeftoverSessionAndNeverCreatesOne() {
         #expect(RunBackgroundSessionStep.onStart(hasSession: true, keepsRunningInBackground: false) == .end)
         #expect(RunBackgroundSessionStep.onStart(hasSession: false, keepsRunningInBackground: false) == .none)

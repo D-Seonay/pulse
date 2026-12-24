@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Une durée de série en minutes et secondes, telle qu'elle se tape au clavier (issue #153) : 90 → « 1:30 », 5 → « 0:05 ». La
-/// cellule de la série, « Précédent », « Dernière fois », la notification et la Live Activity l'écrivent toutes ainsi.
+/// A set duration in minutes and seconds, as typed on the keyboard (issue #153): 90 → « 1:30 », 5 → « 0:05 ». The set
+/// cell, « Précédent », « Dernière fois », the notification and the Live Activity all write it this way.
 public enum SetDurationText {
     /// 90 → « 1:30 », 5 → « 0:05 », 600 → « 10:00 ».
     public static func clock(seconds: Int) -> String {
@@ -11,8 +11,8 @@ public enum SetDurationText {
         return "\(total / 60):\(total % 60 < 10 ? "0" : "")\(total % 60)"
     }
 
-    /// La même durée dite en mots, comme VoiceOver la dit dans la cellule : « 45 secondes », « 1 minute », « 1 minute 30 »,
-    /// « 2 minutes 5 ». Les secondes qui suivent des minutes se disent sans unité.
+    /// The same duration said in words, as VoiceOver says it in the cell: « 45 secondes », « 1 minute », « 1 minute 30 »,
+    /// « 2 minutes 5 ». The seconds that follow minutes are said without a unit.
     static func spoken(seconds: Int) -> String {
         let total = max(0, seconds)
         let minutes = total / 60
@@ -26,8 +26,8 @@ public enum SetDurationText {
         return rest == 0 ? minutesText : String(localized: "\(minutesText) \(rest)", bundle: .module)
     }
 
-    /// La fourchette écrite d'un exercice tenu : « 30–60 s », « 45 s », ou « 10–20 min » quand les deux bornes tombent sur des
-    /// minutes entières (une machine de cardio).
+    /// The written range of a held exercise: « 30–60 s », « 45 s », or « 10–20 min » when both bounds fall on whole minutes
+    /// (a cardio machine).
     public static func range(min low: Int, max high: Int) -> String {
         let inMinutes = isInMinutes(low) && isInMinutes(high)
         let scale = inMinutes ? 60 : 1
@@ -35,20 +35,20 @@ public enum SetDurationText {
         return values + (inMinutes ? " min" : " s")
     }
 
-    /// Vrai pour une durée qui se dit en minutes entières : une minute ou plus, sans secondes.
+    /// True for a duration said in whole minutes: one minute or more, with no seconds.
     public static func isInMinutes(_ seconds: Int) -> Bool {
         seconds >= 60 && seconds.isMultiple(of: 60)
     }
 }
 
-/// La distance d'une série de cardio, tapée en kilomètres ou en miles et stockée en mètres.
+/// The distance of a cardio set, typed in kilometers or miles and stored in meters.
 public enum SetDistanceText {
-    /// « 3,2 km », « 2 mi » : deux décimales au plus, dans l'unité de l'app.
+    /// « 3,2 km », « 2 mi »: two decimals at most, in the app's unit.
     public static func written(meters: Double, units: PulseUnits = .current) -> String {
         units.distance(meters: meters, maxFractionDigits: 2)
     }
 
-    /// « 3,2 kilomètres », « 1 kilomètre », « 2 miles » : la même distance dite à VoiceOver.
+    /// « 3,2 kilomètres », « 1 kilomètre », « 2 miles »: the same distance said to VoiceOver.
     public static func spoken(meters: Double, units: PulseUnits = .current) -> String {
         let value = (units.displayedDistance(meters: meters) * 100).rounded() / 100
         let number = value.formatted(.number.locale(PulseLocale.current).grouping(.never).precision(.fractionLength(0...2)))
@@ -64,17 +64,17 @@ public enum SetDistanceText {
     }
 }
 
-/// Les textes d'un exercice en séance : « précédent » par série, « Dernière fois… » et la ligne qui dit ce que le jour a changé.
-/// `PulseFormat` (design system) n'est pas accessible d'ici : les durées et décimales sont formatées à la française sur place.
+/// The texts of an exercise in a session: « précédent » per set, « Dernière fois… » and the line that says what the day
+/// changed. `PulseFormat` (design system) is not reachable from here: durations and decimals are formatted the French way here.
 enum LiveSessionText {
     private static var appLocale: Locale { PulseLocale.current }
 
-    /// 2,5 ; 62,5 ; 60 : à la française, sans « ,0 ».
+    /// 2,5; 62,5; 60: the French way, without « ,0 ».
     static func decimal(_ value: Double) -> String {
         value.formatted(.number.locale(appLocale).grouping(.never).precision(.fractionLength(0...2)))
     }
 
-    /// Un poids en kilos, écrit dans l'unité affichée, sans symbole : 72.5 → « 72,5 » (une décimale au plus en livres).
+    /// A weight in kilos, written in the displayed unit, without a symbol: 72.5 → « 72,5 » (one decimal at most in pounds).
     static func weight(_ kilograms: Double) -> String {
         PulseUnits.current.weightNumber(kilograms, maxFractionDigits: 2)
     }
@@ -84,7 +84,7 @@ enum LiveSessionText {
         SetDurationText.clock(seconds: seconds)
     }
 
-    /// La charge et la valeur (répétitions, ou durée en minutes et secondes) d'une série d'avant ; `nil` sans valeur.
+    /// The load and the value (reps, or duration in minutes and seconds) of a previous set; `nil` without a value.
     private struct Parts {
         var weight: String?
         var value: String
@@ -99,7 +99,7 @@ enum LiveSessionText {
         }
         if tracksDuration {
             guard let seconds = set.durationSeconds else { return nil }
-            // Une série de cardio avec sa distance : « 20:00 · 3,2 km ».
+            // A cardio set with its distance: « 20:00 · 3,2 km ».
             let distance = set.distanceMeters.map { " \u{00B7} " + SetDistanceText.written(meters: $0) } ?? ""
             return Parts(weight: weight, value: clock(seconds: seconds) + distance)
         }
@@ -112,13 +112,13 @@ enum LiveSessionText {
         return String(localized: "\(weight) × \(parts.value)", bundle: .module)
     }
 
-    /// « 70 × 5 » : la même série la dernière fois.
+    /// « 70 × 5 »: the same set the last time.
     static func previous(_ set: WorkoutSet?, loadKind: LoadKind, tracksDuration: Bool) -> String? {
         guard let set, let parts = parts(of: set, loadKind: loadKind, tracksDuration: tracksDuration) else { return nil }
         return joined(parts, weight: parts.weight)
     }
 
-    /// « Dernière fois 60 × 12 · 70 × 5 · 5 » : une série qui garde la charge de la précédente n'affiche que sa valeur.
+    /// « Dernière fois 60 × 12 · 70 × 5 · 5 »: a set that keeps the load of the previous one shows only its value.
     static func lastTime(_ sets: [WorkoutSet], loadKind: LoadKind, tracksDuration: Bool) -> String? {
         var texts: [String] = []
         var previousWeight: String?
@@ -138,15 +138,15 @@ enum LiveSessionText {
 
     // MARK: VoiceOver
 
-    /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « 1 minute 30 » : `previous` dit en mots ; `nil` sans
-    /// valeur.
+    /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « 1 minute 30 »: `previous` said in words; `nil`
+    /// without a value.
     static func previousSpoken(_ set: WorkoutSet?, loadKind: LoadKind, tracksDuration: Bool) -> String? {
         guard let set, let parts = spokenParts(of: set, loadKind: loadKind, tracksDuration: tracksDuration) else { return nil }
         return joinedSpoken(weight: parts.weight, value: parts.value)
     }
 
-    /// « Dernière fois : 60 kilos, 12 répétitions, puis 70 kilos, 5 répétitions, puis 5 répétitions » : `lastTime` dit en
-    /// mots. Comme à l'écran, une série qui garde la charge de la précédente ne dit que sa valeur.
+    /// « Dernière fois : 60 kilos, 12 répétitions, puis 70 kilos, 5 répétitions, puis 5 répétitions »: `lastTime` said in
+    /// words. As on screen, a set that keeps the load of the previous one says only its value.
     static func lastTimeSpoken(_ sets: [WorkoutSet], loadKind: LoadKind, tracksDuration: Bool) -> String? {
         var texts: [String] = []
         var previousWeight: String?
@@ -187,7 +187,7 @@ enum LiveSessionText {
         return String(localized: "\(weight), \(value)", bundle: .module)
     }
 
-    /// Une série sans charge après une série chargée (« 0 × 6 » à l'écran).
+    /// A set without a load after a loaded set (« 0 × 6 » on screen).
     private static func noLoadSpoken(_ loadKind: LoadKind) -> String {
         switch loadKind {
         case .external: kilosSpoken(0)
@@ -196,9 +196,9 @@ enum LiveSessionText {
         }
     }
 
-    /// « 1 kilo », « 1,5 kilo », « 70 kilos », « 12 450 kilos » ; « 135 livres » quand l'app est en livres. Le pluriel commence
-    /// à 2, d'après la valeur arrondie telle qu'elle est dite (1,996 donne « 2 kilos »), et les milliers sont séparés par une
-    /// espace fine insécable.
+    /// « 1 kilo », « 1,5 kilo », « 70 kilos », « 12 450 kilos »; « 135 livres » when the app is in pounds. The plural starts
+    /// at 2, based on the rounded value as it is said (1.996 gives « 2 kilos »), and thousands are separated by a narrow
+    /// non-breaking space.
     static func kilosSpoken(_ kg: Double, units: PulseUnits = .current) -> String {
         let digits = units.weightFractionDigits(2)
         let value = units.snappedWeight(displayed: units.displayedWeight(kilograms: kg))
@@ -214,14 +214,14 @@ enum LiveSessionText {
         }
     }
 
-    /// « 1 répétition », « 8 répétitions » : le singulier jusqu'à 1.
+    /// « 1 répétition », « 8 répétitions »: singular up to 1.
     static func repetitions(_ count: Int) -> String {
         count <= 1 ? String(localized: "\(count) répétition", bundle: .module)
             : String(localized: "\(count) répétitions", bundle: .module)
     }
 
-    /// Les valeurs prévues d'une série en séance, pour la notification et la Live Activity : « 70 kg × 5 », « +10 kg × 8 »,
-    /// « 8 rép. », « 0:30 » ; `nil` sans valeur.
+    /// The planned values of a set in a session, for the notification and the Live Activity: « 70 kg × 5 », « +10 kg × 8 »,
+    /// « 8 rép. », « 0:30 »; `nil` without a value.
     static func planned(_ set: LiveSet, of exercise: LiveExercise) -> String? {
         let weightKg = set.weightKg ?? 0
         let weight: String? = switch exercise.loadKind {
@@ -241,8 +241,8 @@ enum LiveSessionText {
         }
     }
 
-    /// Ce que le jour a changé pour un exercice, dans l'ordre : charge, séries, RPE, repos. `planned` : l'exercice avant les
-    /// ajustements de la catégorie (`nil` pour un exercice ajouté en séance). `nil` si rien n'a changé.
+    /// What the day changed for an exercise, in order: load, sets, RPE, rest. `planned`: the exercise before the category's
+    /// adjustments (`nil` for an exercise added during the session). `nil` if nothing changed.
     static func dayNote(loadAdjustment: SessionAdjustment?, hasHistory: Bool, policy: ProgressionPolicy,
                         planned: RoutineExercise?, adjusted: RoutineExercise, asksRPE: Bool = true) -> String? {
         var notes: [String] = []
@@ -272,8 +272,8 @@ enum LiveSessionText {
 }
 
 public extension LiveExercise {
-    /// Les valeurs prévues d'une de ses séries : « 70 kg × 5 », « +10 kg × 8 », « 8 rép. », « 30 s » ; `nil` sans valeur. La même
-    /// phrase pour la notification de fin de repos et la ligne « série suivante » du bandeau de l'écran.
+    /// The planned values of one of its sets: « 70 kg × 5 », « +10 kg × 8 », « 8 rép. », « 30 s »; `nil` without a value. The
+    /// same phrase for the end-of-rest notification and the « série suivante » line of the screen's banner.
     func plannedText(for set: LiveSet) -> String? {
         LiveSessionText.planned(set, of: self)
     }

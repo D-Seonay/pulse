@@ -2,12 +2,12 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les textes des photos, affichés et parlés. Des fonctions pures, testées. Les dates suivent la langue de l'app (« 1er août 2026 »,
-/// « 18 h 42 » en français ; « August 1, 2026 », « 6:42 PM » en anglais), dans le calendrier donné.
+/// The photo texts, displayed and spoken. Pure, tested functions. Dates follow the app language (« 1er août 2026 »,
+/// « 18 h 42 » in French; « August 1, 2026 », « 6:42 PM » in English), in the given calendar.
 public enum PhotoText {
-    // MARK: Libellés parlés
+    // MARK: Spoken labels
 
-    /// « Photo 2 sur 4, ajoutée à 18 h 42 ». `index` est le rang de la photo à partir de 1, `count` leur nombre.
+    /// « Photo 2 sur 4, ajoutée à 18 h 42 ». `index` is the rank of the photo starting at 1, `count` their number.
     static func sessionPhotoLabel(index: Int, count: Int, addedAt: Date, calendar: Calendar) -> String {
         let time = PulseDateText.formatted(addedAt, calendar: calendar, french: "H 'h' mm", template: "jmm")
         return String(localized: "Photo \(index) sur \(count), ajoutée à \(time)", bundle: .module)
@@ -23,7 +23,7 @@ public enum PhotoText {
         }
     }
 
-    /// « Ajouter une photo de face », « … de profil », « … de dos » : la case d'une pose sans photo.
+    /// « Ajouter une photo de face », « … de profil », « … de dos »: the cell of a pose without a photo.
     static func emptyPoseLabel(_ pose: BodyPose) -> String {
         switch pose {
         case .front: String(localized: "Ajouter une photo de face", bundle: .module)
@@ -41,7 +41,7 @@ public enum PhotoText {
         }
     }
 
-    /// Le bouton de la séance live : « Ajouter une photo », « Ajouter une photo, 3 photos dans la séance ».
+    /// The live session button: « Ajouter une photo », « Ajouter une photo, 3 photos dans la séance ».
     static func liveButtonLabel(count: Int) -> String {
         guard count > 0 else { return addPhoto }
         let photos = PulseSpoken.count(count, singular: String(localized: "photo", bundle: .module),
@@ -49,16 +49,16 @@ public enum PhotoText {
         return String(localized: "Ajouter une photo, \(photos) dans la séance", bundle: .module)
     }
 
-    // MARK: Écarts et dates
+    // MARK: Gaps and dates
 
-    /// « 13 semaines d'écart » ; sous 2 semaines, en jours : « 9 jours d'écart », « 7 jours d'écart », « 1 jour d'écart ».
-    /// L'écart se compte en jours de calendrier, sans égard au sens ni à l'heure.
+    /// « 13 semaines d'écart »; under 2 weeks, in days: « 9 jours d'écart », « 7 jours d'écart », « 1 jour d'écart ».
+    /// The gap counts calendar days, regardless of direction or time of day.
     static func weeksApart(from: Date, to: Date, calendar: Calendar) -> String {
         let days = dayCount(from: from, to: to, calendar: calendar)
         return String(localized: "\(duration(days: days)) d'écart", bundle: .module)
     }
 
-    /// « Dernière prise aujourd'hui », « … hier », « … il y a 5 jours » (moins de 14 jours), « … il y a 4 semaines ».
+    /// « Dernière prise aujourd'hui », « … hier », « … il y a 5 jours » (under 14 days), « … il y a 4 semaines ».
     static func lastShot(_ day: Date, now: Date, calendar: Calendar) -> String {
         let days = max(0, dayCount(from: day, to: now, calendar: calendar))
         switch days {
@@ -70,7 +70,7 @@ public enum PhotoText {
         }
     }
 
-    /// Les jours entre deux dates (la valeur absolue), au jour de calendrier près.
+    /// The days between two dates (the absolute value), to the nearest calendar day.
     private static func dayCount(from: Date, to: Date, calendar: Calendar) -> Int {
         let start = calendar.startOfDay(for: from)
         let end = calendar.startOfDay(for: to)
@@ -91,7 +91,7 @@ public enum PhotoText {
                           plural: String(localized: "semaines", bundle: .module))
     }
 
-    /// « 1er août 2026 », « 28 octobre 2026 » : le premier du mois est un ordinal.
+    /// « 1er août 2026 », « 28 octobre 2026 »: the first of the month is an ordinal.
     static func longDate(_ date: Date, calendar: Calendar) -> String {
         guard PulseLocale.isFrench() else { return localized(date, calendar: calendar, template: "dMMMMyyyy") }
         let day = calendar.component(.day, from: date)
@@ -99,7 +99,7 @@ public enum PhotoText {
         return day == 1 ? "1er \(monthAndYear)" : "\(day) \(monthAndYear)"
     }
 
-    /// « 1er août », « 28 octobre » : le jour et le mois, sans l'année.
+    /// « 1er août », « 28 octobre »: the day and the month, without the year.
     static func dayMonth(_ date: Date, calendar: Calendar) -> String {
         guard PulseLocale.isFrench() else { return localized(date, calendar: calendar, template: "dMMMM") }
         let day = calendar.component(.day, from: date)
@@ -107,14 +107,14 @@ public enum PhotoText {
         return day == 1 ? "1er \(month)" : "\(day) \(month)"
     }
 
-    /// Le titre d'un jour de prise : « 28 octobre » dans l'année en cours, « 28 octobre 2025 » avant.
+    /// The title of a shot day: « 28 octobre » in the current year, « 28 octobre 2025 » before.
     static func dayTitle(_ day: Date, now: Date, calendar: Calendar) -> String {
         calendar.component(.year, from: day) == calendar.component(.year, from: now)
             ? dayMonth(day, calendar: calendar)
             : longDate(day, calendar: calendar)
     }
 
-    /// Hors du français : le gabarit localisé de la région (« August 1, 2026 »).
+    /// Outside French: the localized template of the region (« August 1, 2026 »).
     private static func localized(_ date: Date, calendar: Calendar, template: String) -> String {
         PulseDateText.formatted(date, calendar: calendar, french: template, template: template)
     }
@@ -128,7 +128,7 @@ public enum PhotoText {
         return formatter.string(from: date)
     }
 
-    // MARK: Section de séance
+    // MARK: Session section
 
     static var sectionTitle: String { String(localized: "Photos", bundle: .module) }
 
@@ -148,7 +148,7 @@ public enum PhotoText {
     }
     static var addingPhoto: String { String(localized: "Ajout de la photo en cours", bundle: .module) }
 
-    // MARK: Annonces et erreurs
+    // MARK: Announcements and errors
 
     static var photoAdded: String { String(localized: "Photo ajoutée", bundle: .module) }
     static var photoDeleted: String { String(localized: "Photo supprimée", bundle: .module) }
@@ -172,7 +172,7 @@ public enum PhotoText {
     static var imageUnavailable: String { String(localized: "La photo n'a pas pu être ouverte.", bundle: .module) }
     static var deleteFailed: String { String(localized: "La photo n'a pas pu être supprimée.", bundle: .module) }
 
-    // MARK: Visionneuse
+    // MARK: Viewer
 
     static var share: String { String(localized: "Partager", bundle: .module) }
     static var delete: String { String(localized: "Supprimer", bundle: .module) }

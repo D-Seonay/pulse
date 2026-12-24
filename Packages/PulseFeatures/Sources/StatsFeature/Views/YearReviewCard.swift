@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// La carte « Ton année 2026 » en tête de Stats, en décembre et en janvier : un tirage sombre comme le bilan qu'elle ouvre,
-/// le nombre de séances en une ligne, un chevron.
+/// The « Ton année 2026 » card at the top of Stats, in December and January: a dark print like the review it opens,
+/// the number of sessions on one line, a chevron.
 struct YearReviewCard: View {
     let summary: YearReviewSummary
     let calendar: Calendar
@@ -43,7 +43,7 @@ struct YearReviewCard: View {
             .contentShape(shape)
         }
         .buttonStyle(PressableButtonStyle())
-        // Toujours sombre, comme le bilan : la carte en est l'avant-goût, en clair comme en sombre.
+        // Always dark, like the review: the card is a foretaste of it, in light as in dark.
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .combine)
         .accessibilityHint(String(localized: "Ouvre le bilan de ton année, page par page", bundle: .module))
@@ -64,7 +64,7 @@ struct YearReviewCard: View {
     }
 }
 
-/// La ligne « Ton année 2026 » du Profil, toute l'année une fois le seuil de séances passé : elle ouvre le même bilan.
+/// The « Ton année 2026 » row of the Profile, all year once the session threshold is passed: it opens the same review.
 public struct YearReviewRow: View {
     private let summary: YearReviewSummary
     private let calendar: Calendar

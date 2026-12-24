@@ -4,12 +4,12 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// L'export lit les lignes « une par jour » et « une par exercice » comme l'app (#291) : un doublon laissé par deux appareils
-/// ou une restauration iCloud n'y apparaît plus.
+/// The export reads the « une par jour » and « une par exercice » rows like the app (#291): a duplicate left by two devices
+/// or an iCloud restore no longer appears in it.
 @Suite struct ExportDeduplicationTests {
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
 
-    /// Deux réglages actifs pour le même exercice, aux favoris contradictoires : l'export garde le plus récent, celui que l'app lit.
+    /// Two active settings for the same exercise, with contradictory favorites: the export keeps the most recent, the one the app reads.
     @Test func exerciseSettingsKeepTheMostRecentRowPerExercise() async throws {
         let container = try TestContainer.make()
         let context = ModelContext(container)
@@ -26,7 +26,7 @@ import Testing
         #expect(snapshot.exerciseSettings.map(\.isFavorite) == [false, true])
     }
 
-    /// Deux lignes de la semaine datée pour le même jour et le même programme : celle qui fait foi seule, à minuit de son jour.
+    /// Two rows of the dated week for the same day and the same program: only the one that is authoritative, at midnight of its day.
     @Test func scheduledDaysKeepTheRowThatHoldsTheDay() async throws {
         let container = try TestContainer.make()
         let context = ModelContext(container)

@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// L'historique des douleurs dans le Profil (#245) : en cours et passées, signaler, corriger, supprimer.
+/// The pain history in Profile (#245): current and past, report, correct, delete.
 @MainActor
 struct PainsModelTests {
     private let repository = InMemoryPainEpisodeRepository()

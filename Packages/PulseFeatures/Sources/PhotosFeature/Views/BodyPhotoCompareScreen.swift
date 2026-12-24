@@ -2,10 +2,10 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La comparaison avant / après, poussée depuis Photos de corps : la pose (seulement celles qui ont deux dates), la scène qui
-/// superpose les deux photos avec un trait qu'on fait glisser (ou « Côte à côte »), l'écart, le choix « Glisser | Côte à côte »
-/// et la tuile du poids. With more than two dates, each date tag opens the other dates of the pose. Le cache et le verrou sont
-/// ceux de la section : l'écran se ferme quand elle se reverrouille.
+/// The before / after comparison, pushed from Body photos: the pose (only those with two dates), the stage that
+/// overlays the two photos with a line you drag (or « Côte à côte »), the gap, the « Glisser | Côte à côte » choice
+/// and the weight tile. With more than two dates, each date tag opens the other dates of the pose. The cache and the lock are
+/// those of the section: the screen closes when it relocks.
 struct BodyPhotoCompareScreen: View {
     @Bindable var model: BodyPhotoCompareModel
     let photos: BodyPhotosModel
@@ -47,7 +47,7 @@ struct BodyPhotoCompareScreen: View {
         .task(id: [model.before?.id, model.after?.id]) { await model.refreshWeightChange() }
     }
 
-    /// Les deux photos sans superposition : côte à côte, en colonne aux tailles d'accessibilité.
+    /// The two photos without overlay: side by side, in a column at accessibility sizes.
     private func sideBySide(before: BodyPhoto, after: BodyPhoto) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 10))
@@ -123,8 +123,8 @@ struct BodyPhotoCompareScreen: View {
     }
 }
 
-/// La scène superposée : la photo d'après en fond, celle d'avant découverte jusqu'au trait vertical, qu'on fait glisser (ou qu'on
-/// règle par pas de 10 % avec VoiceOver, balayer vers le haut ou le bas). Les étiquettes donnent les deux dates.
+/// The overlaid stage: the after photo in the background, the before photo revealed up to the vertical line, which you drag (or
+/// adjust in steps of 10% with VoiceOver, swiping up or down). The labels give the two dates.
 private struct BodyPhotoCompareStage: View {
     let model: BodyPhotoCompareModel
     let photos: BodyPhotosModel
@@ -155,7 +155,7 @@ private struct BodyPhotoCompareStage: View {
                     .offset(x: x - 14)
             }
             .contentShape(Rectangle())
-            // Simultané : un glissé vertical fait défiler l'écran, un glissé horizontal déplace le trait.
+            // Simultaneous: a vertical drag scrolls the screen, a horizontal drag moves the line.
             .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { value in
                 guard abs(value.translation.width) >= abs(value.translation.height) else { return }
                 model.position = BodyPhotoCompareModel.clamped(value.location.x / width)
@@ -233,7 +233,7 @@ private struct BodyPhotoDateTag: View {
                 .padding(.vertical, 4)
                 .frame(minHeight: 28)
                 .background(PulsePalette.page.opacity(0.85), in: Capsule())
-                // La pastille reste petite sur la photo ; le toucher, lui, couvre 44 pt.
+                // The pill stays small on the photo; the touch target covers 44 pt.
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         } else {

@@ -7,34 +7,34 @@ import SupplementsFeature
 import SwiftUI
 import TrainFeature
 
-/// Les écrans poussés depuis la page Profil.
+/// The screens pushed from the Profile page.
 enum ProfileDestination: Hashable {
     case weight
     case bodyPhotos
     case supplements
     case settings
     case myData
-    /// L'historique des douleurs en cours d'année (#245).
+    /// The history of pains during the year (#245).
     case pains
-    /// La fiche d'un levé du mur des records, ouverte sur sa progression.
+    /// The detail screen of a lift on the records wall, opened on its progression.
     case exercise(ExerciseReference)
 }
 
-/// L'onglet Profil (spec M7 §13) : l'en-tête, les deux tuiles, le poids (et les photos de corps), le mur des records, la vitrine
-/// des badges, puis les liens vers Statistiques, Compléments, Paramètres et Mes données.
+/// The Profile tab (spec M7 §13): the header, the two tiles, weight (and body photos), the records wall, the badge
+/// showcase, then the links to Statistics, Supplements, Settings and My Data.
 public struct ProfileScreen: View {
     private let model: ProfileModel
     private let supplements: SupplementsModel
-    /// Les écrans de l'app (diagnostic, debug, confirmation de suppression), pour Paramètres et Mes données.
+    /// The app's screens (diagnostic, debug, deletion confirmation), for Settings and My Data.
     private let screens: ProfileAppScreens
     private let onOpenStats: () -> Void
     private let onOpenRecords: () -> Void
-    /// Part une fois tout supprimé depuis Mes données.
+    /// Fires once everything is deleted from My Data.
     private let onErased: () async -> Void
-    /// Vrai quand un rappel de photos touché demande l'écran Photos de corps : la pile y revient, puis le remet à faux.
+    /// True when a tapped photo reminder asks for the Body Photos screen: the stack goes back there, then sets it to false.
     @Binding private var opensBodyPhotos: Bool
     @State private var path = NavigationPath()
-    /// Le bilan de l'année, ouvert en plein écran depuis sa ligne.
+    /// The year review, opened full screen from its row.
     @State private var yearReview: YearReviewModel?
 
     public init(model: ProfileModel, supplements: SupplementsModel, screens: ProfileAppScreens,
@@ -60,7 +60,7 @@ public struct ProfileScreen: View {
         .task {
             if !model.hasLoaded { await model.load() }
         }
-        // Au lancement à froid, la demande arrive avant l'onglet : `initial` la traite dès qu'il apparaît.
+        // On a cold launch, the request arrives before the tab: `initial` handles it as soon as the tab appears.
         .onChange(of: opensBodyPhotos, initial: true) { _, opens in
             guard opens else { return }
             opensBodyPhotos = false
@@ -68,7 +68,7 @@ public struct ProfileScreen: View {
         }
     }
 
-    /// Ramène la pile à l'écran Photos de corps seul, qui demande Face ID à son apparition comme depuis la ligne du profil.
+    /// Brings the stack back to the Body Photos screen alone, which asks for Face ID when it appears, as from the profile row.
     private func showBodyPhotos() {
         guard model.environment.offersBodyPhotos else { return }
         var photos = NavigationPath()
@@ -123,7 +123,7 @@ public struct ProfileScreen: View {
         case .supplements:
             SupplementsView(model: supplements)
         case .weight:
-            // Chaque pesée enregistrée ou supprimée relit la page : tuile et carte Poids suivent.
+            // Each weigh-in saved or deleted reads the page again: the Weight tile and card follow.
             WeightScreen(environment: model.environment, profileBody: model.body) { [model] in await model.load() }
         case .bodyPhotos:
             if let service = model.environment.bodyPhotos, let authentication = model.environment.ownerAuthentication {
@@ -132,7 +132,7 @@ public struct ProfileScreen: View {
                                  calendar: model.environment.calendar, now: model.environment.now)
             }
         case .settings:
-            // Un réglage enregistré part vers l'app (thème, prénom) ; la page ne se relit que pour un prénom changé.
+            // A saved setting goes to the app (theme, first name); the page reads again only for a changed first name.
             SettingsScreen(environment: model.environment, screens: screens) { [model] profile in
                 Task { await model.settingsSaved(profile) }
             }
@@ -149,7 +149,7 @@ public struct ProfileScreen: View {
         }
     }
 
-    /// La fiche d'un exercice, ouverte sur l'onglet Progression, comme depuis Stats → Records.
+    /// The detail screen of an exercise, opened on the Progression tab, as from Stats → Records.
     private static func progressionSheet(train: TrainEnvironment, reference: ExerciseReference) -> ExerciseSheetModel {
         let sheet = ExerciseSheetModel(environment: train, reference: reference)
         sheet.tab = .progression
@@ -157,7 +157,7 @@ public struct ProfileScreen: View {
     }
 }
 
-/// La ligne « Photos de corps », juste sous la carte Poids : un cadenas, l'écran verrouillé s'ouvre au toucher.
+/// The « Photos de corps » row, just under the Weight card: a lock, the locked screen opens on tap.
 struct BodyPhotosLink: View {
     var body: some View {
         NavigationLink(value: ProfileDestination.bodyPhotos) {
@@ -168,14 +168,14 @@ struct BodyPhotosLink: View {
     }
 }
 
-/// L'en-tête : l'initiale dans une pastille, le prénom (ou « Ton profil ») et les séances depuis la première.
+/// The header: the initial in a badge, the first name (or « Ton profil ») and the sessions since the first one.
 private struct ProfileHeader: View {
     let summary: ProfileSummary?
     let calendar: Calendar
     @ScaledMetric(relativeTo: .largeTitle) private var badgeSize: CGFloat = 56
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// La pastille à côté du prénom ; aux tailles d'accessibilité, au-dessus, et le prénom passe à la ligne sans rétrécir.
+    /// The badge next to the first name; at accessibility sizes, above it, and the first name wraps without shrinking.
     var body: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let layout = isLarge
@@ -225,7 +225,7 @@ private struct ProfileHeader: View {
         firstName ?? String(localized: "Ton profil", bundle: .module)
     }
 
-    /// L'initiale en creux dans une pastille d'encre ; une silhouette sans prénom.
+    /// The initial cut out of an ink badge; a figure without a first name.
     private var initial: some View {
         Group {
             if let letter = firstName?.first {
@@ -244,7 +244,7 @@ private struct ProfileHeader: View {
 }
 
 extension View {
-    /// L'onglet a son propre en-tête : la barre de navigation n'apparaît que sur les écrans poussés. Sans effet sur Mac.
+    /// The tab has its own header: the navigation bar appears only on pushed screens. No effect on Mac.
     func hidingNavigationBar() -> some View {
         #if os(iOS)
         toolbar(.hidden, for: .navigationBar)

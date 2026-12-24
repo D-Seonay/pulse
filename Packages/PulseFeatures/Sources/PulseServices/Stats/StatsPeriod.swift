@@ -1,6 +1,6 @@
 import Foundation
 
-/// La période commune des vues Stats : une fenêtre glissante qui finit aujourd'hui inclus (spec M7 §5).
+/// The common period of the Stats views: a sliding window that ends today inclusive (spec M7 §5).
 public enum StatsPeriod: String, CaseIterable, Sendable, Identifiable {
     case week
     case month
@@ -27,8 +27,8 @@ public enum StatsPeriod: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    /// Du début du jour `now − days + 1` au début de demain. Les bornes se calculent en jours de calendrier : un changement
-    /// d'heure ne décale ni ne raccourcit la fenêtre.
+    /// From the start of the day `now − days + 1` to the start of tomorrow. The bounds are computed in calendar days: a clock change
+    /// neither shifts nor shortens the window.
     public func interval(now: Date, calendar: Calendar) -> DateInterval {
         let today = calendar.startOfDay(for: now)
         let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) ?? today
@@ -36,21 +36,21 @@ public enum StatsPeriod: String, CaseIterable, Sendable, Identifiable {
         return DateInterval(start: start, end: max(start, end))
     }
 
-    /// Les `days` jours juste avant la période.
+    /// The `days` days right before the period.
     public func previousInterval(now: Date, calendar: Calendar) -> DateInterval {
         let start = interval(now: now, calendar: calendar).start
         let previousStart = calendar.date(byAdding: .day, value: -days, to: start) ?? start
         return DateInterval(start: previousStart, end: start)
     }
 
-    /// Le grain des courbes : un point par jour, par semaine sur un an pour garder la courbe lisible.
+    /// The curve bucket: one point per day, per week over a year to keep the curve readable.
     public var chartBucket: StatsBucket { self == .year ? .week : .day }
 
-    /// Le grain des barres de charge : par jour sur 7 jours, par semaine au-delà.
+    /// The load bar bucket: per day over 7 days, per week beyond.
     public var loadBucket: StatsBucket { self == .week ? .day : .week }
 }
 
-/// Un regroupement de jours : le jour, ou la semaine qui commence le lundi (`WeekSchedule.weekStart`).
+/// A grouping of days: the day, or the week that starts on Monday (`WeekSchedule.weekStart`).
 public enum StatsBucket: Sendable {
     case day
     case week
@@ -68,12 +68,12 @@ public struct StatsPoint: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Une valeur et la même sur la période précédente, pour les tuiles « +4 % vs 30 j précédents ».
+/// A value and the same one over the previous period, for the tiles « +4 % vs 30 j précédents ».
 public struct StatsComparison: Sendable, Equatable {
     public var value: Double
     public var previous: Double?
 
-    /// L'évolution relative ; `nil` sans période précédente ou quand celle-ci vaut 0.
+    /// The relative change; `nil` without a previous period or when it is 0.
     public var change: Double? {
         guard let previous, previous != 0 else { return nil }
         return (value - previous) / previous

@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le widget circulaire d'écran verrouillé pour la série (maquette `ios-verrouille`) :
-/// icône flamme et nombre de semaines en grand.
+/// The circular Lock Screen widget for the streak (mock-up `ios-verrouille`):
+/// flame icon and number of weeks in large type.
 public struct StreakWidgetCircularView: View {
     private let content: StreakWidgetContent
 
@@ -17,7 +17,7 @@ public struct StreakWidgetCircularView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `StreakWidgetCircularView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `StreakWidgetCircularView`: its `@ScaledMetric` values read the already capped size.
 struct StreakWidgetCircularViewBody: View {
     let content: StreakWidgetContent
 

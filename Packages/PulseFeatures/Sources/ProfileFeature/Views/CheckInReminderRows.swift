@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le rappel de check-in dans les notifications : l'interrupteur, puis l'heure (au réveil habituel ou une heure choisie) et ce
-/// qui le déclenche. Le réglage est gardé sur cet iPhone.
+/// The check-in reminder in notifications: the switch, then the time (at the usual wake-up or a chosen time) and what
+/// triggers it. The setting is kept on this iPhone.
 struct CheckInReminderRows: View {
     let model: SettingsModel
     let settings: CheckInReminderSettings

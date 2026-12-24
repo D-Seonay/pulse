@@ -4,13 +4,13 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un point par seconde depuis `Fixed.t0`.
+/// One point per second from `Fixed.t0`.
 private func point(_ second: Int) -> RunTrackPoint {
     RunTrackPoint(timestamp: Fixed.t0.addingTimeInterval(Double(second)), latitude: 48.85 + Double(second) * 0.00001,
                   longitude: 2.35, altitude: 35, horizontalAccuracy: 5, verticalAccuracy: 3)
 }
 
-/// Le brouillon après `seconds` secondes de course : un point par seconde, une FC toutes les 5 s.
+/// The draft after `seconds` seconds of running: one point per second, a heart rate every 5 s.
 private func draft(id: UUID, seconds: Int) -> RunDraft {
     var draft = Sample.runDraft(sessionID: id, updatedAt: Fixed.t0.addingTimeInterval(Double(seconds)))
     draft.points = (0..<seconds).map(point)
@@ -18,8 +18,8 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     return draft
 }
 
-/// Une course de 2 h sauvegardée toutes les 10 s, comme `RunSessionService` : la reprise, par un autre dépôt (relance après
-/// plantage), retrouve le dernier brouillon entier.
+/// A 2 h run saved every 10 s, like `RunSessionService`: the resume, by another repository (relaunch after a
+/// crash), finds the last draft whole.
 @Test func aLongDraftSavedEveryTenSecondsRecoversEntirely() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataRunDraftStore(modelContainer: container)
@@ -32,7 +32,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(recovered?.points.count == 7_200 && recovered?.heartRates.count == 1_440)
 }
 
-/// Chaque sauvegarde réécrit un en-tête de taille fixe et ajoute un petit paquet : rien ne grossit avec la durée.
+/// Each save rewrites a fixed-size header and adds one small chunk: nothing grows with the duration.
 @Test func eachSaveWritesAFixedHeaderAndOneSmallChunk() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataRunDraftStore(modelContainer: container)
@@ -51,7 +51,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(chunks.allSatisfy { ($0.points?.count ?? 0) < 2_000 })
 }
 
-/// Un tracé qui ne prolonge plus ce qui est écrit (points retirés, ou remplacés) est réécrit en entier.
+/// A track that no longer extends what is written (points removed, or replaced) is rewritten in full.
 @Test func aTrackThatNoLongerExtendsIsRewritten() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataRunDraftStore(modelContainer: container)
@@ -67,7 +67,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(try ModelContext(container).fetchCount(FetchDescriptor<StoredRunDraftChunk>()) == 1)
 }
 
-/// Une autre course remplace le brouillon et ses paquets ; `clear` efface tout.
+/// Another run replaces the draft and its chunks; `clear` erases everything.
 @Test func anotherRunReplacesTheDraftAndItsChunks() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataRunDraftStore(modelContainer: container)
@@ -83,7 +83,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(try context.fetchCount(FetchDescriptor<StoredRunDraftChunk>()) == 0)
 }
 
-/// Un brouillon d'avant la V9, tout dans `payload`, se relit tel quel ; la sauvegarde suivante le passe en paquets.
+/// A draft from before V9, all in `payload`, reads back as is; the next save moves it to chunks.
 @Test func aDraftInTheOldFormatStaysReadable() async throws {
     let container = try TestContainer.make()
     let id = UUID()
@@ -101,7 +101,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(try ModelContext(container).fetch(FetchDescriptor<StoredRunDraft>()).first?.isChunked == true)
 }
 
-/// Mesure, sans seuil : la sauvegarde à 2 h de course, avant (tout le brouillon réencodé) et après (en-tête et paquet).
+/// Measurement, with no threshold: the save at 2 h of running, before (the whole draft re-encoded) and after (header and chunk).
 @Test func writeTimeAtTwoHoursBeforeAndAfter() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataRunDraftStore(modelContainer: container)
@@ -112,7 +112,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     let last = draft(id: id, seconds: 7_200)
     let clock = ContinuousClock()
     let after = try await clock.measure { try await store.save(last) }
-    // L'ancien chemin : tout le brouillon réencodé dans l'en-tête, dans un autre magasin.
+    // The old path: the whole draft re-encoded in the header, in another store.
     let legacy = ModelContext(try TestContainer.make())
     let row = StoredRunDraft(id: id)
     legacy.insert(row)
@@ -127,8 +127,8 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(try await store.load() == last)
 }
 
-/// Un paquet illisible (#216) ne fait plus perdre la course : les paquets lisibles sont gardés, dans l'ordre, et le brouillon
-/// est réécrit avec eux, pour que les sauvegardes suivantes le prolongent sans trou caché.
+/// An unreadable chunk (#216) no longer loses the run: the readable chunks are kept, in order, and the draft
+/// is rewritten with them, so the next saves extend it with no hidden gap.
 @Test func anUnreadableChunkKeepsTheReadableOnes() async throws {
     let container = try TestContainer.make()
     let store = SwiftDataRunDraftStore(modelContainer: container)
@@ -146,7 +146,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     #expect(recovered.heartRates == full.heartRates)
     #expect(recovered.sessionID == id && recovered.launch == full.launch)
 
-    // La course continue : le brouillon relu, prolongé, se sauvegarde et se relit entier.
+    // The run goes on: the re-read draft, extended, is saved and read back whole.
     var next = recovered
     next.points += (30..<40).map(point)
     next.updatedAt = Fixed.t0.addingTimeInterval(40)

@@ -5,7 +5,7 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// Une source de règles : aucune règle notée, et une demande d'accès qui réussit ou échoue.
+/// A cycle source: no period noted, and an access request that succeeds or fails.
 private struct CycleSource: HealthCycleSource {
     struct Failure: Error {}
     var fails = false
@@ -17,7 +17,7 @@ private struct CycleSource: HealthCycleSource {
     func menstrualFlowDays(from: Date, to: Date) async throws -> [Date] { [] }
 }
 
-/// « Tenir compte de mon cycle » dans les Paramètres (#243).
+/// « Tenir compte de mon cycle » in Settings (#243).
 extension SettingsModelTests {
     private func cycle(fails: Bool = false, enabled: Bool = false) -> CycleTracking {
         CycleTracking(store: InMemoryCyclePreferenceStore(considersCycle: enabled), source: CycleSource(fails: fails),
@@ -36,8 +36,8 @@ extension SettingsModelTests {
         #expect(absent.considersCycle == nil)
     }
 
-    /// Allumé : la demande d'accès passe, la ligne dit qu'aucune règle n'est lue (lecture refusée ou rien de noté), et le jour se
-    /// relit pour que le score suive.
+    /// Turned on: the access request goes through, the row says no period is read (read denied or nothing noted), and the day
+    /// is reread so the score follows.
     @Test func turningTheCycleOnAsksThenRereadsTheDay() async throws {
         _ = try await storeProfile()
         let refreshes = Mutex(0)

@@ -1,15 +1,15 @@
 import Foundation
 import PulseDomain
 
-/// Un scénario de récupération rejouable : historique, nuit du jour et résultat attendu.
-/// Partagé entre les tests du moteur et le fournisseur Apple Santé factice (spec §12).
+/// A replayable recovery scenario: history, the day's night and expected result.
+/// Shared between the engine tests and the fake Apple Health provider (spec §12).
 public struct RecoveryScenario: Codable, Sendable {
     public struct Expected: Codable, Sendable {
-        /// `"measured"` ou `"needsCheckIn"`.
+        /// `"measured"` or `"needsCheckIn"`.
         public var outcome: String
         public var category: RecoveryCategory?
         public var score: Double?
-        /// `"ready"` ou `"calibrating:N"`.
+        /// `"ready"` or `"calibrating:N"`.
         public var calibration: String?
         public var missing: [Factor]
     }
@@ -20,10 +20,10 @@ public struct RecoveryScenario: Codable, Sendable {
     public var today: NightSample
     public var expected: Expected
 
-    /// Fuseau dans lequel les dates `"YYYY-MM-DD"` des fixtures sont interprétées, à minuit.
+    /// Time zone in which the `"YYYY-MM-DD"` dates of the fixtures are interpreted, at midnight.
     public static let timeZone = TimeZone(identifier: "Europe/Paris") ?? .current
 
-    /// Décodeur acceptant les dates au format `"YYYY-MM-DD"`, décodées à minuit Europe/Paris.
+    /// Decoder accepting dates in the `"YYYY-MM-DD"` format, decoded at midnight Europe/Paris.
     public static var decoder: JSONDecoder {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -47,7 +47,7 @@ public struct RecoveryScenario: Codable, Sendable {
         case notFound(String)
     }
 
-    /// Charge `Fixtures/<name>.json` depuis le bundle donné.
+    /// Loads `Fixtures/<name>.json` from the given bundle.
     public static func load(named name: String, from bundle: Bundle) throws -> RecoveryScenario {
         guard let url = bundle.url(forResource: name, withExtension: "json", subdirectory: "Fixtures")
             ?? bundle.url(forResource: name, withExtension: "json") else {

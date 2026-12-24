@@ -36,7 +36,7 @@ struct ActiveSessionRestTests {
         #expect(paired.rest == LiveRest(startedAt: fixture.clock.now, endsAt: fixture.clock.now.addingTimeInterval(75),
                                         exerciseID: pecDeck.id))
         #expect(await fixture.notifier.scheduled.map(\.message.body) == ["Développé couché à la barre, série 2 : 8 rép."])
-        // Repartir sur le tour suivant avant la fin du repos l'arrête.
+        // Moving on to the next round before the rest ends stops it.
         #expect(try await validate(service, bench, 1).rest == nil)
         #expect(await fixture.notifier.cancelCount == 1)
     }
@@ -57,7 +57,7 @@ struct ActiveSessionRestTests {
     @Test func theLastSetStartsNoRest() async throws {
         let (service, session) = try await start([Fix.exercise(Fix.pecDeck, sets: 2)])
         let pecDeck = session.exercises[0]
-        // La deuxième série validée en premier n'est pas la dernière : la première reste à faire.
+        // The second set validated first is not the last one: the first one is still to do.
         #expect(try await validate(service, pecDeck, 1).rest?.endsAt == fixture.clock.now.addingTimeInterval(90))
         let done = try await validate(service, pecDeck, 0)
         #expect(done.rest == nil)
@@ -75,15 +75,15 @@ struct ActiveSessionRestTests {
         let shorter = try await service.apply(.restMinus30)
         #expect(shorter.rest?.endsAt == start.addingTimeInterval(165))
         #expect(await fixture.notifier.scheduled.map(\.date) == [165, 195, 165].map { start.addingTimeInterval($0) })
-        // −30 s ne remonte jamais avant maintenant : à 8 h 03, un repos jusqu'à 8 h 03 min 15 se termine.
+        // −30 s never goes back before now: at 8:03, a rest until 8:03:15 ends.
         _ = try await service.apply(.restPlus30)
         fixture.clock.set("2026-11-02T08:03")
         let ended = try await service.apply(.restMinus30)
         #expect(ended.rest == nil)
         #expect(await fixture.notifier.cancelCount == 1)
-        // Sans repos, les boutons ne font rien.
+        // With no rest, the buttons do nothing.
         #expect(try await service.apply(.restPlus30).rest == nil)
-        // Passer annule.
+        // Skipping cancels.
         _ = try await validate(service, session.exercises[0], 1)
         #expect(try await service.apply(.skipRest).rest == nil)
         #expect(await fixture.notifier.cancelCount == 2)
@@ -110,7 +110,7 @@ struct ActiveSessionRestTests {
         let (_, session) = try await fixture.startPush()
         let validated = try await validate(fixture.makeService(), session.exercises[0], 0)
         #expect(validated.rest?.endsAt == TestClock.date("2026-11-02T08:02").addingTimeInterval(45))
-        // Toujours en cours à 8 h 01 : la reprise le garde, sans rien toucher.
+        // Still in progress at 8:01: the resume keeps it, without touching anything.
         fixture.clock.set("2026-11-02T08:01")
         #expect(await fixture.makeService().current()?.rest == validated.rest)
         #expect(await fixture.notifier.cancelCount == 0)
@@ -158,12 +158,12 @@ struct ActiveSessionRestTests {
         let resting = try #require(await fixture.activity.states.last)
         #expect(resting.restStartedAt == fixture.clock.now && resting.restEndsAt == fixture.clock.now.addingTimeInterval(165))
         #expect(resting.nextSet == "Développé couché à la barre · série 2 · 70 kg × 5")
-        // Une série qui n'est pas la suivante ne change rien à l'écran verrouillé.
+        // A set that is not the next one changes nothing on the Lock Screen.
         let pecDeck = session.exercises[1]
         _ = try await service.apply(.edit(exercise: pecDeck.id, set: pecDeck.sets[2].id, weightKg: 30))
         #expect(await fixture.activity.states.count == 2)
         #expect(await fixture.notifier.scheduled.count == 1)
-        // La suivante, si : l'activité et la notification suivent.
+        // The next one does: the activity and the notification follow.
         _ = try await service.apply(.edit(exercise: bench.id, set: bench.sets[1].id, weightKg: 72.5))
         #expect(await fixture.activity.states.last?.nextSet == "Développé couché à la barre · série 2 · 72,5 kg × 5")
         #expect(await fixture.notifier.scheduled.last?.message.body == "Développé couché à la barre, série 2 : 72,5 kg × 5")
@@ -178,7 +178,7 @@ struct ActiveSessionRestTests {
         _ = try await validate(service, bench, 0)
         fixture.clock.set("2026-11-02T08:05")
         _ = try await validate(service, bench, 1)
-        // Bench 3 sauté : après le pec deck 1, la suite est le pec deck 2.
+        // Bench 3 skipped: after pec deck 1, the next one is pec deck 2.
         fixture.clock.set("2026-11-02T08:10")
         _ = try await validate(service, pecDeck, 0)
         #expect(await fixture.notifier.scheduled.last?.message.body == "\(pecDeck.name), série 2 : 8 rép.")
@@ -197,7 +197,7 @@ struct ActiveSessionRestTests {
         _ = try await service.apply(.edit(exercise: pullUp.id, set: pullUp.sets[0].id, weightKg: 10))
         #expect(await fixture.activity.states.last?.nextSet == "Tractions · série 1 · +10 kg × 8")
         _ = try await validate(service, pullUp, 0)
-        // Sans historique, la série validée devient la proposition des suivantes.
+        // With no history, the validated set becomes the suggestion for the next ones.
         #expect(await fixture.notifier.scheduled.last?.message.body == "Tractions, série 2 : +10 kg × 8")
     }
 
@@ -207,16 +207,16 @@ struct ActiveSessionRestTests {
         #expect(planned > 0)
         let started = try #require(await fixture.activity.states.last)
         #expect(started.doneSets == 0 && started.plannedSets == planned)
-        // Une série de travail validée avance le compte, même sans changer la série suivante affichée.
+        // A validated working set moves the count forward, even without changing the next set shown.
         let bench = session.exercises[0]
         let validated = try await validate(service, bench, 0)
         #expect(validated.doneWorkingSets == 1)
         #expect(await fixture.activity.states.last?.doneSets == 1)
         #expect(await fixture.activity.states.last?.plannedSets == planned)
-        // La dévalider le fait reculer.
+        // Unvalidating it moves it back.
         _ = try await service.apply(.unvalidate(exercise: bench.id, set: bench.sets[0].id))
         #expect(await fixture.activity.states.last?.doneSets == 0)
-        // Un échauffement n'est pas une série de travail : il sort du compte prévu.
+        // A warmup is not a working set: it leaves the planned count.
         _ = try await service.apply(.setType(exercise: bench.id, set: bench.sets[0].id, .warmup))
         #expect(await fixture.activity.states.last?.plannedSets == planned - 1)
     }

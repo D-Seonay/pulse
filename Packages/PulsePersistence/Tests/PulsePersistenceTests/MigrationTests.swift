@@ -107,10 +107,10 @@ import Testing
     #expect(profile.bedtimeReminderEnabled == false && profile.bedtimeReminderLeadMinutes == nil)
 }
 
-/// Un magasin V8 avec deux scores et deux check-ins pour le même jour (deux appareils), une lecture locale de ce jour et une autre
-/// écrite à minuit d'un autre fuseau, et un brouillon de course à l'ancien format : à l'ouverture en V9, un seul score et un seul
-/// check-in vivants, les plus récents, tous avec leur clé ; la lecture d'ici prend sa clé, celle de l'autre fuseau, dont le jour
-/// n'est qu'estimé, reste sans clé ; le brouillon se relit.
+/// A V8 store with two scores and two check-ins for the same day (two devices), a local reading of that day and another
+/// written at midnight of another time zone, and a run draft in the old format: on opening in V9, a single live score and a single
+/// check-in, the most recent, all with their key; the reading from here gets its key, the one from the other time zone, whose day
+/// is only estimated, stays without a key; the draft can be read again.
 @Test func v8StoreWithDuplicateDaysOpensAsV9WithOneRowPerDay() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -136,8 +136,8 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Les modèles synchronisés de la V2, avec les copies figées des six modèles modifiés en V3, du profil modifié en V8 et du score
-/// et du check-in modifiés en V9.
+/// The V2 synced models, with the frozen copies of the six models changed in V3, the profile changed in V8 and the score
+/// and check-in changed in V9.
 private let v2SyncedModels: [any PersistentModel.Type] = [
     PulseSchemaV7.StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
     PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self, PulseSchemaV2.StoredWorkoutSession.self,
@@ -146,12 +146,12 @@ private let v2SyncedModels: [any PersistentModel.Type] = [
     StoredPersonalRecord.self
 ]
 
-/// Les modèles locaux d'avant la V4.
+/// The local models from before V4.
 private let v3LocalModels: [any PersistentModel.Type] = [
     StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self
 ]
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type] = v3LocalModels, in directory: URL) throws -> ModelContainer {
     let configurations = [
@@ -163,7 +163,7 @@ private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [a
     return try ModelContainer(for: Schema(versionedSchema: version), configurations: configurations)
 }
 
-/// Écrit un magasin sur disque avec le schéma V1, puis relâche le conteneur à la sortie.
+/// Writes a store on disk with the V1 schema, then releases the container on exit.
 private func writeV1Store(in directory: URL, profileID: UUID) throws {
     let synced: [any PersistentModel.Type] = [
         PulseSchemaV1.StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
@@ -185,7 +185,7 @@ private func writeV1Store(in directory: URL, profileID: UUID) throws {
     try context.save()
 }
 
-/// Écrit un magasin V2 : un programme de 2 jours × 3 exercices (dont un super set), une séance de 9 séries, un exercice perso.
+/// Writes a V2 store: a program of 2 days × 3 exercises (one of them a superset), a session of 9 sets, a custom exercise.
 private func writeV2Store(in directory: URL) throws {
     let container = try makeFrozenContainer(PulseSchemaV2.self, synced: v2SyncedModels, in: directory)
     let context = ModelContext(container)
@@ -232,7 +232,7 @@ private func insertV2Session(in context: ModelContext) {
     }
 }
 
-/// Écrit un magasin V3 : une récupération avec un SDNN de 50 et une séance importée d'Apple Health.
+/// Writes a V3 store: a recovery with an SDNN of 50 and a session imported from Apple Health.
 private func writeV3Store(in directory: URL) throws {
     let container = try makeFrozenContainer(PulseSchemaV3.self, synced: PulseSchemaV4.syncedModels, in: directory)
     let context = ModelContext(container)
@@ -249,8 +249,8 @@ private func writeV3Store(in directory: URL) throws {
     try context.save()
 }
 
-/// Écrit un magasin V4 : une séance Pulse dans le magasin synchronisé et une course importée dans le magasin local.
-/// Renvoie l'identifiant de la séance Pulse.
+/// Writes a V4 store: a Pulse session in the synced store and an imported run in the local store.
+/// Returns the identifier of the Pulse session.
 private func writeV4Store(in directory: URL) throws -> UUID {
     let container = try makeFrozenContainer(PulseSchemaV4.self, synced: PulseSchemaV4.syncedModels,
                                             local: PulseSchemaV4.localModels, in: directory)
@@ -262,7 +262,7 @@ private func writeV4Store(in directory: URL) throws -> UUID {
     return session.id
 }
 
-/// Écrit un magasin V5 : une séance Pulse et son tracé de course.
+/// Writes a V5 store: a Pulse session and its run track.
 private func writeV5Store(in directory: URL) throws -> UUID {
     let container = try makeFrozenContainer(PulseSchemaV5.self, synced: PulseSchemaV5.syncedModels,
                                             local: PulseSchemaV5.localModels, in: directory)
@@ -274,7 +274,7 @@ private func writeV5Store(in directory: URL) throws -> UUID {
     return run.id
 }
 
-/// Écrit un magasin V7 : un profil figé avec un prénom, sans réglage de sommeil.
+/// Writes a V7 store: a frozen profile with a first name, with no sleep setting.
 private func writeV7Store(in directory: URL, profileID: UUID) throws {
     let container = try makeFrozenContainer(PulseSchemaV7.self, synced: PulseSchemaV7.syncedModels,
                                             local: PulseSchemaV8.localModels, in: directory)
@@ -287,13 +287,13 @@ private func writeV7Store(in directory: URL, profileID: UUID) throws {
     try context.save()
 }
 
-/// Écrit un magasin V8 : deux scores, deux check-ins et deux lectures pour le même jour, le second plus récent, et un brouillon
-/// de course entier dans `payload`. Renvoie le brouillon.
+/// Writes a V8 store: two scores, two check-ins and two readings for the same day, the second more recent, and a whole run
+/// draft in `payload`. Returns the draft.
 private func writeV8Store(in directory: URL) throws -> RunDraft {
     let container = try makeFrozenContainer(PulseSchemaV8.self, synced: PulseSchemaV8.syncedModels,
                                             local: PulseSchemaV8.localModels, in: directory)
     let context = ModelContext(container)
-    // Minuit du fuseau de la machine, celui que la réparation de `PersistenceStack` lit : un jour sûr, pas une estimation.
+    // Midnight of the machine's time zone, the one the `PersistenceStack` repair reads: a sure day, not an estimate.
     let day = Calendar.autoupdatingCurrent.startOfDay(for: Fixed.t0)
     for (index, updatedAt) in [Fixed.t1, Fixed.t2].enumerated() {
         let recovery = PulseSchemaV8.StoredDailyRecovery()
@@ -321,7 +321,7 @@ private func writeV8Store(in directory: URL) throws -> RunDraft {
     return draft
 }
 
-/// Un magasin V9 avec un check-in : à l'ouverture en V10, les données restent et le journal, vide, s'écrit.
+/// A V9 store with a check-in: on opening in V10, the data stays and the journal, empty, can be written.
 @Test func v9StoreOpensAsV10KeepingDataAndAcceptsJournal() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -347,8 +347,8 @@ private func writeV8Store(in directory: URL) throws -> RunDraft {
     #expect(try await journal.entries(from: day, to: nextDay).map(\.tags) == [[.alcohol]])
 }
 
-/// Un magasin V10 avec un profil (barre de 17,5 kg) et les réglages d'un exercice : à l'ouverture en V11, les données restent,
-/// les nouveaux champs prennent leur valeur par défaut, puis acceptent la barre, l'ancienneté et l'objectif à long terme.
+/// A V10 store with a profile (17.5 kg bar) and the settings of an exercise: on opening in V11, the data stays,
+/// the new fields take their default value, then accept the bar, the training age and the long-term goal.
 @Test func v10StoreOpensAsV11KeepingDataAndAcceptsNewSettings() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }

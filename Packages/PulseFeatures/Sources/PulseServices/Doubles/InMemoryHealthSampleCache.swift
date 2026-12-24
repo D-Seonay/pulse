@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Cache d'échantillons en mémoire, même sémantique que `SwiftDataHealthSampleCache`.
+/// In-memory sample cache, same semantics as `SwiftDataHealthSampleCache`.
 public actor InMemoryHealthSampleCache: HealthSampleCache {
     private var stored: [CachedHealthSample] = []
     private var anchors: [HealthSampleKind: Data] = [:]

@@ -1,15 +1,15 @@
 import Foundation
 import PulseDomain
 
-/// L'historique d'un complément sur 30 jours, pour sa fiche : chaque jour (dû ou non, pris ou non) et ses prises.
+/// The history of a supplement over 30 days, for its detail screen: each day (due or not, taken or not) and its intakes.
 public struct SupplementHistory: Sendable, Equatable {
-    /// Un jour de la fenêtre.
+    /// A day of the window.
     public struct Day: Sendable, Equatable, Identifiable {
-        /// Minuit local du jour.
+        /// Local midnight of the day.
         public var date: Date
-        /// Le complément était prévu ce jour-là (déjà créé, et ce jour de la semaine).
+        /// The supplement was planned that day (already created, and on that day of the week).
         public var isDue: Bool
-        /// La dernière prise du jour, prévue ou non.
+        /// The last intake of the day, planned or not.
         public var intake: SupplementIntake?
 
         public init(date: Date, isDue: Bool, intake: SupplementIntake?) {
@@ -22,9 +22,9 @@ public struct SupplementHistory: Sendable, Equatable {
         public var isTaken: Bool { intake != nil }
     }
 
-    /// Les 30 derniers jours, du plus ancien à aujourd'hui.
+    /// The last 30 days, from the oldest to today.
     public var days: [Day]
-    /// Les prises des 30 derniers jours, la plus récente d'abord.
+    /// The intakes of the last 30 days, the most recent first.
     public var intakes: [SupplementIntake]
 
     public init(days: [Day], intakes: [SupplementIntake]) {
@@ -34,7 +34,7 @@ public struct SupplementHistory: Sendable, Equatable {
 
     public static let empty = SupplementHistory(days: [], intakes: [])
 
-    /// L'historique de `supplement` dans `schedule`, jusqu'à `today` compris.
+    /// The history of `supplement` in `schedule`, up to and including `today`.
     public static func compute(for supplement: Supplement, schedule: SupplementSchedule, today: Date) -> SupplementHistory {
         let calendar = schedule.calendar
         let todayStart = calendar.startOfDay(for: today)
@@ -52,7 +52,7 @@ public struct SupplementHistory: Sendable, Equatable {
 }
 
 extension SupplementService {
-    /// L'historique d'un complément non archivé sur 30 jours ; vide s'il n'existe plus ou est archivé.
+    /// The history of a non-archived supplement over 30 days; empty if it no longer exists or is archived.
     public func history(supplementID: UUID) async throws -> SupplementHistory {
         let schedule = try await loadSchedule(weightKg: nil)
         guard let supplement = schedule.supplements.first(where: { $0.id == supplementID }) else { return .empty }

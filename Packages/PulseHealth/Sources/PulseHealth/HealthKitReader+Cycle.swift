@@ -2,11 +2,11 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// Le flux menstruel, lu à la demande pour « Tenir compte de mon cycle » (#243) : ni cache ni ancre. Aucune valeur lue n'est
-/// journalisée.
+/// Menstrual flow, read on demand for « Tenir compte de mon cycle » (#243): no cache and no anchor. No value read is
+/// logged.
 extension HealthKitReader: HealthCycleSource {
-    /// Le seul type demandé quand le réglage s'allume. Il n'est pas dans `HealthKitTypes.read` : la demande d'accès de
-    /// l'onboarding ne le montre pas, il reste coupé par défaut.
+    /// The only type requested when the setting is turned on. It is not in `HealthKitTypes.read`: the onboarding access
+    /// request does not show it, it stays off by default.
     static var cycleTypes: Set<HKObjectType> {
         [HKCategoryType(.menstrualFlow)]
     }

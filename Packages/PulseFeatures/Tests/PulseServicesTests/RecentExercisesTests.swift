@@ -20,7 +20,7 @@ struct RecentExercisesTests {
         let row = ExerciseReference.content(id: "barbell-row")
         let squat = ExerciseReference.content(id: "back-squat-barbell")
         let old = ExerciseReference.content(id: "deadlift-barbell")
-        // Données dans le désordre : l'ordre vient des dates, pas de la liste.
+        // Data out of order: the order comes from the dates, not from the list.
         let sessions = [try session(daysAgo: 10, [row, bench]), try session(daysAgo: 31, [old]),
                         try session(daysAgo: 2, [bench, squat, bench])]
         let found = RecentExercises.references(in: sessions, now: now, calendar: TestClock.calendar)

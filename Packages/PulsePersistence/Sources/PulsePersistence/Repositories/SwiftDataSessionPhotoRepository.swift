@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Les photos des séances, dans le magasin synchronisé : elles suivent la séance dans iCloud.
-/// La suppression est logique, comme celle du tracé : le miroir CloudKit propage la marque, sans l'image ni la vignette.
+/// Session photos, in the synced store: they follow the session in iCloud.
+/// Deletion is soft, like the track's: the CloudKit mirror propagates the mark, without the image or the thumbnail.
 @ModelActor
 public actor SwiftDataSessionPhotoRepository: SessionPhotoRepository {
     public func photos(for sessionID: UUID) throws -> [SessionPhoto] {
@@ -46,8 +46,8 @@ public actor SwiftDataSessionPhotoRepository: SessionPhotoRepository {
 }
 
 extension ModelContext {
-    /// Marque supprimées les photos vivantes de la séance, sans enregistrer ; vrai si au moins une l'a été.
-    /// Seule la marque part dans iCloud : l'image et la vignette sont effacées.
+    /// Marks the session's live photos deleted, without saving; true if at least one was.
+    /// Only the mark goes to iCloud: the image and the thumbnail are erased.
     @discardableResult
     func markSessionPhotosDeleted(sessionID: UUID, at date: Date) throws -> Bool {
         let rows = try fetch(FetchDescriptor<StoredSessionPhoto>(

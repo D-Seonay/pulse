@@ -6,12 +6,12 @@ import PulseDomain
 import UIKit
 #endif
 
-/// Les sons de la séance (#186), à côté de ses vibrations (`LiveSessionHaptics`) : le modèle les appelle par ce biais, pour que
-/// les tests les comptent. `restEnded` s'ajoute à la vibration de fin de repos, `tick` aux tics des trois dernières secondes
-/// quand « Bips 3-2-1 » est activé, `record` à la validation d'une série qui bat un record (« Son des records »).
+/// The session sounds (#186), next to its vibrations (`LiveSessionHaptics`): the model calls them through this, so that
+/// the tests count them. `restEnded` adds to the rest end vibration, `tick` to the ticks of the last three seconds when
+/// « Bips 3-2-1 » is on, `record` to the validation of a set that beats a record (« Son des records »).
 ///
-/// VoiceOver : la fin du repos est dite à voix haute (« Repos terminé. Série suivante : … ») au même instant. Le modèle passe
-/// alors par `restEndedAfterAnnouncement`, qui attend la fin de l'annonce pour jouer le son au lieu de la couvrir.
+/// VoiceOver: the rest end is spoken aloud (« Repos terminé. Série suivante : … ») at the same moment. The model then goes
+/// through `restEndedAfterAnnouncement`, which waits for the announcement to end to play the sound instead of covering it.
 struct LiveSessionSounds {
     var restEnded: @MainActor () -> Void
     var restEndedAfterAnnouncement: @MainActor () -> Void = {}
@@ -19,7 +19,7 @@ struct LiveSessionSounds {
     var isVoiceOverRunning: @MainActor () -> Bool = { false }
     var record: @MainActor () -> Void = {}
 
-    /// Aucun son : les aperçus.
+    /// No sound: the previews.
     static let silent = LiveSessionSounds(restEnded: {})
 
     #if os(iOS)
@@ -33,13 +33,13 @@ struct LiveSessionSounds {
     #endif
 }
 
-/// La session audio des sons de repos, décrite sans AVFoundation pour que les tests la vérifient sur Mac.
+/// The audio session of the rest sounds, described without AVFoundation so the tests check it on Mac.
 struct RestSoundSession: Equatable {
-    /// Vrai : catégorie `.ambient`, que le bouton silencieux coupe (seules la vibration et l'annonce VoiceOver restent). Faux
-    /// serait `.playback`, qui passe outre le silencieux : jamais pour Pulse.
+    /// True: category `.ambient`, which the silent switch mutes (only the vibration and the VoiceOver announcement remain).
+    /// False would be `.playback`, which ignores the silent switch: never for Pulse.
     var followsSilentSwitch: Bool
-    /// Baisse la musique des autres apps (Spotify, Musique) le temps du son, au lieu de la couper ; la session est rendue juste
-    /// après, et la musique remonte.
+    /// Lowers the music of other apps (Spotify, Music) for the duration of the sound, instead of cutting it; the session is
+    /// released right after, and the music comes back up.
     var ducksOthers: Bool
 
     static let rest = RestSoundSession(followsSilentSwitch: true, ducksOthers: true)
@@ -48,28 +48,28 @@ struct RestSoundSession: Equatable {
 #if os(iOS)
 extension RestSoundSession {
     var category: AVAudioSession.Category { followsSilentSwitch ? .ambient : .playback }
-    /// `.duckOthers` seul : `.ambient` se mêle déjà aux autres sons, et `.mixWithOthers` n'est admis qu'avec `.playback`,
-    /// `.playAndRecord` et `.multiRoute` (en-tête d'AVAudioSession) ; `.duckOthers` l'active de lui-même.
+    /// `.duckOthers` alone: `.ambient` already mixes with other sounds, and `.mixWithOthers` is only allowed with `.playback`,
+    /// `.playAndRecord` and `.multiRoute` (AVAudioSession header); `.duckOthers` enables it by itself.
     var options: AVAudioSession.CategoryOptions { ducksOthers ? [.duckOthers] : [] }
 }
 
-/// Joue les sons de repos, rangés à la racine du paquet de l'app avec la notification qui les partage. Hors de l'app (aperçus,
-/// tests), les fichiers manquent et rien ne sonne.
+/// Plays the rest sounds, stored at the root of the app bundle with the notification that shares them. Outside the app
+/// (previews, tests), the files are missing and nothing rings.
 @MainActor
 final class RestSoundPlayer {
     static let shared = RestSoundPlayer()
-    /// Le temps laissé après la fin d'un son avant de rendre la session audio : plus d'une seconde, pour que les bips 3, 2, 1 et
-    /// le son de fin gardent la musique baissée d'un bout à l'autre au lieu de la faire remonter entre deux.
+    /// The time left after a sound ends before releasing the audio session: more than a second, so that the 3, 2, 1 beeps and
+    /// the end sound keep the music lowered throughout instead of letting it come back up between two.
     private static let releaseDelay: TimeInterval = 1.2
-    /// Au plus ce temps d'attente de la fin d'une annonce VoiceOver : sans annonce (ou sans fin signalée), le son part quand même.
-    /// « Repos terminé. Série suivante : … » se dit en 4 à 5 s à la vitesse par défaut.
+    /// At most this wait for a VoiceOver announcement to end: without an announcement (or without a reported end), the sound
+    /// plays anyway. « Repos terminé. Série suivante : … » takes 4 to 5 s to say at the default speed.
     private static let announcementTimeout = Duration.seconds(6)
     private static let logger = PulseLog.logger("sounds")
 
     private var players: [PulseSound: AVAudioPlayer] = [:]
-    /// La remise de la session audio aux autres apps, repoussée par chaque son.
+    /// The handing back of the audio session to other apps, pushed back by each sound.
     private var release: Task<Void, Never>?
-    /// Le son qui attend la fin de l'annonce VoiceOver.
+    /// The sound waiting for the VoiceOver announcement to end.
     private var afterAnnouncement: Task<Void, Never>?
 
     private init() {}
@@ -82,7 +82,7 @@ final class RestSoundPlayer {
             try session.setCategory(configuration.category, mode: .default, options: configuration.options)
             try session.setActive(true)
         } catch {
-            // Sans la catégorie `.ambient`, le son pourrait passer outre le bouton silencieux : on n'en joue aucun.
+            // Without the `.ambient` category, the sound could ignore the silent switch: none is played.
             Self.logger.failure("Session audio du son de repos refusée", error)
             return
         }
@@ -97,9 +97,9 @@ final class RestSoundPlayer {
         }
     }
 
-    /// Joue le son à la fin de l'annonce VoiceOver en cours (`announcementDidFinishNotification`, réussie ou interrompue), au
-    /// plus tard après `announcementTimeout`. L'annonce de fin de repos part de l'écran juste après l'appel : l'écoute commence
-    /// avant qu'elle ne finisse.
+    /// Plays the sound at the end of the current VoiceOver announcement (`announcementDidFinishNotification`, finished or
+    /// interrupted), at the latest after `announcementTimeout`. The rest end announcement starts from the screen right after
+    /// the call: listening starts before it ends.
     func playAfterAnnouncement(_ sound: PulseSound) {
         afterAnnouncement?.cancel()
         afterAnnouncement = Task { [weak self] in
@@ -130,7 +130,7 @@ final class RestSoundPlayer {
         return player
     }
 
-    /// Rend la session : la musique des autres apps remonte (`.notifyOthersOnDeactivation`).
+    /// Releases the session: the music of other apps comes back up (`.notifyOthersOnDeactivation`).
     private func releaseSession() {
         _ = Self.logger.attempt("Fin de la session audio du son de repos") {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -139,21 +139,21 @@ final class RestSoundPlayer {
 }
 #endif
 
-/// Ce qui décide des sons du repos, pour le modèle de la séance. Le son de fin ne part que si l'écran a vu le repos finir en
-/// direct : sa dernière seconde vue juste avant (`window`). Une app revenue au premier plan après la fin (la notification a déjà
-/// sonné, ou c'était il y a longtemps) ne le joue pas ; la vibration et l'annonce restent. Pas de son avec le réglage coupé ;
-/// avec VoiceOver, après son annonce.
+/// What decides the rest sounds, for the session model. The end sound only plays if the screen saw the rest end live: its
+/// last second seen just before (`window`). An app back in the foreground after the end (the notification already rang,
+/// or it was long ago) does not play it; the vibration and the announcement remain. No sound with the setting off; with
+/// VoiceOver, after its announcement.
 struct RestSoundCue {
-    /// L'écart admis entre la dernière seconde vue et la fin du repos, pour un écran resté au premier plan : une seconde, plus
-    /// le retard d'un redessin.
+    /// The gap allowed between the last second seen and the rest end, for a screen that stayed in the foreground: one second,
+    /// plus the delay of a redraw.
     static let window: TimeInterval = 1.5
 
     let sounds: LiveSessionSounds
-    /// Lu à chaque son : un réglage changé vaut dès le repos suivant, même pendant la séance.
+    /// Read at each sound: a changed setting applies from the next rest, even during the session.
     let preferences: any RestSoundPreferencesStore
-    /// Le repos dont l'écran a vu passer la dernière seconde, et quand.
+    /// The rest whose last second the screen saw go by, and when.
     private var lastSecondSeen: (restStartedAt: Date, at: Date)?
-    /// Le repos dont l'écran a vu la fin en direct.
+    /// The rest whose end the screen saw live.
     private var endSeenLive: Date?
 
     init(sounds: LiveSessionSounds, preferences: any RestSoundPreferencesStore) {
@@ -161,14 +161,14 @@ struct RestSoundCue {
         self.preferences = preferences
     }
 
-    /// Une des trois dernières secondes, une seule fois par seconde et par repos (le modèle le garantit) : le bip de « Bips
-    /// 3-2-1 », et l'heure à laquelle l'écran a vu la dernière.
+    /// One of the last three seconds, only once per second and per rest (the model guarantees it): the beep of « Bips 3-2-1 »,
+    /// and the time at which the screen saw the last one.
     @MainActor mutating func countdown(secondsLeft: Int, of rest: LiveRest, at now: Date) {
         if secondsLeft == 1 { lastSecondSeen = (rest.startedAt, now) }
         if preferences.countdownBeeps { sounds.tick() }
     }
 
-    /// La fin du repos, une seule fois par repos (le modèle le garantit). Avec VoiceOver, le son attend la fin de l'annonce.
+    /// The rest end, only once per rest (the model guarantees it). With VoiceOver, the sound waits for the announcement to end.
     @MainActor mutating func restEnded(_ rest: LiveRest, at now: Date) {
         guard sawLastSecond(of: rest, before: now) else { return }
         endSeenLive = rest.startedAt
@@ -180,9 +180,9 @@ struct RestSoundCue {
         }
     }
 
-    /// Vrai quand l'écran voit ce repos finir en direct : sa fin vue juste après sa dernière seconde, ou sa dernière seconde
-    /// vue il y a moins de `window` (la fin arrive dans l'instant). Le son de fin vient alors de l'écran, quel que soit le
-    /// réglage : la notification de fin de repos se tait au premier plan.
+    /// True when the screen sees this rest end live: its end seen right after its last second, or its last second seen less
+    /// than `window` ago (the end is arriving right now). The end sound then comes from the screen, whatever the setting: the
+    /// rest end notification stays silent in the foreground.
     func isWatchingEnd(of rest: LiveRest, at now: Date) -> Bool {
         endSeenLive == rest.startedAt || sawLastSecond(of: rest, before: now)
     }

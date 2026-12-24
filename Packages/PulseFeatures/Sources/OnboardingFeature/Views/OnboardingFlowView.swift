@@ -1,7 +1,7 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le parcours de premier lancement : fond, aura, barre d'étapes et bouton retour, puis l'écran de l'étape courante.
+/// The first-launch flow: background, aura, step bar and back button, then the screen of the current step.
 public struct OnboardingFlowView: View {
     @Bindable private var model: OnboardingModel
 
@@ -27,7 +27,7 @@ public struct OnboardingFlowView: View {
         .task(id: model.step) { await stepDidChange() }
     }
 
-    /// Barre d'étapes à partir de l'écran Apple Santé, bouton retour à partir du profil (sauf pendant la lecture des nuits).
+    /// Step bar from the Apple Health screen on, back button from the profile on (except while the nights are being read).
     @ViewBuilder
     private var header: some View {
         if model.step.rawValue >= OnboardingStep.health.rawValue {
@@ -80,7 +80,7 @@ public struct OnboardingFlowView: View {
     /// How far, in points, a new screen travels as it slides in.
     static let stepSlideDistance: CGFloat = 56
 
-    /// Un profil terminé a pu arriver d'iCloud ; et une reprise sur la calibration doit la relancer d'elle-même.
+    /// A finished profile may have arrived from iCloud; and a resume on the calibration must restart it by itself.
     private func stepDidChange() async {
         if await model.checkForRestoredProfile() { return }
         await model.resumeCalibrationIfNeeded()

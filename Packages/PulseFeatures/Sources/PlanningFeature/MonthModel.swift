@@ -4,16 +4,16 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Ce que fait la touche sur une case du calendrier.
+/// What the tap does on a calendar cell.
 public enum MonthDayAction: Hashable, Sendable {
-    /// Pousse le détail de la séance ou de l'activité faite ce jour-là.
+    /// Pushes the detail of the session or activity done that day.
     case open(PlanningDestination)
-    /// Revient à l'onglet Planning, sur ce jour de la liste « Cette semaine ».
+    /// Goes back to the Planning tab, on that day of the « Cette semaine » list.
     case showInWeek(Date)
 }
 
-/// L'écran du mois et de la série (spec M6 §5, §6) : la grille d'un mois, du mois de la première activité au mois suivant
-/// le mois courant, et le pilier de série.
+/// The month and streak screen (spec M6 §5, §6): the grid of a month, from the month of the first activity to the month after
+/// the current month, and the streak pillar.
 @MainActor
 @Observable
 public final class MonthModel {
@@ -49,7 +49,7 @@ public final class MonthModel {
         }
     }
 
-    /// Passe au mois précédent (`-1`) ou suivant (`1`), dans les bornes, puis le lit.
+    /// Moves to the previous (`-1`) or next (`1`) month, within the bounds, then reads it.
     public func show(offset: Int) async {
         guard let target = environment.calendar.date(byAdding: .month, value: offset, to: month),
               target >= earliest, target <= latest else { return }
@@ -57,9 +57,9 @@ public final class MonthModel {
         await load()
     }
 
-    /// Ce qu'ouvre la case d'un jour : la séance de musculation faite, sinon la course ou le vélo, comme un jour de la semaine ;
-    /// un jour prévu de la semaine en cours se montre dans la liste « Cette semaine ». `nil` pour un jour vide, passé sans
-    /// séance, ou prévu au-delà de la semaine : rien d'autre ne le montre.
+    /// What the cell of a day opens: the strength session done, otherwise the run or ride, like a day of the week;
+    /// a planned day of the current week shows in the « Cette semaine » list. `nil` for an empty day, past without a
+    /// session, or planned beyond the week: nothing else shows it.
     public func action(for day: MonthDay) -> MonthDayAction? {
         if let destination = PlanningDestination.detail(of: day.sessions.map { ($0.id, $0.kind) }) {
             return .open(destination)
@@ -72,12 +72,12 @@ public final class MonthModel {
         return .showInWeek(day.date)
     }
 
-    /// Vrai quand une case du mois affiché ouvre quelque chose : l'astuce « Touche une case » attend ce moment (issue #100).
+    /// True when a cell of the displayed month opens something: the « Touche une case » tip waits for this moment (issue #100).
     public var hasSelectableDay: Bool {
         (grid?.weeks ?? []).joined().contains { $0.isInMonth && action(for: $0) != nil }
     }
 
-    /// « Ouvre la séance », « Ouvre l'activité », « Montre ce jour dans la semaine » : l'indice VoiceOver d'une case touchable.
+    /// « Ouvre la séance », « Ouvre l'activité », « Montre ce jour dans la semaine »: the VoiceOver hint of a tappable cell.
     public func accessibilityHint(of action: MonthDayAction) -> String {
         switch action {
         case .open(.session): String(localized: "Ouvre la séance", bundle: .module)
@@ -94,7 +94,7 @@ public final class MonthModel {
 
     /// « L M M J V S D ».
     public var weekdaySymbols: [String] {
-        // Les initiales du calendrier de la langue de l'app : « L M M J V S D », « M T W T F S S » en anglais.
+        // The initials of the calendar in the app language: « L M M J V S D », « M T W T F S S » in English.
         [Weekday.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday].map { $0.localizedInitial() }
     }
 

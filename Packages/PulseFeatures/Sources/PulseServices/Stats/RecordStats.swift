@@ -2,18 +2,18 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// La ligne de force d'un exercice : son record actuel et la série qui l'a donné.
+/// An exercise's strength line: its current record and the set that gave it.
 public struct StrengthRecordLine: Sendable, Equatable, Identifiable {
     public var exercise: ExerciseReference
     public var name: String
-    /// `.estimatedOneRepMax`, ou `.repsAtWeight` pour un exercice sans 1RM (poids du corps).
+    /// `.estimatedOneRepMax`, or `.repsAtWeight` for an exercise without a 1RM (bodyweight).
     public var kind: RecordKind
     public var value: Double
-    /// La série d'origine, retrouvée par `setID` ; `nil` si elle n'est plus dans l'historique.
+    /// The original set, found by `setID`; `nil` if it is no longer in the history.
     public var weightKg: Double?
     public var reps: Int?
     public var date: Date
-    /// L'écart avec le meilleur record d'avant la période ; `nil` sans record antérieur ou si le record actuel l'est lui-même.
+    /// The gap with the best record before the period; `nil` without an earlier record or if the current one is the earlier one.
     public var gain: Double?
     public var isNew: Bool
 
@@ -39,15 +39,15 @@ public enum RunDistance: Double, CaseIterable, Sendable {
     case half = 21_097.5
 }
 
-/// Le meilleur temps sur une distance : le meilleur segment continu d'une course quand son tracé (Pulse) ou ses échantillons de
-/// distance (Apple Santé) l'ont donné, sinon le temps de la sortie ramené à son allure moyenne.
+/// The best time over a distance: the best continuous segment of a run when its track (Pulse) or its distance samples (Apple
+/// Health) gave it, otherwise the time of the outing scaled to its mean pace.
 public struct RunBest: Sendable, Equatable, Identifiable {
     public var distance: RunDistance
     public var seconds: Double?
-    /// Le début de la sortie qui donne le temps.
+    /// The start of the outing that gives the time.
     public var date: Date?
     public var isNew: Bool
-    /// Vrai si le temps vient d'un vrai segment de la course ; faux s'il est ramené à l'allure moyenne de la sortie.
+    /// True if the time comes from a real segment of the run; false if it is scaled to the outing's mean pace.
     public var isSegment: Bool
 
     public var id: RunDistance { distance }
@@ -61,20 +61,19 @@ public struct RunBest: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La vue Records : records de force (1RM ou répétitions) et meilleurs temps de course (spec M7 §10).
-/// Un record ignore la période ; elle ne sert qu'à marquer ce qui a été battu dedans.
+/// The Records view: strength records (1RM or reps) and best run times (spec M7 §10).
+/// A record ignores the period; it only serves to mark what was beaten within it.
 public struct RecordStats: Sendable, Equatable {
     public static let mainLifts: [String] = ["back-squat-barbell", "bench-press-barbell", "deadlift-barbell", "overhead-press-barbell"]
-    /// Un exercice hors des quatre levés de base apparaît à partir de ce nombre de séances terminées.
+    /// An exercise outside the four base lifts appears from this number of finished sessions.
     public static let minimumSessions = 5
-    /// Le nombre de levés du mur du Profil.
+    /// The number of lifts on the Profile wall.
     public static let wallSize = 4
 
     public var strength: [StrengthRecordLine]
-    /// Toujours trois lignes, une par distance, dans l'ordre de `RunDistance.allCases`.
+    /// Always three lines, one per distance, in the order of `RunDistance.allCases`.
     public var runs: [RunBest]
-    /// Les records battus récemment, 10 lignes au plus, groupées par jour, du plus récent au plus ancien (paliers de
-    /// répétitions compris).
+    /// The recently beaten records, 10 lines at most, grouped by day, from the most recent to the oldest (rep tiers included).
     public var recent: [RecentRecordDay]
 
     public init(strength: [StrengthRecordLine], runs: [RunBest], recent: [RecentRecordDay] = []) {
@@ -87,7 +86,7 @@ public struct RecordStats: Sendable, Equatable {
     public static func make(records: [PersonalRecord], sessions: [WorkoutSession], directory: ExerciseDirectory,
                             period: StatsPeriod, now: Date, calendar: Calendar,
                             runEfforts: [UUID: RunBestEfforts] = [:]) -> RecordStats {
-        // `runEfforts` : les meilleurs segments déjà calculés des courses (cache rempli au passage du jour), par séance.
+        // `runEfforts`: the best segments already computed for the runs (cache filled during the day's run), by session.
         let interval = period.interval(now: now, calendar: calendar)
         let timeline = RecordBook.compute(sessions: sessions.filter { $0.kind == .strength }, loadKind: directory.loadKind(of:),
                                           now: now).sessionRecords
@@ -97,7 +96,7 @@ public struct RecordStats: Sendable, Equatable {
             recent: RecentRecords.days(from: timeline, directory: directory, calendar: calendar))
     }
 
-    // MARK: - Force
+    // MARK: - Strength
 
     private static func strengthLines(records: [PersonalRecord], sessions: [WorkoutSession], directory: ExerciseDirectory,
                                       interval: DateInterval) -> [StrengthRecordLine] {
@@ -132,7 +131,7 @@ public struct RecordStats: Sendable, Equatable {
         return main + others
     }
 
-    /// La plus grande valeur ; à égalité, la plus ancienne (elle a été posée la première).
+    /// The greatest value; on a tie, the oldest (it was set first).
     private static func best(of records: [PersonalRecord]) -> PersonalRecord? {
         records.min { $0.value != $1.value ? $0.value > $1.value : $0.date < $1.date }
     }
@@ -143,10 +142,10 @@ public struct RecordStats: Sendable, Equatable {
         return current.value - previous.value
     }
 
-    /// Le nombre de séances terminées où l'exercice a au moins une série hors échauffement.
-    /// Les levés du mur du Profil (#170), au plus `wallSize` : les levés de base qui ont un record, dans leur ordre, puis les
-    /// exercices les plus pratiqués qui en ont un (en séances terminées ; à égalité, le record le plus récent). Quelqu'un qui fait ses
-    /// jambes à la presse y voit son record de presse plutôt qu'un squat vide.
+    /// The number of finished sessions where the exercise has at least one non-warm-up set.
+    /// The lifts of the Profile wall (#170), at most `wallSize`: the base lifts that have a record, in their order, then the most
+    /// practiced exercises that have one (in finished sessions; on a tie, the most recent record). Someone who does legs on the leg
+    /// press sees their press record there rather than an empty squat.
     public static func wall(_ strength: [StrengthRecordLine], sessions: [WorkoutSession]) -> [StrengthRecordLine] {
         let main = mainLifts.compactMap { id in strength.first { $0.exercise == .content(id: id) } }
         guard main.count < wallSize else { return Array(main.prefix(wallSize)) }
@@ -172,7 +171,7 @@ public struct RecordStats: Sendable, Equatable {
         return counts
     }
 
-    // MARK: - Course
+    // MARK: - Run
 
     static func runBests(sessions: [WorkoutSession], efforts: [UUID: RunBestEfforts], interval: DateInterval) -> [RunBest] {
         let runs = sessions.filter { $0.kind == .run && $0.status == .completed }
@@ -186,9 +185,9 @@ public struct RecordStats: Sendable, Equatable {
         }
     }
 
-    /// Le temps d'une sortie sur `distance` : son meilleur segment s'il est connu, sinon son temps ramené à l'allure moyenne.
-    /// Les deux majorent le vrai meilleur segment (un segment lu sur un tracé sans pauses peut en traverser une) : le plus court
-    /// est gardé. `nil` si la sortie est plus courte que la distance.
+    /// The time of an outing over `distance`: its best segment if known, otherwise its time scaled to the mean pace.
+    /// Both are upper bounds of the real best segment (a segment read from a track without pauses may cross one): the shorter one is
+    /// kept. `nil` if the outing is shorter than the distance.
     private static func time(of run: WorkoutSession, over distance: RunDistance, segment: RunBestEfforts?) -> RunTime? {
         var average: Double?
         if let meters = run.distanceMeters, meters >= distance.rawValue, let minutes = run.durationMinutes, minutes > 0 {
@@ -199,7 +198,7 @@ public struct RecordStats: Sendable, Equatable {
         return average.map { RunTime(seconds: $0, date: run.startedAt, isSegment: false) }
     }
 
-    /// Le temps d'une sortie sur une distance, et s'il vient d'un vrai segment.
+    /// The time of an outing over a distance, and whether it comes from a real segment.
     private struct RunTime {
         var seconds: Double
         var date: Date

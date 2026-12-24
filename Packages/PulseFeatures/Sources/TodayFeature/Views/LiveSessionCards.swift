@@ -1,7 +1,7 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// La séance du jour est faite : son bilan (durée, séries, tonnage, records) à la place de « Démarrer ».
+/// Today's session is done: its recap (duration, sets, tonnage, records) in place of « Démarrer ».
 struct DoneSessionCard: View {
     let card: DoneCard
 
@@ -24,8 +24,8 @@ struct DoneSessionCard: View {
     }
 }
 
-/// Une séance est en cours. « Reprendre la séance » est ancré en bas de l'accueil (`TodayPrimaryAction`) ; tant que le
-/// check-in attend, rien n'est ancré et la carte le porte en secondaire (`onResume`, `nil` sinon).
+/// A session is in progress. « Reprendre la séance » is docked at the bottom of the Today tab (`TodayPrimaryAction`); while the
+/// check-in is pending, nothing is docked and the card carries it as secondary (`onResume`, `nil` otherwise).
 struct ResumeSessionCard: View {
     let title: String
     let onResume: (() -> Void)?

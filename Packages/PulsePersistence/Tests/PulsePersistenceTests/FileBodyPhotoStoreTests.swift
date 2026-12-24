@@ -3,7 +3,7 @@ import PulseDomain
 @testable import PulsePersistence
 import Testing
 
-/// Midi UTC du jour donné : le même jour local dans tous les fuseaux, quel que soit celui de la machine de test.
+/// UTC noon of the given day: the same local day in every time zone, whatever the time zone of the test machine.
 private func noonUTC(_ year: Int, _ month: Int, _ day: Int) -> Date {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt
@@ -22,7 +22,7 @@ private func files(in directory: URL) -> [String] {
     ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []).sorted()
 }
 
-/// Rend l'index illisible comme le fait la protection `complete` quand l'iPhone est verrouillé : les octets ne se lisent plus.
+/// Makes the index unreadable the way the `complete` protection does when the iPhone is locked: the bytes can no longer be read.
 private func lockIndex(in directory: URL) throws {
     try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: directory.appendingPathComponent("index.json").path)
 }
@@ -47,7 +47,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(try await store.image(of: photo.id) == image)
     }
 
-    /// La vignette se lit seule : l'image entière n'est pas ouverte (ici, elle n'existe même plus).
+    /// The thumbnail is read alone: the full image is not opened (here, it does not even exist anymore).
     @Test func thumbnailIsReadWithoutTheFullImage() async throws {
         let directory = temporaryDirectory()
         let store = FileBodyPhotoStore(directory: directory)
@@ -110,7 +110,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(try directory.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
     }
 
-    /// Un dossier créé par un autre chemin (restauration, ancienne version) reçoit l'exclusion au premier enregistrement.
+    /// A folder created by another path (restore, old version) gets the exclusion on the first save.
     @Test func existingDirectoryIsExcludedFromBackupOnSave() async throws {
         let directory = temporaryDirectory()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -148,7 +148,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         let store = FileBodyPhotoStore(directory: directory)
         let kept = bodyPhoto(.front)
         try await store.save(kept, image: Sample.photoImage(seed: 1))
-        // Des fichiers sans entrée d'index (échec d'écriture, suppression interrompue) et un fichier étranger.
+        // Files with no index entry (write failure, interrupted deletion) and a foreign file.
         let orphan = UUID()
         try Data([1]).write(to: directory.appendingPathComponent("\(orphan.uuidString).jpg"))
         try Data([2]).write(to: directory.appendingPathComponent("\(orphan.uuidString)-thumb.jpg"))
@@ -158,8 +158,8 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(files(in: directory) == expected.sorted())
     }
 
-    /// Un export interrompu (app tuée pendant la copie) laisse son dossier de travail `.export-<uuid>`, avec des copies pleine
-    /// résolution : le balayage suivant le supprime (#288). Les autres dossiers restent.
+    /// An interrupted export (app killed during the copy) leaves its `.export-<uuid>` working folder, with full-resolution
+    /// copies: the next sweep deletes it (#288). The other folders stay.
     @Test func interruptedExportFoldersAreSwept() async throws {
         let directory = temporaryDirectory()
         let store = FileBodyPhotoStore(directory: directory)
@@ -175,7 +175,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(files(in: directory).contains("autre"))
     }
 
-    /// Index illisible (iPhone verrouillé) : rien n'est balayé, pas même un dossier de travail.
+    /// Unreadable index (iPhone locked): nothing is swept, not even a working folder.
     @Test func interruptedExportFoldersStayWhileTheIndexIsUnreadable() async throws {
         let directory = temporaryDirectory()
         let store = FileBodyPhotoStore(directory: directory)
@@ -194,10 +194,10 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         let old = bodyPhoto(.front)
         try await store.save(old, image: Sample.photoImage(seed: 1))
         try lockIndex(in: directory)
-        // Index illisible (iPhone verrouillé) : rien n'est balayé ni reconstruit, les fichiers restent là.
+        // Unreadable index (iPhone locked): nothing is swept or rebuilt, the files stay there.
         #expect(try await store.photos().isEmpty)
         #expect(files(in: directory).contains("\(old.id.uuidString).jpg"))
-        // Un `save` ou un `delete` réécrirait l'index sans l'ancienne photo, que le balayage suivant effacerait : ils échouent.
+        // A `save` or a `delete` would rewrite the index without the old photo, which the next sweep would erase: they fail.
         let fresh = bodyPhoto(.back)
         await #expect(throws: (any Error).self) { try await store.save(fresh, image: Sample.photoImage(seed: 2)) }
         await #expect(throws: (any Error).self) { try await store.delete(photoID: old.id) }
@@ -206,7 +206,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(remaining.contains("\(old.id.uuidString).jpg") && remaining.contains("\(old.id.uuidString)-thumb.jpg"))
         #expect(!remaining.contains { $0.hasPrefix(fresh.id.uuidString) })
         #expect(!remaining.contains { $0.hasPrefix(FileBodyPhotoStore.damagedIndexPrefix) })
-        // L'index redevenu lisible (iPhone déverrouillé), l'ancienne photo revient intacte.
+        // With the index readable again (iPhone unlocked), the old photo comes back intact.
         try unlockIndex(in: directory)
         #expect(try await store.photos() == [old])
         #expect(try await store.image(of: old.id) == Sample.photoImage(seed: 1))
@@ -220,7 +220,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         let store = FileBodyPhotoStore(directory: directory)
         #expect(try await store.photos().isEmpty)
         await #expect(throws: (any Error).self) { try await store.save(bodyPhoto(), image: Sample.photoImage(seed: 3)) }
-        // « Tout supprimer » reste possible : le dossier repart de zéro.
+        // « Tout supprimer » stays possible: the folder starts from zero.
         try await store.deleteAll()
         let photo = bodyPhoto()
         try await store.save(photo, image: Sample.photoImage(seed: 3))
@@ -240,7 +240,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(archive.lastPathComponent.hasPrefix("Pulse-photos-de-corps-") && archive.pathExtension == "zip")
         #expect(try !Data(contentsOf: archive).isEmpty)
         #if os(macOS)
-        // `Process` n'existe pas sur iOS : le contenu de l'archive se vérifie avec `swift test`, sur le Mac.
+        // `Process` does not exist on iOS: the archive content is checked with `swift test`, on the Mac.
         let names = try unzippedFileNames(archive)
         #expect(names.contains("2026-08-01-face.jpg") && names.contains("2026-10-28-dos.jpg"))
         #expect(names.contains("2026-10-28-profil.jpg") && names.contains("2026-10-28-dos-2.jpg"))
@@ -260,7 +260,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(try await store.photos().count == 1)   // le balayage ne touche pas aux dossiers de travail
     }
 
-    /// L'archive est la seule copie des photos de corps : une image illisible fait échouer l'export plutôt qu'en sortir une partielle.
+    /// The archive is the only copy of the body photos: an unreadable image makes the export fail rather than produce a partial one.
     @Test func exportArchiveFailsOnAnUnreadableImage() async throws {
         let directory = temporaryDirectory()
         let store = FileBodyPhotoStore(directory: directory)
@@ -268,7 +268,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         let broken = bodyPhoto(.back)
         try await store.save(readable, image: Sample.photoImage(seed: 1))
         try await store.save(broken, image: Sample.photoImage(seed: 2))
-        // Un dossier à la place de l'image : le fichier « existe » (l'entrée reste dans l'index) mais ne se lit pas.
+        // A folder in place of the image: the file « existe » (the entry stays in the index) but cannot be read.
         let brokenURL = directory.appendingPathComponent("\(broken.id.uuidString).jpg")
         try FileManager.default.removeItem(at: brokenURL)
         try FileManager.default.createDirectory(at: brokenURL, withIntermediateDirectories: false)
@@ -285,7 +285,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         let output = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: output) }
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        // Une archive d'un autre jour, et un fichier sans rapport.
+        // An archive from another day, and an unrelated file.
         try Data([1]).write(to: output.appendingPathComponent("Pulse-photos-de-corps-2026-01-01.zip"))
         try Data([2]).write(to: output.appendingPathComponent("Pulse-2026-01-01.json"))
         let archive = try await store.exportArchive(to: output)
@@ -295,7 +295,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
     }
 
     #if os(macOS)
-    /// Dézippe avec `ditto` et rend les noms des fichiers de l'archive.
+    /// Unzips with `ditto` and returns the names of the files in the archive.
     private func unzippedFileNames(_ archive: URL) throws -> [String] {
         let target = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: target) }
@@ -313,7 +313,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
     #endif
 }
 
-/// Test de frontière (spec §8) : rien d'une photo de corps ne passe dans l'export général.
+/// Boundary test (spec §8): nothing from a body photo goes into the general export.
 @Test func generalExportHasNoBodyPhoto() async throws {
     let store = FileBodyPhotoStore(directory: temporaryDirectory())
     let photo = bodyPhoto(.front)
@@ -324,7 +324,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
     try await SampleDataSeeder(container: box.container, calendar: Fixed.calendar).seed(now: Fixed.t0)
     try await SwiftDataSessionPhotoRepository(modelContainer: box.container)
         .add(Sample.sessionPhoto(sessionID: try await Sample.savedSession(in: box), order: 0), image: Sample.photoImage(seed: 1))
-    // Un dossier par export : chaque export vide le sien avant d'écrire.
+    // One folder per export: each export empties its own before writing.
     let jsonOutput = temporaryDirectory()
     let csvOutput = temporaryDirectory()
     defer {

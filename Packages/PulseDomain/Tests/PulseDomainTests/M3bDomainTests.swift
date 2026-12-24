@@ -6,7 +6,7 @@ import Testing
     #expect(NightSignal.allCases.map(\.kind) == [.sdnn, .restingHeartRate, .sleep, .heartRate])
 }
 
-/// La fréquence cardiaque brute, écrite plusieurs fois par heure, ne réveille pas l'app et n'est gardée que quelques jours.
+/// Raw heart rate, written several times an hour, does not wake the app and is only kept for a few days.
 @Test func rawHeartRateIsNotObservedAndKeptBriefly() {
     #expect(NightSignal.observed == [.sdnn, .restingHeartRate, .sleep])
     #expect(healthCacheRetention(for: .heartRate) == Double(NightSignal.heartRateHistoryDays + 2) * 86_400)

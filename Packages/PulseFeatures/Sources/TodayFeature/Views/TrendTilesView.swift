@@ -2,11 +2,11 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Les trois tuiles de tendance sur 14 jours, par rangées de deux ; une tuile seule sur sa rangée (la troisième) prend toute la
-/// largeur, sans trou à côté. Une seule colonne dès les grandes tailles de texte (xxxLarge).
+/// The three 14-day trend tiles, in rows of two; a tile alone on its row (the third) takes the full
+/// width, with no gap beside it. A single column from large text sizes (xxxLarge).
 struct TrendTilesView: View {
     let tiles: [TrendTile]
-    /// Ouvre l'écran Nuit : la tuile Sommeil devient un bouton. Nul tant qu'aucune nuit n'est montrée.
+    /// Opens the Night screen: the Sleep tile becomes a button. Nil while no night is shown.
     var onOpenSleep: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -28,7 +28,7 @@ struct TrendTilesView: View {
     @ViewBuilder
     private func tileView(_ tile: TrendTile) -> some View {
         if tile.factor == .sleep, let onOpenSleep {
-            // Pressée comme les autres cartes qui s'ouvrent, avec un chevron : la tuile dit qu'elle se touche.
+            // Pressed like the other cards that open, with a chevron: the tile says it can be touched.
             Button(action: onOpenSleep) {
                 TrendTileView(tile: tile, opens: true)
             }
@@ -44,16 +44,16 @@ struct TrendTilesView: View {
         dynamicTypeSize >= .xxxLarge ? 1 : 2
     }
 
-    /// L'indice de la première tuile de chaque rangée.
+    /// The index of the first tile of each row.
     private var rowStarts: [Int] {
         Array(stride(from: 0, to: tiles.count, by: columnCount))
     }
 }
 
-/// Le titre, la valeur et la courbe d'une tendance. VoiceOver lit une seule phrase, la courbe est muette.
+/// The title, value and curve of a trend. VoiceOver reads a single sentence, the curve is mute.
 private struct TrendTileView: View {
     let tile: TrendTile
-    /// Un chevron en haut à droite : la tuile ouvre un détail.
+    /// A chevron at the top right: the tile opens a detail.
     var opens = false
     @Environment(\.pulseTheme) private var theme
 

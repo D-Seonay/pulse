@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La proposition de l'étape des objectifs et la semaine adoptée : le même plan, lu deux fois.
+/// The goals step proposal and the adopted week: the same plan, read twice.
 @MainActor
 struct OnboardingWeekPlanTests {
     private struct Counts: Equatable {
@@ -15,7 +15,7 @@ struct OnboardingWeekPlanTests {
         var sessions: Int { strength + runs }
     }
 
-    /// Les jours de la semaine type du programme, par nature ; `nil` pour un repos.
+    /// The days of the program's typical week, by kind; `nil` for a rest.
     private func kinds(_ program: Program) -> [RoutineDayKind?] {
         program.weekLayout.map { id in id.flatMap { id in program.days.first { $0.id == id }?.kind } }
     }
@@ -37,7 +37,7 @@ struct OnboardingWeekPlanTests {
         OnboardingCopy.weekSummary(strength: counts.strength, runs: counts.runs)
     }
 
-    /// Mène le parcours jusqu'aux objectifs, sans Apple Santé pour une calibration immédiate.
+    /// Takes the flow up to the goals, without Apple Health for an immediate calibration.
     private func modelAtGoals(_ fixture: OnboardingFixture, focus: Double = 0.5, days: Int = 3,
                               rest: [Weekday] = []) async -> OnboardingModel {
         let model = fixture.makeModel()
@@ -57,7 +57,7 @@ struct OnboardingWeekPlanTests {
         return try #require(programs.first)
     }
 
-    /// Le modèle copié tel quel, sans le partage du curseur : ce que « entier » veut dire pour ces jours de repos.
+    /// The template copied as is, without the slider's share: what « entier » means for these rest days.
     private func whole(_ templateID: String?, rest: [Weekday]) throws -> Program {
         let template = try #require(ContentLibrary.bundled.programTemplates.first { $0.id == templateID })
         return ProgramAdopter(library: .bundled).adopt(template, equipment: .fullGym, painAreas: [], restWeekdays: rest,
@@ -75,7 +75,7 @@ struct OnboardingWeekPlanTests {
         await model.adoptProgram()
         let program = try await adopted(fixture)
         #expect(program.templateID == "full-body")
-        // Lundi, mercredi, vendredi : la semaine raccourcie reste étalée.
+        // Monday, Wednesday, Friday: the shortened week stays spread out.
         #expect(names(program) == ["Full Body A", nil, "Sortie facile", nil, "Full Body B", nil, nil])
         #expect(program.days.map(\.name) == ["Full Body A", "Full Body B", "Full Body C", "Sortie facile"],
                 "Full Body C reste dans le programme, à placer plus tard")
@@ -84,7 +84,7 @@ struct OnboardingWeekPlanTests {
         #expect(program.sessionsPerWeek == 3)
     }
 
-    /// Les semaines attendues, sans repos obligatoire : jamais plus de séances que demandé, un split jamais entamé.
+    /// The expected weeks, with no mandatory rest: never more sessions than asked, a split never broken up.
     @Test func theAdoptedWeekFollowsTheSessionsAsked() async throws {
         struct Expected {
             var focus: Double
@@ -124,7 +124,7 @@ struct OnboardingWeekPlanTests {
         }
     }
 
-    /// Le curseur demande une sortie, mais Push / Pull / Legs remplit déjà les 3 séances : la proposition n'en promet pas.
+    /// The slider asks for a run, but Push / Pull / Legs already fills the 3 sessions: the proposal does not promise one.
     @Test func aRunThatDoesNotFitIsNotPromised() async throws {
         let fixture = OnboardingFixture()
         let model = await modelAtGoals(fixture, focus: 0.2, days: 3)
@@ -161,8 +161,8 @@ struct OnboardingWeekPlanTests {
         }
     }
 
-    /// Les règles de la semaine adoptée : pas plus de séances que demandé (sauf le modèle seul), rien sur un repos obligatoire,
-    /// un modèle qui ne se raccourcit pas adopté entier, et pas plus de sorties que le curseur ou le modèle n'en comptent.
+    /// The rules of the adopted week: no more sessions than asked (except the template alone), nothing on a mandatory rest day,
+    /// a template that does not shorten adopted whole, and no more runs than the slider or the template count.
     private func expectRules(_ program: Program, model: OnboardingModel, days: Int, rest: [Weekday], context: Comment) throws {
         let week = counts(program)
         let template = try #require(ContentLibrary.bundled.programTemplates.first { $0.id == program.templateID })
@@ -250,7 +250,7 @@ struct OnboardingWeekPlanTests {
         }
     }
 
-    /// La carte d'un modèle raccourci dit ce qui reste de côté ; celle d'un modèle entier ne dit rien.
+    /// The card of a shortened template says what is left out; that of a whole template says nothing.
     @Test func aShortenedTemplateSaysWhatStaysOutOfTheWeek() async throws {
         let model = await modelAtGoals(OnboardingFixture())
         let templates = ContentLibrary.bundled.programTemplates

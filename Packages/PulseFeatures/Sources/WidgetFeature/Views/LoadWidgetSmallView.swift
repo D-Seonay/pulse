@@ -5,8 +5,8 @@ import WidgetKit
 
 /// The small home-screen widget for load (mock-up `ios-page2`): the ACWR ratio large, its zone, the gauge bar and the 0,8 / 1,3
 /// bounds under their place on the bar.
-/// La barre est celle de l'app (`LoadGaugeBar`). En monochrome (`pulseMonochrome`), les encres passent au premier plan du
-/// système (`WidgetInk`) ; le ratio et la barre vont dans le groupe d'accent.
+/// The bar is the app's (`LoadGaugeBar`). In monochrome (`pulseMonochrome`), the inks switch to the system foreground
+/// (`WidgetInk`); the ratio and the bar go in the accent group.
 public struct LoadWidgetSmallView: View {
     private let content: LoadWidgetContent
 
@@ -20,7 +20,7 @@ public struct LoadWidgetSmallView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `LoadWidgetSmallView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `LoadWidgetSmallView`: its `@ScaledMetric` values read the already capped size.
 struct LoadWidgetSmallViewBody: View {
     let content: LoadWidgetContent
 

@@ -2,24 +2,24 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les textes et états que les widgets Série, Semaine, Prochaine séance et Charge tirent de l'instantané (spec M6 §11).
+/// The texts and states that the Streak, Week, Next Session and Load widgets take from the snapshot (spec M6 §11).
 enum WidgetPlanningText {
-    /// L'instantané du jour avec sa série et sa semaine.
+    /// Today's snapshot with its streak and its week.
     struct Planning {
         var snapshot: WidgetSnapshot
         var streak: WidgetStreak
         var week: [WidgetDay]
     }
 
-    /// L'instantané de `date`, quand il porte la semaine et la série.
+    /// The snapshot of `date`, when it carries the week and the streak.
     static func planning(_ snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> Planning? {
         guard let snapshot, calendar.isDate(snapshot.day, inSameDayAs: date), let streak = snapshot.streak,
               let week = snapshot.week, week.count == 7 else { return nil }
         return Planning(snapshot: snapshot, streak: streak, week: week)
     }
 
-    /// Un jour fait est plein, aujourd'hui marqué, un jour prévu creux. Un jour manqué se montre comme un repos : le widget
-    /// ne fait pas de reproche.
+    /// A done day is filled, today is marked, a planned day is hollow. A missed day looks like a rest day: the widget does not
+    /// scold.
     static func state(of day: WidgetDay) -> StreakWidgetContent.DayState {
         switch day.state {
         case .done: .completed
@@ -29,8 +29,8 @@ enum WidgetPlanningText {
         }
     }
 
-    /// « L », « M », « M », « J », « V », « S », « D » en français, « M », « T », « W », « T », « F », « S », « S » en anglais :
-    /// l'initiale du jour dans la langue de l'app, comme les boutons des jours (#266).
+    /// « L », « M », « M », « J », « V », « S », « D » in French, « M », « T », « W », « T », « F », « S », « S » in English:
+    /// the day's initial in the app's language, like the day buttons (#266).
     /// « Ouvre Pulse pour la mettre à jour »: the one hint every widget shows before its first snapshot.
     public static var openToUpdate: String {
         String(localized: "Ouvre Pulse pour la mettre à jour", bundle: .module)
@@ -55,7 +55,7 @@ enum WidgetPlanningText {
         PulseFormat.decimal(value, maxFractionDigits: 2)
     }
 
-    /// La zone du ratio, son texte et sa couleur.
+    /// The ratio's zone, its text and its color.
     static func zone(of ratio: Double) -> WidgetLoadZone {
         WidgetLoadZone(ratio: ratio)
     }
@@ -74,10 +74,10 @@ enum WidgetPlanningText {
         return formatter.string(from: date).capitalized(with: PulseLocale.current)
     }
 
-    // MARK: - Textes lus par VoiceOver
+    // MARK: - Texts read by VoiceOver
 
-    /// « Lundi fait, mardi repos, aujourd'hui mercredi, à venir, jeudi à venir » : l'état des 7 pastilles, jour par jour. Aujourd'hui
-    /// se dit toujours « aujourd'hui », quel que soit son état. Un jour manqué se dit « repos », comme il se voit : pas de reproche.
+    /// « Lundi fait, mardi repos, aujourd'hui mercredi, à venir, jeudi à venir »: the state of the 7 pills, day by day. Today is
+    /// always said « aujourd'hui », whatever its state. A missed day is said « repos », as it looks: no scolding.
     static func spokenWeek(_ week: [WidgetDay], calendar: Calendar) -> String {
         let parts = week.map { day -> String in
             let name = PulseSpoken.weekday(day.date, calendar: calendar)
@@ -93,7 +93,7 @@ enum WidgetPlanningText {
         return sentence.prefix(1).uppercased() + sentence.dropFirst()
     }
 
-    /// La semaine de l'exemple : trois jours faits, un repos, aujourd'hui vendredi prévu, une course samedi, un repos dimanche.
+    /// The sample week: three done days, a rest, today Friday planned, a run on Saturday, a rest on Sunday.
     static func sampleWeek(containing date: Date, calendar: Calendar) -> [WidgetDay] {
         let layout: [(WidgetDayKind, WidgetDayState)] = [(.strength, .done), (.run, .done), (.strength, .done), (.rest, .rest),
                                                          (.strength, .planned), (.run, .planned), (.rest, .rest)]
@@ -102,7 +102,7 @@ enum WidgetPlanningText {
         }
     }
 
-    /// Les 7 jours de la semaine (du lundi au dimanche) de `date`, pour l'exemple sans instantané.
+    /// The 7 days of the week (Monday to Sunday) of `date`, for the sample without a snapshot.
     static func weekDates(containing date: Date, calendar: Calendar) -> [Date] {
         let start = calendar.startOfDay(for: date)
         let offset = (calendar.component(.weekday, from: start) + 5) % 7
@@ -110,8 +110,8 @@ enum WidgetPlanningText {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
     }
 
-    /// « 5 minutes 45 à 6 minutes 5 par kilomètre » : la fourchette d'allure, en secondes par kilomètre ; « par mile » dans une
-    /// région en miles.
+    /// « 5 minutes 45 à 6 minutes 5 par kilomètre »: the pace range, in seconds per kilometer; « par mile » in a region that
+    /// uses miles.
     static func spokenPace(fastest: Int, slowest: Int, units: PulseUnits = .current) -> String {
         let from = PulseSpoken.duration(seconds: units.paceSeconds(secondsPerKilometer: Double(fastest)))
         let to = PulseSpoken.duration(seconds: units.paceSeconds(secondsPerKilometer: Double(slowest)))
@@ -119,7 +119,7 @@ enum WidgetPlanningText {
             : String(localized: "\(from) à \(to) par mile", bundle: .module)
     }
 
-    /// « 5:45 à 6:05 /km » : la fourchette d'allure affichée, en secondes par kilomètre ; « /mi » dans une région en miles.
+    /// « 5:45 à 6:05 /km »: the displayed pace range, in seconds per kilometer; « /mi » in a region that uses miles.
     static func paceRange(fastest: Int, slowest: Int, units: PulseUnits = .current) -> String {
         func clock(_ secondsPerKilometer: Int) -> String {
             let seconds = units.paceSeconds(secondsPerKilometer: Double(secondsPerKilometer))
@@ -128,8 +128,8 @@ enum WidgetPlanningText {
         return String(localized: "\(clock(fastest)) à \(clock(slowest)) \(units.paceSuffix)", bundle: .module)
     }
 
-    /// Le détail d'une séance dit en toutes lettres : « Sortie facile · 45 min » donne « Sortie facile, 45 minutes », « 12,5 km »
-    /// donne « 12,5 kilomètres » et « 7,8 mi » « 7,8 miles ». L'unité dite est celle du texte, écrit par l'app.
+    /// A session's detail spoken in full words: « Sortie facile · 45 min » gives « Sortie facile, 45 minutes », « 12,5 km »
+    /// gives « 12,5 kilomètres » and « 7,8 mi » « 7,8 miles ». The spoken unit is the text's own, written by the app.
     static func spokenDetail(_ detail: String) -> String {
         var spoken = detail.replacing(" · ", with: ", ")
         spoken = spoken.replacing(/(\d+) min\b/) { match in

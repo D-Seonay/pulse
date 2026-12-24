@@ -3,7 +3,7 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// Le calcul du son des records : la série validée bat-elle un record de son exercice, avec la règle du récap ?
+/// The record sound computation: does the validated set beat a record of its exercise, with the recap rule?
 struct ActiveSessionRecordCheckTests {
     private static let bench = LiveFixtures.bench
     private static let day = TestClock.date("2026-10-26T08:00")
@@ -48,7 +48,7 @@ struct ActiveSessionRecordCheckTests {
         #expect(!Self.beats(LiveFixtures.done(Self.bench, 90, 5), history: []))
     }
 
-    /// Une série qui n'égale que la meilleure de la séance ne sonne pas une deuxième fois.
+    /// A set that only equals the best of the session does not ring a second time.
     @Test func matchingAnEarlierSetOfTheSessionIsNot() {
         let first = LiveFixtures.done(Self.bench, 75, 5)
         #expect(!Self.beats(LiveFixtures.done(Self.bench, 75, 5), before: [first]))

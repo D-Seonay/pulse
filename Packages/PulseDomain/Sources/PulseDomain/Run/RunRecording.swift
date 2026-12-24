@@ -6,29 +6,29 @@ public enum RunLocationAuthorization: Sendable, Equatable {
     case denied
 }
 
-/// La localisation pendant la course, derrière un protocole pour les tests. Implémenté par l'app au-dessus de CoreLocation.
+/// Location during the run, behind a protocol for tests. Implemented by the app on top of CoreLocation.
 public protocol RunLocationTracking: Sendable {
     func authorization() async -> RunLocationAuthorization
-    /// Montre la demande système si elle n'a jamais été faite, puis rend l'état.
+    /// Shows the system prompt if it was never shown, then returns the state.
     func requestAuthorization() async -> RunLocationAuthorization
-    /// Vrai si seule la position approximative est permise (« Position exacte » coupée dans les réglages) : les points, trop
-    /// imprécis, ne sont jamais retenus.
+    /// True if only approximate location is allowed (« Position exacte » turned off in settings): the points, too imprecise, are
+    /// never kept.
     func isAccuracyReduced() async -> Bool
-    /// Démarre le suivi ; le flux rend chaque point livré et les états sans point (immobile, indisponible), jusqu'à `stop()`.
-    /// `keepsRunningInBackground` garde le suivi écran verrouillé ou app en arrière-plan (la flèche de localisation s'affiche) :
-    /// pour une course, jamais pour l'aperçu du départ. Un nouveau départ avec arrière-plan pendant le suivi (GPS relancé en
-    /// pleine course) garde ce qui tient déjà l'arrière-plan et ne relance que les positions (`RunBackgroundSessionStep`).
+    /// Starts tracking; the stream returns each delivered point and the states without a point (stationary, unavailable), until
+    /// `stop()`. `keepsRunningInBackground` keeps tracking with the screen locked or the app in the background (the location arrow
+    /// shows): for a run, never for the start preview. A new start with background during tracking (GPS restarted in the middle of
+    /// a run) keeps what already holds the background and only restarts the positions (`RunBackgroundSessionStep`).
     func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent>
     func stop() async
 }
 
-/// Doublure : l'état se règle, les points se poussent à la main dans le flux ouvert par `start()`.
+/// Fake: the state is set, the points are pushed by hand into the stream opened by `start()`.
 public actor StubRunLocationTracker: RunLocationTracking {
     public private(set) var state: RunLocationAuthorization
     private let grantedOnRequest: RunLocationAuthorization
     public private(set) var requestCount = 0
     public private(set) var startCount = 0
-    /// `keepsRunningInBackground` de chaque démarrage, dans l'ordre.
+    /// `keepsRunningInBackground` of each start, in order.
     public private(set) var backgroundStarts: [Bool] = []
     public private(set) var stopCount = 0
     public private(set) var accuracyReduced: Bool
@@ -45,7 +45,7 @@ public actor StubRunLocationTracker: RunLocationTracking {
         accuracyReduced
     }
 
-    /// « Position exacte » coupée ou rétablie dans les réglages.
+    /// « Position exacte » turned off or restored in settings.
     public func setAccuracyReduced(_ reduced: Bool) {
         accuracyReduced = reduced
     }
@@ -75,32 +75,32 @@ public actor StubRunLocationTracker: RunLocationTracking {
         continuation = nil
     }
 
-    /// Livre un point au flux ouvert ; sans effet si le suivi n'est pas démarré.
+    /// Delivers a point to the open stream; no effect if tracking is not started.
     public func push(_ point: RunTrackPoint) {
         continuation?.yield(.point(point))
     }
 
-    /// Livre un état sans point (immobile, position indisponible) au flux ouvert.
+    /// Delivers a state without a point (stationary, position unavailable) to the open stream.
     public func push(event: RunLocationEvent) {
         continuation?.yield(event)
     }
 
-    /// Le système ferme le flux sans qu'un arrêt ait été demandé (localisation coupée en pleine course).
+    /// The system closes the stream without a stop being requested (location turned off in the middle of a run).
     public func endStream() {
         continuation?.finish()
         continuation = nil
     }
 }
 
-/// Un entraînement de course à écrire dans Apple Santé.
+/// A run workout to write to Apple Health.
 public struct RunWorkoutEntry: Sendable, Equatable {
     public var sessionID: UUID
     public var start: Date
     public var end: Date
     public var pauses: [RunPause]
-    /// La distance GPS filtrée, et elle seule ; `nil` sans tracé.
+    /// The filtered GPS distance, and only that; `nil` without a track.
     public var distanceMeters: Double?
-    /// Points retenus par le filtre, non simplifiés.
+    /// Points kept by the filter, not simplified.
     public var route: [RunTrackPoint]
 
     public init(sessionID: UUID, start: Date, end: Date, pauses: [RunPause] = [], distanceMeters: Double? = nil,
@@ -114,38 +114,38 @@ public struct RunWorkoutEntry: Sendable, Equatable {
     }
 }
 
-/// HealthKit a accepté l'entraînement sans l'écrire tout de suite (iPhone verrouillé) : il l'écrira de lui-même au déverrouillage.
-/// L'entraînement ne doit donc pas être écrit une seconde fois.
+/// HealthKit accepted the workout without writing it right away (locked iPhone): it will write it by itself at unlock.
+/// The workout must therefore not be written a second time.
 public struct RunWorkoutWriteDeferred: Error, Equatable {
     public init() {}
 }
 
-/// La séance HealthKit de la course, derrière un protocole pour les tests. Implémenté par PulseHealth.
+/// The HealthKit session of the run, behind a protocol for tests. Implemented by PulseHealth.
 public protocol RunWorkoutRecording: Sendable {
     func writeAccess() async -> HealthWriteAccess
-    /// Montre la demande système si elle n'a jamais été faite, puis rend l'état.
+    /// Shows the system prompt if it was never shown, then returns the state.
     func requestWriteAccess() async -> HealthWriteAccess
-    /// Démarre la séance HealthKit ; le flux rend la FC si la séance en livre.
+    /// Starts the HealthKit session; the stream returns heart rate if the session delivers it.
     func start(sessionID: UUID, at date: Date) async throws -> AsyncStream<Double>
     func pause(at date: Date) async
     func resume(at date: Date) async
-    /// Termine la séance en cours et écrit l'entraînement ; `nil` s'il n'y a pas de séance vivante. Lance
-    /// `RunWorkoutWriteDeferred` si HealthKit écrira l'entraînement plus tard.
+    /// Ends the current session and writes the workout; `nil` if there is no live session. Throws
+    /// `RunWorkoutWriteDeferred` if HealthKit will write the workout later.
     func finish(_ entry: RunWorkoutEntry) async throws -> UUID?
-    /// Écrit un entraînement sans séance vivante (course interrompue) ; rend celui déjà écrit pour la même course s'il existe.
-    /// Lance `RunWorkoutWriteDeferred` si HealthKit l'écrira plus tard.
+    /// Writes a workout without a live session (interrupted run); returns the one already written for the same run if it exists.
+    /// Throws `RunWorkoutWriteDeferred` if HealthKit will write it later.
     func save(_ entry: RunWorkoutEntry) async throws -> UUID
-    /// Supprime l'entraînement écrit par Pulse et son tracé ; sans effet s'il n'existe plus.
+    /// Deletes the workout written by Pulse and its track; no effect if it no longer exists.
     func deleteWorkout(id: UUID) async throws
-    /// Supprime l'entraînement que Pulse a écrit pour la course `sessionID`, retrouvé par son identifiant externe : celui que
-    /// HealthKit a écrit au déverrouillage, sans identifiant connu de Pulse. Sans effet s'il n'existe pas.
+    /// Deletes the workout Pulse wrote for the run `sessionID`, found by its external identifier: the one HealthKit wrote at
+    /// unlock, with no identifier known to Pulse. No effect if it does not exist.
     func deleteWorkout(forRun sessionID: UUID) async throws
     func discard() async
-    /// Rattache une séance que le système a gardée après un crash ; vrai si elle tourne encore.
+    /// Reattaches a session the system kept after a crash; true if it is still running.
     func recoverActiveSession() async -> Bool
 }
 
-/// Doublure en mémoire : l'accès se règle, les appels et les entraînements écrits sont gardés.
+/// In-memory fake: access is set, calls and written workouts are kept.
 public actor StubRunWorkoutRecorder: RunWorkoutRecording {
     public private(set) var access: HealthWriteAccess
     private let grantedOnRequest: HealthWriteAccess
@@ -156,12 +156,12 @@ public actor StubRunWorkoutRecorder: RunWorkoutRecording {
     public private(set) var finished: [RunWorkoutEntry] = []
     public private(set) var saved: [UUID: RunWorkoutEntry] = [:]
     public private(set) var deletedWorkouts: [UUID] = []
-    /// Les courses dont l'entraînement a été cherché par identifiant externe pour être supprimé.
+    /// The runs whose workout was looked up by external identifier to be deleted.
     public private(set) var deletedRunWorkouts: [UUID] = []
     public private(set) var discardCount = 0
-    /// Les entraînements laissés à HealthKit pour plus tard, par `finish` ou `save`.
+    /// The workouts left to HealthKit for later, by `finish` or `save`.
     public private(set) var deferred: [RunWorkoutEntry] = []
-    /// Vrai entre `start` et `finish` / `discard`, ou après une reprise réussie.
+    /// True between `start` and `finish` / `discard`, or after a successful resume.
     public private(set) var hasLiveSession: Bool
     private let recoverable: Bool
     private let failsOnStart: Bool
@@ -260,23 +260,23 @@ public actor StubRunWorkoutRecorder: RunWorkoutRecording {
         return hasLiveSession
     }
 
-    /// La séance vivante s'arrête hors de Pulse (le système l'a terminée) : `finish` ne la trouve plus.
+    /// The live session stops outside Pulse (the system ended it): `finish` no longer finds it.
     public func loseLiveSession() {
         hasLiveSession = false
     }
 
-    /// Livre une fréquence cardiaque au flux ouvert ; sans effet sans séance vivante.
+    /// Delivers a heart rate to the open stream; no effect without a live session.
     public func pushHeartRate(_ bpm: Double) {
         heartRates?.yield(bpm)
     }
 }
 
-/// Les annonces vocales de la course, derrière un protocole pour les tests.
+/// The voice announcements of the run, behind a protocol for tests.
 public protocol RunAnnouncing: Sendable {
     func announce(_ text: String) async
 }
 
-/// Doublure qui garde les textes annoncés, dans l'ordre.
+/// Fake that keeps the announced texts, in order.
 public actor StubRunAnnouncer: RunAnnouncing {
     public private(set) var announcements: [String] = []
 
@@ -287,22 +287,22 @@ public actor StubRunAnnouncer: RunAnnouncing {
     }
 }
 
-/// Ce que la Live Activity de course affiche.
+/// What the run Live Activity shows.
 public struct RunActivityState: Sendable, Equatable, Codable {
     public var sessionID: UUID
     public var title: String
-    /// Début du chronomètre en mouvement ; `nil` en pause.
+    /// Start of the moving timer; `nil` when paused.
     public var timerStart: Date?
-    /// Durée en mouvement à afficher figée, en pause.
+    /// Moving duration to show frozen, when paused.
     public var frozenElapsedSeconds: Int
     public var distanceMeters: Double?
     public var averagePaceSecondsPerKm: Int?
     public var isPaused: Bool
-    /// Le bloc en cours d'un fractionné guidé ; `nil` pour une course libre ou un fractionné terminé.
+    /// The current block of a guided intervals run; `nil` for a free run or finished intervals.
     public var interval: RunActivityInterval?
-    /// Sans mise à jour d'ici là, l'activité est périmée : elle se dit interrompue au lieu de laisser tourner le chrono d'une
-    /// course que plus rien n'enregistre (app arrêtée de force). Chaque mise à jour la repousse. `nil` en pause, où rien ne
-    /// tourne, et sans localisation, où rien ne garde l'app éveillée en arrière-plan.
+    /// Without an update by then, the activity is stale: it says it was interrupted instead of letting the timer run for a run that
+    /// nothing records anymore (app force-quit). Each update pushes it back. `nil` when paused, where nothing runs, and without
+    /// location, where nothing keeps the app awake in the background.
     public var staleDate: Date?
 
     public init(sessionID: UUID, title: String, timerStart: Date? = nil, frozenElapsedSeconds: Int = 0,
@@ -320,12 +320,12 @@ public struct RunActivityState: Sendable, Equatable, Codable {
     }
 }
 
-/// Le bloc de fractionné que montre la Live Activity : le bloc, le nombre d'efforts et, pour un bloc en temps hors pause, sa fin
-/// prévue (compte à rebours du système).
+/// The interval block shown by the Live Activity: the block, the number of efforts and, for a timed block outside a pause, its
+/// planned end (system countdown).
 public struct RunActivityInterval: Sendable, Equatable, Codable {
     public var block: IntervalBlock
     public var repetitions: Int
-    /// `nil` en pause ou pour un bloc en distance.
+    /// `nil` when paused or for a distance block.
     public var endsAt: Date?
 
     public init(block: IntervalBlock, repetitions: Int, endsAt: Date? = nil) {
@@ -335,16 +335,16 @@ public struct RunActivityInterval: Sendable, Equatable, Codable {
     }
 }
 
-/// Pilote la Live Activity de la course en cours. Implémenté par l'app au-dessus d'ActivityKit.
+/// Drives the Live Activity of the current run. Implemented by the app on top of ActivityKit.
 public protocol RunActivityControlling: Sendable {
     func start(_ state: RunActivityState) async
     func update(_ state: RunActivityState) async
     func end() async
-    /// Termine toutes les Live Activities de course.
+    /// Ends all run Live Activities.
     func endAll() async
 }
 
-/// Doublure qui garde les états reçus (démarrage puis mises à jour), dans l'ordre, et compte les fins.
+/// Fake that keeps the received states (start then updates), in order, and counts the ends.
 public actor StubRunActivityController: RunActivityControlling {
     public private(set) var states: [RunActivityState] = []
     public private(set) var endCount = 0
@@ -369,13 +369,13 @@ public actor StubRunActivityController: RunActivityControlling {
     }
 }
 
-/// Le rappel « course oubliée », derrière un protocole pour les tests.
+/// The « course oubliée » reminder, behind a protocol for tests.
 public protocol RunReminderScheduling: Sendable {
     func scheduleForgotten(at date: Date) async
     func cancelForgotten() async
 }
 
-/// Doublure qui garde les dates programmées et compte les annulations.
+/// Fake that keeps the scheduled dates and counts the cancellations.
 public actor StubRunReminderScheduler: RunReminderScheduling {
     public private(set) var scheduled: [Date] = []
     public private(set) var cancelCount = 0

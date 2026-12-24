@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Un moment de la journée sur l'écran des compléments (spec M5 §4), dans l'ordre d'affichage.
+/// A moment of the day on the supplements screen (spec M5 §4), in display order.
 public enum SupplementMoment: Int, Sendable, CaseIterable, Comparable {
     case morning
     case afternoon
@@ -13,15 +13,15 @@ public enum SupplementMoment: Int, Sendable, CaseIterable, Comparable {
     }
 }
 
-/// Un complément dû un jour donné : son moment, son heure prévue, et sa prise du jour s'il est pris.
+/// A supplement due on a given day: its moment, its planned time, and its intake of the day if taken.
 public struct SupplementDueItem: Sendable, Equatable, Identifiable {
     public var supplement: Supplement
     public var moment: SupplementMoment
-    /// Minutes après minuit.
+    /// Minutes after midnight.
     public var plannedMinutes: Int
-    /// La dernière prise du jour ; `nil` tant qu'il n'est pas pris.
+    /// The last intake of the day; `nil` until it is taken.
     public var intake: SupplementIntake?
-    /// Vrai quand l'heure d'un complément « après la séance » vient de la fin réelle de la séance du jour.
+    /// True when the time of an « après la séance » supplement comes from the actual end of the day's session.
     public var isWorkoutFinished: Bool
 
     public var id: UUID { supplement.id }
@@ -37,14 +37,14 @@ public struct SupplementDueItem: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Ce que l'on sait pour planifier les compléments (spec M5 §4) : les compléments, les prises, les jours d'entraînement du
-/// programme actif et les séances récentes. Pur : les heures et les jours viennent du calendrier donné.
+/// What is known to schedule the supplements (spec M5 §4): the supplements, the intakes, the active program's training
+/// days and the recent sessions. Pure: times and days come from the given calendar.
 public struct SupplementSchedule: Sendable {
-    /// Heure habituelle de séance sans historique : 18:00.
+    /// Usual session time without history: 18:00.
     public static let defaultSessionMinutes = 18 * 60
-    /// Avance d'un complément « avant la séance ».
+    /// Lead of an « avant la séance » supplement.
     public static let beforeWorkoutLeadMinutes = 30
-    /// Durée supposée d'une séance pas encore finie, pour placer « après la séance ».
+    /// Assumed duration of a session not yet finished, to place « après la séance ».
     public static let assumedSessionMinutes = 60
     static let habitualSampleSize = 10
     static let habitualWindowDays = 60
@@ -52,14 +52,14 @@ public struct SupplementSchedule: Sendable {
     public var supplements: [Supplement]
     public var intakes: [SupplementIntake]
     public var trainingWeekdays: Set<Weekday>
-    /// Les jours de la semaine datée (déplacements du Planning, règles anti-interférence, spec M6 §4 et §9), par minuit
-    /// local : vrai quand une séance y est prévue. Un jour présent ici remplace `trainingWeekdays`.
+    /// The days of the dated week (Planning moves, anti-interference rules, spec M6 §4 and §9), by local midnight: true when a
+    /// session is planned there. A day present here replaces `trainingWeekdays`.
     public var plannedTrainingDays: [Date: Bool]
-    /// Les séances récentes, toutes sortes et tous statuts ; le planificateur choisit celles qui comptent.
+    /// The recent sessions, of all kinds and statuses; the planner picks the ones that count.
     public var sessions: [WorkoutSession]
-    /// L'heure habituelle d'endormissement (`HabitualBedtime`), en minutes après minuit ; `nil` sous 5 nuits.
+    /// The habitual fall-asleep time (`HabitualBedtime`), in minutes after midnight; `nil` under 5 nights.
     public var habitualBedtimeMinutes: Int?
-    /// Les compléments « au coucher » qui suivent les nuits.
+    /// The « au coucher » supplements that follow the nights.
     public var followingNights: Set<UUID>
     public var calendar: Calendar
 
@@ -76,7 +76,7 @@ public struct SupplementSchedule: Sendable {
         self.calendar = calendar
     }
 
-    /// Les jours où le programme place une routine, lundi = indice 0 de `weekLayout`.
+    /// The days when the program places a routine, Monday = index 0 of `weekLayout`.
     public static func trainingWeekdays(of program: Program?) -> Set<Weekday> {
         guard let program else { return [] }
         return Set(program.weekLayout.enumerated().compactMap { index, routine in
@@ -84,7 +84,7 @@ public struct SupplementSchedule: Sendable {
         })
     }
 
-    /// Les jours de `overrides` qui valent pour `program`, par minuit local : vrai quand la ligne y place une séance.
+    /// The days of `overrides` that apply to `program`, by local midnight: true when the row places a session there.
     public static func plannedTrainingDays(of program: Program?, overrides: [ScheduledDay],
                                            calendar: Calendar) -> [Date: Bool] {
         guard let program else { return [:] }
@@ -96,9 +96,9 @@ public struct SupplementSchedule: Sendable {
         return days
     }
 
-    // MARK: - Jour
+    // MARK: - Day
 
-    /// Les compléments dus ce jour-là, par moment, heure prévue puis ordre.
+    /// The supplements due that day, by moment, planned time, then order.
     public func items(on day: Date) -> [SupplementDueItem] {
         let start = calendar.startOfDay(for: day)
         let finishedEnd = workoutEndMinutes(on: start)
@@ -115,7 +115,7 @@ public struct SupplementSchedule: Sendable {
         }
     }
 
-    /// Le complément est-il dû ce jour-là : pas archivé, déjà créé, et prévu ce jour de la semaine.
+    /// Is the supplement due that day: not archived, already created, and planned on that day of the week.
     public func isDue(_ supplement: Supplement, on day: Date) -> Bool {
         let start = calendar.startOfDay(for: day)
         guard !supplement.isArchived, calendar.startOfDay(for: supplement.createdAt) <= start else { return false }
@@ -126,21 +126,21 @@ public struct SupplementSchedule: Sendable {
         }
     }
 
-    /// Un jour d'entraînement : la semaine réelle y place une routine (la semaine datée, sinon la semaine type), ou une séance
-    /// terminée ou en cours y a commencé.
+    /// A training day: the actual week places a routine there (the dated week, otherwise the template week), or a finished or
+    /// in-progress session started there.
     public func isTrainingDay(_ day: Date) -> Bool {
         let planned = plannedTrainingDays[calendar.startOfDay(for: day)]
             ?? trainingWeekdays.contains(Weekday(date: day, calendar: calendar))
         return planned || !trainingSessions(on: day).isEmpty
     }
 
-    /// La dernière prise du complément ce jour-là.
+    /// The supplement's last intake that day.
     public func latestIntake(of supplementID: UUID, on day: Date) -> SupplementIntake? {
         intakes.filter { $0.supplementID == supplementID && calendar.isDate($0.takenAt, inSameDayAs: day) }
             .max { $0.takenAt < $1.takenAt }
     }
 
-    /// L'heure prévue du complément ce jour-là, en minutes après minuit (spec M5 §4).
+    /// The supplement's planned time that day, in minutes after midnight (spec M5 §4).
     public func plannedMinutes(of supplement: Supplement, on day: Date) -> Int {
         switch supplement.timing {
         case .fixedTime: return supplement.timeOfDayMinutes ?? 8 * 60
@@ -151,13 +151,13 @@ public struct SupplementSchedule: Sendable {
         }
     }
 
-    /// Vrai quand le complément « au coucher » suit les nuits et qu'il y en a assez pour une heure habituelle.
+    /// True when the « au coucher » supplement follows the nights and there are enough of them for a habitual time.
     public func followsNights(_ supplement: Supplement) -> Bool {
         supplement.timing == .bedtime && followingNights.contains(supplement.id) && habitualBedtimeMinutes != nil
     }
 
-    /// L'heure d'un complément « au coucher » : 30 min avant l'heure habituelle d'endormissement s'il suit les nuits et qu'il y
-    /// en a assez, sinon son heure fixe (22:30 sans heure).
+    /// The time of an « au coucher » supplement: 30 min before the habitual fall-asleep time if it follows the nights and there
+    /// are enough of them, otherwise its fixed time (22:30 without a time).
     private func bedtimeMinutes(of supplement: Supplement) -> Int {
         if followingNights.contains(supplement.id), let habitualBedtimeMinutes {
             return HabitualBedtime.reminderMinutes(habitual: habitualBedtimeMinutes)
@@ -165,7 +165,7 @@ public struct SupplementSchedule: Sendable {
         return supplement.timeOfDayMinutes ?? 22 * 60 + 30
     }
 
-    /// Le moment d'affichage d'un complément à cette heure.
+    /// The display moment of a supplement at that time.
     public static func moment(of supplement: Supplement, plannedMinutes: Int) -> SupplementMoment {
         switch supplement.timing {
         case .beforeWorkout, .afterWorkout: .workout
@@ -179,9 +179,9 @@ public struct SupplementSchedule: Sendable {
         }
     }
 
-    // MARK: - Séance
+    // MARK: - Session
 
-    /// L'heure de début de la séance du jour si elle a commencé, sinon l'heure habituelle.
+    /// The start time of the day's session if it started, otherwise the habitual time.
     public func workoutStartMinutes(on day: Date) -> Int {
         if let first = trainingSessions(on: day).min(by: { $0.startedAt < $1.startedAt }) {
             return minutes(of: first.startedAt)
@@ -189,18 +189,18 @@ public struct SupplementSchedule: Sendable {
         return habitualSessionMinutes(before: day)
     }
 
-    /// L'heure de fin de la dernière séance terminée ce jour-là ; `nil` tant qu'aucune n'est finie.
+    /// The end time of the last session finished that day; `nil` until none is finished.
     public func workoutEndMinutes(on day: Date) -> Int? {
         workoutEnd(on: day).map(minutes(of:))
     }
 
-    /// La fin de la dernière séance terminée ce jour-là.
+    /// The end of the last session finished that day.
     public func workoutEnd(on day: Date) -> Date? {
         trainingSessions(on: day).filter { $0.status == .completed }.compactMap(\.endedAt).max()
     }
 
-    /// La médiane des débuts des 10 dernières séances de musculation terminées sur 60 jours avant ce jour, au quart d'heure
-    /// près ; 18:00 sans historique.
+    /// The median of the start times of the last 10 finished strength sessions over the 60 days before that day, to the
+    /// nearest quarter hour; 18:00 without history.
     public func habitualSessionMinutes(before day: Date) -> Int {
         let start = calendar.startOfDay(for: day)
         guard let windowStart = calendar.date(byAdding: .day, value: -Self.habitualWindowDays, to: start) else {
@@ -218,8 +218,8 @@ public struct SupplementSchedule: Sendable {
         return Int((Double(median) / 15).rounded()) * 15
     }
 
-    /// Les séances de musculation terminées ou en cours commencées ce jour-là. Une course lue d'Apple Santé (spec M6 §3) n'est
-    /// pas une séance Pulse : elle ne rend pas un jour « d'entraînement » et ne déplace pas les rappels autour de la séance.
+    /// The finished or in-progress strength sessions started that day. A run read from Apple Health (spec M6 §3) is not a
+    /// Pulse session: it does not make a day a « d'entraînement » day and does not move the reminders around the session.
     private func trainingSessions(on day: Date) -> [WorkoutSession] {
         sessions.filter {
             $0.kind == .strength && ($0.status == .completed || $0.status == .inProgress)

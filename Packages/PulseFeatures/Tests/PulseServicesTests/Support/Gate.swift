@@ -1,5 +1,5 @@
-/// Une porte : `pass()` suspend l'appelant jusqu'à `open()`, et le test peut attendre qu'un appelant soit arrivé devant elle.
-/// Copie de celle de `TodayFeatureTests` : les cibles de test ne partagent pas de fichiers.
+/// A gate: `pass()` suspends the caller until `open()`, and the test can wait for a caller to arrive at it.
+/// Copy of the one in `TodayFeatureTests`: test targets do not share files.
 actor Gate {
     private var isOpen = false
     private var arrivals = 0

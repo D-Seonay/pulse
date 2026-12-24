@@ -5,7 +5,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Les lignes de la séance à suivre en salle : Push de PPL 3, ajusté en fatigue modérée.
+/// The lines of the session to follow at the gym: PPL 3 Push, adjusted under moderate fatigue.
 struct SessionPlanLineTests {
     private let library = ContentLibrary.bundled
     private var directory: ExerciseDirectory { ExerciseDirectory(library: library, userExercises: []) }
@@ -28,7 +28,7 @@ struct SessionPlanLineTests {
         #expect(lines.first == SessionPlanLine(name: bench, prescription: "3 × 6–10", rest: "repos 2 min 45"))
     }
 
-    /// Le triceps à la poulie et le curl des poignets forment un super set : on enchaîne le premier, on se repose après le second.
+    /// The cable triceps and the wrist curl form a superset: the first is chained, rest comes after the second.
     @Test func supersetMembersAreFlagged() throws {
         let lines = SessionPlanLine.lines(for: try push(), directory: directory)
         #expect(lines[3].rest == "super set, sans repos")
@@ -36,7 +36,7 @@ struct SessionPlanLineTests {
         #expect(lines[5].rest == "repos 1 min")
     }
 
-    /// Un exercice de l'utilisateur porte son nom ; une référence que l'annuaire ne connaît pas, un nom générique.
+    /// A user exercise carries its name; a reference the directory does not know gets a generic name.
     @Test func userExerciseAndFixedRepsAreReadable() {
         let now = TodayClock.date("2026-11-02T08:00")
         let shrug = UserExercise(
@@ -54,7 +54,7 @@ struct SessionPlanLineTests {
         #expect(lines.map(\.name) == ["Shrug (Haltère)", "Exercice personnel", "Exercice inconnu"])
     }
 
-    /// Une planche se tient en secondes : « 3 × 30–60 s ».
+    /// A plank is held in seconds: « 3 × 30–60 s ».
     @Test func timedExercisesReadInSeconds() throws {
         let day = RoutineDay(order: 0, name: "Gainage", kind: .strength, exercises: [
             RoutineExercise(order: 0, exercise: .content(id: "plank"), sets: 3, repsMin: 30, repsMax: 60, targetRPE: 8, restSeconds: 60),

@@ -1,6 +1,6 @@
 // swiftlint:disable line_length
-/// Extrait inventé au format réel de l'export CSV de Hevy : champs entre guillemets, guillemets doublés, virgules et retours à
-/// la ligne dans les notes, émoji, champs vides, dates françaises et anglaises.
+/// Made-up excerpt in the real format of Hevy's CSV export: quoted fields, doubled quotes, commas and line breaks
+/// in the notes, emoji, empty fields, French and English dates.
 enum HevyFixtures {
     static let csv = """
 "title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"

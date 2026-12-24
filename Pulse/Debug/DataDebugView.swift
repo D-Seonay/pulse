@@ -2,13 +2,13 @@
 import PulseDomain
 import SwiftUI
 
-/// Écran de debug « Données » (spec M2 §8), ouvert depuis le profil. Sans style : le design system arrive en M3.
+/// « Données » debug screen (spec M2 §8), opened from the profile. Unstyled: the design system arrives in M3.
 struct DataDebugView: View {
     @State private var model: DataDebugModel
     @State private var showsErase = false
     private let onErased: () async -> Void
 
-    /// `onErased` est appelé après une suppression totale réussie.
+    /// `onErased` is called after a successful full deletion.
     init(model: DataDebugModel, onErased: @escaping () async -> Void) {
         _model = State(initialValue: model)
         self.onErased = onErased

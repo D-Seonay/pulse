@@ -4,7 +4,7 @@ import SwiftData
 
 @ModelActor
 public actor SwiftDataProfileRepository: ProfileRepository {
-    /// Tri en mémoire : il n'y a jamais qu'un ou deux profils, et l'ordre par `id.uuidString` départage deux appareils.
+    /// Sorted in memory: only ever one or two profiles, and the order by `id.uuidString` breaks ties between devices.
     public func load() throws -> UserProfile? {
         let stored = try modelContext.fetch(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.deletedAt == nil }))
         return stored.min { lhs, rhs in
@@ -16,7 +16,7 @@ public actor SwiftDataProfileRepository: ProfileRepository {
         try write(profile)
     }
 
-    /// Tout le corps est synchrone sur l'acteur : aucune autre écriture ne passe entre la lecture et l'enregistrement.
+    /// The whole body is synchronous on the actor: no other write comes between the read and the save.
     @discardableResult
     public func update(_ transform: @Sendable (inout UserProfile) throws -> Void) throws -> ProfileUpdate? {
         guard let before = try load() else { return nil }
@@ -36,7 +36,7 @@ public actor SwiftDataProfileRepository: ProfileRepository {
         try modelContext.saveOrRollback()
     }
 
-    /// Enregistre le profil avec `updatedAt` à l'heure de l'écriture et le rend tel qu'enregistré.
+    /// Saves the profile with `updatedAt` set to the write time and returns it as saved.
     @discardableResult
     private func write(_ profile: UserProfile) throws -> UserProfile {
         var stamped = profile

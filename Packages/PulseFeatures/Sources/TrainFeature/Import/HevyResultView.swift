@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le bilan de l'import : séances importées, exercices créés, records, séances non importées, et le lien vers l'historique quand
-/// l'écran qui ouvre l'import en a un (`onShowHistory`).
+/// The import recap: sessions imported, exercises created, records, sessions not imported, and the link to the history when
+/// the screen that opens the import has one (`onShowHistory`).
 struct HevyResultView: View {
     let result: HevyImportResult
     let onShowHistory: (() -> Void)?

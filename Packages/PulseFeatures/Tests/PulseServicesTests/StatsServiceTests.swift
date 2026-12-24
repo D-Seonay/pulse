@@ -11,7 +11,7 @@ struct StatsServiceTests {
 
         #expect(snapshot.period == .month)
         #expect(snapshot.load.today != nil)
-        // La 12e semaine est manquée : la meilleure série (semaines 1 à 11) précède la série en cours (13e à 20e semaine).
+        // The 12th week is missed: the best streak (weeks 1 to 11) comes before the current streak (weeks 13 to 20).
         #expect(snapshot.attendance.best?.weeks == 11)
         #expect(snapshot.attendance.best?.firstWeek == StatsFixtures.monday(ofWeek: 1))
         #expect(snapshot.attendance.best?.lastWeek == StatsFixtures.monday(ofWeek: 11))
@@ -36,7 +36,7 @@ struct StatsServiceTests {
         #expect(summary.runs[0].seconds == 1_350)
     }
 
-    /// RPE coupé sur la fiche d'un exercice : ses RPE sont masqués du RPE moyen, puis reviennent quand on le réactive.
+    /// RPE turned off on an exercise's detail screen: its RPEs are hidden from the average RPE, then come back when it is turned on.
     @Test func theAverageRPEHidesAnExerciseWhoseRPEIsTurnedOff() async throws {
         let repositories = StatsRepositories()
         let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -56,8 +56,8 @@ struct StatsServiceTests {
         #expect(try await repositories.service().snapshot(for: .month).sessions.averageRPE?.value == 7)
     }
 
-    /// Deux lignes de réglages pour le tractions (restauration iCloud) : la plus récente, qui coupe le RPE, l'emporte comme sur
-    /// la fiche. L'inverse (la plus récente le réactive) le laisse compter.
+    /// Two settings rows for pull-ups (iCloud restore): the most recent one, which turns RPE off, wins, as on the detail screen.
+    /// The reverse (the most recent one turns it on) lets it count.
     @Test func theAverageRPEFollowsTheLatestSettingsRow() async throws {
         let repositories = StatsRepositories()
         let (pullUp, start) = try await saveBenchAndPullUp(in: repositories)
@@ -71,7 +71,7 @@ struct StatsServiceTests {
         #expect(try await repositories.service(settings: reactivated).snapshot(for: .month).sessions.averageRPE?.value == 7)
     }
 
-    /// Le masquage n'est pas essentiel : des réglages illisibles laissent l'écran s'afficher, tous les RPE comptés.
+    /// Hiding is not essential: unreadable settings let the screen display, with every RPE counted.
     @Test func unreadableSettingsDoNotFailTheSnapshot() async throws {
         let repositories = StatsRepositories()
         _ = try await saveBenchAndPullUp(in: repositories)
@@ -79,7 +79,7 @@ struct StatsServiceTests {
         #expect(try await repositories.service(settings: failing).snapshot(for: .month).sessions.averageRPE?.value == 7)
     }
 
-    /// Une séance d'il y a trois jours : développé couché RPE 8, tractions RPE 6.
+    /// A session from three days ago: bench press RPE 8, pull-ups RPE 6.
     private func saveBenchAndPullUp(in repositories: StatsRepositories) async throws -> (ExerciseReference, Date) {
         let bench = ExerciseReference.content(id: "bench-press-barbell")
         let pullUp = ExerciseReference.content(id: "pull-up")
@@ -105,10 +105,10 @@ struct StatsServiceTests {
 
     @Test func aYearOfSessionsIsFast() async throws {
         let repositories = StatsRepositories()
-        // 52 semaines de 5 séances de 20 séries, du lundi au vendredi.
+        // 52 weeks of 5 sessions of 20 sets, Monday to Friday.
         let plan = [StatsFixtures.push, StatsFixtures.pull, StatsFixtures.legs, StatsFixtures.push, StatsFixtures.legs]
         for number in 1...52 {
-            // La dernière semaine est celle du 16 novembre ; `number` fait progresser les charges.
+            // The last week is the one of November 16; `number` makes the loads progress.
             let week = StatsFixtures.weeks - 52 + number
             for (offset, lifts) in plan.enumerated() {
                 let start = StatsFixtures.day(offset, ofWeek: week, hour: 7)
@@ -120,7 +120,7 @@ struct StatsServiceTests {
         let clock = ContinuousClock()
         let elapsed = try await clock.measure { _ = try await service.snapshot(for: .year) }
 
-        // Garde-fou en debug ; la cible de la spec est 200 ms sur l'iPhone en release.
+        // Debug safeguard; the spec target is 200 ms on the iPhone in release.
         #expect(elapsed < .seconds(1))
     }
 }

@@ -3,10 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-// MARK: - Sommeil
+// MARK: - Sleep
 
-/// L'objectif de sommeil, les réveils en semaine et le week-end, le rappel de coucher et son avance ; le pied donne le coucher
-/// conseillé. Les choix de valeurs viennent de `SettingsModel` (afficher n'écrit rien), les textes de `ProfileText`.
+/// The sleep goal, weekday and weekend wake-up times, the bedtime reminder and its lead time; the footer gives the suggested
+/// bedtime. The value choices come from `SettingsModel` (displaying writes nothing), the texts from `ProfileText`.
 struct SleepSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.sleepGoal, .weekdayWake, .weekendWake, .bedtimeReminder, .bedtimeLead]
 
@@ -45,7 +45,7 @@ struct SleepSettingsSection: View {
         .frame(minHeight: 44)
     }
 
-    /// « Selon mes nuits (07:00) » ou « Heure choisie » ; avec une heure choisie, une ligne de plus porte l'heure.
+    /// « Selon mes nuits (07:00) » or « Heure choisie »; with a chosen time, one more row holds the time.
     @ViewBuilder
     private func wake(weekend: Bool) -> some View {
         let title = weekend

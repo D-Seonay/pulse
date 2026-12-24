@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Des photos de corps en mémoire dont l'export attend un feu vert : le test peut reverrouiller pendant l'écriture de l'archive.
-/// L'archive porte un nom unique, qu'aucun autre test ne recrée.
+/// In-memory body photos whose export waits for a green light: the test can relock while the archive is written.
+/// The archive has a unique name, which no other test recreates.
 actor GatedExportBodyPhotoStore: BodyPhotoStore {
     private let inner = InMemoryBodyPhotoStore()
     private var release: CheckedContinuation<Void, Never>?
-    /// Vrai dès que l'export attend son feu vert.
+    /// True as soon as the export waits for its green light.
     private(set) var isExporting = false
-    /// L'archive écrite, une fois le feu vert donné.
+    /// The archive written, once the green light is given.
     private(set) var archive: URL?
 
     func photos() async throws -> [BodyPhoto] {
@@ -42,7 +42,7 @@ actor GatedExportBodyPhotoStore: BodyPhotoStore {
         return url
     }
 
-    /// Laisse l'export écrire son archive.
+    /// Lets the export write its archive.
     func open() {
         release?.resume()
         release = nil

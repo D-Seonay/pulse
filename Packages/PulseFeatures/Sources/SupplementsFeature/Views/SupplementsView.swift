@@ -3,17 +3,17 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'écran Compléments (spec M5 §10, maquette `supplements`) : la synthèse du jour et la prochaine prise, les moments et leurs
-/// coches, leurs conseils, le stock et la régularité. Toucher un complément ouvre sa fiche. À pousser dans une `NavigationStack`
-/// (accueil, profil).
+/// The Supplements screen (spec M5 §10, mockup `supplements`): the day's summary and the next intake, the moments and their
+/// checkmarks, their advice, the stock and the regularity. Tapping a supplement opens its detail screen. To push in a
+/// `NavigationStack` (Today tab, Profile).
 public struct SupplementsView: View {
     private let model: SupplementsModel
-    /// Le complément dont on confirme l'archivage (menu contextuel, action VoiceOver), comme dans le formulaire.
+    /// The supplement whose archiving is being confirmed (context menu, VoiceOver action), as in the form.
     @State private var archiving: Supplement?
-    /// Le complément dont la fiche est ouverte.
+    /// The supplement whose detail screen is open.
     @State private var opened: UUID?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// La colonne des noms des barres suit Dynamic Type ; un nom trop long passe à la ligne au lieu d'être coupé.
+    /// The column of bar names follows Dynamic Type; a name that is too long wraps instead of being cut off.
     @ScaledMetric(relativeTo: .subheadline) private var barTitleWidth: CGFloat = 110
 
     public init(model: SupplementsModel) {
@@ -65,7 +65,7 @@ public struct SupplementsView: View {
                 .accessibilityIdentifier(SupplementsIdentifiers.add)
             }
         }
-        // Fiche ouverte, c'est elle qui présente le formulaire.
+        // With the detail screen open, it presents the form.
         .supplementEditor(model, isActive: opened == nil)
         .navigationDestination(item: $opened) { id in
             SupplementDetailView(model: model, supplementID: id)
@@ -76,7 +76,7 @@ public struct SupplementsView: View {
         .task { await model.load(announcesFailure: true) }
     }
 
-    /// L'astuce de l'appui long, dès qu'un complément est à l'écran (issue #100).
+    /// The long-press tip, as soon as a supplement is on screen (issue #100).
     private var archiveTipEligible: Bool {
         SupplementsTipRules.archive(dueToday: model.moments.reduce(0) { $0 + $1.items.count },
                                     notDueToday: model.notDueToday.count)
@@ -142,9 +142,9 @@ public struct SupplementsView: View {
         }
     }
 
-    // MARK: Conseils, stock, régularité
+    // MARK: Advice, stock, regularity
 
-    /// Les conseils qu'aucun complément affiché ne porte : les autres se lisent sous leur ligne.
+    /// The advice that no displayed supplement carries: the others read under their row.
     private var adviceSection: some View {
         VStack(spacing: 8) {
             ForEach(model.advicePlacement.loose) { advice in
@@ -206,7 +206,7 @@ public struct SupplementsView: View {
         }
     }
 
-    /// Le nom, la barre et la valeur sur une ligne ; aux tailles d'accessibilité, le nom entier et la valeur au-dessus de la barre.
+    /// The name, the bar and the value on one line; at accessibility sizes, the full name and the value above the bar.
     @ViewBuilder
     private func bar(title: String, value: String, spokenValue: String, fraction: Double, tint: Color) -> some View {
         Group {
@@ -250,13 +250,13 @@ public struct SupplementsView: View {
         SupplementTrack(fraction: fraction, tint: tint)
     }
 
-    /// Le remplissage de la barre de stock : plein à quatre fois le seuil (30 doses sans seuil).
+    /// The stock bar's fill: full at four times the threshold (30 doses without a threshold).
     static func stockFraction(_ stock: Double, threshold: Double?) -> Double {
         let full = max(1, (threshold ?? 0) > 0 ? (threshold ?? 0) * 4 : 30)
         return stock / full
     }
 
-    // MARK: État vide
+    // MARK: Empty state
 
     private var emptyState: some View {
         ObsidianCard {
@@ -279,11 +279,11 @@ public struct SupplementsView: View {
     }
 }
 
-/// « 2 sur 5 pris », les segments du jour et la prochaine prise avec « Pris ».
+/// « 2 sur 5 pris », the day's segments and the next intake with « Pris ».
 struct SupplementSummaryCard: View {
     let model: SupplementsModel
-    /// Compte les prises réussies depuis « Pris » : chacune joue le retour de succès de la coche d'une ligne. La rangée de la
-    /// prochaine prise change de complément après la touche, elle ne peut pas suivre son propre état.
+    /// Counts the successful intakes from « Pris »: each plays the checkmark's success feedback of a row. The next intake's row
+    /// changes supplement after the tap, so it cannot follow its own state.
     @State private var takes = 0
 
     var body: some View {
@@ -320,7 +320,7 @@ struct SupplementSummaryCard: View {
         .sensoryFeedback(.success, trigger: takes)
     }
 
-    /// « Pris » : coche la prochaine prise ; le retour de succès ne part qu'une fois la prise enregistrée.
+    /// « Pris »: checks the next intake; the success feedback only plays once the intake is saved.
     private func take(_ item: SupplementDueItem) {
         Task {
             await model.toggle(item)
@@ -340,13 +340,13 @@ struct SupplementSummaryCard: View {
     }
 }
 
-/// « Prochaine prise », le complément, sa dose et son heure, et « Pris ».
+/// « Prochaine prise », the supplement, its dose and its time, and « Pris ».
 struct NextIntakeRow: View {
     let item: SupplementDueItem
     let onTake: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Le texte et « Pris » côte à côte ; aux tailles d'accessibilité, « Pris » sous le texte.
+    /// The text and « Pris » side by side; at accessibility sizes, « Pris » under the text.
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))

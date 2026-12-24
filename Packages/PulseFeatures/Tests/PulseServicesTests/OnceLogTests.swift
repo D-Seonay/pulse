@@ -10,7 +10,7 @@ struct OnceLogTests {
         let log = UserDefaultsOnceLog(suiteName: suiteName)
         #expect(!log.hasHappened(.notificationsDisabledNotice))
         log.record(.notificationsDisabledNotice)
-        // Une autre instance sur la même suite : ce que l'app retrouve au lancement suivant.
+        // Another instance on the same suite: what the app finds again at the next launch.
         #expect(UserDefaultsOnceLog(suiteName: suiteName).hasHappened(.notificationsDisabledNotice))
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         #expect(defaults.object(forKey: "pulse.once.notificationsDisabledNotice") as? Bool == true)

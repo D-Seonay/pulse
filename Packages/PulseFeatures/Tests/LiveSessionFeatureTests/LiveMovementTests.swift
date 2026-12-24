@@ -5,7 +5,7 @@ import PulseDomain
 import PulseLocaleTesting
 import Testing
 
-/// « Voir le mouvement » en séance (#183) : l'illustration d'un exercice du catalogue, rien pour un exercice perso.
+/// « Voir le mouvement » in a session (#183): the illustration of a catalog exercise, nothing for a custom exercise.
 struct LiveMovementTests {
     @Test func catalogExerciseShowsItsIllustration() throws {
         let movement = try #require(LiveMovement(reference: .content(id: "lat-pulldown-cable"), library: .bundled))

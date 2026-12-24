@@ -1,8 +1,8 @@
-/// Une file d'opérations asynchrones : chacune démarre après la fin, réussie ou non, de la précédente, dans l'ordre des appels.
-/// Les appels concurrents d'un service partagé (onboarding, accueil, livraison en arrière-plan) ne s'entrelacent plus
-/// entre une lecture et l'écriture qui en dépend.
+/// A queue of asynchronous operations: each starts after the previous one ends, successfully or not, in call order.
+/// Concurrent calls to a shared service (onboarding, Today, background delivery) no longer interleave between a read and the
+/// write that depends on it.
 public actor SerialTaskQueue {
-    /// La fin de la dernière opération confiée à la file ; la suivante l'attend.
+    /// The end of the last operation given to the queue; the next one waits for it.
     private var tail: Task<Void, Never>?
 
     public init() {}

@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import UserNotifications
 
-// MARK: - Bilan de la semaine
+// MARK: - Week review
 
-/// Le rappel du bilan de la semaine : une notification répétée chaque dimanche à l'heure choisie, au texte générique ; touchée,
-/// elle ouvre le bilan de la semaine qui se termine.
+/// The week review reminder: a notification repeated every Sunday at the chosen time, with generic text; tapped, it opens the
+/// review of the week that is ending.
 extension UserNotificationScheduler: WeekReviewReminderScheduling {
-    /// Un seul identifiant : le rappel replanifié remplace le précédent.
+    /// A single identifier: the rescheduled reminder replaces the previous one.
     static let weekReviewIdentifier = "fr.seonay.pulse.week-review"
 
-    /// Retire le rappel en attente, puis planifie celui-ci, répété chaque semaine à l'heure locale ; `nil` le retire seulement.
+    /// Removes the pending reminder, then schedules this one, repeated every week at local time; `nil` only removes it.
     func replaceWeekReviewReminder(with reminder: WeekReviewReminder?) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.weekReviewIdentifier])
@@ -20,7 +20,7 @@ extension UserNotificationScheduler: WeekReviewReminderScheduling {
         await center.addLogged(request)
     }
 
-    /// Le jour de la semaine et l'heure, sans date : le déclencheur revient chaque semaine.
+    /// The day of the week and the time, without a date: the trigger comes back every week.
     static func weekReviewTrigger(_ reminder: WeekReviewReminder) -> UNCalendarNotificationTrigger {
         var components = DateComponents()
         components.weekday = reminder.weekday
@@ -29,7 +29,7 @@ extension UserNotificationScheduler: WeekReviewReminderScheduling {
         return UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
     }
 
-    /// Sans catégorie ni bouton : touché, il ouvre le bilan.
+    /// No category or button: tapped, it opens the review.
     static func weekReviewContent(_ reminder: WeekReviewReminder) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = reminder.title

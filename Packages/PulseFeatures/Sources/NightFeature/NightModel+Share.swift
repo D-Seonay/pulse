@@ -3,13 +3,13 @@ import PulseDesignSystem
 import PulseDomain
 
 extension NightModel {
-    /// La carte de partage de la nuit affichée ; `nil` sans nuit.
+    /// The share card of the displayed night; `nil` with no night.
     var shareContent: ShareCardContent? {
         current.map { Self.shareContent(of: $0.night, calendar: calendar) }
     }
 
-    /// Avec des phases : l'hypnogramme, le temps endormi et les minutes de profond, paradoxal et léger. Sans phases : le temps
-    /// endormi en très grand et les réveils.
+    /// With stages: the hypnogram, the time asleep and the minutes of deep, REM and light. Without stages: the time
+    /// asleep in very large type and the awakenings.
     nonisolated static func shareContent(of night: NightSleep, calendar: Calendar) -> ShareCardContent {
         let asleep = PulseFormat.duration(minutes: night.asleepMinutes)
         let title = NightText.title(night, calendar: calendar)

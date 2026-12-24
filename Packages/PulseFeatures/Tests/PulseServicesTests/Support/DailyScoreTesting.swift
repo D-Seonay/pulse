@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les tests du cycle de vie du score se passent de programme : aucune séance à ajuster. Sans objectif donné, celui par défaut.
+/// The score lifecycle tests do without a program: no session to adjust. With no target given, the default one.
 extension DailyScoreService {
     func update(nights: [NightSample], now: Date) async throws -> TodayScore {
         try await update(nights: nights, plannedDay: .noProgram, now: now)
@@ -23,7 +23,7 @@ extension DailyScoreService {
     }
 }
 
-/// Un service du score au-dessus d'un dépôt en mémoire que le test peut relire.
+/// A score service on top of an in-memory repository that the test can read back.
 struct DailyScoreFixture {
     let repository: InMemoryRecoveryRepository
     let service: DailyScoreService
@@ -31,7 +31,7 @@ struct DailyScoreFixture {
 
 enum DailyScoreTestFailure: Error { case notScored(TodayScore) }
 
-/// Les aides partagées par les suites du score du jour.
+/// The helpers shared by the daily score suites.
 protocol DailyScoreTesting {}
 
 extension DailyScoreTesting {
@@ -60,7 +60,7 @@ extension DailyScoreTesting {
         return recovery
     }
 
-    /// Le jour prévu par PPL 3 adopté (salle complète) : lundi Push, mardi repos.
+    /// The day planned by the adopted PPL 3 (full gym): Monday Push, Tuesday rest.
     func plannedDay(at now: Date) throws -> PlannedDay {
         let template = try #require(ContentLibrary.bundled.programTemplate(id: "ppl-3"))
         let program = ProgramAdopter(library: .bundled).adopt(template, equipment: .fullGym, painAreas: [], restWeekdays: [], now: now)

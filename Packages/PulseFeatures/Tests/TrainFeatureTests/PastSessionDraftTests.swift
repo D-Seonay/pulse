@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Le formulaire de « Saisir une séance passée » (spec M4 §19.4). L'horloge est le lundi 2 novembre 2026 à 9 h.
+/// The form of « Saisir une séance passée » (M4 spec §19.4). The clock is Monday November 2, 2026 at 9:00.
 struct PastSessionDraftTests {
     private let calendar = TrainClock.calendar
     private let now = TrainClock.date(day: 2, hour: 9)
@@ -43,7 +43,7 @@ struct PastSessionDraftTests {
         var draft = PastSessionDraft(day: TrainClock.date(month: 10, day: 29, hour: 0),
                                      startTime: TrainClock.date(day: 2, hour: 18), durationMinutes: 60, routineID: push.id)
         let launch = try #require(model.pastLaunch(draft))
-        // Le score d'aujourd'hui n'ajuste pas une séance d'un autre jour.
+        // Today's score does not adjust a session of another day.
         #expect(launch.day == push && launch.applied.isEmpty && launch.policy.allowsIncrease)
         #expect(launch.programID == program.id && launch.title == "Push")
         #expect(launch.past?.start == TrainClock.date(month: 10, day: 29, hour: 18))

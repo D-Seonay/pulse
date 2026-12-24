@@ -4,20 +4,20 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Une séance de l'historique, résumée pour sa ligne.
+/// A session of the history, summarized for its row.
 public struct HistoryLine: Identifiable, Equatable, Sendable {
     public var id: UUID
     public var title: String
     public var date: Date
     public var durationMinutes: Int?
-    /// Les séries hors échauffement.
+    /// The sets other than warm-up.
     public var workingSets: Int
     public var tonnageKg: Double
     public var recordCount: Int
-    /// Vrai pour une séance importée de Hevy.
+    /// True for a session imported from Hevy.
     public var isImported: Bool
     public var isAbandoned: Bool
-    /// Les exercices qui ont atteint leur objectif du jour sur ceux qui en avaient un.
+    /// The exercises that reached their goal of the day out of those that had one.
     public var goals: GoalTally
 
     public init(id: UUID, title: String, date: Date, durationMinutes: Int?, workingSets: Int, tonnageKg: Double, recordCount: Int,
@@ -35,7 +35,7 @@ public struct HistoryLine: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Les séances d'un mois, de la plus récente à la plus ancienne.
+/// The sessions of a month, from the most recent to the oldest.
 public struct HistoryMonth: Identifiable, Equatable, Sendable {
     /// « octobre 2026 ».
     public var title: String
@@ -49,13 +49,13 @@ public struct HistoryMonth: Identifiable, Equatable, Sendable {
     public var id: String { title }
 }
 
-/// L'historique des séances de musculation, terminées ou abandonnées, regroupées par mois (spec M4 §12), séances Pulse et séances
-/// importées de Hevy mêlées.
+/// The history of strength sessions, finished or abandoned, grouped by month (spec M4 §12), Pulse sessions and sessions
+/// imported from Hevy mixed.
 @MainActor
 @Observable
 public final class HistoryModel {
     public private(set) var months: [HistoryMonth] = []
-    /// Vrai une fois l'historique lu, qu'il soit vide ou non.
+    /// True once the history has been read, whether it is empty or not.
     public private(set) var hasLoaded = false
     public private(set) var hasImportedSessions = false
     public private(set) var errorMessage: String?
@@ -66,7 +66,7 @@ public final class HistoryModel {
         self.environment = environment
     }
 
-    /// Relit les séances. Si la lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// Reloads the sessions. If the read fails, the screen keeps its last state and shows an error.
     public func load() async {
         do {
             let sessions = try await environment.workouts.sessions(from: .distantPast, to: .distantFuture)
@@ -84,25 +84,25 @@ public final class HistoryModel {
         hasLoaded = true
     }
 
-    /// Supprime toutes les séances importées de Hevy, recalcule les records, relit l'historique et rend le nombre de séances
-    /// supprimées. La vue demande confirmation avant.
+    /// Deletes all sessions imported from Hevy, recomputes the records, reloads the history and returns the number of sessions
+    /// deleted. The view asks for confirmation first.
     public func removeImported() async throws -> Int {
         let removed = try await environment.importer.removeImportedSessions()
         await load()
         return removed
     }
 
-    /// « lun. 27 oct. », dans le calendrier de l'environnement.
+    /// « lun. 27 oct. », in the calendar of the environment.
     public func dateText(_ date: Date) -> String {
         environment.text(of: date) { $0.weekday(.abbreviated).day().month(.abbreviated) }
     }
 
-    /// « lundi 27 octobre » en toutes lettres, pour VoiceOver.
+    /// « lundi 27 octobre » spelled out, for VoiceOver.
     public func spokenDateText(_ date: Date) -> String {
         environment.text(of: date) { $0.weekday(.wide).day().month(.wide) }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private func line(for session: WorkoutSession, directory: ExerciseDirectory) -> HistoryLine {
         let working = session.sets.filter { $0.setType != .warmup }
@@ -118,7 +118,7 @@ public final class HistoryModel {
         return session.endedAt.map { Int(($0.timeIntervalSince(session.startedAt) / 60).rounded()) }
     }
 
-    /// Regroupe les lignes déjà triées par mois, dans le même ordre.
+    /// Groups the already sorted lines by month, in the same order.
     private func grouped(_ lines: [HistoryLine]) -> [HistoryMonth] {
         let calendar = environment.calendar
         var result: [HistoryMonth] = []
@@ -135,7 +135,7 @@ public final class HistoryModel {
         return result
     }
 
-    /// « octobre 2026 », avec le calendrier de l'environnement et la locale française.
+    /// « octobre 2026 », with the calendar of the environment and the French locale.
     private func monthTitle(of date: Date) -> String {
         let formatter = DateFormatter()
         formatter.calendar = environment.calendar

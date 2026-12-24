@@ -4,58 +4,58 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'état de la section Photos de corps : le verrou (Face ID ou code), le cache quand l'app n'est plus active, la liste par jour,
-/// l'ajout, la suppression, l'export et le réglage du verrou. Aucun fichier n'est lu tant que la section est verrouillée : la
-/// liste et les vignettes ne se chargent qu'une fois déverrouillée, et elles sont oubliées dès qu'elle se reverrouille.
+/// The state of the Body photos section: the lock (Face ID or passcode), the cover when the app is no longer active, the
+/// list by day, adding, deleting, export and the lock setting. No file is read while the section is locked: the list and
+/// thumbnails only load once unlocked, and are forgotten as soon as it locks again.
 @MainActor @Observable
 public final class BodyPhotosModel {
     public private(set) var lockState: BodyPhotosLockState = .locked
-    /// Vrai dès que la scène n'est plus active (sélecteur d'apps, centre de contrôle, appel) : le cache couvre la section.
+    /// True as soon as the scene is no longer active (app switcher, control center, call): the cover hides the section.
     public private(set) var isCovered = false
     public private(set) var days: [BodyPhotoDay] = []
     public private(set) var thumbnails: [UUID: Data] = [:] {
-        // Une vignette oubliée (reverrouillage, suppression) emporte son image décodée : rien ne reste en mémoire sans elle.
+        // A forgotten thumbnail (relock, deletion) takes its decoded image with it: nothing stays in memory without it.
         didSet { decoded.keep(Set(thumbnails.keys)) }
     }
-    /// Les vignettes décodées, pour les cases de la liste ; jamais plus que les vignettes détenues.
+    /// The decoded thumbnails, for the list boxes; never more than the thumbnails held.
     @ObservationIgnored let decoded = DecodedPhotoCache()
-    /// Vrai tant que l'apparition n'a pas dit le contraire : sans code, ni verrou ni chiffrement. Sans authentificateur, il reste
-    /// vrai : la section reste verrouillée plutôt que de s'ouvrir.
+    /// True until the appearance says otherwise: without a passcode, neither lock nor encryption. Without an authenticator, it
+    /// stays true: the section stays locked rather than opening.
     public private(set) var hasPasscode = true
-    /// Vrai pendant une demande d'authentification : l'interrupteur et « Déverrouiller » attendent.
+    /// True during an authentication request: the switch and « Déverrouiller » wait.
     public private(set) var isAuthenticating = false
     public private(set) var isExporting = false
     public private(set) var errorMessage: String?
-    /// La dernière annonce VoiceOver ; la vue la poste.
+    /// The last VoiceOver announcement; the view posts it.
     public private(set) var announcement: String?
-    /// Change à chaque annonce : deux « Photo ajoutée » de suite se disent deux fois.
+    /// Changes with each announcement: two « Photo ajoutée » in a row are said twice.
     public private(set) var announcementSerial = 0
-    /// Le réglage « Verrouiller avec Face ID », recopié du magasin pour que la vue le suive.
+    /// The « Verrouiller avec Face ID » setting, copied from the store so the view follows it.
     private var lockSetting: Bool
-    /// Le rythme du rappel de photos, recopié du réglage pour que la vue le suive ; désactivé sans rappels branchés.
+    /// The photo reminder rhythm, copied from the setting so the view follows it; disabled without reminders wired in.
     public internal(set) var reminderInterval: BodyPhotoReminderInterval
-    /// Vrai quand les notifications de Pulse sont coupées dans les réglages d'iOS : le rappel n'apparaîtrait pas.
+    /// True when Pulse notifications are off in the iOS settings: the reminder would not appear.
     public internal(set) var notificationsDenied = false
 
     @ObservationIgnored private let service: BodyPhotoService
     @ObservationIgnored private let authentication: (any DeviceOwnerAuthenticating)?
     @ObservationIgnored private let lock: any BodyPhotoLockStore
-    /// Le rappel de reprendre des photos ; `nil` : pas de réglage de rappel.
+    /// The reminder to take photos again; `nil`: no reminder setting.
     @ObservationIgnored let reminders: BodyPhotoReminders?
     @ObservationIgnored let calendar: Calendar
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var phase: ScenePhase = .active
-    /// Vrai entre `appear` et `disappear` : une authentification qui aboutit après la sortie de la section ne déverrouille rien.
+    /// True between `appear` and `disappear`: an authentication that succeeds after leaving the section unlocks nothing.
     @ObservationIgnored private var isInSection = false
-    /// Vrai quand l'arrière-plan vient de reverrouiller : le retour au premier plan redemande Face ID, une seule fois.
+    /// True when the background just relocked: the return to the foreground asks for Face ID again, once.
     @ObservationIgnored private var promptsOnActive = false
-    /// L'archive d'export pas encore enregistrée ni abandonnée.
+    /// The export archive not yet saved or discarded.
     @ObservationIgnored private var pendingExport: URL?
-    /// La demande de Face ID lancée au retour au premier plan (les tests l'attendent).
+    /// The Face ID request launched on return to the foreground (tests await it).
     @ObservationIgnored private(set) var pendingUnlock: Task<Void, Never>?
-    /// Les écrans de la section à l'écran (liste, comparaison, visionneuse).
+    /// The section screens on screen (list, comparison, viewer).
     @ObservationIgnored private var visibleScreens = 0
-    /// Le reverrouillage qui attend qu'aucun écran de la section ne revienne (les tests l'attendent).
+    /// The relock waiting for no section screen to come back (tests await it).
     @ObservationIgnored private(set) var pendingLeave: Task<Void, Never>?
 
     public init(service: BodyPhotoService, authentication: (any DeviceOwnerAuthenticating)?, lock: any BodyPhotoLockStore,
@@ -70,24 +70,24 @@ public final class BodyPhotosModel {
         reminderInterval = reminders?.interval ?? .off
     }
 
-    /// Le verrou est actif : il y a un code et le réglage n'est pas coupé.
+    /// The lock is active: there is a passcode and the setting is not off.
     public var isLockEnabled: Bool { hasPasscode && lockSetting }
 
-    /// Vrai quand le cache doit couvrir la section : scène inactive, ou section verrouillée.
+    /// True when the cover must hide the section: inactive scene, or locked section.
     public var showsCover: Bool { isCovered || lockState == .locked }
 
-    /// Les fichiers ne se lisent que déverrouillé, ou sans code (rien à déverrouiller).
+    /// Files are only read when unlocked, or without a passcode (nothing to unlock).
     var canReadFiles: Bool { lockState != .locked }
 
-    /// Maintenant : la borne de la date d'une photo.
+    /// Now: the bound of a photo's date.
     public var today: Date { now() }
 
-    /// Les photos de la liste, du jour le plus récent au plus ancien, dans l'ordre face, profil, dos.
+    /// The photos of the list, from the most recent day to the oldest, in the order front, side, back.
     public var photos: [BodyPhoto] {
         days.flatMap { day in BodyPose.allCases.compactMap { day.photos[$0] } }
     }
 
-    /// Vrai quand une pose a au moins deux dates.
+    /// True when a pose has at least two dates.
     public var canCompare: Bool {
         !BodyPhotoTimeline.comparablePoses(photos, calendar: calendar).isEmpty
     }
@@ -101,11 +101,11 @@ public final class BodyPhotosModel {
         return lines
     }
 
-    // MARK: Verrou
+    // MARK: Lock
 
-    /// À l'apparition de la section : relit la présence d'un code, authentifie si le verrou est actif, puis charge. Revenir sur
-    /// l'écran déjà déverrouillé (retour de la comparaison) recharge sans redemander.
-    /// Sans authentificateur (un branchement oublié), la section reste verrouillée et ne se déverrouille jamais.
+    /// When the section appears: rereads whether a passcode exists, authenticates if the lock is active, then loads. Coming back
+    /// to the already unlocked screen (return from the comparison) reloads without asking again.
+    /// Without an authenticator (a forgotten wiring), the section stays locked and never unlocks.
     public func appear() async {
         isInSection = true
         guard let authentication else {
@@ -119,7 +119,7 @@ public final class BodyPhotosModel {
         } else if !lockSetting {
             lockState = .unlocked
         } else if lockState == .unavailable {
-            // Un code vient d'être créé : ce qui était lu sans verrou est oublié.
+            // A passcode was just created: what was read without a lock is forgotten.
             relock()
         }
         if lockState == .locked {
@@ -129,7 +129,7 @@ public final class BodyPhotosModel {
         }
     }
 
-    /// Demande Face ID (ou le code). En cas d'échec ou d'annulation, la section reste verrouillée et propose « Déverrouiller ».
+    /// Asks for Face ID (or the passcode). On failure or cancellation, the section stays locked and offers « Déverrouiller ».
     public func unlock() async {
         guard lockState == .locked, isInSection, !isAuthenticating else { return }
         guard await authenticate() else { return }
@@ -139,8 +139,8 @@ public final class BodyPhotosModel {
         await load()
     }
 
-    /// `.inactive` couvre ; `.background` couvre et reverrouille ; `.active` découvre et, après un reverrouillage, redemande Face ID.
-    /// Plusieurs écrans de la section peuvent relayer la même phase : un second appel ne change rien.
+    /// `.inactive` covers; `.background` covers and relocks; `.active` uncovers and, after a relock, asks for Face ID again.
+    /// Several section screens may relay the same phase: a second call changes nothing.
     public func scenePhaseChanged(_ newPhase: ScenePhase) {
         phase = newPhase
         switch newPhase {
@@ -161,7 +161,7 @@ public final class BodyPhotosModel {
         }
     }
 
-    /// À la sortie de la section : reverrouille si le verrou est actif et oublie la liste.
+    /// When leaving the section: relocks if the lock is active and forgets the list.
     public func disappear() {
         isInSection = false
         promptsOnActive = false
@@ -173,15 +173,15 @@ public final class BodyPhotosModel {
         }
     }
 
-    /// Un écran de la section apparaît : un reverrouillage en attente est annulé.
+    /// A section screen appears: a pending relock is canceled.
     public func screenAppeared() {
         visibleScreens += 1
         pendingLeave?.cancel()
         pendingLeave = nil
     }
 
-    /// Un écran de la section disparaît. Passer de la liste à la comparaison fait disparaître l'une puis apparaître l'autre ; si
-    /// aucun écran de la section ne revient avant `grace` (on a quitté la section ou changé d'onglet), elle se reverrouille.
+    /// A section screen disappears. Going from the list to the comparison makes one disappear then the other appear; if no
+    /// section screen comes back before `grace` (the section was left or the tab changed), it relocks.
     public func screenDisappeared(grace: Duration = .milliseconds(500)) {
         visibleScreens = max(0, visibleScreens - 1)
         guard visibleScreens == 0 else { return }
@@ -198,7 +198,7 @@ public final class BodyPhotosModel {
         forget()
     }
 
-    /// Oublie ce qui a été lu et abandonne une archive d'export restée en attente.
+    /// Forgets what was read and discards an export archive left pending.
     private func forget() {
         days = []
         thumbnails = [:]
@@ -208,7 +208,7 @@ public final class BodyPhotosModel {
         }
     }
 
-    /// Une authentification ; jamais deux à la fois. Elle échoue si l'app est passée en arrière-plan pendant la demande.
+    /// One authentication; never two at once. It fails if the app went to the background during the request.
     private func authenticate() async -> Bool {
         guard let authentication, !isAuthenticating else { return false }
         isAuthenticating = true
@@ -217,10 +217,10 @@ public final class BodyPhotosModel {
         return succeeded && phase != .background
     }
 
-    // MARK: Liste
+    // MARK: List
 
-    /// Lit les jours, puis les vignettes qui manquent. Chaque lecture revérifie le verrou : un reverrouillage en cours de route
-    /// ne laisse rien en mémoire.
+    /// Reads the days, then the missing thumbnails. Each read rechecks the lock: a relock along the way leaves nothing in
+    /// memory.
     func load() async {
         guard canReadFiles else { return }
         do {
@@ -240,7 +240,7 @@ public final class BodyPhotosModel {
         }
     }
 
-    /// L'image entière (JPEG) ; `nil` tant que la section est verrouillée, ou si elle ne se lit pas (`errorMessage` le dit).
+    /// The full image (JPEG); `nil` while the section is locked, or if it cannot be read (`errorMessage` says so).
     public func image(of photoID: UUID) async -> Data? {
         guard canReadFiles else { return nil }
         do {
@@ -257,7 +257,7 @@ public final class BodyPhotosModel {
         PhotoText.bodyPhotoLabel(pose: photo.pose, day: photo.takenAt, calendar: calendar)
     }
 
-    /// « 28 octobre », avec l'année si ce n'est pas l'année en cours.
+    /// « 28 octobre », with the year if it is not the current year.
     public func dayTitle(_ day: BodyPhotoDay) -> String {
         PhotoText.dayTitle(day.day, now: now(), calendar: calendar)
     }
@@ -280,11 +280,11 @@ public final class BodyPhotosModel {
     }
 }
 
-// MARK: - Ajout, suppression et réglages
+// MARK: - Add, delete and settings
 
 extension BodyPhotosModel {
-    /// Traite l'image reçue (appareil photo ou Photos). La date proposée est celle des métadonnées, sinon maintenant (une photo
-    /// prise n'en a pas), jamais dans le futur ; elle reste modifiable. `nil` si l'image ne se lit pas (`errorMessage` le dit).
+    /// Processes the received image (camera or Photos). The proposed date is the metadata's, otherwise now (a photo just taken
+    /// has none), never in the future; it stays editable. `nil` if the image cannot be read (`errorMessage` says so).
     public func prepare(_ data: Data?) async -> BodyPhotoDraft? {
         guard canReadFiles else { return nil }
         errorMessage = nil
@@ -298,14 +298,14 @@ extension BodyPhotosModel {
         }
     }
 
-    /// La photo de cette pose déjà prise ce jour-là : l'enregistrement la remplacera, après confirmation.
+    /// The photo of this pose already taken that day: saving will replace it, after confirmation.
     public func photoToReplace(pose: BodyPose, on date: Date) async -> BodyPhoto? {
         guard canReadFiles else { return nil }
         return try? await service.existing(pose: pose, on: date)
     }
 
-    /// Enregistre la photo ; `replacing` est la photo dont l'utilisateur a confirmé le remplacement (`photoToReplace`), la seule
-    /// supprimée. Une date future revient à maintenant.
+    /// Saves the photo; `replacing` is the photo whose replacement the user confirmed (`photoToReplace`), the only one
+    /// deleted. A future date becomes now.
     public func save(_ draft: BodyPhotoDraft, pose: BodyPose, takenAt: Date, replacing: UUID? = nil) async -> Bool {
         guard canReadFiles else { return false }
         do {
@@ -335,9 +335,9 @@ extension BodyPhotosModel {
         }
     }
 
-    // MARK: Réglages
+    // MARK: Settings
 
-    /// Activer le verrou ne demande rien ; le couper demande une authentification réussie. Sans code, rien ne change.
+    /// Turning the lock on asks nothing; turning it off requires a successful authentication. Without a passcode, nothing changes.
     public func setLockEnabled(_ on: Bool) async {
         guard hasPasscode, on != lockSetting, canReadFiles else { return }
         if !on {
@@ -347,9 +347,9 @@ extension BodyPhotosModel {
         lockSetting = on
     }
 
-    /// Écrit l'archive d'export, après une authentification si le verrou est actif ; `nil` en cas d'échec, ou si la section s'est
-    /// reverrouillée (ou a été quittée) pendant l'écriture : l'archive est alors supprimée. La vue la propose au sélecteur de
-    /// Fichiers, puis appelle `exportFinished`.
+    /// Writes the export archive, after an authentication if the lock is active; `nil` on failure, or if the section relocked
+    /// (or was left) during the write: the archive is then deleted. The view offers it to the Files picker, then calls
+    /// `exportFinished`.
     public func exportArchive() async -> URL? {
         guard canReadFiles, !isExporting else { return nil }
         if isLockEnabled {
@@ -372,7 +372,7 @@ extension BodyPhotosModel {
         }
     }
 
-    /// Le sélecteur de Fichiers s'est fermé (enregistré, annulé ou en échec) : l'archive temporaire est supprimée.
+    /// The Files picker closed (saved, canceled or failed): the temporary archive is deleted.
     public func exportFinished(failed: Bool) async {
         pendingExport = nil
         await service.discardExport()

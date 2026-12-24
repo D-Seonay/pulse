@@ -4,13 +4,13 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Une routine du programme actif, telle que la liste « Mes routines » la résume.
+/// A routine of the active program, as the « Mes routines » list summarizes it.
 public struct RoutineSummary: Sendable, Equatable, Identifiable {
     public var day: RoutineDay
     public var exerciseCount: Int
-    /// La durée estimée d'une séance de musculation ; l'objectif de durée d'une course (0 sans objectif de durée).
+    /// The estimated duration of a strength session; the duration target of a run (0 without a duration target).
     public var estimatedMinutes: Int
-    /// Les jours de la semaine type où la routine tombe, de lundi à dimanche.
+    /// The days of the template week the routine falls on, from Monday to Sunday.
     public var weekdays: [Weekday]
 
     public init(day: RoutineDay, exerciseCount: Int, estimatedMinutes: Int, weekdays: [Weekday]) {
@@ -23,43 +23,43 @@ public struct RoutineSummary: Sendable, Equatable, Identifiable {
     public var id: UUID { day.id }
 }
 
-/// L'état de l'onglet « Séance » : la séance du jour, la prochaine course et les routines du programme actif.
-/// Le score du jour est relu tel qu'enregistré, sans relire Apple Santé : l'accueil s'en charge.
+/// The state of the « Séance » tab: the day's session, the next run and the active program's routines.
+/// The day's score is reread as saved, without rereading Apple Health: Today takes care of that.
 @MainActor
 @Observable
 public final class TrainModel {
     public private(set) var today: TodaySession?
     public private(set) var program: Program?
     public private(set) var routines: [RoutineSummary] = []
-    /// La course du jour, ou la prochaine, d'après la semaine datée : les déplacements du Planning comptent.
+    /// The day's run, or the next one, from the dated week: Planning moves count.
     public private(set) var nextRun: NextSession?
-    /// Les jours d'ici `nextRun`, de 0 (aujourd'hui) à 7 (même jour la semaine prochaine).
+    /// The days from now to `nextRun`, from 0 (today) to 7 (same day next week).
     private(set) var nextRunDaysAhead: Int?
     public private(set) var directory: ExerciseDirectory
     public private(set) var errorMessage: String?
-    /// Le titre de la séance en cours, relu à chaque `refresh()` ; `nil` sans séance en cours.
+    /// The title of the session in progress, reread on each `refresh()`; `nil` without a session in progress.
     public private(set) var activeSessionTitle: String?
-    /// Le jour de la semaine de la dernière lecture, pour dire « aujourd'hui » ou « demain » de la prochaine course.
+    /// The weekday of the last read, to say « aujourd'hui » or « demain » for the next run.
     private(set) var weekday: Weekday?
-    /// Vrai une fois le programme lu : avant, l'onglet ne dit ni « Aucun programme actif » ni « Aucune course au programme ».
+    /// True once the program is read: before that, the tab says neither « Aucun programme actif » nor « Aucune course au programme ».
     public private(set) var hasLoaded = false
-    /// Faux tant qu'aucune séance n'est enregistrée (hors Apple Santé) : l'onglet offre l'import Hevy en haut. Vrai par défaut,
-    /// pour ne pas l'afficher le temps de la première lecture ; une lecture qui échoue garde la valeur d'avant.
+    /// False as long as no session is saved (outside Apple Health): the tab offers the Hevy import at the top. True by default,
+    /// so it is not shown during the first read; a read that fails keeps the previous value.
     public private(set) var hasHistory = true
 
     @ObservationIgnored let environment: TrainEnvironment
-    /// Le profil et le score du jour de la dernière lecture : ils règlent ce qu'une séance lancée applique.
+    /// The profile and the day's score from the last read: they set what a started session applies.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
-    /// Le check-in du jour : sa réponse sur la douleur règle la hausse, score mesuré ou estimé (#273).
+    /// The day's check-in: its answer about pain sets the increase, measured or estimated score (#273).
     @ObservationIgnored private var checkInToday: CheckIn?
-    /// Les épisodes de douleur de la dernière lecture : toute routine lancée d'ici écarte ce qu'ils écartent (#245, #272).
+    /// The pain episodes from the last read: any routine started from here drops what they drop (#245, #272).
     @ObservationIgnored private var painEpisodes: [PainEpisode] = []
-    /// Le meilleur effort récent, d'où vient l'allure cible des courses lancées ; relu quand le programme a une course.
+    /// The best recent effort, where the target pace of started runs comes from; reread when the program has a run.
     @ObservationIgnored private var paceSource: RunPaceEffort?
-    /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
+    /// True during a read: the « Lancer une course » shortcut waits for it before choosing the run.
     @ObservationIgnored public private(set) var isRefreshing = false
-    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    /// A request that arrived during a read: the read in progress does another one at the end.
     @ObservationIgnored private var needsRefresh = false
 
     public init(environment: TrainEnvironment) {
@@ -67,9 +67,9 @@ public final class TrainModel {
         directory = ExerciseDirectory(library: environment.library, userExercises: [])
     }
 
-    /// Relit le profil, le programme actif, le score du jour et les exercices de l'utilisateur. Un appel pendant une lecture
-    /// rend la main tout de suite, et la lecture en cours en refait une à la fin (un check-in, une séance supprimée ou importée
-    /// entre-temps est vu) ; si une lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// Rereads the profile, the active program, the day's score and the user's exercises. A call during a read returns
+    /// immediately, and the read in progress does another one at the end (a check-in, a deleted or imported session in the
+    /// meantime is seen); if a read fails, the screen keeps its last state and shows an error.
     public func refresh() async {
         guard !isRefreshing else {
             needsRefresh = true
@@ -91,7 +91,7 @@ public final class TrainModel {
         do {
             hasHistory = try await environment.workouts.oldestRecordedStart() != nil
         } catch {
-            // L'offre d'import garde son dernier état.
+            // The import offer keeps its last state.
         }
         do {
             let profile = try await environment.profiles.load()
@@ -101,7 +101,7 @@ public final class TrainModel {
             var planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
             var painChanges: [PainChange] = []
             let episodes = await environment.pains?.episodesOrNone() ?? []
-            // Une douleur en cours écarte de la séance du jour ce qui sollicite sa zone, comme sur l'accueil (#245).
+            // A pain in progress drops from the day's session what works its area, as on Today (#245).
             if let pains = environment.pains, case .strength(let day) = planned {
                 let adjusted = pains.adjust(day, profile: profile, episodes: episodes)
                 planned = .strength(adjusted.day)
@@ -134,42 +134,42 @@ public final class TrainModel {
         }
     }
 
-    /// Le modèle de la bibliothèque d'exercices, sur le même environnement que l'onglet.
+    /// The exercise library model, on the same environment as the tab.
     public func libraryModel(mode: LibraryMode) -> LibraryModel {
         LibraryModel(environment: environment, mode: mode)
     }
 
-    /// Le modèle de l'éditeur de programme, sur le même environnement que l'onglet.
+    /// The program editor model, on the same environment as the tab.
     public func programEditorModel() -> ProgramEditorModel {
         ProgramEditorModel(environment: environment)
     }
 
-    /// Le modèle de l'éditeur de la routine `dayID` du programme `programID`.
+    /// The editor model of routine `dayID` of program `programID`.
     public func routineEditorModel(programID: UUID, dayID: UUID) -> RoutineEditorModel {
         RoutineEditorModel(environment: environment, programID: programID, dayID: dayID)
     }
 
-    /// Le modèle de l'éditeur de la course `dayID` du programme `programID`.
+    /// The editor model of run `dayID` of program `programID`.
     public func runDayEditorModel(programID: UUID, dayID: UUID) -> RunDayEditorModel {
         RunDayEditorModel(environment: environment, programID: programID, dayID: dayID)
     }
 
-    /// Le modèle de l'historique des séances, sur le même environnement que l'onglet.
+    /// The session history model, on the same environment as the tab.
     public func historyModel() -> HistoryModel {
         HistoryModel(environment: environment)
     }
 
-    /// Le modèle du parcours d'import de l'historique Hevy.
+    /// The model of the Hevy history import flow.
     public func hevyImportModel() -> HevyImportModel {
         HevyImportModel(environment: environment)
     }
 
-    /// Le modèle du détail de la séance `sessionID`.
+    /// The model of the detail of session `sessionID`.
     public func sessionDetailModel(sessionID: UUID) -> SessionDetailModel {
         SessionDetailModel(environment: environment, sessionID: sessionID)
     }
 
-    /// Ajoute une routine vide au programme actif, relit l'onglet et rend l'identifiant de la routine.
+    /// Adds an empty routine to the active program, rereads the tab and returns the routine's identifier.
     public func addRoutine(named name: String) async throws -> UUID {
         let editor = programEditorModel()
         await editor.load()
@@ -178,16 +178,16 @@ public final class TrainModel {
         return id
     }
 
-    /// La routine `dayID` du programme actif avec les ajustements du jour (le score du jour et « Séance d'origine » s'il a été
-    /// choisie), sans les exercices qu'une douleur en cours écarte, comme la séance du jour (#272). `nil` pour un jour inconnu
-    /// ou une course, qui se lance par `runLaunch(routine:)`.
+    /// Routine `dayID` of the active program with the day's adjustments (the day's score and « Séance d'origine » if it was
+    /// chosen), without the exercises that a pain in progress drops, like the day's session (#272). `nil` for an unknown day
+    /// or a run, which starts with `runLaunch(routine:)`.
     public func launch(routine dayID: UUID) -> SessionLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .strength else { return nil }
         let spared = environment.pains?.adjust(day, profile: profile, episodes: painEpisodes).day ?? day
         return launch(spared)
     }
 
-    /// `day` avec les ajustements du jour, la décharge (anticipée ou prévue) et la semaine du bloc comprises (#247).
+    /// `day` with the day's adjustments, the deload (early or planned) and the block week included (#247).
     private func launch(_ day: RoutineDay) -> SessionLaunch {
         let now = environment.now()
         return SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
@@ -199,14 +199,14 @@ public final class TrainModel {
                                                                 calendar: environment.calendar))
     }
 
-    /// La séance de musculation du jour, ajustée ou d'origine, sans les exercices qu'une douleur en cours écarte ; `nil` un jour
-    /// de repos, de course ou sans programme.
+    /// The day's strength session, adjusted or original, without the exercises that a pain in progress drops; `nil` on a rest
+    /// day, a run day or without a program.
     public func launchToday() -> SessionLaunch? {
         guard case .strength(let day) = today?.plannedDay else { return nil }
         return launch(day)
     }
 
-    /// Une séance sans routine, sous la règle de hausse du jour.
+    /// A session without a routine, under the day's increase rule.
     public func freeLaunch() -> SessionLaunch {
         let policy = ProgressionPolicy.make(recovery: scoredToday, adaptationEnabled: profile?.adaptationEnabled ?? true,
                                             startsOriginalAfterOverreach: scoredToday?.category == .overreached,
@@ -214,16 +214,16 @@ public final class TrainModel {
         return SessionLaunch.free(policy: policy)
     }
 
-    /// La course que « Courir » lance : celle du jour, ajustée comme sur l'accueil, quand le programme en place une aujourd'hui ;
-    /// sinon une course libre. La prochaine course d'un autre jour ne se lance pas : « Courir » ne la devance pas.
+    /// The run that « Courir » starts: the day's, adjusted as on Today, when the program places one today; otherwise a free
+    /// run. The next run of another day is not started: « Courir » does not bring it forward.
     public func runLaunch() -> RunLaunch {
         guard let day = todaysRun else { return .free() }
         return .planned(day, programID: program?.id, adjusted: today?.status == .adjusted ? today?.adjusted : nil,
                         paceSource: paceSource, easesPace: today?.easesRunPace == true)
     }
 
-    /// La course `dayID` de « Mes routines », titrée comme sur l'accueil, et ajustée comme lui quand c'est la course du jour ;
-    /// `nil` pour un jour inconnu ou une routine de musculation.
+    /// Run `dayID` of « Mes routines », titled as on Today, and adjusted like it when it is the day's run; `nil` for an
+    /// unknown day or a strength routine.
     public func runLaunch(routine dayID: UUID) -> RunLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .run else { return nil }
         let isToday = todaysRun?.id == dayID
@@ -232,22 +232,22 @@ public final class TrainModel {
                         easesPace: isToday && today?.easesRunPace == true)
     }
 
-    /// Vrai quand `runLaunch()` rend la course du jour plutôt qu'une course libre ; le libellé du bouton en dépend, pour dire ce
-    /// que le bouton lance même quand la semaine datée a déplacé la course.
+    /// True when `runLaunch()` returns the day's run rather than a free run; the button label depends on it, to say what the
+    /// button starts even when the dated week moved the run.
     var runLaunchIsPlanned: Bool {
         todaysRun != nil
     }
 
-    /// La course de la semaine datée d'aujourd'hui, déplacements compris ; `nil` sans course aujourd'hui.
+    /// The run of today's dated week, moves included; `nil` without a run today.
     private var todaysRun: RoutineDay? {
         guard case .run(let day)? = today?.plannedDay else { return nil }
         return day
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Les exercices de l'utilisateur, archivés compris : une routine peut encore les nommer. Si la lecture échoue,
-    /// l'annuaire précédent est gardé.
+    /// The user's exercises, archived included: a routine can still name them. If the read fails,
+    /// the previous directory is kept.
     private func refreshDirectory() async {
         guard let userExercises = try? await environment.userExercises.all(includeArchived: true) else { return }
         directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
@@ -258,7 +258,7 @@ public final class TrainModel {
         return try await environment.programs.program(id: id)
     }
 
-    /// Les lignes de la semaine datée d'aujourd'hui et des 7 jours suivants.
+    /// The rows of today's dated week and the next 7 days.
     private func overrides(now: Date) async throws -> [ScheduledDay] {
         let calendar = environment.calendar
         let today = calendar.startOfDay(for: now)
@@ -267,9 +267,9 @@ public final class TrainModel {
         return try await scheduledDays.days(from: today, to: end)
     }
 
-    /// Le score enregistré pour le jour de `now`, et le check-in du jour dès qu'il y a un score : il fait le score estimé, ou le
-    /// ressenti ajouté au score mesuré, et sa réponse sur la douleur bloque la hausse dans les deux cas (#273). Aucun avant 4 h,
-    /// l'accueil ne l'ayant pas encore calculé.
+    /// The score saved for the day of `now`, and the day's check-in as soon as there is a score: it makes the estimated score,
+    /// or the how-the-user-feels answer added to the measured score, and its answer about pain blocks the increase in both
+    /// cases (#273). None before 4:00, since Today has not computed it yet.
     private func todaysRecovery(now: Date) async throws -> (DailyRecovery?, CheckIn?) {
         let calendar = environment.calendar
         let day = calendar.startOfDay(for: now)
@@ -279,7 +279,7 @@ public final class TrainModel {
         return (recovery, try await environment.recovery.checkIns(from: day, to: next).first)
     }
 
-    /// Les jours du programme dans leur ordre, avec les jours de la semaine type où ils tombent.
+    /// The program's days in their order, with the days of the template week they fall on.
     private func summaries(of program: Program) -> [RoutineSummary] {
         program.days.sorted { $0.order < $1.order }.map { day in
             let minutes = day.kind == .run
@@ -296,8 +296,8 @@ public final class TrainModel {
         }
     }
 
-    /// La course du jour, sinon la première des 7 jours suivants, comme la carte du jour : la ligne de la semaine datée d'un jour
-    /// (course déplacée, ajoutée, retirée ou rendue facile) l'emporte, et un jour sans ligne suit la semaine type.
+    /// The day's run, otherwise the first one in the next 7 days, like the day card: a dated week row for a day (run moved,
+    /// added, removed or made easy) wins, and a day without a row follows the template week.
     private func nextRun(in program: Program, now: Date, overrides: [ScheduledDay]) -> (session: NextSession, daysAhead: Int)? {
         let calendar = environment.calendar
         for offset in 0...Weekday.allCases.count {

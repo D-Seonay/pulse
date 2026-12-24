@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une séance comptée dans la charge d'entraînement : charge = minutes × RPE (spec §6.4).
+/// A session counted in the training load: load = minutes × RPE (spec §6.4).
 public struct LoadSession: Sendable, Equatable, Codable {
     public var date: Date
     public var minutes: Double
@@ -15,7 +15,7 @@ public struct LoadSession: Sendable, Equatable, Codable {
     }
 }
 
-/// Zone du ratio charge aiguë / charge chronique.
+/// Zone of the acute / chronic load ratio.
 public enum ACWRZone: String, Sendable, Codable {
     case undertraining
     case optimal
@@ -49,17 +49,17 @@ public struct ACWRResult: Sendable, Equatable {
     }
 }
 
-/// Charge aiguë (7 jours), chronique (moyenne hebdomadaire sur 28 jours) et leur ratio.
+/// Acute load (7 days), chronic load (weekly average over 28 days) and their ratio.
 public struct LoadCalculator: Sendable {
-    /// Jours d'historique requis, jour courant compris.
+    /// Days of history required, current day included.
     public static let requiredHistoryDays = 28
     static let acuteWindow = 0...6
     static let chronicWindow = 0...27
-    /// Les deux semaines d'avant la semaine aiguë, en jours avant le jour : la base à laquelle la semaine aiguë se compare.
-    /// Deux semaines et non trois : après deux semaines de pause, une semaine pleine juste avant la pause ne fait pas une base.
+    /// The two weeks before the acute week, in days before the day: the base the acute week is compared to.
+    /// Two weeks, not three: after a two-week break, one full week just before the break does not make a base.
     static let baseWindow = 7...20
-    /// Le nombre de séances porteuses de charge qu'il faut dans ces deux semaines. En dessous, un ratio élevé dit une reprise
-    /// après une pause, pas une surcharge : il ne justifie pas une décharge.
+    /// The number of sessions carrying load needed in these two weeks. Below it, a high ratio means a return after a break,
+    /// not an overload: it does not justify a deload.
     public static let minimumBaseSessions = 3
 
     private let calendar: Calendar
@@ -68,7 +68,7 @@ public struct LoadCalculator: Sendable {
         self.calendar = calendar
     }
 
-    /// `nil` sans 28 jours d'historique ou sans charge chronique.
+    /// `nil` without 28 days of history or without chronic load.
     public func acwr(sessions: [LoadSession], asOf day: Date, historyStart: Date) -> ACWRResult? {
         let dayStart = calendar.startOfDay(for: day)
         guard let historyDays = daysBetween(calendar.startOfDay(for: historyStart), dayStart),
@@ -87,9 +87,8 @@ public struct LoadCalculator: Sendable {
         return ACWRResult(acute: acute, chronic: chronic, ratio: ratio, zone: ACWRZone(ratio: ratio))
     }
 
-    /// Vrai si les deux semaines d'avant la semaine aiguë (jours −20 à −7 avant `day`) comptent au moins
-    /// `minimumBaseSessions` séances avec une charge. Le ratio lui-même ne change pas : la règle ne sert qu'à la proposition
-    /// de décharge.
+    /// True if the two weeks before the acute week (days −20 to −7 before `day`) count at least `minimumBaseSessions`
+    /// sessions with a load. The ratio itself does not change: the rule only serves the deload suggestion.
     public func hasTrainingBase(sessions: [LoadSession], asOf day: Date) -> Bool {
         let dayStart = calendar.startOfDay(for: day)
         let base = sessions.filter { session in

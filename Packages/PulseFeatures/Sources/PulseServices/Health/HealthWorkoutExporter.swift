@@ -1,17 +1,17 @@
 import Foundation
 import PulseDomain
 
-/// Écrit dans Apple Santé les séances Pulse terminées, en direct ou saisies après coup, et supprime l'entraînement d'une séance
-/// supprimée (spec M4 §19.5). Les séances importées de Hevy et les séances abandonnées ne sont jamais écrites **(choix du
-/// constructeur)**. Une écriture ratée ne retient jamais la séance : elle reste dans Pulse sans entraînement Apple Santé.
+/// Writes finished Pulse sessions to Apple Health, live or entered afterward, and deletes the workout of a deleted
+/// session (spec M4 §19.5). Sessions imported from Hevy and abandoned sessions are never written **(builder
+/// choice)**. A failed write never holds back the session: it stays in Pulse without an Apple Health workout.
 public final class HealthWorkoutExporter: Sendable {
-    /// L'équivalent métabolique retenu pour la musculation.
+    /// The metabolic equivalent used for strength training.
     static let strengthMET = 5.0
 
     private let writer: any WorkoutHealthWriting
     private let workouts: any WorkoutRepository
     private let profiles: any ProfileRepository
-    /// Les pesées, Apple Santé comprise : le profil n'en porte plus la valeur (spec M8 §5.3).
+    /// The weigh-ins, Apple Health included: the profile no longer carries the value (spec M8 §5.3).
     private let measurements: any BodyMeasurementRepository
     private let calendar: Calendar
 
@@ -28,13 +28,13 @@ public final class HealthWorkoutExporter: Sendable {
         await writer.writeAccess()
     }
 
-    /// La demande système, après l'écran d'explication.
+    /// The system request, after the explanation screen.
     public func requestAccess() async -> HealthWriteAccess {
         await writer.requestWriteAccess()
     }
 
-    /// Écrit l'entraînement de la séance si elle s'y prête et si l'écriture est permise, enregistre son identifiant Apple Santé
-    /// dans la séance, et rend la séance relue. Sinon, ou en cas d'échec, rend la séance telle quelle.
+    /// Writes the session's workout if it qualifies and if writing is allowed, saves its Apple Health identifier
+    /// in the session, and returns the session reread. Otherwise, or on failure, returns the session as is.
     public func export(_ session: WorkoutSession) async -> WorkoutSession {
         guard Self.isExportable(session), let endedAt = session.endedAt, await writer.writeAccess() == .authorized else {
             return session
@@ -55,7 +55,7 @@ public final class HealthWorkoutExporter: Sendable {
         do {
             try await workouts.save(written)
         } catch {
-            // Sans identifiant enregistré, l'entraînement ne pourrait plus être supprimé avec la séance : on le retire.
+            // Without a saved identifier, the workout could no longer be deleted with the session: we remove it.
             logger.failure("Identifiant Apple Santé de la séance non enregistré", error)
             await removeWorkout(id: id)
             return session
@@ -92,7 +92,7 @@ public final class HealthWorkoutExporter: Sendable {
         return await export(cleared)
     }
 
-    /// Supprime l'entraînement Apple Santé de la séance, s'il y en a un. Un échec est ignoré : la séance reste supprimée.
+    /// Deletes the session's Apple Health workout, if there is one. A failure is ignored: the session stays deleted.
     public func removeWorkout(of session: WorkoutSession) async {
         guard let id = session.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return }
         await removeWorkout(id: id)
@@ -106,13 +106,13 @@ public final class HealthWorkoutExporter: Sendable {
         }
     }
 
-    /// Une séance Pulse terminée, avec une fin, pas encore écrite.
+    /// A finished Pulse session, with an end, not yet written.
     static func isExportable(_ session: WorkoutSession) -> Bool {
         session.source == .pulse && session.status == .completed && session.kind == .strength && session.endedAt != nil
             && session.healthKitUUID == nil
     }
 
-    /// 5 MET × poids × durée en heures ; `nil` sans poids.
+    /// 5 MET × weight × duration in hours; `nil` without weight.
     static func energyKcal(weightKg: Double?, from start: Date, to end: Date) -> Double? {
         guard let weightKg, weightKg > 0 else { return nil }
         return strengthMET * weightKg * max(0, end.timeIntervalSince(start)) / 3_600

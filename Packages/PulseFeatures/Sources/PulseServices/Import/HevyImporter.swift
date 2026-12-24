@@ -5,11 +5,11 @@ import PulseDomain
 public struct HevyImportResult: Sendable, Equatable {
     public let importedSessions: Int
     public let createdExercises: Int
-    /// Le nombre de records après le recalcul qui clôt l'import.
+    /// The number of records after the recompute that closes the import.
     public let records: Int
-    /// Les séances nouvelles qui ne gardaient aucune série : tous leurs exercices ignorés, ou des lignes toutes vides.
+    /// The new sessions that kept no set: all their exercises ignored, or rows that are all empty.
     public let skippedSessions: Int
-    /// Les séances de cardio seul de l'aperçu, laissées de côté.
+    /// The cardio-only sessions of the preview, left aside.
     public let cardioOnlySessions: Int
 
     public init(importedSessions: Int, createdExercises: Int, records: Int, skippedSessions: Int = 0, cardioOnlySessions: Int = 0) {
@@ -21,10 +21,10 @@ public struct HevyImportResult: Sendable, Equatable {
     }
 }
 
-/// Importe l'historique Hevy (spec M4 §13) : lit l'export, crée les exercices perso choisis, enregistre les séances nouvelles,
-/// retient les choix de correspondance pour l'import suivant et recalcule les records. Un import interrompu se reprend sans
-/// doublon : la règle de doublon (`HevyDuplicates`) est revérifiée en base avant d'enregistrer. Les imports et les suppressions
-/// passent l'un après l'autre par la même file.
+/// Imports the Hevy history (spec M4 §13): reads the export, creates the chosen custom exercises, saves the new sessions,
+/// remembers the mapping choices for the next import and recomputes the records. An interrupted import resumes without
+/// duplicates: the duplicate rule (`HevyDuplicates`) is rechecked in the database before saving. Imports and deletions
+/// go one after the other through the same queue.
 public final class HevyImporter: Sendable {
     private let workouts: any WorkoutRepository
     private let userExercises: any UserExerciseRepository
@@ -50,7 +50,7 @@ public final class HevyImporter: Sendable {
         self.analytics = analytics
     }
 
-    /// Ce que l'import de `data` ferait, compte tenu des séances déjà en base, des exercices perso et des choix retenus.
+    /// What importing `data` would do, given the sessions already in the database, the custom exercises and the choices kept.
     public func preview(_ data: Data) async throws -> HevyImportPreview {
         let rows = try HevyCSV.rows(from: data, calendar: calendar)
         let existing = try await workouts.sessions(from: .distantPast, to: .distantFuture)
@@ -59,8 +59,8 @@ public final class HevyImporter: Sendable {
                                              remembered: mappings.load())
     }
 
-    /// Importe les séances nouvelles de `preview`, dans l'ordre. Seuls les noms de l'aperçu comptent ; un nom absent de `choices`
-    /// n'est pas importé. `progress` reçoit la part des séances traitées, après chacune.
+    /// Imports the new sessions of `preview`, in order. Only the names in the preview count; a name missing from `choices`
+    /// is not imported. `progress` receives the share of sessions processed, after each one.
     public func run(_ preview: HevyImportPreview, choices: [String: HevyMappingChoice],
                     progress: @escaping @Sendable (Double) -> Void) async throws -> HevyImportResult {
         let result = try await queue.run { try await self.importing(preview, choices: choices, progress: progress) }
@@ -68,7 +68,7 @@ public final class HevyImporter: Sendable {
         return result
     }
 
-    /// Supprime toutes les séances importées de Hevy puis recalcule les records. Rend le nombre de séances supprimées.
+    /// Deletes all the sessions imported from Hevy then recomputes the records. Returns the number of sessions deleted.
     public func removeImportedSessions() async throws -> Int {
         try await queue.run {
             let imported = try await self.workouts.sessions(from: .distantPast, to: .distantFuture).filter { $0.source == .hevy }
@@ -80,7 +80,7 @@ public final class HevyImporter: Sendable {
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private func importing(_ preview: HevyImportPreview, choices: [String: HevyMappingChoice],
                            progress: @Sendable (Double) -> Void) async throws -> HevyImportResult {
@@ -107,9 +107,9 @@ public final class HevyImporter: Sendable {
                                 cardioOnlySessions: preview.cardioOnlyWorkoutCount)
     }
 
-    /// Crée un exercice perso pour chaque `.create` et rend les choix des noms de l'aperçu, les créations devenues `.user`.
-    /// Un exercice déjà là est repris plutôt que recréé (aperçu relancé, reprise après une erreur). Chaque création est retenue
-    /// aussitôt, pour qu'une reprise ne recrée pas l'exercice ; puis tous les choix le sont.
+    /// Creates a custom exercise for each `.create` and returns the choices for the preview names, the creations now `.user`.
+    /// An exercise already there is reused rather than recreated (preview run again, resume after an error). Each creation is
+    /// remembered at once, so that a resume does not recreate the exercise; then all the choices are.
     private func resolve(_ preview: HevyImportPreview, choices: [String: HevyMappingChoice],
                          now: Date) async throws -> (choices: [String: HevyMappingChoice], created: Int) {
         var remembered = mappings.load()
@@ -137,8 +137,8 @@ public final class HevyImporter: Sendable {
         return (resolved, created)
     }
 
-    /// L'exercice perso qui tient déjà lieu de la création : celui retenu pour le nom s'il existe encore, sinon un exercice non
-    /// archivé dont le nom replié est celui du brouillon (la règle de l'aperçu).
+    /// The custom exercise that already stands for the creation: the one remembered for the name if it still exists, otherwise
+    /// a non-archived exercise whose folded name is the draft's (the preview's rule).
     private static func existingExercise(for name: String, draft: UserExerciseDraft, remembered: [String: HevyMappingChoice],
                                          in exercises: [UserExercise]) -> UUID? {
         if case .user(let id) = remembered[name], exercises.contains(where: { $0.id == id }) { return id }
@@ -146,9 +146,9 @@ public final class HevyImporter: Sendable {
         return exercises.first { !$0.isArchived && SearchText.fold($0.name) == folded }?.id
     }
 
-    /// Pour chaque séance nouvelle de l'aperçu, vrai si elle est arrivée en base depuis : import repris après une interruption,
-    /// aperçu relancé, ou même fichier importé entre-temps par un autre appareil, d'un autre fuseau. Les séances que l'aperçu
-    /// avait déjà reconnues ne comptent pas une seconde fois.
+    /// For each new session of the preview, true if it has reached the database since: import resumed after an interruption,
+    /// preview run again, or the same file imported meanwhile by another device, from another time zone. The sessions the
+    /// preview had already recognized do not count a second time.
     private func savedSince(_ preview: HevyImportPreview) async throws -> [Bool] {
         let starts = preview.newWorkouts.map(\.startedAt)
         guard let first = starts.min(), let last = starts.max() else { return [] }
@@ -159,7 +159,7 @@ public final class HevyImporter: Sendable {
 }
 
 private extension HevyMappingChoice {
-    /// L'exercice Pulse désigné ; `nil` pour un nom ignoré ou un exercice pas encore créé.
+    /// The Pulse exercise designated; `nil` for an ignored name or an exercise not yet created.
     var reference: ExerciseReference? {
         switch self {
         case .content(let id): .content(id: id)

@@ -1,15 +1,15 @@
 import Foundation
 
-// Le signal perdu ou la position indisponible en pleine course (issue #206). Hors du corps de `RunText`, qui touche la limite
-// de longueur de SwiftLint.
+// Lost signal or unavailable position mid-run (issue #206). Outside the body of `RunText`, which hits the length limit
+// of SwiftLint.
 extension RunText {
-    /// Le signal perdu en pleine course : la ligne de l'écran.
+    /// The signal lost mid-run: the line on the screen.
     static var signalLost: String {
         String(localized: "Signal GPS perdu : la distance reprend dès qu'il revient.", bundle: .module)
     }
 
-    /// Le flux de localisation fermé et non relancé : la ligne de l'écran, qui ne promet pas le retour de la distance, et ce
-    /// que VoiceOver dit une fois quand elle apparaît.
+    /// The location stream closed and not restarted: the line on the screen, which does not promise that distance will come back,
+    /// and what VoiceOver says once when it appears.
     static var positionUnavailable: String {
         String(localized: "Position indisponible : la course continue au temps.", bundle: .module)
     }
@@ -18,8 +18,8 @@ extension RunText {
         previous == false && current == true ? positionUnavailable : nil
     }
 
-    /// Ce que VoiceOver dit quand le signal se perd ou revient en pleine course, une fois par changement ; `nil` sans
-    /// changement, ou à l'arrivée du premier état.
+    /// What VoiceOver says when the signal is lost or comes back mid-run, once per change; `nil` without a
+    /// change, or when the first state arrives.
     static func signalAnnouncement(from previous: Bool?, to current: Bool?) -> String? {
         guard let previous, let current, previous != current else { return nil }
         return current ? String(localized: "Signal GPS perdu", bundle: .module)

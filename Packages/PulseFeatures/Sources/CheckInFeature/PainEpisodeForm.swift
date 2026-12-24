@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import PulseDomain
 
-/// L'état de la feuille d'une douleur en cours d'année (#245) : un nouveau signalement (zone et intensité), ou la correction d'un
-/// épisode (avec son début et sa guérison).
+/// The state of the sheet for a pain during the year (#245): a new report (area and intensity), or the correction of an episode
+/// (with its start and healing).
 @MainActor
 @Observable
 public final class PainEpisodeForm {
@@ -12,14 +12,14 @@ public final class PainEpisodeForm {
     public var startedAt: Date
     public var isHealed: Bool
     public var healedAt: Date
-    /// L'échec de l'enregistrement ou de la suppression, montré dans la feuille, qui reste ouverte.
+    /// The save or delete failure, shown in the sheet, which stays open.
     public var errorMessage: String?
-    /// Vrai pendant l'enregistrement : « Enregistrer » reste inactif.
+    /// True while saving: « Enregistrer » stays inactive.
     public var isSaving = false
-    /// L'épisode corrigé ; `nil` pour un nouveau signalement.
+    /// The corrected episode; `nil` for a new report.
     public let original: PainEpisode?
 
-    /// Un nouveau signalement : ni zone ni intensité choisies.
+    /// A new report: neither area nor intensity chosen.
     public init(now: Date) {
         startedAt = now
         healedAt = now
@@ -27,7 +27,7 @@ public final class PainEpisodeForm {
         original = nil
     }
 
-    /// La correction de `episode`.
+    /// The correction of `episode`.
     public init(editing episode: PainEpisode, now: Date) {
         area = episode.area
         intensity = episode.intensity
@@ -41,10 +41,10 @@ public final class PainEpisodeForm {
 
     public var canSave: Bool { area != nil && intensity != nil && !isSaving }
 
-    /// Une zone qu'on ne peut pas utiliser : la feuille conseille de consulter dès le signalement.
+    /// An area that cannot be used: the sheet advises consulting as soon as it is reported.
     public var advisesConsulting: Bool { intensity == .unusable && !isHealed }
 
-    /// L'épisode corrigé, avec les valeurs de la feuille ; `nil` pour un nouveau signalement ou une feuille incomplète.
+    /// The corrected episode, with the sheet's values; `nil` for a new report or an incomplete sheet.
     public func corrected() -> PainEpisode? {
         guard var episode = original, let area, let intensity else { return nil }
         episode.area = area

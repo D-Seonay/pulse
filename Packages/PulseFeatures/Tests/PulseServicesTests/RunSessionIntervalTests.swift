@@ -4,11 +4,11 @@ import Testing
 
 @testable import PulseServices
 
-/// Le fractionné guidé pendant la course : annonces à chaque bloc, Live Activity, pause, « Bloc suivant », reprise après un crash
-/// et allure de chaque effort à la fin.
+/// Guided intervals during the run: announcements at each block, Live Activity, pause, « Bloc suivant », resume after a crash
+/// and the pace of each effort at the end.
 @Suite(.timeLimit(.minutes(1)))
 struct RunSessionIntervalTests {
-    /// 1 min d'échauffement, 2 × 300 m avec 30 s de récupération, sans retour au calme.
+    /// 1 min of warm-up, 2 × 300 m with 30 s of recovery, no cool-down.
     private static let workout = IntervalWorkout(warmupMinutes: 1, repetitions: 2, effort: .meters(300), recoverySeconds: 30,
                                                  cooldownMinutes: 0)
     private static let launch = RunLaunch(title: "Fractionné", runType: .intervals, intervals: workout)
@@ -26,14 +26,14 @@ struct RunSessionIntervalTests {
     @Test func timeBlocksChangeOnTicksAndDistanceBlocksOnPoints() async throws {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(Self.launch)
-        // L'échauffement se termine à 60 s, même sans point.
+        // The warm-up ends at 60 s, even without a point.
         await fixture.tick(after: 59)
         #expect(await fixture.announcer.announcements == ["warmup 0/2"])
         await fixture.tick(after: 1)
         #expect(await fixture.announcer.announcements == ["warmup 0/2", "effort 1/2"])
         #expect(await fixture.service.current()?.interval?.current?.block.kind == .effort)
         #expect(await fixture.activity.states.last?.interval?.block.kind == .effort)
-        // L'effort de 300 m à 3 m/s : 100 s plus tard, la récupération commence, avec l'allure de l'effort (333 s/km).
+        // The 300 m effort at 3 m/s: 100 s later, recovery starts, with the effort's pace (333 s/km).
         let points = RunTraceFactory.clean(meters: 330, speed: 3, start: fixture.start.addingTimeInterval(60))
         await fixture.push(points)
         let said = await fixture.announcer.announcements
@@ -51,7 +51,7 @@ struct RunSessionIntervalTests {
         await fixture.service.pause()
         let paused = try #require(await fixture.activity.states.last?.interval)
         #expect(paused.block.kind == .warmup && paused.endsAt == nil)
-        // Dix minutes en pause : l'échauffement ne finit pas.
+        // Ten minutes paused: the warm-up does not end.
         for _ in 0..<10 { await fixture.tick(after: 60) }
         #expect(await fixture.announcer.announcements == ["warmup 0/2"])
         await fixture.service.resume()
@@ -70,7 +70,7 @@ struct RunSessionIntervalTests {
         await fixture.service.skipIntervalBlock(index: 0)
         #expect(await fixture.announcer.announcements == ["warmup 0/2", "effort 1/2"])
         #expect(try await fixture.drafts.load()?.intervalSkips == [RunIntervalSkip(blockIndex: 0, seconds: 20)])
-        // En pause, le geste ne fait rien.
+        // While paused, the gesture does nothing.
         await fixture.service.pause()
         await fixture.service.skipIntervalBlock(index: 1)
         #expect(try await fixture.drafts.load()?.intervalSkips == [RunIntervalSkip(blockIndex: 0, seconds: 20)])
@@ -80,7 +80,7 @@ struct RunSessionIntervalTests {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(Self.launch)
         await fixture.tick(after: 59)
-        // L'écran montre encore l'échauffement (« 0:01 ») : le geste arrive 0,4 s après sa fin, avant le top suivant.
+        // The screen still shows the warm-up (« 0:01 »): the gesture arrives 0.4 s after its end, before the next tick.
         fixture.clock.set(date: fixture.start.addingTimeInterval(60.4))
         await fixture.service.skipIntervalBlock(index: 0)
         #expect(try await fixture.drafts.load()?.intervalSkips == [])
@@ -103,7 +103,7 @@ struct RunSessionIntervalTests {
         await fixture.service.skipIntervalBlock(index: 3)
         #expect(await fixture.service.current()?.interval?.isFinished == true)
         #expect(fixture.ticks.intervals == [RunSessionService.intervalTick, RunSessionService.draftInterval])
-        // Les tops suivants arrivent sur le nouveau flux.
+        // The following ticks arrive on the new stream.
         await fixture.tick(after: 10)
         #expect(try await fixture.drafts.load()?.updatedAt == fixture.clock.now)
     }
@@ -144,7 +144,7 @@ struct RunSessionIntervalTests {
         await fixture.service.skipIntervalBlock(index: 0)
         await fixture.tick(after: 10)
 
-        // Le processus meurt ; au lancement suivant, la séance HealthKit tourne encore et la course est rattachée.
+        // The process dies; on the next launch, the HealthKit session is still running and the run is reattached.
         let recorder = StubRunWorkoutRecorder(recoverable: true)
         let announcer = StubRunAnnouncer()
         let relaunched = fixture.relaunched(recorder: recorder, announcer: announcer)
@@ -160,7 +160,7 @@ struct RunSessionIntervalTests {
         _ = try await fixture.service.start(Self.launch)
         await fixture.tick(after: 50)
         #expect(try await fixture.drafts.load()?.updatedAt == fixture.start.addingTimeInterval(50))
-        // L'app meurt pendant l'échauffement, qui finit à 60 s ; elle revient à 80 s, pendant l'effort.
+        // The app dies during the warm-up, which ends at 60 s; it comes back at 80 s, during the effort.
         fixture.clock.set(date: fixture.start.addingTimeInterval(80))
         let announcer = StubRunAnnouncer()
         let relaunched = fixture.relaunched(recorder: StubRunWorkoutRecorder(recoverable: true), announcer: announcer)
@@ -172,7 +172,7 @@ struct RunSessionIntervalTests {
     @Test func finishStoresThePaceOfEachEffort() async throws {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(Self.launch)
-        // 60 s d'échauffement à 2 m/s, 300 m à 4 m/s, 30 s de récupération à 2 m/s, 300 m à 4 m/s.
+        // 60 s of warm-up at 2 m/s, 300 m at 4 m/s, 30 s of recovery at 2 m/s, 300 m at 4 m/s.
         let points = RunTraceFactory.legs([(120, 2), (300, 4), (60, 2), (300, 4)], start: fixture.start)
         await fixture.push(points)
         let recap = try await fixture.service.finish()

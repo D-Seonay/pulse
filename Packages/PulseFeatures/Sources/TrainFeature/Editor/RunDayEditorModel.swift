@@ -3,35 +3,35 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Ce qui empêche d'enregistrer une course.
+/// What prevents a run from being saved.
 public enum RunDayEditorError: Error, Equatable, Sendable {
-    /// Le programme ou la course n'existe plus.
+    /// The program or the run no longer exists.
     case missing
 }
 
-/// L'éditeur d'un jour de course : son type et son objectif, une durée, une distance ou rien. Comme pour une routine, les
-/// modifications se font sur un brouillon : rien n'est enregistré avant `save()`.
+/// The editor of a run day: its type and its goal, a duration, a distance or nothing. As for a routine, changes are
+/// made on a draft: nothing is saved before `save()`.
 @MainActor
 @Observable
 public final class RunDayEditorModel {
     public private(set) var day: RoutineDay
-    /// Vrai une fois la course lue, qu'elle ait été trouvée ou non.
+    /// True once the run has been read, whether it was found or not.
     public private(set) var hasLoaded = false
-    /// Vrai si le programme ou le jour est introuvable, ou si le jour n'est pas une course.
+    /// True if the program or the day cannot be found, or if the day is not a run.
     public private(set) var isMissing = false
     public private(set) var errorMessage: String?
 
     @ObservationIgnored private let environment: TrainEnvironment
     @ObservationIgnored private let programID: UUID
     private var saved: RoutineDay
-    /// La dernière durée et la dernière distance réglées : passer d'un objectif à l'autre puis revenir ne perd pas la valeur.
+    /// The last duration and the last distance set: switching from one goal to the other and back does not lose the value.
     @ObservationIgnored private var lastMinutes = RunDayRules.defaultMinutes
     @ObservationIgnored private var lastKilometres = RunDayRules.defaultKilometres
-    /// La forme du dernier objectif réglé ; `nil` tant qu'aucun ne l'a été (une course lue déjà guidée). Quitter le fractionné
-    /// guidé le rend, au lieu de l'objectif par défaut du type.
+    /// The shape of the last goal set; `nil` as long as none was set (a run read already guided). Leaving guided intervals
+    /// gives it back, instead of the default goal of the type.
     @ObservationIgnored private var lastGoalKind: RunGoalKind?
-    /// Le dernier fractionné décrit et les dernières longueurs d'effort : couper le guidage, ou passer de la durée à la distance,
-    /// puis revenir ne perd rien.
+    /// The last intervals described and the last effort lengths: turning guidance off, or switching from duration to distance,
+    /// and back loses nothing.
     @ObservationIgnored private var lastIntervals: IntervalWorkout?
     @ObservationIgnored private var lastEffortSeconds = 60
     @ObservationIgnored private var lastEffortMeters = 400
@@ -44,7 +44,7 @@ public final class RunDayEditorModel {
         saved = placeholder
     }
 
-    /// Lit la course. Sans effet une fois lue : le brouillon n'est pas défait. Si la lecture échoue, l'écran affiche une erreur.
+    /// Reads the run. No effect once read: the draft is not undone. If the read fails, the screen shows an error.
     public func load() async {
         guard !hasLoaded else { return }
         do {
@@ -63,9 +63,9 @@ public final class RunDayEditorModel {
         }
     }
 
-    // MARK: - Lecture
+    // MARK: - Reading
 
-    /// Le type de la course ; une course enregistrée sans type se lit comme une sortie facile.
+    /// The type of the run; a run saved without a type reads as an easy outing.
     public var type: RunType {
         day.runType ?? RunDayRules.defaultType
     }
@@ -78,17 +78,17 @@ public final class RunDayEditorModel {
         goal.kind
     }
 
-    /// Vrai si le brouillon diffère de ce qui est enregistré.
+    /// True if the draft differs from what is saved.
     public var hasChanges: Bool {
         day != saved
     }
 
-    /// Le fractionné guidé ; `nil` pour une course libre, guidée par son objectif.
+    /// The guided intervals; `nil` for a free run, guided by its goal.
     public var intervals: IntervalWorkout? {
         day.runIntervals
     }
 
-    /// La forme de l'effort du fractionné : une durée ou une distance.
+    /// The shape of the effort of the intervals: a duration or a distance.
     public var effortKind: RunGoalKind {
         switch day.runIntervals?.effort {
         case .seconds?: .duration
@@ -96,10 +96,10 @@ public final class RunDayEditorModel {
         }
     }
 
-    // MARK: - Brouillon
+    // MARK: - Draft
 
-    /// Change le type : la course prend le nom du nouveau type. Passer au fractionné reprend le dernier fractionné décrit ; le
-    /// quitter rend le dernier objectif réglé.
+    /// Changes the type: the run takes the name of the new type. Switching to intervals takes back the last intervals described;
+    /// leaving them gives back the last goal set.
     public func setType(_ type: RunType) {
         let wasGuided = intervals != nil
         if wasGuided { lastIntervals = intervals }
@@ -110,7 +110,7 @@ public final class RunDayEditorModel {
         if wasGuided, intervals == nil { restoreGoal() }
     }
 
-    /// Passe à un objectif de durée, de distance, ou à aucun, en reprenant la dernière valeur réglée pour cette forme.
+    /// Switches to a goal of duration, of distance, or to none, taking back the last value set for that shape.
     public func setGoalKind(_ kind: RunGoalKind) {
         guard kind != goalKind else { return }
         switch kind {
@@ -133,7 +133,7 @@ public final class RunDayEditorModel {
         remember(goal)
     }
 
-    /// Guide le fractionné par ses blocs (le dernier décrit, sinon celui proposé par défaut), ou revient à un objectif.
+    /// Guides the intervals by their blocks (the last one described, otherwise the one offered by default), or goes back to a goal.
     public func setGuided(_ guided: Bool) {
         guard guided != (intervals != nil) else { return }
         if !guided { lastIntervals = intervals }
@@ -141,7 +141,7 @@ public final class RunDayEditorModel {
         if !guided { restoreGoal() }
     }
 
-    /// Rend le dernier objectif réglé, avec sa dernière valeur ; sans objectif réglé, le jour garde celui de son type.
+    /// Gives back the last goal set, with its last value; with no goal set, the day keeps the one of its type.
     private func restoreGoal() {
         switch lastGoalKind {
         case .duration?: day = RunDayEditor.setGoal(.minutes(lastMinutes), in: day)
@@ -150,7 +150,7 @@ public final class RunDayEditorModel {
         }
     }
 
-    /// Modifie le fractionné guidé ; sans effet pour une course libre. Les valeurs sont ramenées dans leurs bornes.
+    /// Modifies the guided intervals; no effect for a free run. Values are brought back within their bounds.
     public func updateIntervals(_ change: (inout IntervalWorkout) -> Void) {
         guard var workout = intervals else { return }
         change(&workout)
@@ -161,8 +161,8 @@ public final class RunDayEditorModel {
         }
     }
 
-    /// Passe l'effort à une durée ou à une distance, en reprenant la dernière valeur réglée pour cette forme. Sans objectif,
-    /// rien ne change : un effort a toujours une longueur.
+    /// Switches the effort to a duration or a distance, taking back the last value set for that shape. Without a goal,
+    /// nothing changes: an effort always has a length.
     public func setEffortKind(_ kind: RunGoalKind) {
         guard kind != effortKind else { return }
         switch kind {
@@ -172,9 +172,9 @@ public final class RunDayEditorModel {
         }
     }
 
-    // MARK: - Enregistrement
+    // MARK: - Saving
 
-    /// Enregistre la course dans son programme, à sa place.
+    /// Saves the run in its program, in its place.
     public func save() async throws {
         guard !isMissing else { throw RunDayEditorError.missing }
         guard let program = try await environment.programs.program(id: programID),

@@ -1,8 +1,8 @@
 import PulseDomain
 import SwiftUI
 
-/// Couleurs d'ambiance : l'accent suit le thème du profil.
-/// Chaque couleur a deux tirages : en clair l'accent est une encre presque noire, en sombre un blanc.
+/// Theme colors: the accent follows the profile theme.
+/// Each color has two prints: in light the accent is an almost black ink, in dark a white.
 public struct AccentPalette: Equatable, Sendable {
     public let accent: PulseTone
     public let accent2: PulseTone
@@ -16,25 +16,25 @@ public struct AccentPalette: Equatable, Sendable {
         self.softOpacity = softOpacity
     }
 
-    /// L'accent à faible opacité, pour les fonds de pastille (`--accent-soft`).
+    /// The accent at low opacity, for badge backgrounds (`--accent-soft`).
     public var soft: Color { Color(accent).opacity(softOpacity) }
 }
 
-/// Jetons de couleur de la direction « Argentique » : un tirage noir et blanc, en deux apparences. En clair, un papier chaud et
-/// une encre noire, la trame imprimée comme dans un journal ; en sombre, un noir OLED et une encre blanche. La donnée s'exprime
-/// en contraste (plus c'est encré, mieux c'est) et en trame de points. Une seule couleur dans toute l'app, le « signal »,
-/// réservée à ce qui demande d'agir : surmenage, risque, erreur.
+/// Color tokens of the « Argentique » direction: a black and white print, in two appearances. In light, a warm paper and a
+/// black ink, the halftone printed as in a newspaper; in dark, an OLED black and a white ink. Data is expressed through
+/// contrast (the more inked, the better) and a dot halftone. A single color in the whole app, the « signal »,
+/// reserved for what calls for action: overreaching, risk, error.
 ///
-/// Les `…RGBA` sont les tirages sombres, les `…LightRGBA` les tirages clairs ; les `Color` suivent l'apparence.
+/// The `…RGBA` are the dark prints, the `…LightRGBA` the light prints; the `Color` values follow the appearance.
 public enum PulsePalette {
-    /// L'encre des filets, des trames et des repères : noire sur le papier, blanche sur le noir.
+    /// The ink of hairlines, halftones and markers: black on paper, white on black.
     public static let ink = Color(light: inkLightRGBA, dark: inkRGBA)
     public static let inkRGBA = PulseRGBA(hex: 0xFFFFFF)
     public static let inkLightRGBA = PulseRGBA(hex: 0x0B0B0A)
-    /// L'ombre portée des cartes : une ombre douce sur le papier, rien sur le noir.
+    /// The drop shadow of cards: a soft shadow on paper, nothing on black.
     public static let cardShadow = Color(light: PulseRGBA(hex: 0x2A2418, opacity: 0.07), dark: PulseRGBA(hex: 0x000000, opacity: 0))
 
-    // Fonds
+    // Backgrounds
     public static let pageRGBA = PulseRGBA(hex: 0x000000)
     public static let pageLightRGBA = PulseRGBA(hex: 0xEFECE5)
     public static let backgroundRGBA = PulseRGBA(hex: 0x000000)
@@ -45,7 +45,7 @@ public enum PulsePalette {
     public static let surface2LightRGBA = PulseRGBA(hex: 0xE6E2DA)
     public static let lineRGBA = PulseRGBA(hex: 0xFFFFFF, opacity: 0.09)
     public static let lineLightRGBA = PulseRGBA(hex: 0x0B0B0A, opacity: 0.1)
-    /// Le noir pur de l'écran de séance (spec M4 §14.2), dans les deux apparences : la séance reste toujours sombre.
+    /// The pure black of the live session screen (M4 spec §14.2), in both appearances: the session always stays dark.
     public static let liveBackgroundRGBA = PulseRGBA(hex: 0x000000)
     public static let page = Color(light: pageLightRGBA, dark: pageRGBA)
     public static let background = Color(light: backgroundLightRGBA, dark: backgroundRGBA)
@@ -54,21 +54,21 @@ public enum PulsePalette {
     public static let line = Color(light: lineLightRGBA, dark: lineRGBA)
     public static let liveBackground = Color(liveBackgroundRGBA)
 
-    // Texte
+    // Text
     public static let textRGBA = PulseRGBA(hex: 0xF4F4F1)
     public static let textLightRGBA = PulseRGBA(hex: 0x111110)
     public static let text2RGBA = PulseRGBA(hex: 0xA2A2A0)
     public static let text2LightRGBA = PulseRGBA(hex: 0x57554F)
-    /// Relevé de 0x6E6E6C à 0x828280 : 4,51:1 sur le noir, la surface et la surface 2 sombres (WCAG AA pour du texte).
+    /// Raised from 0x6E6E6C to 0x828280: 4.51:1 on the dark black, surface and surface 2 (WCAG AA for text).
     public static let mutedRGBA = PulseRGBA(hex: 0x828280)
     public static let mutedLightRGBA = PulseRGBA(hex: 0x68655F)
     public static let text = Color(light: textLightRGBA, dark: textRGBA)
     public static let text2 = Color(light: text2LightRGBA, dark: text2RGBA)
-    /// Jamais en texte sur `surface2` en clair (4,50:1, à la limite), ni avec une opacité en plus : `text2` à la place.
+    /// Never as text on `surface2` in light (4.50:1, borderline), nor with extra opacity: `text2` instead.
     public static let muted = Color(light: mutedLightRGBA, dark: mutedRGBA)
 
-    // Opale : la dalle tramée du score. Une trame de points s'y imprime avec le score : encre noire sur papier en clair,
-    // points d'argent sur noir en sombre.
+    // Opal: the halftone slab of the score. A dot halftone is printed on it with the score: black ink on paper in light,
+    // silver dots on black in dark.
     public static let opalRGBA = PulseRGBA(hex: 0x0A0A0B)
     public static let opalLightRGBA = PulseRGBA(hex: 0xFBFAF7)
     public static let opalInkRGBA = PulseRGBA(hex: 0xFFFFFF)
@@ -91,21 +91,21 @@ public enum PulsePalette {
     public static let opalWarn = Color(light: opalWarnLightRGBA, dark: opalWarnRGBA)
     public static let opalBad = Color(light: opalBadLightRGBA, dark: opalBadRGBA)
 
-    // États : le bon est l'encre pleine, l'attention est grise, le mauvais est le signal.
+    // States: good is solid ink, attention is gray, bad is the signal.
     public static let okRGBA = PulseRGBA(hex: 0xF4F4F1)
     public static let okLightRGBA = PulseRGBA(hex: 0x111110)
     public static let warnRGBA = PulseRGBA(hex: 0xA8A8A5)
     public static let warnLightRGBA = PulseRGBA(hex: 0x6D6A64)
     public static let badRGBA = PulseRGBA(hex: 0xFF4F2E)
     public static let badLightRGBA = PulseRGBA(hex: 0xC02B08)
-    /// La course : un gris froid, pour la distinguer de la musculation sans sortir du noir et blanc.
+    /// The run: a cool gray, to tell it apart from strength training without leaving black and white.
     public static let runRGBA = PulseRGBA(hex: 0xC6CCD4)
     public static let runLightRGBA = PulseRGBA(hex: 0x4E5764)
-    /// Les records : un champagne, à peine chaud (un bronze sombre sur le papier).
+    /// Records: a champagne, barely warm (a dark bronze on paper).
     public static let goldRGBA = PulseRGBA(hex: 0xEDE3CC)
     public static let goldLightRGBA = PulseRGBA(hex: 0x75623A)
     public static let ok = Color(light: okLightRGBA, dark: okRGBA)
-    /// Jamais en texte sur `surface2` en clair (4,17:1), ni en texte sur son propre fond `warnSoft` : `text2` à la place.
+    /// Never as text on `surface2` in light (4.17:1), nor as text on its own `warnSoft` background: `text2` instead.
     public static let warn = Color(light: warnLightRGBA, dark: warnRGBA)
     public static let bad = Color(light: badLightRGBA, dark: badRGBA)
     public static let run = Color(light: runLightRGBA, dark: runRGBA)
@@ -116,16 +116,16 @@ public enum PulsePalette {
     public static let runSoft = run.opacity(0.12)
     public static let goldSoft = gold.opacity(0.12)
 
-    /// La seule couleur de l'app : ce qui demande d'agir (surmenage, risque, douleur, erreur, suppression). Même teinte que
-    /// `bad`. Jamais pour fêter (records, meilleure série : `gold`), décorer, ni pour un choix voulu comme une série à l'échec
-    /// ou une décharge prévue : un rouge qui fête affaiblit celui qui alerte (issue #331).
+    /// The only color of the app: what calls for action (overreaching, risk, pain, error, deletion). Same hue as `bad`.
+    /// Never to celebrate (records, best streak: `gold`), to decorate, or for a deliberate choice such as a set to failure
+    /// or a planned deload: a red that celebrates weakens the one that alerts (issue #331).
     public static let signal = bad
 
-    /// La piste allumée d'un interrupteur en sombre : un gris moyen, où le bouton blanc d'iOS se voit (3,85:1) et qui se détache
-    /// des surfaces sombres (4,5:1 au moins). En clair, l'interrupteur garde sa teinte (l'encre ou l'accent).
+    /// The lit track of a switch in dark: a mid gray, where iOS's white knob is visible (3.85:1) and which stands out from
+    /// the dark surfaces (4.5:1 at least). In light, the switch keeps its tint (the ink or the accent).
     public static let switchOnRGBA = mutedRGBA
 
-    // Carte musculaire
+    // Muscle map
     public static let muscleBodyRGBA = PulseRGBA(hex: 0x19191B)
     public static let muscleBodyLightRGBA = PulseRGBA(hex: 0xE3DFD7)
     public static let muscleOffRGBA = PulseRGBA(hex: 0x2E2E31)
@@ -133,17 +133,17 @@ public enum PulsePalette {
     public static let muscleBody = Color(light: muscleBodyLightRGBA, dark: muscleBodyRGBA)
     public static let muscleOff = Color(light: muscleOffLightRGBA, dark: muscleOffRGBA)
 
-    // Filets et pâles : les opacités d'encre partagées, au lieu de 0,14, 0,16, 0,18 ou 0,2 choisis écran par écran.
-    /// Le filet d'un élément qui ne se touche pas, ou d'un rond d'icône : discret.
+    // Hairlines and pale tones: the shared ink opacities, instead of 0.14, 0.16, 0.18 or 0.2 picked screen by screen.
+    /// The hairline of an element that does not touch, or of an icon circle: discreet.
     public static let stroke = ink.opacity(0.16)
-    /// Le filet d'un contrôle (pastille, bouton secondaire) : un cran plus net que `stroke`.
+    /// The hairline of a control (badge, secondary button): one notch sharper than `stroke`.
     public static let strokeStrong = ink.opacity(0.2)
-    /// Le pâle d'un point éteint ou d'une piste (`DotBar`, `DotScale`, `LoadGauge`) : `text2` à 45 %.
+    /// The pale of an unlit dot or of a track (`DotBar`, `DotScale`, `LoadGauge`): `text2` at 45%.
     public static let faint = text2.opacity(0.45)
 
-    /// Les couleurs d'ambiance du thème. « Ivoire » (l'ancien ambre) est chaud : encre brun-noir sur papier, blanc cassé sur
-    /// noir. « Acier » (l'ancienne améthyste) est froid : encre bleu-noir, blanc bleuté. `accent2` est le gris où le dégradé
-    /// finit, l'encre est ce qui s'écrit sur l'accent.
+    /// The theme colors. « Ivoire » (the former amber) is warm: brown-black ink on paper, off-white on black. « Acier » (the
+    /// former amethyst) is cool: blue-black ink, bluish white. `accent2` is the gray where the gradient ends, the ink is what
+    /// is written on the accent.
     public static func accent(for theme: Theme) -> AccentPalette {
         switch theme {
         case .amber:
@@ -165,14 +165,14 @@ public enum PulsePalette {
 }
 
 public extension AccentPalette {
-    /// Le dégradé du thème, de `accent` à `accent2` : un reflet d'encre ou de métal, pour ce qui est actif.
+    /// The theme gradient, from `accent` to `accent2`: a glint of ink or metal, for what is active.
     func gradient(startPoint: UnitPoint = .leading, endPoint: UnitPoint = .trailing) -> LinearGradient {
         LinearGradient(colors: [Color(accent), Color(accent2)], startPoint: startPoint, endPoint: endPoint)
     }
 }
 
 public extension Theme {
-    /// Le nom de l'ambiance dans les réglages : « Ivoire » (`.amber`) ou « Acier » (`.amethyst`).
+    /// The name of the theme in settings: « Ivoire » (`.amber`) or « Acier » (`.amethyst`).
     var title: String {
         switch self {
         case .amber: String(localized: "Ivoire", bundle: .module)
@@ -182,7 +182,7 @@ public extension Theme {
 }
 
 public extension Appearance {
-    /// L'apparence imposée à l'app : `nil` pour suivre le système.
+    /// The appearance forced on the app: `nil` to follow the system.
     var colorScheme: ColorScheme? {
         switch self {
         case .system: nil
@@ -191,7 +191,7 @@ public extension Appearance {
         }
     }
 
-    /// Le nom de l'apparence dans les réglages : « Clair », « Sombre » ou « Système ».
+    /// The name of the appearance in settings: « Clair », « Sombre » or « Système ».
     var title: String {
         switch self {
         case .system: String(localized: "Système", bundle: .module)

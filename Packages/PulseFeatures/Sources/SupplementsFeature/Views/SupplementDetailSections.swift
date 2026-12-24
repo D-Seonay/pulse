@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// « Stock » de la fiche : les doses restantes, how long they last (« environ 5 semaines »), le seuil d'alerte, la barre et
-/// « À racheter » au stock bas.
+/// « Stock » of the detail screen: the remaining doses, how long they last (« environ 5 semaines »), the alert threshold,
+/// the bar and « À racheter » at low stock.
 struct SupplementStockSection: View {
     let supplement: Supplement
 
@@ -47,7 +47,7 @@ struct SupplementStockSection: View {
     }
 }
 
-/// « Régularité, 30 jours » de la fiche : le taux, les jours pris sur les jours prévus, et les 30 jours un par un.
+/// « Régularité, 30 jours » of the detail screen: the rate, the days taken out of the days due, and the 30 days one by one.
 struct SupplementRegularitySection: View {
     let regularity: SupplementRegularity?
     let history: SupplementHistory?
@@ -82,7 +82,7 @@ struct SupplementRegularitySection: View {
 /// heure et dose.
 struct SupplementIntakesSection: View {
     static let shownIntakes = 7
-    /// `nil` tant que l'historique n'est pas lu.
+    /// `nil` until the history is read.
     let history: SupplementHistory?
     let unit: DoseUnit
     let calendar: Calendar
@@ -130,9 +130,9 @@ struct SupplementIntakesSection: View {
     }
 }
 
-/// Les 30 derniers jours d'un complément, un trait par jour, du plus ancien à aujourd'hui : plein quand il est pris, cerclé
-/// quand il était prévu et ne l'a pas été, à peine marqué quand il n'était pas prévu. La légende dessous ; VoiceOver lit la
-/// régularité au-dessus, pas les 30 traits.
+/// A supplement's last 30 days, one stroke per day, from oldest to today: solid when taken, outlined when it was due and
+/// was not taken, barely marked when it was not due. The legend is below; VoiceOver reads the regularity above, not the 30
+/// strokes.
 struct SupplementDayStrip: View {
     let days: [SupplementHistory.Day]
 
@@ -163,7 +163,7 @@ struct SupplementDayStrip: View {
         } else if day.isDue && day.id != days.last?.id {
             Capsule().strokeBorder(PulsePalette.muted, lineWidth: 1.5)
         } else {
-            // Pas prévu, ou aujourd'hui pas encore pris : ce n'est pas un oubli.
+            // Not due, or today and not yet taken: this is not a miss.
             Capsule().fill(PulsePalette.surface2)
         }
     }
@@ -176,7 +176,7 @@ struct SupplementDayStrip: View {
     }
 }
 
-/// La barre d'une valeur de 0 à 1, sur le fond des pistes.
+/// The bar of a value from 0 to 1, on the track background.
 struct SupplementTrack: View {
     let fraction: Double
     let tint: Color
@@ -194,8 +194,8 @@ struct SupplementTrack: View {
 }
 
 extension View {
-    /// Le formulaire d'un complément, ouvert par `model.editor`. L'écran Compléments et la fiche le portent chacun : seul l'écran
-    /// au premier plan (`isActive`) le présente.
+    /// A supplement's form, opened by `model.editor`. The Supplements screen and the detail screen each carry it: only the
+    /// foreground screen (`isActive`) presents it.
     func supplementEditor(_ model: SupplementsModel, isActive: Bool) -> some View {
         let editor = Binding(get: { isActive ? model.editor : nil }, set: { model.editor = $0 })
         return sheet(item: editor) { editor in

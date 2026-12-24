@@ -18,7 +18,7 @@ private let now = Date(timeIntervalSince1970: 1_794_700_000)
     #expect(CloudSyncText.status(CloudSyncStatus(), account: .available, now: now) == "Synchronisation iCloud en attente.")
 }
 
-/// Une erreur se dit en clair, avec quoi faire, puis la dernière réussite ; sans compte, la phrase du compte suffit.
+/// An error is said plainly, with what to do, then the last success; without an account, the account sentence is enough.
 @Test func anErrorSaysWhatToDo() throws {
     var status = CloudSyncStatus(lastSuccess: now.addingTimeInterval(-7_200))
     status.record(CloudSyncEvent(endDate: now.addingTimeInterval(-60), problem: .quotaExceeded))
@@ -32,11 +32,11 @@ private let now = Date(timeIntervalSince1970: 1_794_700_000)
         #expect(!CloudSyncText.advice(for: problem).isEmpty)
     }
     #expect(CloudSyncText.advice(for: .network).contains("réseau"))
-    // iCloud saturé ou qui demande d'attendre : rien à voir avec le réseau de l'iPhone.
+    // iCloud overloaded or asking to wait: nothing to do with the iPhone's network.
     #expect(CloudSyncText.advice(for: .busy) == "iCloud est occupé pour l'instant. La synchronisation reprendra d'elle-même.")
 }
 
-/// La page Profil ne parle de la synchronisation qu'après plus d'un jour d'échec sans réussite.
+/// The Profile page only talks about sync after more than a day of failure without success.
 @Test func onlyADurableErrorReachesTheProfilePage() {
     var status = CloudSyncStatus()
     status.record(CloudSyncEvent(endDate: now.addingTimeInterval(-3_600), problem: .network))

@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// L'écran « Pourquoi » quand la douleur du check-in ferme la hausse de charge (#273).
+/// The « Pourquoi » screen when the check-in pain closes the load increase (#273).
 struct WhyPainHoldTests {
     private typealias Change = WhyContent.Change
 
@@ -15,8 +15,8 @@ struct WhyPainHoldTests {
         content.changes.map(\.pill)
     }
 
-    /// Un score optimal mesuré avec « Douleur aiguë » au check-in : la hausse est fermée et `LoadPreview` ne rend rien ; l'écran
-    /// dit pourquoi les charges restent celles de la dernière fois.
+    /// An optimal score measured with « Douleur aiguë » at the check-in: the increase is closed and `LoadPreview` returns
+    /// nothing; the screen says why the loads stay those of last time.
     @Test func anAcutePainAtTheCheckInSaysWhyTheLoadsStay() throws {
         let checkIn = WhyFixture.checkIn(sleep: 4, pain: 0, motivation: 4, score: 65)
         let optimal = try WhyFixture.content(WhyFixture.recovery(score: 95), checkIn: checkIn, loadAdjustments: nil)
@@ -27,7 +27,7 @@ struct WhyPainHoldTests {
         #expect(!normal.changes.contains { $0.title == "Charges inchangées" })
     }
 
-    /// Une baisse du jour se dit toujours, après la ligne de la douleur.
+    /// A drop of the day is still said, after the pain line.
     @Test func anAcutePainKeepsTheDropsOfTheDay() throws {
         let checkIn = WhyFixture.checkIn(sleep: 4, pain: 0, motivation: 4, score: 65)
         let drop = SessionAdjustment(kind: .load, reason: "Développé couché — Plateau : −10 %", value: -7.5)
@@ -36,7 +36,7 @@ struct WhyPainHoldTests {
         #expect(content.changes.dropLast().last?.title == "Charges de la dernière fois : douleur aiguë au check-in")
     }
 
-    /// « Marquées » ferme la hausse d'un score estimé, pas d'un score mesuré.
+    /// « Marquées » closes the increase of an estimated score, not of a measured score.
     @Test func aMarkedPainOnlyHoldsTheLoadsOfAnEstimatedScore() throws {
         let checkIn = WhyFixture.checkIn(sleep: 4, pain: 1, motivation: 4, score: 74)
         let estimated = try WhyFixture.content(WhyFixture.estimated(score: 74), checkIn: checkIn, loadAdjustments: nil)
@@ -46,7 +46,7 @@ struct WhyPainHoldTests {
         #expect(!measured.changes.contains { $0.title.hasSuffix("au check-in") })
     }
 
-    /// Adaptation coupée : la douleur ne ferme rien, l'écran ne le dit pas.
+    /// Adaptation off: the pain closes nothing, the screen does not say so.
     @Test func anAcutePainSaysNothingWithoutAdaptation() throws {
         let checkIn = WhyFixture.checkIn(sleep: 4, pain: 0, motivation: 4, score: 65)
         let content = try WhyFixture.content(WhyFixture.recovery(score: 95), checkIn: checkIn, loadAdjustments: [benchIncrease],

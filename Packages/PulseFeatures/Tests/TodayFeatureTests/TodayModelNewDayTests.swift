@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Un dépôt de récupération qui échoue sur demande : le score du jour ne peut alors plus être calculé.
+/// A recovery repository that fails on demand: today's score can then no longer be computed.
 actor SwitchableRecoveryRepository: RecoveryRepository {
     struct Failure: Error {}
 
@@ -49,7 +49,7 @@ actor SwitchableRecoveryRepository: RecoveryRepository {
     }
 }
 
-/// Ce que l'accueil oublie quand le jour change (#208).
+/// What Today forgets when the day changes (#208).
 @MainActor
 struct TodayModelNewDayTests {
     @Test func checkInAndFeelingStartOverOnANewDay() async {
@@ -105,7 +105,7 @@ struct TodayModelNewDayTests {
     }
 }
 
-/// Le check-in et le ressenti changent le score du jour : l'accueil prévient la racine, qui relit les autres onglets (#207).
+/// The check-in and how the user feels change today's score: Today notifies the root, which re-reads the other tabs (#207).
 @MainActor
 struct TodayModelDataChangeTests {
     @MainActor

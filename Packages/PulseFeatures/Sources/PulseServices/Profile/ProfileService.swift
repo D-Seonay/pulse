@@ -2,21 +2,21 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Ce que la page Profil affiche en haut : l'identité, la série, le score du matin, les records et la vitrine.
+/// What the Profile page shows at the top: identity, streak, morning score, records and showcase.
 public struct ProfileSummary: Sendable, Equatable {
     public var firstName: String?
-    /// Les séances comptées (`WeekStreak.counts`).
+    /// The counted sessions (`WeekStreak.counts`).
     public var sessionsTotal: Int
     public var firstSession: Date?
     public var streakWeeks: Int
-    /// Le score du jour ; `nil` sans score aujourd'hui.
+    /// Today's score; `nil` with no score today.
     public var morningScore: Double?
-    /// Le score du jour est estimé d'après le questionnaire du matin, faute de mesures ; faux sans score.
+    /// Today's score is estimated from the morning questionnaire, for lack of measurements; false with no score.
     public var morningScoreIsEstimated: Bool
-    /// Les levés du mur des records (`RecordStats.wall`) : les levés de base qui ont un record, puis les exercices les plus
-    /// pratiqués qui en ont un, quatre au plus.
+    /// The lifts of the records wall (`RecordStats.wall`): the base lifts that have a record, then the most practiced exercises
+    /// that have one, four at most.
     public var wallLifts: [StrengthRecordLine]
-    /// Toujours trois lignes, une par distance.
+    /// Always three lines, one per distance.
     public var runs: [RunBest]
     public var badges: BadgeShelf
 
@@ -34,7 +34,7 @@ public struct ProfileSummary: Sendable, Equatable {
     }
 }
 
-/// Assemble le résumé du profil depuis les dépôts, comme `StatsService` : rien n'est stocké (spec M7 §13).
+/// Assembles the profile summary from the repositories, like `StatsService`: nothing is stored (spec M7 §13).
 public struct ProfileService: Sendable {
     let profiles: any ProfileRepository
     let programs: any ProgramRepository
@@ -45,7 +45,7 @@ public struct ProfileService: Sendable {
     let library: ContentLibrary
     let calendar: Calendar
     let now: @Sendable () -> Date
-    /// Les meilleurs segments des courses Pulse, calculés au passage du jour ; sans cache, les records restent à l'allure moyenne.
+    /// The best segments of Pulse runs, computed at the day run; without a cache, records stay at the average pace.
     let runEfforts: (any RunBestEffortStore)?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, workouts: any WorkoutRepository,
@@ -73,7 +73,7 @@ public struct ProfileService: Sendable {
         let sessions = try await workouts.sessions(from: .distantPast, to: tomorrow)
         let recovery = try await recoveries.dailyRecoveries(from: today, to: tomorrow).first
         let personalRecords = try await records.records(for: nil)
-        // Les exercices archivés restent connus : une ancienne séance peut encore les nommer.
+        // Archived exercises stay known: an old session can still name them.
         let directory = ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
 
         let historyStart = ([profile?.onboardingCompletedAt] + [sessions.map(\.startedAt).min()]).compactMap { $0 }.min()
@@ -96,7 +96,7 @@ public struct ProfileService: Sendable {
                                 breaks: profile?.trainingBreaks ?? []))
     }
 
-    /// Le programme actif du profil, comme `StatsService`.
+    /// The profile's active program, like `StatsService`.
     private func activeProgram(of profile: UserProfile?) async throws -> Program? {
         guard let id = profile?.activeProgramID else { return nil }
         return try await programs.program(id: id)

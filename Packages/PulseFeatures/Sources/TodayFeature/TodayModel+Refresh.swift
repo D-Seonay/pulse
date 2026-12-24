@@ -1,8 +1,8 @@
 import Foundation
 
 extension TodayModel {
-    /// Une lecture déjà en cours fait revenir `refresh()` tout de suite, sur des données d'avant la demande : on l'attend,
-    /// quelques secondes au plus, puis on relit.
+    /// A read already in progress makes `refresh()` return right away, on data from before the request: we wait for it,
+    /// a few seconds at most, then read again.
     func refreshAfterCurrentRead() async {
         var waits = 0
         while isLoading, waits < 50 {

@@ -1,22 +1,22 @@
 import Foundation
 import PulseDomain
 
-/// Source Apple Santé factice et déterministe : 60 nuits finissant au jour de `now`, selon un `HealthScenario`.
+/// Fake, deterministic Apple Health source: 60 nights ending on the day of `now`, according to a `HealthScenario`.
 ///
-/// L'ancre est le jour des données générées, en texte (`"2026-11-02"`) : la même ancre ne ramène rien, une autre ramène tout.
-/// Les scénarios à historique complet ont aussi une course de 45 minutes par semaine, jamais le jour même, et une mesure de
-/// VO2 max par semaine sur 180 jours.
+/// The anchor is the day of the generated data, as text (`"2026-11-02"`): the same anchor brings nothing, another brings
+/// everything. Scenarios with a full history also have a 45-minute run per week, never on the same day, and a
+/// VO2 max measurement per week over 180 days.
 public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource,
     HealthCycleSource {
     static let nightCount = 60
 
-    /// Le poids et la masse grasse rendus en lecture complète : vide par défaut, un test ou un scénario les remplit.
+    /// The weight and body fat returned on a full read: empty by default, a test or a scenario fills them.
     public var bodySamples: [BodySignal: [CachedHealthSample]] = [:]
-    /// Les mesures de VO2 max, en mL/kg/min : celles du scénario, qu'un test ou un aperçu remplace.
+    /// The VO2 max measurements, in mL/kg/min: the scenario's, which a test or a preview replaces.
     public var vo2Max: [TimedSample]
-    /// Vrai : la lecture de la VO2 max n'a pas encore été demandée (une installation d'avant l'âge de forme).
+    /// True: the VO2 max read has not been requested yet (an install from before fitness age).
     public var needsVO2MaxRequest = false
-    /// Les jours de règles notés : aucun dans les scénarios, qu'un test ou un aperçu remplit.
+    /// The period days noted: none in the scenarios, a test or a preview fills them.
     public var menstrualFlow: [Date] = []
 
     private let samples: [HealthSampleKind: [CachedHealthSample]]
@@ -54,8 +54,8 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         menstrualFlow.filter { $0 >= from && $0 <= to }
     }
 
-    /// Une mesure par semaine à 8 h 15, la dernière il y a 3 jours : autour de 46,5 mL/kg/min sur les 90 derniers jours, de
-    /// 45,6 sur les 90 d'avant.
+    /// One measurement per week at 8:15, the last one 3 days ago: around 46.5 mL/kg/min over the last 90 days, and
+    /// 45.6 over the 90 before.
     private static func vo2MaxHistory(for scenario: HealthScenario, today: Date, calendar: Calendar) -> [TimedSample] {
         switch scenario {
         case .noData, .threeNights, .sleepOnly:
@@ -71,7 +71,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
 
     public func requestAuthorization() async throws {}
 
-    /// Sans ancre, ou avec l'ancre d'un autre jour : tous les échantillons commençant à `start` ou après. Avec l'ancre du jour : rien.
+    /// Without an anchor, or with the anchor of another day: all samples starting at or after `start`. With the day's anchor: nothing.
     public func changes(of signal: NightSignal, since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
         guard anchor != dayAnchor else {
             return HealthSampleChanges(kind: signal.kind, added: [], deletedHealthKitUUIDs: [], anchor: dayAnchor, isFullRead: false)
@@ -105,9 +105,9 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
-    // MARK: - Nuits
+    // MARK: - Nights
 
-    /// Les mesures d'une nuit. Les minutes sont comptées depuis minuit du jour de réveil (négatif : la veille).
+    /// The measurements of a night. Minutes are counted from midnight of the wake-up day (negative: the day before).
     struct Night {
         var sdnnMs: Double?
         var restingHeartRate: Double?
@@ -127,7 +127,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         }
     }
 
-    /// Une course tous les 7 jours, la dernière il y a 3 jours.
+    /// A run every 7 days, the last one 3 days ago.
     private static func includesRun(_ index: Int, in scenario: HealthScenario) -> Bool {
         switch scenario {
         case .goodNight, .badNight, .missingHRV: index % 7 == 0
@@ -135,7 +135,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         }
     }
 
-    /// 23 h → 7 h : 480 minutes dont 96 de sommeil profond.
+    /// 23:00 → 7:00: 480 minutes including 96 of deep sleep.
     private static let fullNightStages: [(stage: SleepStage, minutes: Int)] = [
         (.core, 90), (.deep, 96), (.core, 114), (.rem, 90), (.core, 90)
     ]
@@ -157,8 +157,8 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         }
     }
 
-    /// `threeNights` : la montre mesure le cœur, le suivi du sommeil est éteint. `sleepOnly` : l'iPhone enregistre la nuit, sans
-    /// montre pour le cœur.
+    /// `threeNights`: the watch measures the heart, sleep tracking is off. `sleepOnly`: the iPhone records the night, without a
+    /// watch for the heart.
     private static func adapted(_ night: Night, to scenario: HealthScenario) -> Night {
         var adapted = night
         switch scenario {
@@ -199,7 +199,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
             }
         }
 
-        /// 7:30 → 8:15, 8 km à 145 bpm de moyenne.
+        /// 7:30 → 8:15, 8 km at 145 bpm average.
         mutating func addRun(on day: Date) {
             let start = moment(day, 450)
             let uuid = "scenario.run.\(samples[.run, default: []].count)"
@@ -208,7 +208,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
                 healthKitUUID: uuid, fetchedAt: start))
         }
 
-        /// Les UUID suivent l'ordre de génération de chaque type : `scenario.sdnn.0`, `scenario.sdnn.1`…
+        /// The UUIDs follow the generation order of each type: `scenario.sdnn.0`, `scenario.sdnn.1`...
         private mutating func append(_ kind: HealthSampleKind, start: Date, end: Date, value: Double? = nil, stage: SleepStage? = nil) {
             let uuid = "scenario.\(kind.rawValue).\(samples[kind, default: []].count)"
             samples[kind, default: []].append(CachedHealthSample(

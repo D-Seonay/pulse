@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Colonnes des tables de suivi : semaine datée, récupération, compléments, corps, records.
+/// Columns of the tracking tables: dated week, recovery, supplements, body, records.
 extension CSVColumns {
     static let scheduledDays: [CSVColumn<ScheduledDay>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "date") { $1.date($0.date) },

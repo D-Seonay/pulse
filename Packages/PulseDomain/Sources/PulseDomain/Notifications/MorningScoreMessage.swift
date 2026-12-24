@@ -1,4 +1,4 @@
-/// Le texte de la notification du score du matin.
+/// The text of the morning score notification.
 public struct MorningScoreMessage: Sendable, Equatable {
     public var title: String
     public var body: String

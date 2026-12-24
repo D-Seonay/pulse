@@ -1,10 +1,10 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// L'écran de la séance avec la suite de « Terminer » et d'« Abandonner » (spec M4 §14.6, §16, §17) : la confirmation s'il reste
-/// des séries prévues, l'abandon proposé quand aucune série n'est validée, l'alerte de la séance oubliée avec l'heure proposée,
-/// puis le récap en plein écran, qu'on ferme en enregistrant ou en revenant à la séance. `onFinished` est appelé une fois la
-/// séance enregistrée ou abandonnée (`LiveSessionCoordinator.didFinish`).
+/// The session screen with the sequel to « Terminer » and « Abandonner » (spec M4 §14.6, §16, §17): the confirmation if
+/// planned sets remain, the abandon offered when no set is validated, the forgotten session alert with the suggested time,
+/// then the full-screen recap, closed by saving or by going back to the session. `onFinished` is called once the session
+/// is saved or abandoned (`LiveSessionCoordinator.didFinish`).
 public struct FinishFlow: View {
     private let model: LiveSessionModel
     @State private var flow: FinishFlowModel
@@ -13,7 +13,7 @@ public struct FinishFlow: View {
         self.init(model: model, flow: FinishFlowModel(live: model, onFinished: onFinished))
     }
 
-    /// La suite tenue par `LiveSessionCoordinator.finishFlow()`, qui peut s'ouvrir sur l'alerte de la séance oubliée.
+    /// The sequel held by `LiveSessionCoordinator.finishFlow()`, which can open on the forgotten session alert.
     public init(model: LiveSessionModel, flow: FinishFlowModel) {
         self.model = model
         _flow = State(initialValue: flow)
@@ -42,7 +42,7 @@ public struct FinishFlow: View {
             }
     }
 
-    /// Le chevron qui réduit l'écran ; aucun pour une saisie après coup, qui n'a pas de bandeau pour revenir.
+    /// The chevron that minimizes the screen; none for an after-the-fact entry, which has no banner to come back.
     private var minimizeAction: (() -> Void)? {
         guard flow.canMinimize else { return nil }
         return { flow.minimize() }
@@ -63,8 +63,8 @@ public struct FinishFlow: View {
         }
     }
 
-    /// Ce que le oui fait perdre : rien n'est enregistré sans série validée ni pour une saisie annulée ; un abandon garde les
-    /// séries validées.
+    /// What the yes makes you lose: nothing is saved without a validated set or for a canceled entry; an abandon keeps the
+    /// validated sets.
     private var confirmationMessage: String? {
         switch flow.confirmation {
         case .nothingValidated: FinishFlowModel.nothingValidatedMessage
@@ -90,7 +90,7 @@ public struct FinishFlow: View {
                 : String(localized: "Continuer la séance", bundle: .module), role: .cancel) { flow.cancelConfirmation() }
     }
 
-    // MARK: Séance oubliée
+    // MARK: Forgotten session
 
     private var forgottenTitle: String {
         guard let prompt = flow.forgotten else { return "" }
@@ -103,7 +103,7 @@ public struct FinishFlow: View {
         if let prompt = flow.forgotten {
             let time = FinishFlowModel.timeText(prompt.suggestedEnd, calendar: flow.calendar)
             if flow.closingForgottenAbandons {
-                // Sans série validée, terminer revient à abandonner : le bouton le dit.
+                // Without a validated set, finishing amounts to abandoning: the button says so.
                 Button(String(localized: "Abandonner", bundle: .module), role: .destructive) { flow.chooseEnd(usingSuggestion: true) }
             } else {
                 Button(String(localized: "Terminer à \(time)", bundle: .module)) { flow.chooseEnd(usingSuggestion: true) }
@@ -117,9 +117,9 @@ public struct FinishFlow: View {
         }
     }
 
-    // MARK: Liaisons
+    // MARK: Bindings
 
-    // Un bouton résout l'état avant que la fenêtre se ferme ; une fermeture sans bouton annule.
+    // A button resolves the state before the window closes; a close without a button cancels.
     private var isShowingConfirmation: Binding<Bool> {
         Binding(get: { flow.confirmation != nil }, set: { if !$0 { flow.cancelConfirmation() } })
     }
@@ -138,7 +138,7 @@ public struct FinishFlow: View {
 }
 
 private extension View {
-    /// Le récap en plein écran sur iPhone ; la feuille du Mac, où les tests tournent, n'a pas de plein écran.
+    /// The recap full screen on iPhone; the Mac sheet, where the tests run, has no full screen.
     func recapCover<Item: Identifiable & AnyObject, Content: View>(
         item: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> some View {
         #if os(iOS)

@@ -4,13 +4,13 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Face ID qui réussit toujours : seule sa présence compte ici.
+/// Face ID that always succeeds: only its presence matters here.
 private struct AcceptingOwnerAuthentication: DeviceOwnerAuthenticating {
     func isAvailable() async -> Bool { true }
     func authenticate(reason: String) async -> Bool { true }
 }
 
-/// La ligne « Photos de corps » de Profil : elle n'apparaît qu'avec le service et l'authentificateur, jamais sans verrou.
+/// The « Photos de corps » row of Profile: it only appears with the service and the authenticator, never without a lock.
 struct ProfileBodyPhotosTests {
     private func environment(bodyPhotos: Bool, authentication: Bool) -> ProfileEnvironment {
         let calendar = ProfileTestClock.calendar

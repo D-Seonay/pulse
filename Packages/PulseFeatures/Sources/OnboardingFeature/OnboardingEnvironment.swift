@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import TrainFeature
 
-/// Tout ce dont l'onboarding a besoin du dehors : dépôts, Apple Santé, notifications, contenu, étape retenue, horloge et l'import
-/// Hevy de l'onglet Séance.
+/// Everything the onboarding needs from outside: repositories, Apple Health, notifications, content, the saved step, clock and the
+/// Hevy import of the Session tab.
 public struct OnboardingEnvironment: Sendable {
     public var profiles: any ProfileRepository
     public var programs: any ProgramRepository
@@ -17,13 +17,13 @@ public struct OnboardingEnvironment: Sendable {
     public var stepStore: any OnboardingStepStore
     public var calendar: Calendar
     public var now: @Sendable () -> Date
-    /// Retient, dans les mêmes préférences que l'étape, que l'accès à Apple Santé a été demandé : l'app ne propose
-    /// « Connecter Apple Santé » qu'à qui a passé cette étape. En mémoire par défaut (tests, aperçus).
+    /// Remembers, in the same preferences as the step, that access to Apple Health was requested: the app only offers
+    /// « Connecter Apple Santé » to those who passed this step. In memory by default (tests, previews).
     public var once: any OnceLog
-    /// L'onglet Séance, pour l'import Hevy facultatif du dernier écran ; `nil` : l'écran ne l'offre pas.
+    /// The Session tab, for the optional Hevy import on the last screen; `nil`: the screen does not offer it.
     public var train: TrainEnvironment?
-    /// Le système de mesure de la région : il donne l'unité de poids du brouillon (des livres aux États-Unis) et la saisie de la
-    /// taille (pieds et pouces là où les distances sont en miles). Celui de l'iPhone par défaut.
+    /// The measurement system of the region: it gives the weight unit of the draft (pounds in the United States) and the height
+    /// input (feet and inches where distances are in miles). The iPhone's by default.
     public var measurementSystem: Locale.MeasurementSystem
     /// Anonymous usage statistics: the steps reached, the Apple Health answer and the end of the onboarding
     /// (docs/analytics.md). None by default (tests, previews).

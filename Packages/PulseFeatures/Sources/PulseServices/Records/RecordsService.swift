@@ -3,17 +3,17 @@ import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Recalcule les records personnels depuis tout l'historique (spec M4 §8.2) : après un import, une suppression ou une séance
-/// corrigée ; une séance qui s'ajoute ne recalcule que ses exercices. Ses recalculs passent l'un après l'autre par la même
-/// file, pour qu'aucun n'écrive les records d'un historique qu'un autre est en train de relire.
+/// Recomputes personal records from the whole history (spec M4 §8.2): after an import, a deletion or a corrected
+/// session; a session that is added recomputes only its exercises. Its recomputes go one after the other through the same
+/// queue, so that none writes the records of a history another is rereading.
 ///
-/// Historique partiel (#275) : sur un nouvel appareil, le premier import iCloud apporte l'historique par morceaux. Tant qu'une
-/// série dont un record enregistré dépend manque (`WorkoutRepository.missingSets`), et au plus `missingSetGrace` après qu'elle
-/// a été vue manquante, l'exercice de ce record est laissé tel quel : ni ses records ni ses marques ne sont réécrits, pour ne
-/// pas retirer ce record ni en fonder un faux sur ce qui est déjà arrivé. L'import qui apporte la série relance le recalcul
-/// (`DataChangeObserver`). Passé le délai, la série est tenue pour perdue et l'exercice se recalcule sur ce qui est là.
+/// Partial history (#275): on a new device, the first iCloud import brings the history in pieces. As long as a set that a
+/// stored record depends on is missing (`WorkoutRepository.missingSets`), and for at most `missingSetGrace` after it was
+/// seen missing, that record's exercise is left as is: neither its records nor its marks are rewritten, so as not to
+/// remove that record nor to base a false one on what has already arrived. The import that brings the set restarts the
+/// recompute (`DataChangeObserver`). After the delay, the set is considered lost and the exercise is recomputed on what is there.
 public final class RecordsService: Sendable {
-    /// Le temps pendant lequel une série manquante est attendue.
+    /// How long a missing set is awaited.
     public static let missingSetGrace: TimeInterval = 30 * 86_400
 
     private let workouts: any WorkoutRepository
@@ -24,7 +24,7 @@ public final class RecordsService: Sendable {
     private let missingSets: any MissingSetLog
     private let queue = SerialTaskQueue()
 
-    /// `missingSets` : depuis quand chaque série manquante est attendue ; l'app le garde dans ses préférences.
+    /// `missingSets`: since when each missing set has been awaited; the app keeps it in its preferences.
     public init(workouts: any WorkoutRepository, records: any PersonalRecordRepository, userExercises: any UserExerciseRepository,
                 library: ContentLibrary, now: @escaping @Sendable () -> Date,
                 missingSets: any MissingSetLog = InMemoryMissingSetLog()) {
@@ -36,24 +36,24 @@ public final class RecordsService: Sendable {
         self.missingSets = missingSets
     }
 
-    /// Remplace les records par ceux de l'historique, puis réenregistre les seules séances terminées ou abandonnées dont une série
-    /// gagne ou perd sa marque de record. Rend le nombre de records.
+    /// Replaces the records with those of the history, then re-saves only the completed or abandoned sessions with a set
+    /// that gains or loses its record mark. Returns the number of records.
     public func recomputeAll() async throws -> Int {
         try await queue.run { try await self.recompute(only: nil) }
     }
 
-    /// Le même recalcul pour ces seuls `exercises`, quand une séance s'ajoute (#214) : les records d'un exercice ne dépendent
-    /// que des séances qui le contiennent, lues ici sans le reste de l'historique. Les records et les marques des autres
-    /// exercices ne sont pas touchés : le résultat est celui de `recomputeAll` tant qu'ils étaient à jour, ce que garantissent
-    /// l'import, la suppression et la correction, qui recalculent tout. Rend le nombre de records de ces exercices.
+    /// The same recompute for these `exercises` only, when a session is added (#214): an exercise's records depend only on
+    /// the sessions that contain it, read here without the rest of the history. The records and marks of the other exercises
+    /// are not touched: the result is that of `recomputeAll` as long as they were up to date, which import, deletion and
+    /// correction guarantee, since they recompute everything. Returns the number of records of these exercises.
     public func recompute(exercises: Set<ExerciseReference>) async throws -> Int {
         guard !exercises.isEmpty else { return 0 }
         return try await queue.run { try await self.recompute(only: exercises) }
     }
 
-    /// `exercises` : les exercices recalculés, `nil` pour tous. Une séance lue pour un exercice porte aussi les séries des
-    /// autres, dont l'historique est alors incomplet : leurs records et leurs marques sont écartés du résultat. Les exercices
-    /// dont l'historique arrive encore gardent leurs records et leurs marques.
+    /// `exercises`: the exercises recomputed, `nil` for all. A session read for one exercise also carries the sets of the
+    /// others, whose history is then incomplete: their records and marks are left out of the result. The exercises whose
+    /// history is still arriving keep their records and their marks.
     private func recompute(only exercises: Set<ExerciseReference>?) async throws -> Int {
         let sessions = if let exercises {
             try await workouts.sessions(containing: exercises, from: .distantPast, to: .distantFuture)
@@ -74,7 +74,7 @@ public final class RecordsService: Sendable {
         }
         for session in sessions where session.status == .completed || session.status == .abandoned {
             guard Self.marked(session, with: result.recordSetIDs, touching: touched) != session else { continue }
-            // Les marques sont posées sur une copie relue à l'instant : une modification faite pendant le calcul n'est pas écrasée.
+            // The marks are set on a copy reread just now: a change made during the calculation is not overwritten.
             guard let fresh = try await workouts.session(id: session.id) else { continue }
             var marked = Self.marked(fresh, with: result.recordSetIDs, touching: touched)
             guard marked != fresh else { continue }
@@ -84,9 +84,9 @@ public final class RecordsService: Sendable {
         return kept.count
     }
 
-    /// Les exercices dont un record enregistré attend sa série, vue manquante depuis moins de `missingSetGrace`. Le journal
-    /// retient la première fois qu'une série est vue manquante ; un recalcul complet (`pruning`) oublie celles qui sont
-    /// arrivées ou dont le record est parti. Un record sans série suit la règle commune.
+    /// The exercises whose stored record is waiting for its set, seen missing for less than `missingSetGrace`. The log
+    /// remembers the first time a set is seen missing; a full recompute (`pruning`) forgets those that have arrived or whose
+    /// record is gone. A record with no set follows the common rule.
     private func exercisesAwaitingTheirHistory(_ stored: [PersonalRecord], pruning: Bool,
                                                now: Date) async throws -> Set<ExerciseReference> {
         let missing = try await workouts.missingSets(among: Set(stored.compactMap(\.setID)))

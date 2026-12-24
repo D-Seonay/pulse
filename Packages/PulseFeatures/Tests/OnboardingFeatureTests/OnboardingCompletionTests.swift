@@ -33,8 +33,8 @@ struct OnboardingCompletionTests {
         #expect(model.isFinished)
     }
 
-    /// Un refus d'iOS n'est pas passé sous silence : l'interrupteur s'éteint et l'écran reste pour le dire ; la touche suivante
-    /// termine sans redemander.
+    /// An iOS refusal is not passed over in silence: the switch turns off and the screen stays to say so; the next tap
+    /// finishes without asking again.
     @Test func finishWithDeniedPermissionTurnsTheNotificationOffAndSaysSo() async {
         let fixture = OnboardingFixture(notificationsGranted: false)
         let model = fixture.makeModel()

@@ -13,26 +13,26 @@ import TodayFeature
 import TrainFeature
 import WidgetFeature
 
-/// Les dépendances externes de l'app, assemblées une fois au lancement.
+/// The app's external dependencies, assembled once at launch.
 struct AppDependencies: Sendable {
     #if DEBUG
-    /// Préférences du mode mémoire (`-PulseStore inMemory`), vidées à chaque lancement.
+    /// Preferences of the memory mode (`-PulseStore inMemory`), emptied at each launch.
     static let memoryDefaultsSuite = "fr.seonay.pulse.memory"
-    /// Préférences du mode disque (`-PulseStore disk`), conservées entre deux lancements et vidées avec `-PulseResetStore YES`.
+    /// Preferences of the disk mode (`-PulseStore disk`), kept between launches and emptied with `-PulseResetStore YES`.
     static let diskDefaultsSuite = "fr.seonay.pulse.disk"
     #endif
-    /// Préférences des tests de la cible app, jamais celles de l'app réelle.
+    /// Preferences of the app target tests, never those of the real app.
     static let testingDefaultsSuite = "fr.seonay.pulse.tests"
 
     let health: any HealthReading
     let healthSource: any HealthSampleSource
     let notifications: any NotificationAuthorizing
-    /// L'autorisation que l'écran en direct demande ; celle des tests d'interface est accordée, pour que l'avis « notifications
-    /// désactivées » ne couvre pas l'écran.
+    /// The authorization the live session screen asks for; the UI tests' one is granted, so that the « notifications désactivées »
+    /// notice does not cover the screen.
     let liveSessionNotifications: any NotificationAuthorizing
-    /// Le rappel de check-in pour qui n'a pas de montre : replanifié avec les autres rappels et après un check-in.
+    /// The check-in reminder for those without a watch: rescheduled with the other reminders and after a check-in.
     let checkInReminders: CheckInReminderService
-    /// Le rappel du bilan de la semaine, le dimanche soir : replanifié avec les autres rappels et quand son réglage change.
+    /// The week review reminder, on Sunday evening: rescheduled with the other reminders and when its setting changes.
     let weekReviewReminders: WeekReviewReminders
     let onboardingSteps: any OnboardingStepStore
     let now: @Sendable () -> Date
@@ -45,132 +45,129 @@ struct AppDependencies: Sendable {
     let profiles: any ProfileRepository
     let programs: any ProgramRepository
     let userExercises: any UserExerciseRepository
-    /// Les séances sans les courses de la montre déjà couvertes par une course Pulse : tous les écrans et services le lisent,
-    /// sauf `WorkoutHistory`, qui garde le dépôt brut pour aligner les séances importées (spec V2a §5.3).
+    /// The workouts without the watch's runs already covered by a Pulse run: all screens and services read it, except `WorkoutHistory`,
+    /// which keeps the raw repository to align imported sessions (spec V2a §5.3).
     let workouts: any WorkoutRepository
     let scheduledDays: any ScheduledDayRepository
-    /// Le seul chemin vers la semaine datée : l'onglet Planning, ses déplacements, la série et le mois.
+    /// The only path to the dated week: the Planning tab, its moves, the streak and the month.
     let planning: PlanningService
     let recovery: any RecoveryRepository
-    /// Le seul service du score du jour : l'onboarding et l'accueil le partagent, ses écritures passent par une même file.
+    /// The only daily score service: onboarding and Today share it, its writes go through a single queue.
     let scores: DailyScoreService
     let supplements: any SupplementRepository
-    /// Le seul chemin vers les compléments : l'écran, les cartes de l'accueil et du récap, et l'action « Pris » des rappels.
+    /// The only path to supplements: the screen, the Today and recap cards, and the « Pris » action of the reminders.
     let supplementService: SupplementService
-    /// Le seul point d'écriture des réglages du profil (spec M7 §15) : il replanifie les rappels de compléments et ceux du coucher
-    /// quand leurs réglages changent.
+    /// The only write point for profile settings (spec M7 §15): it reschedules the supplement reminders and the bedtime ones
+    /// when their settings change.
     let settings: SettingsService
-    /// Les rappels de coucher, replanifiés aux mêmes moments que les rappels de compléments et quand les réglages du sommeil
-    /// changent.
+    /// The bedtime reminders, rescheduled at the same moments as the supplement reminders and when the sleep settings change.
     let bedtimeReminderService: BedtimeReminderService
     let bodyMeasurements: any BodyMeasurementRepository
     let personalRecords: any PersonalRecordRepository
     let exerciseSettings: any ExerciseSettingsRepository
-    /// Le seul recalcul des records : l'import Hevy et les écrans de l'historique le partagent, ses recalculs passent par une même file.
+    /// The only records recompute: the Hevy import and the history screens share it, its recomputes go through a single queue.
     let records: RecordsService
     let recordsRepair: RecordsRepair
-    /// Ce que chaque import iCloud a touché, lu dans l'historique persistant à partir du jeton retenu dans les préférences (#275).
+    /// What each iCloud import touched, read from the persistent history starting at the token kept in the preferences (#275).
     let cloudImports: CloudImportHistory
-    /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide.
+    /// The kept Hevy mappings, in the preferences suite that full deletion empties.
     let hevyMappings: UserDefaultsHevyMappingStore
     let hevyImporter: HevyImporter
     let healthCache: any HealthSampleCache
-    /// Dernière ouverture et dernier jour annoncé, dans la suite de préférences que la suppression totale vide.
+    /// Last opening and last announced day, in the preferences suite that full deletion empties.
     let activity: any DayActivityLog
-    /// Ce qui ne se fait qu'une fois par appareil (l'avis « notifications désactivées », la demande d'accès à Apple Santé).
+    /// What is done only once per device (the « notifications désactivées » notice, the Apple Health access request).
     let once: any OnceLog
-    /// Les questions de rattrapage de l'accueil écartées (« Garder »), dans la même suite de préférences que `once`.
+    /// The dismissed catch-up questions on Today (« Garder »), in the same preferences suite as `once`.
     let catchUpDismissals: any CatchUpDismissals
-    /// Les bilans de fin de bloc écartés sur l'accueil (« Plus tard », #247), dans la même suite de préférences.
+    /// The end-of-block recaps dismissed on Today (« Plus tard », #247), in the same preferences suite.
     let blockReviewDismissals: any BlockReviewDismissals
-    /// Le seul passage qui lit Apple Santé et met le score du jour à jour, au premier plan comme en arrière-plan.
+    /// The only run that reads Apple Health and updates the day's score, in the foreground as in the background.
     let refresher: DayRefresher
     let cycle: CycleTracking? // « Tenir compte de mon cycle » (#243) : passage du jour et Paramètres ; `nil` sans Apple Santé.
-    /// Les réveils d'Apple Santé ; `nil` sans Apple Santé, avec un scénario de lancement et en mode mémoire.
+    /// The Apple Health wake-ups; `nil` without Apple Health, with a launch scenario and in memory mode.
     let backgroundDelivery: HealthKitBackgroundDelivery?
     let activeSession: any ActiveSessionStore
-    /// Le seul chemin vers la séance en cours : l'accueil, l'onglet Séance, l'écran en direct et les boutons de la Live Activity.
+    /// The only path to the session in progress: Today, the Session tab, the live session screen and the Live Activity buttons.
     let liveSession: ActiveSessionService
-    /// La Live Activity de la séance ; la racine y ferme, au lancement, celles qui ne correspondent plus à la séance en cours.
+    /// The session's Live Activity; the root ends, at launch, those that no longer match the session in progress.
     let sessionActivity: any SessionActivityControlling
-    /// « Son de fin de repos » et « Bips 3-2-1 » : l'écran de séance les lit, les réglages les écrivent.
+    /// « Son de fin de repos » and « Bips 3-2-1 »: the session screen reads them, the settings write them.
     let restSounds: any RestSoundPreferencesStore
-    /// La course : son seul service, ses tracés, ses réglages et sa séance HealthKit.
+    /// The run: its only service, its tracks, its settings and its HealthKit workout.
     let run: RunDependencies
-    /// Les photos de séance et de corps, avec le verrou et l'authentification des photos de corps.
+    /// Session and body photos, with the lock and the authentication of body photos.
     let photos: PhotoDependencies
-    /// Le seul chemin vers les douleurs en cours d'année (#245) : l'accueil, le Profil, la séance du jour et la séance en direct.
+    /// The only path to the pains in progress during the year (#245): Today, Profile, the day's session and the live session.
     let pains: PainService
     let inspector: any StoreInspector
-    /// La dernière synchronisation iCloud réussie et la dernière erreur ; rien à dire hors du mode iCloud.
+    /// The last successful iCloud sync and the last error; nothing to report outside iCloud mode.
     let cloudSync: any CloudSyncMonitoring
     let exporter: any DataExporter
     let eraser: any DataEraser
     let seeder: SampleDataSeeder
-    /// L'autorisation des notifications dans les réglages d'iOS ; toujours accordée en mode mémoire et dans les tests.
+    /// The notification authorization in iOS settings; always granted in memory mode and in tests.
     let notificationStatus: @Sendable () async -> NotificationAuthorizationStatus
     /// Anonymous usage statistics (docs/analytics.md): Umami in Release, nothing in Debug and in tests.
     let analytics: AnalyticsDependencies
 
-    /// Ce qui change entre l'app réelle, le mode mémoire des tests d'interface et les tests de la cible app. Les extensions des
-    /// autres fichiers (passage du jour, course) le lisent.
+    /// What changes between the real app, the memory mode of the UI tests and the app target tests. The extensions in the other
+    /// files (daily refresh, run) read it.
     struct Wiring {
         var health: any HealthReading
         var healthSource: any HealthSampleSource
         var notifications: any NotificationAuthorizing
         var liveSessionNotifications: any NotificationAuthorizing
         var healthEraser: any HealthErasing
-        /// L'écriture des séances dans Apple Santé ; `nil` sans Apple Santé, avec un scénario de lancement, en mode mémoire et
-        /// dans les tests.
+        /// Writes sessions to Apple Health; `nil` without Apple Health, with a launch scenario, in memory mode and in tests.
         var healthWriter: (any WorkoutHealthWriting)?
-        /// Le groupe d'apps de l'app réelle ; une doublure en mode mémoire et dans les tests.
+        /// The real app's app group; a fake in memory mode and in tests.
         var widgets: any WidgetPublishing
-        /// La notification du matin ; une doublure en mode mémoire et dans les tests.
+        /// The morning notification; a fake in memory mode and in tests.
         var morningScore: any NotificationScheduling
-        /// La notification de fin de repos ; une doublure en mode mémoire et dans les tests.
+        /// The rest end notification; a fake in memory mode and in tests.
         var restNotifier: any RestTimerNotifying
-        /// Les rappels de compléments ; une doublure en mode mémoire et dans les tests.
+        /// The supplement reminders; a fake in memory mode and in tests.
         var supplementReminders: any SupplementReminderScheduling
-        /// Les rappels de coucher ; une doublure en mode mémoire et dans les tests.
+        /// The bedtime reminders; a fake in memory mode and in tests.
         var bedtimeReminders: any BedtimeReminderScheduling
-        /// Le rappel de reprendre des photos de corps ; une doublure en mode mémoire et dans les tests.
+        /// The reminder to take body photos again; a fake in memory mode and in tests.
         var bodyPhotoReminders: any BodyPhotoReminderScheduling
-        /// L'écriture des prises dans Apple Santé ; `nil` dans les mêmes cas que `healthWriter`.
+        /// Writes intakes to Apple Health; `nil` in the same cases as `healthWriter`.
         var supplementHealth: (any SupplementHealthWriting)?
-        /// La Live Activity de la séance ; une doublure en mode mémoire et dans les tests.
+        /// The session's Live Activity; a fake in memory mode and in tests.
         var sessionActivity: any SessionActivityControlling
-        /// La course : séance HealthKit, localisation, voix, Live Activity et rappel d'oubli ; des doublures en mode mémoire et
-        /// dans les tests.
+        /// The run: HealthKit workout, location, voice, Live Activity and forgotten-run reminder; fakes in memory mode and in tests.
         var run: RunAdapters
-        /// Le dossier des photos de corps de l'app réelle ; en mémoire dans les modes des tests d'interface et dans les tests.
+        /// The real app's body photos folder; in memory in the UI test modes and in tests.
         var bodyPhotos: any BodyPhotoStore
-        /// `nil` : la suppression totale n'a aucune notification à retirer.
+        /// `nil`: full deletion has no notification to remove.
         var notificationCanceling: (any NotificationCanceling)?
         var backgroundDelivery: HealthKitBackgroundDelivery?
-        /// `nil` : l'inspecteur du magasin SwiftData.
+        /// `nil`: the SwiftData store inspector.
         var inspector: (any StoreInspector)?
-        /// L'état des notifications dans les réglages d'iOS ; « autorisées » en mode mémoire et dans les tests.
+        /// The notification state in iOS settings; « autorisées » in memory mode and in tests.
         var notificationStatus: @Sendable () async -> NotificationAuthorizationStatus
         /// `nil` : `UserDefaults.standard`.
         var defaultsSuite: String?
         var calendar: Calendar
         var now: @Sendable () -> Date
         var launch: LaunchOptions
-        /// Remplacé par le suivi des synchronisations quand le magasin va dans iCloud.
+        /// Replaced by sync tracking when the store goes to iCloud.
         var cloudSync: any CloudSyncMonitoring = NoCloudSync()
         /// Anonymous usage statistics; none in the UI test modes and in tests.
         var analytics: any AnalyticsTracking = NoAnalytics()
     }
 
-    /// Apple Santé réel quand l'appareil le permet ; iCloud sur appareil, fichier local sur simulateur, mémoire en dernier recours.
-    /// En Debug, les options de lancement remplacent le magasin, Apple Santé et l'horloge.
+    /// Real Apple Health when the device allows it; iCloud on device, local file on simulator, memory as a last resort.
+    /// In Debug, launch options replace the store, Apple Health and the clock.
     static func live() -> AppDependencies {
         #if DEBUG
         let launch = LaunchOptions.parse(ProcessInfo.processInfo.arguments)
         #else
         let launch = LaunchOptions()
         #endif
-        // Suit le fuseau de l'iPhone : après un voyage, « aujourd'hui » et les jours civils sont ceux du nouveau fuseau.
+        // Follows the iPhone's time zone: after a trip, « aujourd'hui » and civil days are those of the new time zone.
         let calendar = Calendar.autoupdatingCurrent
         let fixedNow = launch.fixedNow
         let now: @Sendable () -> Date = { fixedNow ?? Date.now }
@@ -214,7 +211,7 @@ struct AppDependencies: Sendable {
         }
     }
 
-    /// Conteneur en mémoire, doublures et suite de préférences dédiée, pour les tests et les aperçus.
+    /// In-memory container, fakes and a dedicated preferences suite, for tests and previews.
     static func testing(health: any HealthReading = StubHealthReader(), healthSource: (any HealthSampleSource)? = nil,
                         healthEraser: any HealthErasing = StubHealthEraser(), calendar: Calendar = .current,
                         inspector: (any StoreInspector)? = nil, storeError: String? = nil) -> AppDependencies {
@@ -234,7 +231,7 @@ struct AppDependencies: Sendable {
         return dependencies
     }
 
-    /// Le suivi des synchronisations iCloud commence avant l'ouverture du magasin, pour voir sa mise en place.
+    /// The iCloud sync tracking starts before the store opens, to see its setup.
     private static func make(_ wiring: Wiring, mode: StoreMode, error: String?) throws -> AppDependencies {
         var wiring = wiring
         if mode == .cloud { wiring.cloudSync = CloudKitSyncMonitor(suiteName: wiring.defaultsSuite) }
@@ -252,7 +249,7 @@ struct AppDependencies: Sendable {
         let scores = DailyScoreService(recovery: recovery, calendar: calendar)
         let healthCache = SwiftDataHealthSampleCache(modelContainer: container)
         let activity = UserDefaultsDayActivityLog(suiteName: wiring.defaultsSuite)
-        // Tout le monde lit les séances sans les doublons de la montre, sauf `WorkoutHistory` (spec V2a §5.3).
+        // Everyone reads the sessions without the watch duplicates, except `WorkoutHistory` (spec V2a §5.3).
         let storedWorkouts = SwiftDataWorkoutRepository(modelContainer: container)
         let workouts = DeduplicatingWorkoutRepository(base: storedWorkouts)
         let scheduledDays = SwiftDataScheduledDayRepository(modelContainer: container, calendar: calendar)
@@ -308,8 +305,8 @@ struct AppDependencies: Sendable {
     }
 
     #if DEBUG
-    /// Le mode mémoire ou le mode disque des tests d'interface, avec les doublures ; `nil` pour l'app réelle. Le mode disque
-    /// garde ses données et ses préférences d'un lancement à l'autre, sauf avec `-PulseResetStore YES`.
+    /// The memory mode or the disk mode of the UI tests, with the fakes; `nil` for the real app. The disk mode keeps its data
+    /// and preferences from one launch to the next, except with `-PulseResetStore YES`.
     private static func launchStore(_ wiring: inout Wiring) -> AppDependencies? {
         let launch = wiring.launch
         if launch.storeInMemory {
@@ -325,7 +322,7 @@ struct AppDependencies: Sendable {
             try? FileManager.default.removeItem(at: directory)
         }
         wiring.useMemoryDoubles(defaultsSuite: diskDefaultsSuite)
-        // Les photos de corps du mode disque vivent avec son magasin, et s'effacent avec lui.
+        // The disk mode's body photos live with its store, and are erased with it.
         wiring.bodyPhotos = FileBodyPhotoStore(directory: directory.appending(path: "BodyPhotos", directoryHint: .isDirectory))
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -343,11 +340,11 @@ extension AppDependencies {
     }
 }
 
-// MARK: - Données
+// MARK: - Data
 
 extension AppDependencies {
-    /// Les exports JSON et CSV, avec la version de l'app et celle du contenu. Les heures d'endormissement et de réveil des
-    /// nuits de l'écran Nuit sont relues dans le cache local à chaque export, jamais enregistrées (frontière M8).
+    /// The JSON and CSV exports, with the app version and the content version. The fall-asleep and wake-up times of the nights on the
+    /// Night screen are reread from the local cache at each export, never stored (M8 boundary).
     private static func makeExporter(_ wiring: Wiring, stores: RefresherStores, content: ContentLibrary) -> any DataExporter {
         let nights = NightDetailService(cache: stores.healthCache, calendar: wiring.calendar, now: wiring.now)
         return SwiftDataExporter(container: stores.container, appVersion: appVersion, contentVersion: content.contentVersion,
@@ -355,8 +352,8 @@ extension AppDependencies {
                                  nights: { await nights.nights().map(\.night) })
     }
 
-    /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide, et l'import qui les lit :
-    /// il écrit les séances sans les doublons de la montre et recalcule les records par le seul service des records.
+    /// The kept Hevy mappings, in the preferences suite that full deletion empties, and the import that reads them: it writes the
+    /// sessions without the watch duplicates and recomputes the records through the only records service.
     private static func makeHevy(_ wiring: Wiring, stores: RefresherStores, records: RecordsService,
                                  library: ContentLibrary) -> (UserDefaultsHevyMappingStore, HevyImporter) {
         let mappings = UserDefaultsHevyMappingStore(suiteName: wiring.defaultsSuite)
@@ -366,10 +363,9 @@ extension AppDependencies {
         return (mappings, importer)
     }
 
-    /// Efface le magasin, les photos de corps et leur export, les préférences, les notifications, l'instantané du widget, les
-    /// exports, le fichier GPX à partager et les rapports de diagnostic. Elle attend la fin d'un rafraîchissement en cours,
-    /// qui republierait l'instantané effacé. Le dépôt des photos de corps est celui du câblage, que lit aussi leur service :
-    /// jamais un second sur le même dossier.
+    /// Erases the store, body photos and their export, preferences, notifications, the widget snapshot, the exports, the GPX file
+    /// to share and the diagnostic reports. It waits for a refresh in progress to finish, which would republish the erased snapshot.
+    /// The body photos repository is the wiring's, which their service also reads: never a second one on the same folder.
     private static func makeEraser(_ wiring: Wiring, container: ModelContainer, refresher: DayRefresher) -> any DataEraser {
         let store = SwiftDataEraser(container: container, defaultsSuite: wiring.defaultsSuite,
                                     defaultsDomain: wiring.defaultsSuite ?? Bundle.main.bundleIdentifier ?? "fr.seonay.pulse",

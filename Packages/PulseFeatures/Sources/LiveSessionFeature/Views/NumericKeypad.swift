@@ -2,14 +2,14 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le clavier numérique intégré (spec M4 §14.4), sans clavier système : chiffres, virgule, effacement, −/+ de l'incrément et
-/// « Suivant ». Chaque touche fait 56 pt. La barre du haut dit ce qui est édité, et ferme le clavier. À l'ouverture, VoiceOver
-/// se place sur ce titre ; quand le champ change, le nouveau titre est annoncé. L'appelant plafonne sa taille de texte.
+/// The built-in numeric keypad (spec M4 §14.4), no system keyboard: digits, comma, delete, increment −/+ and
+/// « Suivant ». Each key is 56 pt. The top bar says what is edited, and closes the keypad. On opening, VoiceOver
+/// lands on this title; when the field changes, the new title is announced. The caller caps its text size.
 struct NumericKeypad: View {
     let title: String
     let spokenTitle: String
     let field: KeypadField.Kind
-    /// L'incrément de l'exercice, en kilos ; les touches −/+ l'affichent dans l'unité de l'app.
+    /// The exercise's increment, in kilos; the −/+ keys display it in the app's unit.
     let increment: Double
     let onKey: (KeypadInput.Key) -> Void
     let onClose: () -> Void
@@ -52,7 +52,7 @@ struct NumericKeypad: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.keypad)
         .pulseAnnounce(spokenTitle)
         .task {
-            // Le clavier monte du bas : le focus attend la fin de son arrivée.
+            // The keypad rises from the bottom: the focus waits for the end of its arrival.
             guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
             isTitleFocused = true
         }
@@ -106,7 +106,7 @@ private struct KeypadKey: View {
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: LiveSetRow.targetHeight)
                 .background(isProminent ? Color(palette.accent) : PulsePalette.surface2, in: shape)
-                // Le fond seul se distingue à peine du panneau : le filet donne à la touche son bord à 3:1.
+                // The background alone barely stands out from the panel: the hairline gives the key its edge at 3:1.
                 .overlay(shape.strokeBorder(PulsePalette.ink.opacity(isProminent ? 0 : 0.35), lineWidth: 1))
                 .contentShape(shape)
         }
@@ -121,10 +121,10 @@ private struct KeypadKey: View {
     }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
 extension NumericKeypad {
-    /// « Développé couché · Série 2 · kg » : ce que le clavier édite.
+    /// « Développé couché · Série 2 · kg »: what the keypad edits.
     nonisolated static func title(exercise: String, setIndex: Int, field: KeypadField.Kind, loadKind: LoadKind) -> String {
         let fieldName = switch field {
         case .weight: LiveSetRow.weightColumnTitle(for: loadKind)
@@ -135,15 +135,15 @@ extension NumericKeypad {
         return String(localized: "\(exercise) · Série \(setIndex + 1) · \(fieldName)", bundle: .module)
     }
 
-    /// Le pas de −/+ : l'incrément de l'exercice (en kilos) dans l'unité affichée pour la charge, 1 répétition, 5 secondes.
-    /// « +2,5 », « −1 » ; « +5 » pour 2,5 kg en livres.
+    /// The −/+ step: the exercise's increment (in kilos) in the displayed unit for the load, 1 for reps, 5 for seconds.
+    /// « +2,5 », « −1 »; « +5 » for 2.5 kg in pounds.
     nonisolated static func stepText(for field: KeypadField.Kind, increment: Double, sign: Int,
                                      units: PulseUnits = .current) -> String {
         let amount = PulseFormat.decimal(stepSize(for: field, increment: increment, units: units), maxFractionDigits: 2)
         return (sign < 0 ? "\u{2212}" : "+") + amount
     }
 
-    /// « Retirer 2,5 kilos », « Ajouter 1 répétition », « Ajouter 5 secondes » ; « Retirer 5 livres » en livres.
+    /// « Retirer 2,5 kilos », « Ajouter 1 répétition », « Ajouter 5 secondes »; « Retirer 5 livres » in pounds.
     nonisolated static func stepSpokenText(for field: KeypadField.Kind, increment: Double, sign: Int,
                                            units: PulseUnits = .current) -> String {
         let size = stepSize(for: field, increment: increment, units: units)
@@ -157,7 +157,7 @@ extension NumericKeypad {
             : String(localized: "Ajouter \(amount)", bundle: .module)
     }
 
-    /// « Développé couché, série 2, charge en kilos » : le titre du clavier, dit sans symbole.
+    /// « Développé couché, série 2, charge en kilos »: the keypad title, said without symbols.
     nonisolated static func spokenTitle(exercise: String, setIndex: Int, field: KeypadField.Kind, loadKind: LoadKind) -> String {
         let fieldName = switch field {
         case .weight:
@@ -173,8 +173,8 @@ extension NumericKeypad {
         return String(localized: "\(exercise), série \(setIndex + 1), \(fieldName)", bundle: .module)
     }
 
-    /// La valeur du champ après une touche : « 62,5 kilos » (le tampon est déjà dans l'unité affichée), « 8 répétitions »,
-    /// « 45 secondes », « 62 virgule » (virgule en attente), « vide ».
+    /// The field's value after a key: « 62,5 kilos » (the buffer is already in the displayed unit), « 8 répétitions »,
+    /// « 45 secondes », « 62 virgule » (pending comma), « vide ».
     nonisolated static func valueAnnouncement(field: KeypadField.Kind, text: String) -> String {
         guard !text.isEmpty else { return String(localized: "vide", bundle: .module) }
         if text.hasSuffix(",") {
@@ -191,8 +191,8 @@ extension NumericKeypad {
         }
     }
 
-    /// Ce qu'une touche fait dire : la nouvelle valeur du champ ; `nil` pour « Suivant » (le titre change et s'annonce) ou une
-    /// touche sans effet.
+    /// What a key makes it say: the field's new value; `nil` for « Suivant » (the title changes and is announced) or a
+    /// key with no effect.
     nonisolated static func keypadAnnouncement(key: KeypadInput.Key, before: String, after: String,
                                                field: KeypadField.Kind) -> String? {
         guard key != .next, before != after else { return nil }
@@ -208,7 +208,7 @@ extension NumericKeypad {
         }
     }
 
-    /// « live.key.7 », « live.key.comma » : l'identifiant d'une touche.
+    /// « live.key.7 », « live.key.comma »: a key's identifier.
     nonisolated static func identifier(for key: KeypadInput.Key) -> String {
         let name = switch key {
         case let .digit(value): "\(value)"

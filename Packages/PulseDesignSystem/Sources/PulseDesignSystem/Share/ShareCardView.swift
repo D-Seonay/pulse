@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// La carte de partage, telle qu'elle part en image : un tirage « Argentique » sur noir. L'étiquette mono et la marque PULSE en
-/// haut, le titre et la date, le dessin (carte musculaire ou tracé) sur une trame de points, les chiffres en grand et fins, les
-/// records en champagne, puis « Suivi avec Pulse ». Toujours sombre, quelle que soit l'apparence : ses couleurs sont fixes.
-/// Avec `photo`, l'image remplit la carte et prend la place du dessin. Elle se dessine à la taille de `format.size` ;
-/// `ShareCardRenderer` en tire l'image. Avec `isSticker`, la carte perd son fond : le contenu seul, à l'encre ombrée, à la
-/// hauteur qu'il lui faut (l'image sans fond, à coller sur sa propre photo).
+/// The share card, as it leaves as an image: an « Argentique » print on black. The mono label and the PULSE mark at the
+/// top, the title and the date, the drawing (muscle map or route) on a dot halftone, the figures large and thin, the
+/// records in champagne, then « Suivi avec Pulse ». Always dark, whatever the appearance: its colors are fixed.
+/// With `photo`, the image fills the card and takes the place of the drawing. It is drawn at the size of `format.size`;
+/// `ShareCardRenderer` renders the image from it. With `isSticker`, the card loses its background: the content alone, in
+/// shadowed ink, at the height it needs (the image without a background, to paste on one's own photo).
 public struct ShareCardView: View {
     private let content: ShareCardContent
     private let format: ShareCardFormat
@@ -28,12 +28,12 @@ public struct ShareCardView: View {
 
     private var isStory: Bool { format == .story }
 
-    // Sans fond, la photo dessous peut être claire : le gris ne s'y lirait pas, tout passe en blanc et les chiffres s'épaississent.
+    // No background: the photo below may be light, gray would not read, so all turns white and figures get bolder.
     private var secondaryInk: Color { isSticker ? Self.ink.opacity(0.9) : Self.ink2 }
     private var labelInk: Color { isSticker ? Self.ink.opacity(0.85) : Self.muted }
     private var numberWeight: Font.Weight { isSticker ? .light : .thin }
-    /// Les records écrits en toutes lettres : trois sur la story, un sur la publication, deux sur le sticker, qui doit rester
-    /// plus bas qu'une story pour ne pas couvrir la photo.
+    /// The records written out in full: three on the story, one on the post, two on the sticker, which must stay shorter than
+    /// a story so as not to cover the photo.
     private var highlightLimit: Int { isSticker ? 2 : (isStory ? 3 : 1) }
 
     public var body: some View {
@@ -68,9 +68,9 @@ public struct ShareCardView: View {
         .background { background }
     }
 
-    /// Le contenu sans fond : le dessin à une hauteur fixe, le reste à sa taille, et une ombre (un liseré serré, puis un halo)
-    /// qui garde l'encre blanche lisible sur une photo claire. Pas de pied : la marque PULSE en haut suffit à un sticker. Le
-    /// groupe est composé avant l'ombre, pour qu'elle ne se double pas là où l'encre se croise.
+    /// The content without a background: the drawing at a fixed height, the rest at its own size, and a shadow (a tight edge,
+    /// then a halo) that keeps the white ink readable on a light photo. No footer: the PULSE mark at the top is enough for a
+    /// sticker. The group is composed before the shadow, so that it does not double where the ink overlaps.
     private var sticker: some View {
         VStack(alignment: .leading, spacing: 0) {
             topBar
@@ -114,8 +114,8 @@ public struct ShareCardView: View {
         }
     }
 
-    /// La hauteur du dessin sur l'image sans fond ; `nil` pour un dessin qui prend sa propre hauteur (le chiffre d'un record)
-    /// ou pour l'absence de dessin.
+    /// The height of the drawing on the image without a background; `nil` for a drawing that takes its own height (the figure
+    /// of a record) or when there is no drawing.
     static func stickerDrawingHeight(_ visual: ShareCardContent.Visual) -> CGFloat? {
         switch visual {
         case .muscles: 180
@@ -126,7 +126,7 @@ public struct ShareCardView: View {
         }
     }
 
-    // MARK: Parties
+    // MARK: Parts
 
     @ViewBuilder
     private var background: some View {
@@ -141,7 +141,7 @@ public struct ShareCardView: View {
     private var halftoneBackground: some View {
         ZStack {
             Self.paper
-            // Une lumière tramée derrière le dessin, qui s'éteint vers les bords et laisse les chiffres sur du noir.
+            // A halftone light behind the drawing, which fades toward the edges and leaves the figures on black.
             HalftoneField(spacing: 6, color: Self.ink.opacity(0.26)) { point in
                 0.9 * Halftone.glow(at: point, center: CGPoint(x: 0.7, y: 0.34), spread: 0.24)
             }
@@ -160,7 +160,7 @@ public struct ShareCardView: View {
         }
     }
 
-    /// La marque : PULSE en capitales mono très espacées, précédée d'un point d'encre.
+    /// The mark: PULSE in widely spaced mono capitals, preceded by an ink dot.
     private var wordmark: some View {
         HStack(spacing: 6) {
             Circle().fill(Self.ink).frame(width: 6, height: 6)
@@ -188,7 +188,7 @@ public struct ShareCardView: View {
 
     @ViewBuilder
     private var visual: some View {
-        // Sur une photo, le dessin s'efface : la photo est le sujet. Le chiffre d'un record reste, il est la carte.
+        // On a photo, the drawing fades out: the photo is the subject. The figure of a record stays, it is the card.
         if photo != nil, !content.visual.isFigure {
             Color.clear
         } else {
@@ -215,8 +215,8 @@ public struct ShareCardView: View {
             GeometryReader { proxy in
                 MuscleMapView(levels: levels, label: "", height: max(0, proxy.size.height))
                     .frame(width: proxy.size.width, height: proxy.size.height)
-                    // Sans fond, la silhouette prend sa palette claire (corps clair, muscles travaillés à l'encre) : une
-                    // silhouette noire écraserait une photo claire et disparaîtrait sur une photo sombre.
+                    // Without a background, the figure takes its light palette (light body, worked muscles in ink): a black figure would
+                    // crush a light photo and disappear on a dark one.
                     .environment(\.colorScheme, isSticker ? .light : .dark)
             }
         case .route(let points):
@@ -270,7 +270,7 @@ public struct ShareCardView: View {
                 }
                 .foregroundStyle(Self.gold)
             }
-            // La publication, plus basse, garde sa place au dessin : le reste des records n'y est pas compté.
+            // The post, which is shorter, keeps its room for the drawing: the rest of the records are not counted there.
             if isStory, content.highlights.count > highlightLimit {
                 Text(ShareCardText.moreRecords(content.highlights.count - highlightLimit))
                     .font(.system(size: 12))
@@ -293,7 +293,7 @@ public struct ShareCardView: View {
     }
 }
 
-/// Le tracé de `ShareRoute.normalized`, posé au centre du cadre sans le déformer.
+/// The route of `ShareRoute.normalized`, placed at the center of the frame without distorting it.
 struct ShareRouteShape: Shape {
     let points: [CGPoint]
 
@@ -306,7 +306,7 @@ struct ShareRouteShape: Shape {
         return path
     }
 
-    /// Le carré unité ramené au plus grand carré centré dans `rect`.
+    /// The unit square scaled to the largest square centered in `rect`.
     static func place(_ points: [CGPoint], in rect: CGRect) -> [CGPoint] {
         let side = min(rect.width, rect.height)
         let origin = CGPoint(x: rect.midX - side / 2, y: rect.midY - side / 2)
@@ -314,7 +314,7 @@ struct ShareRouteShape: Shape {
     }
 }
 
-/// Le départ (un rond plein) et l'arrivée (un rond cerné) du tracé.
+/// The start (a solid dot) and the finish (an outlined dot) of the route.
 private struct ShareRouteEnds: View {
     let points: [CGPoint]
     let color: Color
@@ -331,7 +331,7 @@ private struct ShareRouteEnds: View {
     }
 }
 
-/// Les textes de la carte.
+/// The texts of the card.
 enum ShareCardText {
     /// « + 2 autres records ».
     static func moreRecords(_ count: Int) -> String {

@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 struct OnboardingViewSupportTests {
-    // MARK: - Douleurs
+    // MARK: - Pains
 
     @Test func noPainShowsTheNoneChoice() {
         #expect(PainChoice.selection(for: []) == [.none])
@@ -33,7 +33,7 @@ struct OnboardingViewSupportTests {
         #expect(areas == [.shoulders, .wrists])
     }
 
-    // MARK: - Aperçu de la semaine
+    // MARK: - Week preview
 
     private func template(week: [String?], days: [TemplateDay]) -> ProgramTemplate {
         ProgramTemplate(
@@ -42,7 +42,7 @@ struct OnboardingViewSupportTests {
             days: days, suggestedWeek: week)
     }
 
-    /// L'aperçu de la semaine que l'adoption de `template` donne, sans sortie ajoutée.
+    /// The week preview that adopting `template` gives, with no run added.
     private func preview(_ template: ProgramTemplate, rest: [Weekday] = []) -> [WeekPreviewDay] {
         ProgramWeekPreview.days(of: ProgramAdopter(library: .bundled).adopt(
             template, equipment: .fullGym, painAreas: [], restWeekdays: rest, now: Date(timeIntervalSince1970: 0)))
@@ -114,7 +114,7 @@ struct OnboardingViewSupportTests {
     @Test func calibrationExplanationNamesTheSkippedHealthAccess() {
         let skipped = OnboardingCopy.calibrationExplanation(healthSkipped: true)
         #expect(skipped.contains("Sans Apple Santé"))
-        // L'action est dans Pulse : iOS ne liste pas Pulse dans Réglages › Santé tant que l'accès n'a pas été demandé.
+        // The action is in Pulse: iOS does not list Pulse in Settings › Health until access has been requested.
         #expect(skipped.contains("Profil › Paramètres"))
         #expect(!skipped.contains("Réglages › Santé"))
         #expect(!skipped.contains("pas assez de nuits"))
@@ -123,7 +123,7 @@ struct OnboardingViewSupportTests {
     @Test func calibrationExplanationKeepsTheNotEnoughNightsText() {
         let explanation = OnboardingCopy.calibrationExplanation(healthSkipped: false)
         #expect(explanation.hasPrefix("Pulse n'a pas assez de nuits"))
-        // L'accès a pu être refusé sans que HealthKit le dise : la phrase dit où le vérifier, comme les Paramètres.
+        // Access may have been denied without HealthKit saying so: the sentence says where to check it, like Settings.
         #expect(explanation.contains("Santé → Partage → Apps → Pulse"))
     }
 
@@ -136,7 +136,7 @@ struct OnboardingViewSupportTests {
             == "Notifications refusées. Activables plus tard dans Profil › Paramètres.")
     }
 
-    // MARK: - Ligne de base
+    // MARK: - Baseline
 
     @Test func baselineRowsKeepOnlyTheKnownValues() {
         let full = BaselineSummary(
@@ -156,7 +156,7 @@ struct OnboardingViewSupportTests {
         #expect(BaselineRow.rows(from: empty).isEmpty)
     }
 
-    // MARK: - VFC en attente de sa ligne de base
+    // MARK: - HRV waiting for its baseline
 
     private let partialBaseline = BaselineSummary(
         hrvMeanMs: 50, hrvDeviationMs: 8, restingHeartRateMean: 49, restingHeartRateDeviation: 3,
@@ -183,7 +183,7 @@ struct OnboardingViewSupportTests {
     @Test func hrvRowIsMeasuredOnceTheBaselineExists() {
         let calibrating = recovery(estimated: false, calibration: .calibrating(nights: 9))
         #expect(BaselineRow.rows(from: partialBaseline, recovery: calibrating).first?.value == "50 ms")
-        // La VFC du jour manque mais la ligne de base existe : la ligne reste une mesure.
+        // Today's HRV is missing but the baseline exists: the row stays a measurement.
         let todayMissing = recovery(estimated: false, calibration: .calibrating(nights: 9), missing: [.hrv])
         #expect(BaselineRow.rows(from: partialBaseline, recovery: todayMissing).first?.isPending == false)
         let ready = recovery(estimated: false, calibration: .ready, missing: [.hrv])
@@ -196,7 +196,7 @@ struct OnboardingViewSupportTests {
         #expect(BaselineRow.pendingHRVNights(nil) == nil)
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     private func recovery(estimated: Bool, calibration: CalibrationState, missing: [Factor] = []) -> DailyRecovery {
         DailyRecovery(
@@ -210,7 +210,7 @@ struct OnboardingViewSupportTests {
         #expect(OnboardingCopy.marker(for: recovery(estimated: false, calibration: .ready)) == nil)
     }
 
-    // MARK: - Modèle
+    // MARK: - Template
 
     @Test func templatesPutTheRecommendedOneFirst() async {
         let model = OnboardingFixture().makeModel()

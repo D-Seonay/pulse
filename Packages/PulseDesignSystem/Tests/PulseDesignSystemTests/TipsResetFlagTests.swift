@@ -3,9 +3,9 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// Le drapeau de « Revoir les astuces » : posé par le réglage, lu et effacé au lancement suivant (issue #100).
+/// The « Revoir les astuces » flag: set by the setting, read and cleared at the next launch (issue #100).
 @Suite struct TipsResetFlagTests {
-    /// Des réglages à part, vides, pour chaque test.
+    /// Separate, empty defaults for each test.
     private func emptyDefaults() -> UserDefaults {
         let name = "pulse.tests.tipsReset.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name) ?? .standard
@@ -27,7 +27,7 @@ import Testing
         #expect(nextLaunch.consume())
     }
 
-    /// Le magasin n'est remis à zéro qu'une fois : le lancement d'après ne le refait pas.
+    /// The store is reset only once: the next launch does not do it again.
     @Test func theResetHappensOnlyOnce() {
         let defaults = emptyDefaults()
         TipsResetFlag(defaults: defaults).request()

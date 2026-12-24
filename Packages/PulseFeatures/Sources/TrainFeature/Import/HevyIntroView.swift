@@ -2,12 +2,12 @@ import PulseDesignSystem
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Où trouver l'export dans Hevy, puis le sélecteur de fichiers (`.csv`). Le fichier est lu ici, sur l'iPhone : le modèle reçoit
-/// ses octets.
+/// Where to find the export in Hevy, then the file picker (`.csv`). The file is read here, on the iPhone: the model receives
+/// its bytes.
 struct HevyIntroView: View {
     let model: HevyImportModel
     @State private var isPicking = false
-    /// Le rond du numéro d'étape suit le texte, qui grandit avec Dynamic Type.
+    /// The step number circle follows the text, which grows with Dynamic Type.
     @ScaledMetric(relativeTo: .subheadline) private var stepBadge: CGFloat = 28
 
     var body: some View {
@@ -59,7 +59,7 @@ struct HevyIntroView: View {
         .accessibilityLabel(String(localized: "Étape \(number) : \(text)", bundle: .module))
     }
 
-    /// Lit le fichier choisi, avec l'accès à sa ressource à portée de sécurité pendant la lecture, puis l'analyse.
+    /// Reads the chosen file, with access to its security-scoped resource during the read, then analyzes it.
     private func open(_ result: Result<URL, any Error>) async {
         switch result {
         case .success(let url):

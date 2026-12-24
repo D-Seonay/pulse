@@ -5,13 +5,13 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Le bilan de la semaine sur les vingt semaines des Stats (`StatsFixtures`, qui finissent le vendredi 20 novembre 2026) : ses
-/// chiffres sont ceux de la vue Stats « 7 jours » lue le dimanche de la semaine.
+/// The week recap over the twenty weeks of Stats (`StatsFixtures`, which end on Friday, November 20, 2026): its
+/// figures are those of the Stats « 7 jours » view read on the Sunday of the week.
 struct WeekReviewTests {
     private var calendar: Calendar { TestClock.calendar }
     private let directory = ExerciseDirectory(library: .bundled, userExercises: [])
 
-    /// Le dimanche de la semaine `week`, à midi.
+    /// The Sunday of week `week`, at noon.
     private func sunday(ofWeek week: Int) -> Date {
         StatsFixtures.day(6, ofWeek: week, hour: 12)
     }
@@ -24,7 +24,7 @@ struct WeekReviewTests {
                           calendar: TestClock.calendar, now: { now }, runEfforts: repositories.runEfforts)
     }
 
-    // MARK: - Concordance avec les Stats
+    // MARK: - Match with Stats
 
     @Test func numbersMatchTheStatsWeekReadOnSunday() async throws {
         let repositories = try await StatsFixtures.twentyWeeks()
@@ -48,7 +48,7 @@ struct WeekReviewTests {
         let review = try await service(repositories).review(weekStart: StatsFixtures.monday(ofWeek: 19))
         #expect(review.strength == WeekReviewTally(done: 4, planned: 4))
         #expect(review.run == WeekReviewTally(done: 1, planned: 1))
-        // 4 séances de 19 séries de travail (20 séries, dont un échauffement).
+        // 4 sessions of 19 working sets (20 sets, including a warm-up).
         #expect(review.workingSets == 4 * 19)
         #expect(review.tone == .complete)
         #expect(!review.isInProgress)
@@ -63,7 +63,7 @@ struct WeekReviewTests {
         #expect(review.topGroups[0].sets == total)
     }
 
-    /// Chaque semaine, les charges montent : les séances de la semaine battent des records, comptés comme dans `RecordBook`.
+    /// Each week the loads go up: the week's sessions beat records, counted as in `RecordBook`.
     @Test func recordsBeatenDuringTheWeek() async throws {
         let repositories = try await StatsFixtures.twentyWeeks()
         let review = try await service(repositories).review(weekStart: StatsFixtures.monday(ofWeek: 19))
@@ -86,9 +86,9 @@ struct WeekReviewTests {
         #expect(review.scoreChange == score.value - previous)
     }
 
-    // MARK: - Semaine vide
+    // MARK: - Empty week
 
-    /// La 12e semaine n'a aucune séance : le bilan est calme, sans chiffre de volume.
+    /// The 12th week has no session: the recap is quiet, with no volume figure.
     @Test func emptyWeekIsQuiet() async throws {
         let repositories = try await StatsFixtures.twentyWeeks()
         let review = try await service(repositories).review(weekStart: StatsFixtures.monday(ofWeek: StatsFixtures.missedWeek))
@@ -111,7 +111,7 @@ struct WeekReviewTests {
         #expect(WeekReview.tone(done: 5, planned: 4) == .complete)
     }
 
-    // MARK: - Semaine suivante
+    // MARK: - Next week
 
     @Test func nextWeekListsThePlannedSessions() async throws {
         let repositories = try await StatsFixtures.twentyWeeks()
@@ -138,7 +138,7 @@ struct WeekReviewTests {
         #expect(review.nextWeek?.days.map(\.name) == ["Push", "Legs", "Push", "Endurance"])
     }
 
-    /// Une décharge acceptée le dimanche court toute la semaine suivante.
+    /// A deload accepted on Sunday runs the whole next week.
     @Test func acceptedDeloadIsPlannedForNextWeek() throws {
         let sundayEvening = StatsFixtures.day(6, ofWeek: 19, hour: 19)
         let profile = UserProfile(deloadWeekStartedAt: StatsFixtures.day(6, ofWeek: 19, hour: 9))
@@ -149,7 +149,7 @@ struct WeekReviewTests {
         #expect(review.isInProgress)
     }
 
-    /// Acceptée un mercredi, la décharge finit le dimanche : la semaine suivante n'en a pas.
+    /// Accepted on a Wednesday, the deload ends on Sunday: the next week has none.
     @Test func deloadEndingThisWeekIsNotPlanned() throws {
         let sundayEvening = StatsFixtures.day(6, ofWeek: 19, hour: 19)
         let profile = UserProfile(deloadWeekStartedAt: StatsFixtures.day(2, ofWeek: 19, hour: 9))
@@ -158,7 +158,7 @@ struct WeekReviewTests {
         #expect(review.nextWeek?.deload == nil)
     }
 
-    /// La semaine de décharge d'un bloc qui tombe la semaine suivante est annoncée, sans décision de l'utilisateur (#247).
+    /// The deload week of a block that falls in the next week is announced, with no decision from the user (#247).
     @Test func blockDeloadWeekIsPlannedForNextWeek() throws {
         let sundayEvening = StatsFixtures.day(6, ofWeek: 19, hour: 19)
         var program = StatsFixtures.program()
@@ -170,7 +170,7 @@ struct WeekReviewTests {
         #expect(review.nextWeek?.deload == .planned(until: deloadWeek.end))
     }
 
-    // MARK: - Bilans passés
+    // MARK: - Past recaps
 
     @Test func recentReviewsAreTheEightLastWeeks() async throws {
         let repositories = try await StatsFixtures.twentyWeeks()
@@ -182,7 +182,7 @@ struct WeekReviewTests {
         #expect(reviews.first { $0.weekStart == StatsFixtures.monday(ofWeek: 15) } == single)
     }
 
-    /// Un historique de deux semaines n'a que deux bilans : rien à dire des semaines d'avant.
+    /// A two-week history has only two recaps: nothing to say about the weeks before.
     @Test func recentReviewsStartWithTheHistory() async throws {
         let repositories = StatsRepositories()
         try await repositories.profiles.save(UserProfile(onboardingCompletedAt: StatsFixtures.day(2, ofWeek: 18)))
@@ -197,7 +197,7 @@ struct WeekReviewTests {
     }
 }
 
-/// Les semaines des bilans : la semaine qui se termine, la liste des semaines passées et l'entrée de l'accueil.
+/// The recap weeks: the week that is ending, the list of past weeks and the home screen entry.
 struct WeekReviewCalendarTests {
     private var calendar: Calendar { TestClock.calendar }
 
@@ -215,7 +215,7 @@ struct WeekReviewCalendarTests {
         #expect(weeks.last == TestClock.date("2026-09-28T00:00"))
     }
 
-    /// Le passage à l'heure d'hiver (25 octobre 2026) ne décale pas les lundis.
+    /// The switch to winter time (October 25, 2026) does not shift the Mondays.
     @Test func recentWeeksStayOnMondaysAcrossTheClockChange() {
         let weeks = WeekReviewCalendar.recentWeeks(count: 8, now: TestClock.date("2026-11-22T19:00"), calendar: calendar)
         #expect(weeks.allSatisfy { calendar.component(.weekday, from: $0) == 2 && calendar.component(.hour, from: $0) == 0 })
@@ -231,7 +231,7 @@ struct WeekReviewCalendarTests {
     }
 }
 
-/// Le rappel du dimanche : son réglage par appareil, l'autorisation et la planification.
+/// The Sunday reminder: its per-device setting, the authorization and the scheduling.
 struct WeekReviewRemindersTests {
     private let store = InMemoryWeekReviewReminderStore()
     private let scheduler = StubWeekReviewReminderScheduler()

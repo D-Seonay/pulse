@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import Testing
 
-/// Le modèle de pose des illustrations (#183) : interpolation, cinématique, garde-fous et décodage.
-@Suite("Illustrations d'exercice")
+/// The exercise illustrations pose model (#183): interpolation, kinematics, guard rails and decoding.
+@Suite("Exercise illustrations")
 struct ExerciseIllustrationTests {
     private let standing = PoseKeyframe(at: PosePoint(x: 50, y: 76.4), torso: -90, arms: [PoseArm(upper: 90, fore: 90)],
                                         legs: [PoseLeg(thigh: 90, shin: 90)])
@@ -15,7 +15,7 @@ struct ExerciseIllustrationTests {
                              description: LocalizedText(fr: "Monter la charge.", en: "Curl the weight."))
     }
 
-    @Test("t = 0 donne le départ, t = 1 l'arrivée, t est borné")
+    @Test("t = 0 gives the start, t = 1 the end, t is clamped")
     func interpolationEndpoints() {
         let start = standing.resolved(view: .side)
         let end = curled.resolved(view: .side)
@@ -26,11 +26,11 @@ struct ExerciseIllustrationTests {
         #expect(PoseKeyframe.interpolate(standing, curled, progress: .nan, view: .side) == start)
     }
 
-    @Test("un angle va de sa valeur de départ à celle d'arrivée : le JSON fixe le sens, pas le plus court chemin")
+    @Test("an angle goes from its start value to its end value: the JSON sets the direction, not the shortest path")
     func interpolationFollowsTheWrittenDirection() {
         var from = standing
         var to = standing
-        // Une traction : bras au-dessus de la tête (−88) jusqu'au long du corps (100), en passant devant (6), pas derrière la tête.
+        // A pull-up: arms above the head (−88) down to along the body (100), passing in front (6), not behind the head.
         from.arms = [PoseArm(upper: -88, fore: -90)]
         to.arms = [PoseArm(upper: 100, fore: -62)]
         let middle = PoseKeyframe.interpolate(from, to, progress: 0.5, view: .side)
@@ -42,7 +42,7 @@ struct ExerciseIllustrationTests {
         #expect(abs((quarter.arms[0].fore) - (90 - 142 * 0.25)) < 0.001)
     }
 
-    @Test("une pose implicite se remplit : second bras et seconde jambe, main, pied, échelles")
+    @Test("an implicit pose fills in: second arm and second leg, hand, foot, scales")
     func resolvedFillsDefaults() {
         let pose = standing.resolved(view: .side)
         #expect(pose.arms.count == 2 && pose.legs.count == 2)
@@ -52,7 +52,7 @@ struct ExerciseIllustrationTests {
         #expect(standing.resolved(view: .front).legs[0].foot == 90)
     }
 
-    @Test("la cinématique pose l'ancrage où il faut et empile le corps")
+    @Test("the kinematics places the anchor where needed and stacks the body")
     func kinematics() {
         let joints = PoseKinematics.joints(for: standing, view: .side, anchor: .ankleNear)
         #expect(joints[.ankleNear] == PosePoint(x: 50, y: 76.4))
@@ -64,18 +64,18 @@ struct ExerciseIllustrationTests {
         #expect(abs(front[.shoulderFar].x - front[.shoulderNear].x - 2 * PoseProportions.shoulderHalfWidth) < 0.001)
     }
 
-    @Test("un point accroché suit son segment, puis les axes de la toile")
+    @Test("an attached point follows its segment, then the canvas axes")
     func attachedPoints() {
         let joints = PoseKinematics.joints(for: standing, view: .side, anchor: .ankleNear)
         let hip = joints[.hip]
-        // Le tronc monte : `along` monte, `across` part vers l'avant (la droite).
+        // The trunk goes up: `along` goes up, `across` goes forward (to the right).
         let point = joints.point(.joint(.hip, PoseOffset(along: 2, across: 3, dx: 1, dy: -1)))
         #expect(abs(point.x - (hip.x + 3 + 1)) < 0.001)
         #expect(abs(point.y - (hip.y - 2 - 1)) < 0.001)
         #expect(joints.point(.fixed(PosePoint(x: 4, y: 5))) == PosePoint(x: 4, y: 5))
     }
 
-    @Test("une pose debout et un curl sont plausibles, sans NaN, à chaque instant")
+    @Test("a standing pose and a curl are plausible, without NaN, at every instant")
     func plausiblePoses() {
         #expect(PosePlausibility.issues(in: curl()).isEmpty)
         for step in 0...20 {
@@ -84,7 +84,7 @@ struct ExerciseIllustrationTests {
         }
     }
 
-    @Test("les garde-fous attrapent un genou plié à l'envers, un coude hors amplitude, un NaN et le sol traversé")
+    @Test("the guardrails catch a knee bent backwards, an elbow out of range, a NaN and the floor being crossed")
     func implausiblePoses() {
         var backwards = standing
         backwards.legs = [PoseLeg(thigh: 90, shin: 40)]
@@ -103,7 +103,7 @@ struct ExerciseIllustrationTests {
         #expect(PosePlausibility.shoulderFlexion(PoseArm(upper: -90, fore: -90), torso: -90) == 180)
     }
 
-    @Test("les garde-fous regardent aussi les poses intermédiaires : un bras qui passe derrière la tête est refusé")
+    @Test("the guardrails also check the intermediate poses: an arm passing behind the head is rejected")
     func intermediatePosesAreChecked() {
         let hanging = PoseKeyframe(at: PosePoint(x: 54, y: 9), torso: -88, arms: [PoseArm(upper: -88, fore: -90)],
                                    legs: [PoseLeg(thigh: 100, shin: 140)])
@@ -135,7 +135,7 @@ struct ExerciseIllustrationTests {
         #expect(arm.abducted == true)
     }
 
-    @Test("le JSON se lit : points en tableau, articulations nommées ou décalées, champs facultatifs")
+    @Test("the JSON decodes: points as arrays, joints named or offset, optional fields")
     func decoding() throws {
         let json = """
         {"id": "demo", "anchor": "ankleNear", "load": ["handNear", {"joint": "neck", "along": -1, "across": -3}, [10, 20]],
@@ -156,7 +156,7 @@ struct ExerciseIllustrationTests {
         #expect(try JSONDecoder().decode(ExerciseIllustration.self, from: encoded) == illustration)
     }
 
-    @Test("un exercice sans illustration se décode toujours")
+    @Test("an exercise without an illustration still decodes")
     func exerciseWithoutIllustration() throws {
         let json = """
         {"id": "x", "name": {"fr": "X"}, "primaryMuscles": ["chest"], "secondaryMuscles": [], "equipment": "barbell",

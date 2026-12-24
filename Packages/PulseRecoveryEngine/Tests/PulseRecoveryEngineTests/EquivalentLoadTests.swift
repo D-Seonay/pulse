@@ -4,7 +4,7 @@ import Testing
 
 struct EquivalentLoadTests {
     @Test func sameEquipmentKeepsTheStrengthAndAimsAtTheTargetReps() throws {
-        // 1RM 100 kg, 8 répétitions visées : 100 × (37 − 8) / 36 = 80,56 → 80.
+        // 1RM 100 kg, target 8 reps: 100 × (37 − 8) / 36 = 80.56 → 80.
         let load = try #require(EquivalentLoad.estimate(oneRepMaxKg: 100, switching: (.barbell, .barbell), targetReps: 8,
                                                         rounding: .plates(barKg: 20, smallestPlateKg: 1.25), incrementKg: 2.5))
         #expect(load == 80)

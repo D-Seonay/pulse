@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Mercredi 18 novembre 2026, 6 h : l'onboarding est fini depuis le 1er novembre.
+/// Wednesday, November 18, 2026, 6:00: onboarding has been finished since November 1.
 struct CheckInReminderRuleTests {
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-18T06:00")
@@ -46,8 +46,8 @@ struct CheckInReminderRuleTests {
     }
 
     @Test func onlyTodayAndTomorrowAreBookedAhead() {
-        // Une montre remise une nuit iPhone verrouillé ne peut rien annuler : au plus deux rappels partent pour rien. Une réponse
-        // rapide ou un passage d'arrière-plan replanifie et prolonge la suite.
+        // A watch put back one night with the iPhone locked cannot cancel anything: at most two reminders go off for nothing. A quick
+        // answer or a background run reschedules and extends the rest.
         #expect(CheckInReminderRule.horizonDays == 2)
         let late = CheckInReminderRule.reminders(settings: CheckInReminderSettings(), context: context(),
                                                  now: TestClock.date("2026-11-18T07:30"), calendar: calendar)

@@ -1,11 +1,11 @@
 import Foundation
 
-/// Les liens que l'app sait ouvrir : `fr.seonay.pulse://today` mène à l'accueil, `fr.seonay.pulse://supplements` à l'écran
-/// Compléments, `fr.seonay.pulse://planning` à l'onglet Planning, `fr.seonay.pulse://start-session` lance (ou rouvre) la
-/// séance du jour depuis l'accueil, `fr.seonay.pulse://why` pousse l'écran « Pourquoi » du score du jour,
-/// `fr.seonay.pulse://run` ouvre le départ de la course du jour (ou la course en cours), `fr.seonay.pulse://body-photos`
-/// ouvre les photos de corps (derrière Face ID) depuis Profil, `fr.seonay.pulse://night` ouvre l'écran Nuit, et
-/// `fr.seonay.pulse://week-review` le bilan de la semaine qui se termine.
+/// The links the app can open: `fr.seonay.pulse://today` leads to Today, `fr.seonay.pulse://supplements` to the Supplements
+/// screen, `fr.seonay.pulse://planning` to the Planning tab, `fr.seonay.pulse://start-session` starts (or reopens) today's
+/// session from Today, `fr.seonay.pulse://why` pushes the « Pourquoi » screen of today's score,
+/// `fr.seonay.pulse://run` opens the start of today's run (or the run in progress), `fr.seonay.pulse://body-photos`
+/// opens the body photos (behind Face ID) from Profile, `fr.seonay.pulse://night` opens the Night screen, and
+/// `fr.seonay.pulse://week-review` the recap of the week that is ending.
 public enum AppLink: String, Sendable {
     case today
     case supplements

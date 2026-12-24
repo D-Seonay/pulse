@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// La moyenne par phase des nuits avec phases qui précèdent une nuit (au plus `NightDetailService.averagedNights`).
+/// The per-stage average of the nights with stages that precede a night (at most `NightDetailService.averagedNights`).
 public struct StageAverages: Sendable, Equatable {
     public var deep: Double
     public var core: Double
@@ -19,14 +19,14 @@ public struct StageAverages: Sendable, Equatable {
     }
 }
 
-/// Une nuit de l'écran Nuit, et la moyenne à laquelle la comparer (nulle sans nuit à phases avant elle, ou sans phases elle-même).
+/// A night of the Night screen, and the average to compare it to (nil without a night with stages before it, or without stages itself).
 public struct NightDetail: Sendable, Equatable, Identifiable {
     public var night: NightSleep
     public var averages: StageAverages?
-    /// L'écart moyen des heures d'endormissement des `BedtimeRegularity.windowNights` jours qui finissent à cette nuit, en minutes ;
-    /// nul sous `BedtimeRegularity.minimumNights` nuits. Recalculé à chaque lecture du cache, jamais enregistré.
+    /// The mean deviation of bedtimes over the `BedtimeRegularity.windowNights` days that end at this night, in minutes;
+    /// nil under `BedtimeRegularity.minimumNights` nights. Recomputed on every cache read, never saved.
     public var bedtimeRegularityMinutes: Int?
-    /// La dette de sommeil des 7 nuits qui finissent à cette nuit (`SleepDebtWindow`), contre l'objectif du profil d'aujourd'hui.
+    /// The sleep debt of the 7 nights that end at this night (`SleepDebtWindow`), against the profile's goal of today.
     public var sleepDebtMinutes: Int?
 
     public var id: Date { night.day }
@@ -39,10 +39,10 @@ public struct NightDetail: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Les nuits de l'écran Nuit, reconstituées depuis le cache local (spec sommeil §6.3). Ne lit jamais Apple Santé : le passage du
-/// jour tient le cache à jour.
+/// The nights of the Night screen, rebuilt from the local cache (sleep spec §6.3). Never reads Apple Health: the day's
+/// run keeps the cache up to date.
 public struct NightDetailService: Sendable {
-    /// Le nombre de nuits avec phases moyennées avant chaque nuit.
+    /// The number of nights with stages averaged before each night.
     public static let averagedNights = 14
 
     private let cache: any HealthSampleCache
@@ -50,7 +50,7 @@ public struct NightDetailService: Sendable {
     private let calendar: Calendar
     private let now: @Sendable () -> Date
 
-    /// `profiles` : d'où lire l'objectif de sommeil ; sans dépôt, l'objectif par défaut.
+    /// `profiles`: where to read the sleep goal; without a repository, the default goal.
     public init(cache: any HealthSampleCache, profiles: (any ProfileRepository)? = nil, calendar: Calendar,
                 now: @escaping @Sendable () -> Date) {
         self.cache = cache
@@ -59,8 +59,8 @@ public struct NightDetailService: Sendable {
         self.now = now
     }
 
-    /// Les nuits avec sommeil dont le réveil tombe dans les `NightHistory.historyDays` derniers jours, chronologiques.
-    /// Une lecture du cache qui échoue rend une liste vide.
+    /// The nights with sleep whose wake-up falls in the last `NightHistory.historyDays` days, chronological.
+    /// A cache read that fails returns an empty list.
     public func nights() async -> [NightDetail] {
         let today = calendar.startOfDay(for: now())
         guard let start = calendar.date(byAdding: .day, value: -(NightHistory.historyDays + 2), to: today),
@@ -81,8 +81,8 @@ public struct NightDetailService: Sendable {
         }
     }
 
-    /// L'objectif de sommeil du profil, `SleepGoal.defaultMinutes` sans dépôt ou si la lecture échoue. L'objectif n'a pas
-    /// d'historique : chaque nuit s'y compare tel qu'il est aujourd'hui.
+    /// The profile's sleep goal, `SleepGoal.defaultMinutes` without a repository or if the read fails. The goal has no
+    /// history: each night is compared to it as it is today.
     public func sleepGoalMinutes() async -> Int {
         guard let profiles else { return SleepGoal.defaultMinutes }
         return SleepGoal.minutes(of: try? await profiles.load())

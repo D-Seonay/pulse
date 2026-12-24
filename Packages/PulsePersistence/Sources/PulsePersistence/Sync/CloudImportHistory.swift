@@ -2,14 +2,14 @@ import Foundation
 import SwiftData
 import Synchronization
 
-/// Où la lecture des imports iCloud retient ses jetons d'historique d'un lancement à l'autre.
+/// Where the reading of iCloud imports keeps its history tokens from one launch to the next.
 public protocol ImportHistoryStateStore: Sendable {
     func load() -> Data?
     func save(_ data: Data)
 }
 
-/// Les jetons dans la suite de préférences de l'app, que la suppression totale vide : la lecture repart alors de zéro. Seul le
-/// nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
+/// The tokens in the app's preferences suite, which the full erase empties: the reading then starts over from zero. Only the
+/// suite name is kept: `UserDefaults` is not `Sendable`.
 public final class UserDefaultsImportHistoryStateStore: ImportHistoryStateStore {
     static let key = "pulse.sync.importHistory"
 
@@ -28,7 +28,7 @@ public final class UserDefaultsImportHistoryStateStore: ImportHistoryStateStore 
     public func save(_ data: Data) { defaults.set(data, forKey: Self.key) }
 }
 
-/// Les jetons en mémoire, pour les tests et les aperçus.
+/// The tokens in memory, for tests and previews.
 public final class InMemoryImportHistoryStateStore: ImportHistoryStateStore {
     private let data = Mutex<Data?>(nil)
 
@@ -39,24 +39,24 @@ public final class InMemoryImportHistoryStateStore: ImportHistoryStateStore {
     public func save(_ data: Data) { self.data.withLock { $0 = data } }
 }
 
-/// Lit dans l'historique persistant de SwiftData les modèles que les imports iCloud ont touchés depuis la lecture précédente
-/// (#275) : un import qui n'apporte que des compléments, un score ou une entrée de journal ne fait pas refaire les records.
+/// Reads, in SwiftData's persistent history, the models that iCloud imports touched since the previous read
+/// (#275): an import that only brings supplements, a score or a journal entry does not make the records be redone.
 ///
-/// - Seules comptent les transactions signées d'un auteur : l'app n'en pose jamais sur ses contextes, l'import CloudKit, si.
-///   Le nom exact de cet auteur n'est pas documenté : tout auteur compte, et les auteurs vus sont écrits au journal (DEBUG).
-/// - La lecture part, magasin par magasin, du jeton d'historique retenu (`DefaultHistoryToken`, gardé dans les préférences) :
-///   un import fait app fermée ou en arrière-plan est vu à la lecture suivante, et l'heure de l'appareil n'y entre pas.
-/// - Un magasin jamais lu (premier lancement de cette version, magasin recréé après une suppression totale) part de sa
-///   dernière transaction ; ce qui précède est inconnu, et la lecture rend `nil`. Le magasin local, jamais synchronisé, est
-///   reconnu à ses modèles et n'est plus relu.
+/// - Only transactions signed by an author count: the app never sets one on its contexts, the CloudKit import does.
+///   The exact name of this author is not documented: any author counts, and the authors seen are written to the log (DEBUG).
+/// - The read starts, store by store, from the kept history token (`DefaultHistoryToken`, kept in the preferences):
+///   an import made while the app was closed or in the background is seen at the next read, and the device time plays no part.
+/// - A store never read (first launch of this version, store recreated after a full erase) starts from its
+///   latest transaction; what precedes it is unknown, and the read returns `nil`. The local store, never synced, is
+///   recognized by its models and is no longer read.
 public actor CloudImportHistory: ModelActor {
-    /// Ce que la lecture retient : le jeton de chaque magasin suivi, et les magasins locaux écartés.
+    /// What the read keeps: the token of each tracked store, and the local stores that are set aside.
     struct State: Codable {
         var tokens: [String: DefaultHistoryToken] = [:]
         var localStores: Set<String> = []
     }
 
-    /// Les modèles du magasin local.
+    /// The models of the local store.
     static let localEntities = Set(PersistenceStack.localModels.map { String(describing: $0) })
 
     public nonisolated let modelExecutor: any ModelExecutor
@@ -69,9 +69,9 @@ public actor CloudImportHistory: ModelActor {
         stateStore = state
     }
 
-    /// Les noms des modèles insérés, modifiés ou supprimés par les imports depuis la lecture précédente ; `nil` quand un magasin
-    /// est lu pour la première fois (ce qui précède son jeton est inconnu). Les jetons ne sont retenus qu'après une lecture
-    /// réussie : une erreur laisse tout à relire.
+    /// The names of the models inserted, changed or deleted by imports since the previous read; `nil` when a store
+    /// is read for the first time (what precedes its token is unknown). Tokens are kept only after a successful
+    /// read: an error leaves everything to read again.
     public func importedEntityNames() throws -> Set<String>? {
         var state = loadState()
         var names = Set<String>()
@@ -103,7 +103,7 @@ public actor CloudImportHistory: ModelActor {
         return unknown ? nil : names
     }
 
-    /// La dernière transaction de chaque magasin.
+    /// The latest transaction of each store.
     private func latestTransactionPerStore() throws -> [String: DefaultHistoryTransaction] {
         let transactions: [DefaultHistoryTransaction]
         if #available(macOS 26, iOS 26, *) {
@@ -119,13 +119,13 @@ public actor CloudImportHistory: ModelActor {
         }
     }
 
-    /// Vrai pour une transaction qui ne touche que des modèles du magasin local.
+    /// True for a transaction that only touches models of the local store.
     private static func isLocal(_ transaction: DefaultHistoryTransaction) -> Bool {
         let names = Set(transaction.changes.map(\.changedPersistentIdentifier.entityName))
         return !names.isEmpty && names.isSubset(of: localEntities)
     }
 
-    /// Un état illisible (format changé) repart de zéro : la prochaine lecture rend `nil`.
+    /// An unreadable state (format changed) starts over from zero: the next read returns `nil`.
     private func loadState() -> State {
         guard let data = stateStore.load() else { return State() }
         return logger.attempt("Jetons de l'historique des imports illisibles") {

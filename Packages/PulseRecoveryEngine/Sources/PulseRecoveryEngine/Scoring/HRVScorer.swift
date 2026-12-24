@@ -1,4 +1,4 @@
-/// Score VFC par paliers du z-score (cahier des charges §4.2).
+/// HRV score by z-score tiers (requirements §4.2).
 public enum HRVScorer {
     public static func score(zScore z: Double) -> Double {
         if z >= 0.5 {

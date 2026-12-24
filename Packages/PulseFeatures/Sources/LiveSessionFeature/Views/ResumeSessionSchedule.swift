@@ -2,9 +2,9 @@ import Foundation
 import PulseServices
 import SwiftUI
 
-/// La cadence du bandeau « Reprendre la séance » (#291) : chaque seconde jusqu'à la fin du repos, pour l'anneau et la sortie de
-/// « Repos », puis chaque minute, calée sur le début de la séance, pour la durée. Un repos fini que la séance garde encore
-/// (jusqu'à la série suivante) ne fait plus redessiner le bandeau chaque seconde.
+/// The cadence of the « Reprendre la séance » banner (#291): every second until the end of the rest, for the ring and the exit from
+/// « Repos », then every minute, aligned on the start of the session, for the duration. A finished rest that the session still keeps
+/// (until the next set) no longer makes the banner redraw every second.
 struct ResumeSessionSchedule: TimelineSchedule {
     let session: LiveSession
 
@@ -23,7 +23,7 @@ struct ResumeSessionSchedule: TimelineSchedule {
         }
     }
 
-    /// Le moment du redessin suivant, strictement après `date`.
+    /// The moment of the next redraw, strictly after `date`.
     static func tick(after date: Date, session: LiveSession) -> Date {
         if let rest = session.rest, date < rest.endsAt {
             return min(rest.endsAt, aligned(after: date, anchor: rest.startedAt, step: 1))
@@ -31,7 +31,7 @@ struct ResumeSessionSchedule: TimelineSchedule {
         return aligned(after: date, anchor: session.startedAt, step: 60)
     }
 
-    /// Le premier `anchor + n × step` après `date`.
+    /// The first `anchor + n × step` after `date`.
     private static func aligned(after date: Date, anchor: Date, step: TimeInterval) -> Date {
         let elapsed = date.timeIntervalSince(anchor)
         let steps = (elapsed / step).rounded(.down) + 1

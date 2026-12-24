@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 
 extension WidgetSnapshot {
-    /// L'instantané du jour : score arrondi, catégorie, titre, détail et allègement de la séance, rien d'autre.
+    /// The day's snapshot: rounded score, category, title, detail and lightening of the session, nothing else.
     public init(recovery: DailyRecovery, session: TodaySession) {
         self.init(day: recovery.day, score: Int(recovery.score.rounded()), category: recovery.category,
                   isEstimated: recovery.isEstimated, sessionTitle: session.title, isLightened: session.isLightened,
@@ -11,7 +11,7 @@ extension WidgetSnapshot {
 }
 
 extension RecoveryCategory {
-    /// La catégorie en milieu de phrase, en minuscules.
+    /// The category in mid-sentence, in lowercase.
     public var sentenceName: String {
         switch self {
         case .optimal: String(localized: "forme optimale", bundle: .module)

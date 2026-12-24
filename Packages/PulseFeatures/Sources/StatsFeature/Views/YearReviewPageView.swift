@@ -3,20 +3,20 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Une page du bilan de l'année, dans la direction « Argentique » : l'étiquette mono, les grands chiffres fins et leur unité en
-/// petit, la trame de points, et la couleur du signal une fois au plus. La page défile si le texte agrandi ne tient pas ; pour
-/// VoiceOver, elle est un seul élément qui dit ses chiffres. Dans l'écran du bilan, ses morceaux entrent l'un après l'autre et
-/// ses chiffres montent quand on y arrive (`YearReveal`).
+/// A page of the year review, in the « Argentique » direction: the mono label, the big thin figures and their small unit,
+/// the dot halftone, and the signal color at most once. The page scrolls if enlarged text does not fit; for VoiceOver, it
+/// is a single element that says its figures. In the review screen, its pieces enter one after the other and its figures
+/// count up when you reach it (`YearReveal`).
 struct YearReviewPageView: View {
-    /// Le plafond des grands chiffres : au plus 1,3 fois leur taille par défaut, pour que la page tienne aux grandes tailles de
-    /// texte (au-delà, le chiffre rétrécit encore jusqu'à moitié plutôt que de se couper).
+    /// The cap of the big figures: at most 1.3 times their default size, so the page fits at large text sizes
+    /// (beyond that, the figure shrinks further down to half rather than being cut).
     static let maxFigureScale: CGFloat = 1.3
 
     let page: YearReviewPage
     let review: YearReview
     let calendar: Calendar
-    /// L'échelle des grands chiffres, en pour cent : 100 à la taille de texte par défaut, puis comme `.largeTitle`. Les chiffres
-    /// de `figureText` et de `ValueUnitText` sont posés dans un texte attribué, où `pulseScoreFont` ne s'applique pas.
+    /// The scale of the big figures, in percent: 100 at the default text size, then like `.largeTitle`. The figures
+    /// of `figureText` and `ValueUnitText` are set in an attributed text, where `pulseScoreFont` does not apply.
     @ScaledMetric(relativeTo: .largeTitle) private var figureScalePercent: CGFloat = 100
 
     var body: some View {
@@ -27,7 +27,7 @@ struct YearReviewPageView: View {
                         .pulseEyebrow(PulsePalette.text2)
                         .yearReveal(0)
                         .padding(.bottom, 20)
-                    // Le contenu au tiers de la place libre : ni collé à l'étiquette, ni perdu au milieu.
+                    // The content at a third of the free space: neither stuck to the label nor lost in the middle.
                     Spacer(minLength: 0)
                     content
                     Spacer(minLength: 0)
@@ -61,7 +61,7 @@ struct YearReviewPageView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // L'année se resserre en arrivant : les chiffres partent espacés et se rejoignent.
+            // The year tightens as it arrives: the figures start spaced out and come together.
             YearReveal(order: 1, duration: 1.4) { progress in
                 Text(YearReviewText.year(review.year))
                     .pulseScoreFont(size: 132)
@@ -75,7 +75,7 @@ struct YearReviewPageView: View {
                 .foregroundStyle(PulsePalette.text2)
                 .fixedSize(horizontal: false, vertical: true)
                 .yearReveal(2)
-            // Le filet se trace de gauche à droite.
+            // The hairline is drawn from left to right.
             YearReveal(order: 3) { progress in
                 rule.scaleEffect(x: progress, anchor: .leading)
             }
@@ -120,7 +120,7 @@ struct YearReviewPageView: View {
                                                label: String(localized: "jours entraînés", bundle: .module))
                 figure(days, size: 88, order: 1)
             }
-            // La grille se remplit semaine après semaine, de janvier à décembre.
+            // The grid fills week after week, from January to December.
             YearReveal(order: 3, duration: 1.8) { progress in
                 YearGridBlock(review: review, calendar: calendar, reveal: progress)
             }
@@ -140,10 +140,9 @@ struct YearReviewPageView: View {
         }
     }
 
-    // MARK: Pièces
+    // MARK: Pieces
 
-    /// La taille d'un grand chiffre de `size` points à la taille de texte par défaut : elle suit Dynamic Type, plafonnée à
-    /// `maxFigureScale`.
+    /// The size of a big figure of `size` points at the default text size: it follows Dynamic Type, capped at `maxFigureScale`.
     func figureSize(_ size: CGFloat) -> CGFloat {
         size * min(figureScalePercent / 100, Self.maxFigureScale)
     }
@@ -170,9 +169,9 @@ struct YearReviewPageView: View {
         }
     }
 
-    /// Un grand chiffre et ce qu'il compte : « 412,3 t » en grand (l'unité en petit), « soulevées » en étiquette dessous. Avec
-    /// `unitInline`, le mot suit le nombre sur la ligne (« 142 séances »). Avec `order`, il entre à ce rang et le nombre monte
-    /// de zéro.
+    /// A big figure and what it counts: « 412,3 t » in large type (unit small), « soulevées » as a label below. With `unitInline`,
+    /// the word follows the number on the line (« 142 séances »). With `order`, it enters at that rank and the number counts up
+    /// from zero.
     @ViewBuilder
     func figure(_ line: YearReviewText.Line, size: CGFloat, unitInline: Bool = false, order: Int? = nil) -> some View {
         if let order {
@@ -199,8 +198,8 @@ struct YearReviewPageView: View {
         }
     }
 
-    /// Un chiffre déjà écrit avec son unité (« 12 semaines », « 412,3 t ») : le nombre en grand et fin, l'unité en petit. `size`
-    /// est la taille par défaut : elle suit Dynamic Type (`figureSize`).
+    /// A figure already written with its unit (« 12 semaines », « 412,3 t »): the number big and thin, the unit small. `size` is
+    /// the default size: it follows Dynamic Type (`figureSize`).
     func figureText(_ value: String, size: CGFloat, numberColor: Color = PulsePalette.text) -> some View {
         let numberFont = PulseFont.score(size: figureSize(size))
         var result = AttributedString()
@@ -221,9 +220,8 @@ struct YearReviewPageView: View {
     }
 }
 
-/// La grille de l'année et ses repères de mois sous les colonnes : sur une année longue, le début de chaque trimestre
-/// (« janv. », « avr. », « juil. », « oct. ») sous la semaine où il tombe ; sur une année courte, le premier mois couvert et
-/// décembre aux deux bouts.
+/// The year grid and its month marks under the columns: on a long year, the start of each quarter (« janv. », « avr. »,
+/// « juil. », « oct. ») under the week where it falls; on a short year, the first month covered and December at both ends.
 private struct YearGridBlock: View {
     let review: YearReview
     let calendar: Calendar
@@ -256,8 +254,8 @@ private struct YearGridBlock: View {
         }
     }
 
-    /// Chaque repère part de la colonne de sa semaine, au même pas que la grille (la largeur partagée entre les colonnes, au
-    /// plus `maxPitch`). Le texte caché donne la hauteur de la ligne, à toute taille de texte.
+    /// Each mark starts at the column of its week, at the same pitch as the grid (the width shared between the columns, at most
+    /// `maxPitch`). The hidden text gives the line height, at any text size.
     private func quarterMarks(columns: Int) -> some View {
         let marks = YearReviewText.quarterMarks(review.regularity.weeks, year: review.year, calendar: calendar)
         return Text(verbatim: "0")
@@ -275,16 +273,16 @@ private struct YearGridBlock: View {
             }
     }
 
-    /// Le 31 décembre : la grille va jusqu'à la semaine qui le contient.
+    /// December 31: the grid goes up to the week that contains it.
     private var lastDay: Date {
         let components = DateComponents(year: review.year, month: 12, day: 31)
         return calendar.date(from: components) ?? review.end
     }
 }
 
-/// La marque : PULSE en capitales mono espacées, précédée d'un point d'encre, comme sur les cartes de partage.
+/// The mark: PULSE in spaced mono capitals, preceded by an ink dot, as on the share cards.
 struct YearWordmark: View {
-    /// Le point grandit avec le mot, en `.caption` comme lui.
+    /// The dot grows with the word, in `.caption` like it.
     @ScaledMetric(relativeTo: .caption) private var dotSize: CGFloat = 6
 
     var body: some View {

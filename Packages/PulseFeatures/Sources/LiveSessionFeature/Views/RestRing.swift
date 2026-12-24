@@ -3,16 +3,16 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'anneau du repos et le temps restant, partagés par le bandeau (petit) et le plein écran (grand, issue #184). L'anneau se
-/// vide avec le repos, en dégradé d'accent ; les 5 dernières secondes passent au signal et l'anneau bat à chaque seconde, sauf
-/// avec « Réduire les animations ». Les calculs sont ceux de `RestBanner` (`remainingFraction`, `isEnding`, `secondsLeft`).
-/// VoiceOver lit un seul élément : « Repos restant », et le temps en mots.
+/// The rest ring and the time left, shared by the banner (small) and the full screen (large, issue #184). The ring
+/// empties with the rest, in an accent gradient; the last 5 seconds turn to the signal color and the ring pulses every second, except
+/// with « Réduire les animations ». The computations are those of `RestBanner` (`remainingFraction`, `isEnding`, `secondsLeft`).
+/// VoiceOver reads a single element: « Repos restant », and the time in words.
 struct RestRing: View {
     let rest: LiveRest
     let now: Date
     let diameter: CGFloat
     let lineWidth: CGFloat
-    /// La police du temps restant : `PulseFont.value`, réduite au besoin pour tenir dans l'anneau.
+    /// The font of the time left: `PulseFont.value`, reduced as needed to fit in the ring.
     let font: Font
     @Environment(\.pulseTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -20,7 +20,7 @@ struct RestRing: View {
     var body: some View {
         let palette = PulsePalette.accent(for: theme)
         let fraction = RestBanner.remainingFraction(of: rest, at: now)
-        // Les dernières secondes passent au signal, la seule couleur de l'app, et l'anneau bat à chaque seconde.
+        // The last seconds turn to the signal color, the only color of the app, and the ring pulses every second.
         let isEnding = RestBanner.isEnding(rest, at: now)
         let stroke = isEnding ? AnyShapeStyle(PulsePalette.signal)
             : AnyShapeStyle(AngularGradient(colors: [Color(palette.accent), Color(palette.accent2)], center: .center))
@@ -47,7 +47,7 @@ struct RestRing: View {
             phase ? .spring(response: 0.18, dampingFraction: 0.5) : .easeOut(duration: 0.35)
         }
         .pulseAnimation(.easeInOut(duration: 0.3), value: isEnding)
-        // Le temps restant dit en mots, une fois par seconde : « 1 minute 30 ».
+        // The time left said in words, once per second: « 1 minute 30 ».
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Repos restant", bundle: .module))
         .accessibilityValue(RestBanner.remainingSpokenText(of: rest, at: now))

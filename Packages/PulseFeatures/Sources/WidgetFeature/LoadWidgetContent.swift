@@ -2,7 +2,7 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les données affichées par le petit widget Charge (ACWR) : ratio, zone d'entraînement et jauge linéaire.
+/// The data shown by the small Load widget (ACWR): ratio, training zone and linear gauge.
 public struct LoadWidgetContent: Sendable, Equatable {
     public static let kind = "LoadWidget"
 
@@ -18,7 +18,7 @@ public struct LoadWidgetContent: Sendable, Equatable {
     public var ratioText: String
     public var zoneText: String
     public var isOptimal: Bool
-    /// La zone du ratio, qui colore son texte ; `nil` sans ratio.
+    /// The ratio zone, which colors its text; `nil` when there is no ratio.
     public var zone: WidgetLoadZone?
     public var accessibilityLabel: String
 
@@ -43,7 +43,7 @@ public struct LoadWidgetContent: Sendable, Equatable {
         self.accessibilityLabel = accessibilityLabel
     }
 
-    /// Le ratio de l'instantané du jour. Sans instantané du jour ou sans 28 jours d'historique, le widget le dit.
+    /// The ratio from today's snapshot. With no snapshot for today or without 28 days of history, the widget says so.
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> LoadWidgetContent {
         guard let snapshot, calendar.isDate(snapshot.day, inSameDayAs: date) else { return notReady }
         guard let ratio = snapshot.loadRatio else {
@@ -59,14 +59,14 @@ public struct LoadWidgetContent: Sendable, Equatable {
                                                             bundle: .module))
     }
 
-    /// Pas encore d'instantané du jour : pas de ratio inventé, une invitation à ouvrir l'app.
+    /// No snapshot for today yet: no invented ratio, an invitation to open the app.
     static var notReady: LoadWidgetContent {
         let spoken = String(localized: "Charge d'entraînement pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module)
         return LoadWidgetContent(ratio: 1, ratioText: PulseFormat.dash, zoneText: WidgetPlanningText.openToUpdate,
                                  isOptimal: false, accessibilityLabel: spoken)
     }
 
-    /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
+    /// An example, for the widget gallery and the placeholder before the first load.
     public static func sample(at date: Date, calendar: Calendar) -> LoadWidgetContent {
         let ratio = 1.12
         let ratioString = "1,12"

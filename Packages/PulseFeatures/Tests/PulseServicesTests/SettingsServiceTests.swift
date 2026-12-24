@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Garde les appels de `onChange` ; l'actor rend la fermeture `@Sendable` sûre.
+/// Keeps the `onChange` calls; the actor makes the `@Sendable` closure safe.
 private actor ChangeLog {
     private(set) var calls: [(old: UserProfile, new: UserProfile)] = []
     func record(_ old: UserProfile, _ new: UserProfile) { calls.append((old, new)) }

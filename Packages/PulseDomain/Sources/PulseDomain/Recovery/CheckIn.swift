@@ -1,6 +1,6 @@
 import Foundation
 
-/// Réponses du check-in du matin, chacune de 0 à 4, 4 étant le meilleur état.
+/// Answers of the morning check-in, each from 0 to 4, 4 being the best state.
 public struct CheckInAnswers: Sendable, Equatable, Codable {
     public var sleep: Int
     public var pain: Int
@@ -13,7 +13,7 @@ public struct CheckInAnswers: Sendable, Equatable, Codable {
     }
 }
 
-/// Un check-in enregistré pour un jour, avec le score estimé qu'il a produit.
+/// A check-in recorded for a day, with the estimated score it produced.
 public struct CheckIn: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var day: Date

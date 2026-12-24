@@ -1,4 +1,4 @@
-/// Les identifiants d'accessibilité des éléments que le test d'interface touche ou lit.
+/// The accessibility identifiers of the elements that the UI test taps or reads.
 public enum OnboardingIdentifiers {
     public static let welcomeStart = "onboarding.welcome.start"
     public static let healthAllow = "onboarding.health.allow"

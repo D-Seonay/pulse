@@ -47,7 +47,7 @@ private func entry(_ day: Date, _ tags: [JournalTag], note: String? = nil) -> Jo
     #expect(read.map(\.tags) == [[.alcohol], [.travel]])
 }
 
-/// Deux appareils hors ligne ont écrit le même jour : la plus récente se lit, et le prochain enregistrement marque l'autre.
+/// Two offline devices wrote the same day: the most recent is read, and the next save marks the other.
 @Test func journalDuplicatesReadAsTheLatestAndAreRetiredOnSave() async throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)

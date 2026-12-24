@@ -2,8 +2,8 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les données affichées par le grand widget Semaine : progression de la semaine, séance du jour,
-/// charge d'entraînement (ACWR) et prochaine séance.
+/// The data shown by the large Week widget: week progress, today's session,
+/// training load (ACWR) and next session.
 public struct WeekWidgetContent: Sendable, Equatable {
     public static let kind = "WeekWidget"
 
@@ -36,7 +36,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
     public var todayMuscleLevels: [MuscleMapRegion: Int]
     public var acwrRatio: Double
     public var acwrZoneText: String
-    /// La zone du ratio, qui colore son texte ; `nil` sans ratio (moins de 28 jours, pas d'instantané).
+    /// The ratio's zone, which colors its text; `nil` without a ratio (under 28 days, no snapshot).
     public var acwrZone: WidgetLoadZone?
     public var tomorrowText: String
     public var accessibilityLabel: String
@@ -50,7 +50,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
     public var hasRatio: Bool {
         acwrZone != nil
     }
-    /// La silhouette de la carte, celle du profil quand l'instantané la donne.
+    /// The figure of the map, the Profile one when the snapshot gives it.
     public var muscleMapFigure: MuscleMapFigure
 
     public init(
@@ -79,13 +79,13 @@ public struct WeekWidgetContent: Sendable, Equatable {
         self.muscleMapFigure = muscleMapFigure
     }
 
-    /// « Cette semaine : 3 séances faites sur 5. Lundi fait, … Aujourd'hui : Push. Charge 1,12, zone optimale. Demain, Fractionné » :
-    /// les nombres avec leurs mots, l'état des jours, sans point médian.
+    /// « Cette semaine : 3 séances faites sur 5. Lundi fait, … Aujourd'hui : Push. Charge 1,12, zone optimale. Demain, Fractionné »:
+    /// numbers with their words, the state of the days, no middle dot.
     static func spokenLabel(week: String, title: String, load: String, next: String) -> String {
         String(localized: "\(week) Aujourd'hui : \(title). Charge \(load). \(next)", bundle: .module)
     }
 
-    /// « Cette semaine : 3 séances faites sur 5. Lundi fait, mardi fait… », les jours quand on les connaît.
+    /// « Cette semaine : 3 séances faites sur 5. Lundi fait, mardi fait… », the days when they are known.
     static func spokenWeek(completed: Int, target: Int, days: String) -> String {
         let sessions = PulseSpoken.count(completed, singular: String(localized: "séance faite", bundle: .module),
                                          plural: String(localized: "séances faites", bundle: .module))
@@ -93,8 +93,8 @@ public struct WeekWidgetContent: Sendable, Equatable {
         return days.isEmpty ? summary : "\(summary) \(days)."
     }
 
-    /// La semaine, la séance du jour, la charge et la prochaine séance de l'instantané du jour. Sans instantané du jour ou sans
-    /// semaine, le widget le dit au lieu d'inventer une semaine.
+    /// The week, today's session, the load and the next session from today's snapshot. Without today's snapshot or without a
+    /// week, the widget says so instead of inventing a week.
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> WeekWidgetContent {
         guard let planning = WidgetPlanningText.planning(snapshot, at: date, calendar: calendar) else {
             return notReady(at: date, calendar: calendar)
@@ -135,8 +135,8 @@ public struct WeekWidgetContent: Sendable, Equatable {
             muscleMapFigure: snapshot.muscleMapFigure ?? .female)
     }
 
-    /// Pas encore d'instantané du jour : les sept jours de la vraie semaine, vides, aujourd'hui marqué, et une invitation à ouvrir
-    /// l'app ; ni séance, ni charge, ni série inventées.
+    /// No snapshot for today yet: the seven days of the real week, empty, today marked, and an invitation to open the app; no
+    /// session, no load, no streak invented.
     static func notReady(at date: Date, calendar: Calendar) -> WeekWidgetContent {
         let days = WidgetPlanningText.weekDates(containing: date, calendar: calendar).map { day -> DayItem in
             let isToday = calendar.isDate(day, inSameDayAs: date)
@@ -151,7 +151,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
             acwrRatio: 1, acwrZoneText: PulseFormat.dash, tomorrowText: PulseFormat.dash, accessibilityLabel: spoken)
     }
 
-    /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
+    /// A sample, for the widget gallery and the placeholder before the first load.
     public static func sample(at date: Date, calendar: Calendar) -> WeekWidgetContent {
         let dayItems: [DayItem] = [
             DayItem(letter: "L", iconName: "dumbbell.fill", isRest: false, state: .completed),

@@ -2,36 +2,36 @@ import AVFoundation
 import Foundation
 import PulseDomain
 
-/// Les annonces vocales de la course (spec V2a) : une voix dans la langue de l'app (française, ou anglaise avec l'accent de la
-/// région), par-dessus la musique baissée ou un podcast mis en pause.
-/// `announce` rend la main dès que la phrase est en file : la course n'attend pas la fin de la voix. La session audio est rendue
-/// aux autres apps quand la file est vide, ou au plus tard par le filet de sécurité si iOS perd un rappel de fin.
+/// The run voice announcements (spec V2a): a voice in the app language (French, or English with the region accent),
+/// over lowered music or a paused podcast.
+/// `announce` returns as soon as the sentence is queued: the run does not wait for the voice to finish. The audio session
+/// is given back to other apps when the queue is empty, or at the latest by the safety net if iOS loses a completion callback.
 final class SpeechRunAnnouncer: RunAnnouncing {
     func announce(_ text: String) async {
         await RunSpeaker.shared.speak(text)
     }
 }
 
-/// Le synthétiseur, gardé pour toute la vie de l'app et utilisé sur le fil principal.
+/// The synthesizer, kept for the whole life of the app and used on the main thread.
 @MainActor
 private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = RunSpeaker()
-    /// Attente avant de retenter de rendre la session audio, si le système l'a refusé.
+    /// Wait before trying again to give back the audio session, if the system refused.
     private static let releaseRetryDelay = Duration.milliseconds(300)
-    /// Cadence du filet de sécurité qui surveille les annonces en attente.
+    /// Pace of the safety net that watches the pending announcements.
     private static let watchdogInterval = Duration.seconds(5)
-    /// Au-delà, une annonce n'est plus attendue : une phrase de course se dit en quelques secondes.
+    /// Beyond this, an announcement is no longer awaited: a run sentence takes a few seconds to say.
     private static let maximumSpeechDuration = Duration.seconds(30)
 
     private let synthesizer = AVSpeechSynthesizer()
     private let voice = RunSpeaker.voice(for: PulseLocale.current)
-    /// Les annonces en file ou en cours : la session audio n'est rendue qu'à zéro. `isSpeaking` ne suffit pas, il peut encore
-    /// valoir vrai quand le délégué annonce la fin de la dernière phrase.
+    /// The announcements queued or in progress: the audio session is only given back at zero. `isSpeaking` is not enough,
+    /// it may still be true when the delegate announces the end of the last sentence.
     private var pending = 0
-    /// Le filet de sécurité, actif tant que des annonces sont attendues : iOS peut perdre le rappel de fin d'une phrase, et la
-    /// musique resterait baissée.
+    /// The safety net, active while announcements are awaited: iOS may lose the completion callback of a sentence, and the
+    /// music would stay lowered.
     private var watchdog: Task<Void, Never>?
-    /// L'heure de la dernière annonce mise en file.
+    /// The time of the last announcement queued.
     private var lastSpokenAt = ContinuousClock.now
 
     override private init() {
@@ -39,8 +39,8 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         synthesizer.delegate = self
     }
 
-    /// La voix de la langue de l'app, avec l'accent de la région quand iOS en a une (« en-GB », « fr-CA ») ; sinon la voix par
-    /// défaut de la langue (« en-US » pour l'anglais, « fr-FR » pour le français).
+    /// The voice of the app language, with the region accent when iOS has one (« en-GB », « fr-CA »); otherwise the default
+    /// voice of the language (« en-US » for English, « fr-FR » for French).
     nonisolated static func voice(for locale: Locale) -> AVSpeechSynthesisVoice? {
         let language = locale.language.languageCode?.identifier ?? "en"
         if let region = locale.region?.identifier, let voice = AVSpeechSynthesisVoice(language: "\(language)-\(region)") {
@@ -51,7 +51,7 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
 
     func speak(_ text: String) {
         let session = AVAudioSession.sharedInstance()
-        // Un refus de la session audio laisse la voix se débrouiller avec celle en place.
+        // A refusal of the audio session lets the voice cope with the one in place.
         try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? session.setActive(true)
         let utterance = AVSpeechUtterance(string: text)
@@ -62,15 +62,15 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         watchPending()
     }
 
-    /// Toutes les 5 s tant que des annonces sont attendues : un synthétiseur qui ne parle plus depuis la dernière annonce, ou une
-    /// annonce attendue depuis plus de 30 s, remet le compteur à zéro et rend la session audio, même sans rappel de fin.
+    /// Every 5 s while announcements are awaited: a synthesizer that has not spoken since the last announcement, or an
+    /// announcement awaited for over 30 s, resets the counter and gives back the audio session, even without a callback.
     private func watchPending() {
         guard watchdog == nil else { return }
         watchdog = Task { @MainActor in
             while pending > 0 {
                 try? await Task.sleep(for: Self.watchdogInterval)
                 guard pending > 0 else { break }
-                // Une annonce mise en file à l'instant laisse au synthétiseur le temps de commencer.
+                // An announcement queued just now gives the synthesizer time to start.
                 let elapsed = ContinuousClock.now - lastSpokenAt
                 let isStuck = elapsed > Self.maximumSpeechDuration
                 guard (!synthesizer.isSpeaking && elapsed >= Self.watchdogInterval) || isStuck else { continue }
@@ -95,8 +95,8 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         releaseAudioIfIdle(retrying: true)
     }
 
-    /// Une annonce encore en file garde la session : la musique ne remonte qu'après la dernière. Un refus du système (session
-    /// encore occupée) est retenté une fois, un peu plus tard, si aucune annonce n'est arrivée entre-temps.
+    /// An announcement still queued keeps the session: the music only comes back up after the last one. A system refusal
+    /// (session still busy) is retried once, a little later, if no announcement arrived in the meantime.
     private func releaseAudioIfIdle(retrying: Bool) {
         guard pending == 0 else { return }
         do {

@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
 
-/// Ce que CloudKit refuse dans un magasin synchronisé (`cloudKitDatabase: .private`) : le conteneur ne s'ouvre pas, et l'app
-/// affiche « stockage indisponible ». Les tests ouvrent le magasin sans CloudKit : ces règles ne se vérifient qu'ici (#211).
+/// What CloudKit refuses in a synced store (`cloudKitDatabase: .private`): the container does not open, and the app
+/// shows « stockage indisponible ». The tests open the store without CloudKit: these rules can only be checked here (#211).
 enum CloudKitRules {
-    /// Une ligne par règle enfreinte, triées ; vide quand le schéma peut partir dans CloudKit.
+    /// One line per broken rule, sorted; empty when the schema can go to CloudKit.
     static func violations(in schema: Schema) -> [String] {
         var result: [String] = []
         for entity in schema.entities {
@@ -37,7 +37,7 @@ enum CloudKitRules {
     }
 }
 
-/// Modèles de test qui enfreignent chacun une règle : ils prouvent que `CloudKitRules` les voit.
+/// Test models that each break one rule: they prove that `CloudKitRules` sees them.
 @Model
 final class CloudKitProbeRequired {
     var name: String
@@ -57,7 +57,7 @@ final class CloudKitProbeUnique {
 @Model
 final class CloudKitProbeOwner {
     var id: UUID = UUID()
-    /// Tableau non optionnel, sans inverse, suppression refusée tant qu'il reste des enfants.
+    /// Non-optional array, no inverse, deletion denied while children remain.
     @Relationship(deleteRule: .deny) var children: [CloudKitProbeChild] = []
 
     init() {}
@@ -70,7 +70,7 @@ final class CloudKitProbeChild {
     init() {}
 }
 
-/// Un modèle conforme : attributs optionnels ou avec valeur par défaut, relation optionnelle avec son inverse.
+/// A compliant model: optional attributes or attributes with a default value, optional relationship with its inverse.
 @Model
 final class CloudKitProbeParent {
     var id: UUID = UUID()

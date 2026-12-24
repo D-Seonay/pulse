@@ -1,16 +1,16 @@
 import Foundation
 
-/// Planifie le rappel de reprendre des photos de corps : des notifications locales neutres, sans image ni mot qui révèle le sujet
-/// sur l'écran verrouillé. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules the reminder to take body photos again: neutral local notifications, with no image or word that reveals the subject
+/// on the Lock Screen. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol BodyPhotoReminderScheduling: Sendable {
-    /// Remplace les rappels de photos de corps en attente par un rappel à chacune de ces dates ; aucune date les retire tous.
-    /// Ceux déjà reçus quittent aussi le centre de notifications.
+    /// Replaces the pending body photo reminders with one reminder at each of these dates; no date removes them all.
+    /// Those already received also leave the notification center.
     func replaceBodyPhotoReminders(at dates: [Date]) async
-    /// Le nombre de rappels de photos de corps encore en attente.
+    /// The number of body photo reminders still pending.
     func pendingBodyPhotoReminderCount() async -> Int
 }
 
-/// Doublure qui garde les dernières dates planifiées et compte les remplacements.
+/// Fake that keeps the last scheduled dates and counts replacements.
 public actor StubBodyPhotoReminderScheduler: BodyPhotoReminderScheduling {
     public private(set) var dates: [Date] = []
     public private(set) var replaceCount = 0
@@ -26,7 +26,7 @@ public actor StubBodyPhotoReminderScheduler: BodyPhotoReminderScheduling {
         dates.count
     }
 
-    /// Simule le passage de toutes les échéances : plus rien n'est en attente.
+    /// Simulates all deadlines passing: nothing is pending anymore.
     public func deliverAll() {
         dates = []
     }

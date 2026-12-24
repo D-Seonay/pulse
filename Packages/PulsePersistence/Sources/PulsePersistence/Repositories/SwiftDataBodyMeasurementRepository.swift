@@ -4,7 +4,7 @@ import SwiftData
 
 @ModelActor
 public actor SwiftDataBodyMeasurementRepository: BodyMeasurementRepository {
-    /// Fusionne les mesures saisies à la main (magasin synchronisé) et celles d'Apple Health (magasin local).
+    /// Merges the measurements entered by hand (synced store) and those from Apple Health (local store).
     public func measurements(from: Date, to: Date) throws -> [BodyMeasurement] {
         let synced = try modelContext.fetch(FetchDescriptor<StoredBodyMeasurement>(
             predicate: #Predicate { $0.deletedAt == nil && $0.date >= from && $0.date < to })).map { $0.toDomain() }
@@ -13,8 +13,8 @@ public actor SwiftDataBodyMeasurementRepository: BodyMeasurementRepository {
         return (synced + imported).sorted { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }
     }
 
-    /// Une mesure d'Apple Health (`source == .appleHealth`) va dans le magasin local, les autres dans le magasin synchronisé.
-    /// Si la même mesure existe dans l'autre magasin (changement de source), elle y est supprimée dans le même `save()`.
+    /// An Apple Health measurement (`source == .appleHealth`) goes to the local store, the others to the synced store.
+    /// If the same measurement exists in the other store (source change), it is deleted there in the same `save()`.
     public func save(_ measurement: BodyMeasurement) throws {
         var stamped = measurement
         stamped.updatedAt = Date()

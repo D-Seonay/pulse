@@ -5,8 +5,8 @@ import PulseServices
 import Testing
 import TrainFeature
 
-/// Ce que la racine fait quand un écran change des données que d'autres onglets affichent (#207), et l'apparence montrée avant
-/// que le profil ne soit lu (#208).
+/// What the root does when a screen changes data that other tabs display (#207), and the appearance shown before the
+/// profile is read (#208).
 @MainActor
 @Suite struct AppRootModelDataChangeTests {
     private static let day = Date(timeIntervalSince1970: 1_793_000_000)
@@ -17,7 +17,7 @@ import TrainFeature
         return profile
     }
 
-    /// Une séance supprimée dans l'historique d'un onglet : l'environnement de l'onglet prévient la racine, qui relit les onglets.
+    /// A session deleted in a tab's history: the tab's environment notifies the root, which reloads the tabs.
     @Test func aChangeInOneTabReloadsTheTabs() async throws {
         let dependencies = AppDependencies.testing()
         try await dependencies.profiles.save(Self.profile())
@@ -34,7 +34,7 @@ import TrainFeature
         #expect(model.dataChangeReloads == 1)
     }
 
-    /// Deux changements pendant une relecture n'en valent qu'une de plus.
+    /// Two changes during a reload amount to only one more.
     @Test func changesDuringAReloadAreCoalesced() async throws {
         let dependencies = AppDependencies.testing()
         try await dependencies.profiles.save(Self.profile())
@@ -48,8 +48,8 @@ import TrainFeature
         #expect(model.dataChangeReloads == 2)
     }
 
-    /// La relecture faite après un changement vaut celle d'un retour au premier plan : l'enregistrement qui l'a causée ne fait
-    /// pas tout relire une seconde fois au retour suivant.
+    /// The reload done after a change counts as the one of a return to the foreground: the save that caused it does not make
+    /// everything reload a second time on the next return.
     @Test func aDataChangeReloadIsNotRedoneByTheNextActivation() async throws {
         let dependencies = AppDependencies.testing()
         try await dependencies.profiles.save(Self.profile())
@@ -64,13 +64,13 @@ import TrainFeature
         #expect(model.activationReloads == 0)
     }
 
-    /// Un changement de fuseau, ou un import iCloud sans séance, fait relire les onglets mais pas refaire les records (#275).
+    /// A time zone change, or an iCloud import without sessions, reloads the tabs but does not recompute the records (#275).
     @Test func anExternalChangeWithoutSessionsDoesNotRecomputeTheRecords() async throws {
         let dependencies = AppDependencies.testing()
         try await dependencies.profiles.save(Self.profile())
         let model = AppRootModel(dependencies: dependencies, changes: NotificationCenter())
         await model.load()
-        // Le recalcul de la version, s'il restait à faire.
+        // The version's recomputation, if it was still to be done.
         _ = await model.recordsRepairTask?.value
         model.noteDataChange(.external(affectsRecords: false))
         await model.becameActive(at: dependencies.now().addingTimeInterval(30))
@@ -85,7 +85,7 @@ import TrainFeature
         #expect(model.pendingDataChangeReload == nil && model.dataChangeReloads == 0)
     }
 
-    /// Le temps de lire le profil, l'apparence retenue au dernier lancement ; ensuite celle du profil, ou Clair sans profil.
+    /// While the profile is read, the appearance kept at the last launch; then the profile's, or Light without a profile.
     @Test func launchAppearanceShowsOnlyWhileLoading() async throws {
         let onboarding = AppRootModel(dependencies: .testing(), launchAppearance: .dark)
         #expect(onboarding.appearance == .dark)

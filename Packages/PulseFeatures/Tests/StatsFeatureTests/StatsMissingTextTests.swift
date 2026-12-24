@@ -5,8 +5,8 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Les phrases qui remplacent des lignes vides, en français et en anglais : les catégories à zéro sous les barres, les mois
-/// sous la grille d'assiduité, et les tranches et la légende des barres de charge.
+/// The sentences that replace empty rows, in French and English: the zero categories under the bars, the months under
+/// the attendance grid, and the slices and legend of the load bars.
 struct StatsMissingTextTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -20,7 +20,7 @@ struct StatsMissingTextTests {
             ?? .distantPast
     }
 
-    /// Une semaine de sept jours à partir du lundi donné ; les jours après `today` sont à venir.
+    /// A seven-day week from the given Monday; the days after `today` are upcoming.
     private static func week(from monday: Date, today: Date = date(12, 31)) -> [AttendanceDay] {
         (0..<7).map { offset in
             let day = calendar.date(byAdding: .day, value: offset, to: monday) ?? monday
@@ -28,7 +28,7 @@ struct StatsMissingTextTests {
         }
     }
 
-    // MARK: Catégories à zéro
+    // MARK: Zero categories
 
     @Test func oneTwoOrThreeSetTypesWithoutASetMakeOneSentence() {
         #expect(StatsText.noSets(types: []) == nil)
@@ -56,7 +56,7 @@ struct StatsMissingTextTests {
         }
     }
 
-    // MARK: Assiduité
+    // MARK: Attendance
 
     @Test func theUsualHourIsOneLine() {
         #expect(StatsText.usualHourLine(18) == "Début de séance le plus fréquent : 18 h")
@@ -66,7 +66,7 @@ struct StatsMissingTextTests {
     }
 
     @Test func aMonthIsWrittenUnderTheWeekWhereItBegins() {
-        // Lundis 21 et 28 sept., 5 oct., 26 oct. : octobre commence le jeudi de la deuxième, novembre le dimanche de la dernière.
+        // Mondays Sept. 21, 28, Oct. 5, 26: October starts on the Thursday of the second, November on the Sunday of the last.
         let weeks = [Self.week(from: Self.date(9, 21)), Self.week(from: Self.date(9, 28)), Self.week(from: Self.date(10, 5)),
                      Self.week(from: Self.date(10, 26))]
         #expect(StatsText.attendanceMonthLabels(weeks: weeks, calendar: Self.calendar) == [nil, "oct.", nil, "nov."])
@@ -76,28 +76,28 @@ struct StatsMissingTextTests {
     }
 
     @Test func aMonthThatBeginsLaterThisWeekIsNotWrittenYet() {
-        // Lundi 30 nov. : le 1er décembre est demain.
+        // Monday Nov. 30: December 1 is tomorrow.
         let current = Self.week(from: Self.date(11, 30), today: Self.date(11, 30))
         #expect(StatsText.attendanceMonthLabels(weeks: [current], calendar: Self.calendar) == [nil])
         let nextDay = Self.week(from: Self.date(11, 30), today: Self.date(12, 1))
         #expect(StatsText.attendanceMonthLabels(weeks: [nextDay], calendar: Self.calendar) == ["déc."])
     }
 
-    // MARK: Barres de charge
+    // MARK: Load bars
 
     @Test func loadBarsStackStrengthRunThenRideEachWithItsPattern() {
         let bar = LoadBar(start: Self.date(11, 16), strength: 1_200, run: 300, ride: 0)
         #expect(LoadBarLayers.marks(of: bar) == [LoadBarLayer(discipline: .strength, start: 0, end: 1_200),
                                                 LoadBarLayer(discipline: .run, start: 1_200, end: 1_500),
                                                 LoadBarLayer(discipline: .ride, start: 1_500, end: 1_500)])
-        // Une discipline sans charge ne se dessine pas.
+        // A discipline without load is not drawn.
         #expect(LoadBarLayers.layers(of: bar).map(\.discipline) == [.strength, .run])
         #expect(LoadBarLayers.layers(of: LoadBar(start: bar.start, strength: 0, run: 0, ride: 0)).isEmpty)
-        // Trois motifs distincts, sans niveau de gris.
+        // Three distinct patterns, no gray level.
         #expect(LoadDiscipline.allCases.map(\.pattern) == [InkPattern.solid, .dots, .hatch])
     }
 
-    /// La légende ne nomme que les disciplines dessinées sur la période, dans l'ordre des tranches.
+    /// The legend names only the disciplines drawn over the period, in slice order.
     @Test func theLoadLegendListsOnlyTheDisciplinesDrawn() {
         let strengthOnly = [LoadBar(start: Self.date(11, 9), strength: 900, run: 0, ride: 0),
                             LoadBar(start: Self.date(11, 16), strength: 1_200, run: 0, ride: 0)]

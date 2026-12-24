@@ -2,13 +2,13 @@ import Foundation
 import Observation
 import PulsePersistence
 
-/// Les rapports de diagnostic gardés sur l'iPhone, pour l'écran Diagnostic : la liste, et leur suppression.
+/// The diagnostic reports kept on the iPhone, for the Diagnostic screen: the list, and their deletion.
 @MainActor
 @Observable
 final class DiagnosticReportsModel {
     private(set) var reports: [DiagnosticReport] = []
     private(set) var errorMessage: String?
-    /// Change à chaque échec : VoiceOver annonce le message une fois par échec.
+    /// Changes on each failure: VoiceOver announces the message once per failure.
     private(set) var failureCount = 0
 
     private let store: DiagnosticReportStore
@@ -32,9 +32,9 @@ final class DiagnosticReportsModel {
         await load()
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
-    /// « 1 plantage · 2 blocages · 1 lancement lent » ; les exceptions rares ferment la ligne.
+    /// « 1 plantage · 2 blocages · 1 lancement lent »; rare exceptions close the line.
     static func title(_ summary: DiagnosticReportSummary) -> String {
         var parts: [String] = []
         let crashes = summary.crashes, hangs = summary.hangs, launches = summary.slowLaunches, others = summary.otherExceptions
@@ -47,7 +47,7 @@ final class DiagnosticReportsModel {
         return parts.joined(separator: " · ")
     }
 
-    /// La version, puis le plus long blocage ou lancement et la raison du plantage, quand le rapport les donne.
+    /// The version, then the longest hang or launch and the crash reason, when the report gives them.
     static func details(_ summary: DiagnosticReportSummary) -> [String] {
         var lines: [String] = []
         if let version = summary.appVersion { lines.append(String(localized: "Pulse \(version)")) }

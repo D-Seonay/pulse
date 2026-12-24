@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// La séance en cours en mémoire : un seul snapshot, remplacé à chaque écriture.
+/// The session in progress in memory: a single snapshot, replaced on each write.
 public actor InMemoryActiveSessionStore: ActiveSessionStore {
     private var snapshot: ActiveSessionSnapshot?
 

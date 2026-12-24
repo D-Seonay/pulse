@@ -3,10 +3,10 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le récap de la course (spec V2a §4.5) : le tracé, le bilan (temps en mouvement, distance, allure moyenne, dénivelé positif si
-/// l'altitude est fiable, FC moyenne si disponible), l'allure de chaque effort d'un fractionné guidé, les temps par km, le RPE
-/// global sans valeur présélectionnée et la note.
-/// « Enregistrer » écrit le RPE et la note ; « Supprimer la course » demande une confirmation.
+/// The recap of the run (spec V2a §4.5): the route, the summary (moving time, distance, average pace, positive elevation gain if
+/// the altitude is reliable, average heart rate if available), the pace of each effort of guided intervals, the splits per km, the
+/// overall RPE without a preselected value and the note.
+/// « Enregistrer » writes the RPE and the note; « Supprimer la course » asks for confirmation.
 struct RunRecapView: View {
     @Bindable var model: RunRecapModel
     let calendar: Calendar
@@ -67,7 +67,7 @@ struct RunRecapView: View {
         }
     }
 
-    // MARK: Bilan
+    // MARK: Summary
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {

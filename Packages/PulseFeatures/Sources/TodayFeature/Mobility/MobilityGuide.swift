@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les cinq consignes de la séance de mobilité, dans l'ordre.
+/// The five instructions of the mobility session, in order.
 enum MobilityGuide {
     static var steps: [String] {
         [

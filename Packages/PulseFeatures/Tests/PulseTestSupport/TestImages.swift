@@ -3,10 +3,10 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Des images de test fabriquées en mémoire : aucune photo n'est versée au dépôt. Partagées par les cibles de test des photos
-/// (services, séance live, course, historique, planning, photos) depuis la cible `PulseTestSupport`.
+/// Test images built in memory: no photo is added to the repository. Shared by the photo test targets (services, live
+/// session, run, history, planning, photos) from the `PulseTestSupport` target.
 public enum TestImages {
-    /// Un JPEG uni de `width` × `height` pixels.
+    /// A plain JPEG of `width` × `height` pixels.
     public static func jpeg(width: Int = 64, height: Int = 48) -> Data {
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: CGColorSpaceCreateDeviceRGB(),

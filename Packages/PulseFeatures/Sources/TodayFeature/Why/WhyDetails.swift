@@ -4,11 +4,11 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Ce que l'écran « Pourquoi » dit du calcul d'un score mesuré : sur combien de nuits repose la ligne de base VFC (et combien ont
-/// été écartées), d'où vient la FC au repos, la dette de sommeil, puis le ressenti du matin, à part. En phase lutéale, cycle pris
-/// en compte (#243), la VFC et la FC au repos disent si elles ont été comparées aux cycles précédents. Pur.
+/// What the « Pourquoi » screen says about how a measured score is computed: how many nights the HRV baseline rests on (and how many
+/// were dropped), where resting heart rate and sleep debt come from, then the morning check-in, kept apart. In the luteal phase, with
+/// the cycle taken into account (#243), HRV and resting heart rate say whether they were compared with earlier cycles. Pure.
 enum WhyDetails {
-    /// Une ligne par signal présent, dans l'ordre VFC, FC au repos, sommeil ; vide pour un score estimé ou sans `insight`.
+    /// One line per signal present, in the order HRV, resting heart rate, sleep; empty for an estimated score or without `insight`.
     static func lines(recovery: DailyRecovery, insight: RecoveryInsight?) -> [String] {
         guard !recovery.isEstimated, let insight else { return [] }
         let present = recovery.presentFactors
@@ -57,7 +57,7 @@ enum WhyDetails {
         }
     }
 
-    /// « Ligne de base VFC : médiane de tes 14 nuits d'avant », avec les nuits écartées faute d'assez de mesures.
+    /// « Ligne de base VFC : médiane de tes 14 nuits d'avant », with the nights dropped for lack of enough measurements.
     static func baseline(_ insight: RecoveryInsight) -> String? {
         let nights = insight.hrvBaselineNights
         guard nights > 0 else { return nil }
@@ -94,8 +94,8 @@ enum WhyDetails {
         return String(localized: "Dette de sommeil : \(debt) sur 7 nuits, qui compte pour \(share) % du sommeil.", bundle: .module)
     }
 
-    /// « Ressenti du matin : −2 → 56 » ; à part de la formule, qui reste celle de la mesure. La forme suit le signe des points
-    /// affichés, arrondis : −0,4 dit « aucun point ». `nil` sans ressenti.
+    /// « Ressenti du matin : −2 → 56 »; kept apart from the formula, which stays the one of the measurement. The wording follows the
+    /// sign of the displayed points, rounded: −0.4 says « aucun point ». `nil` without a check-in.
     static func feeling(recovery: DailyRecovery, checkIn: CheckIn?) -> String? {
         guard let feeling = recovery.feeling(checkIn) else { return nil }
         let points = WhyContent.rounded(feeling.points)

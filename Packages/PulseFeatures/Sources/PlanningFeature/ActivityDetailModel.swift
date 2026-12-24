@@ -5,20 +5,20 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Le détail d'une course ou d'un vélo lu d'Apple Santé (spec M6 §7) : distance, durée, allure, FC moyenne, RPE estimé ; le
-/// RPE et la note se corrigent. L'entraînement se supprime dans Apple Santé, pas ici. Une course faite avec Pulse y ajoute son
-/// tracé et ses temps par kilomètre (spec V2a §4.5).
+/// The detail of a run or a ride read from Apple Health (spec M6 §7): distance, duration, pace, average HR, estimated RPE; the
+/// RPE and the note can be corrected. The workout is deleted in Apple Health, not here. A run made with Pulse adds its
+/// route and its times per kilometer here (spec V2a §4.5).
 @MainActor
 @Observable
 public final class ActivityDetailModel {
     public private(set) var session: WorkoutSession?
     public private(set) var hasLoaded = false
-    /// Le tracé d'une course Pulse, quand il a des points ou des kilomètres à montrer ; `nil` sinon.
+    /// The route of a Pulse run, when it has points or kilometers to show; `nil` otherwise.
     public private(set) var routeTrack: RunTrack?
-    /// Le GPX du tracé, écrit dans un fichier temporaire pour « Exporter en GPX » ; `nil` sans points ou si l'écriture échoue.
+    /// The GPX of the route, written to a temporary file for « Exporter en GPX »; `nil` without points or if the write fails.
     public private(set) var gpxFileURL: URL?
     public private(set) var errorMessage: String?
-    /// La section Photos ; `nil` sans service des photos, ou pour un entraînement d'Apple Santé, qui n'en accepte pas.
+    /// The Photos section; `nil` without a photo service, or for an Apple Health workout, which does not accept any.
     public private(set) var photos: SessionPhotosModel?
     public var rpe: Double?
     public var note = ""
@@ -46,16 +46,16 @@ public final class ActivityDetailModel {
         hasLoaded = true
     }
 
-    /// Le tracé de `session` si c'est une course Pulse qui en a un d'utilisable. Un tracé illisible ne gâche pas le détail : il
-    /// manque, rien de plus.
+    /// The route of `session` if it is a Pulse run that has a usable one. An unreadable route does not spoil the detail: it is
+    /// missing, nothing more.
     private func track(of session: WorkoutSession?) async -> RunTrack? {
         guard let session, session.source == .pulse, session.kind == .run, let tracks = environment.tracks,
               let track = try? await tracks.track(for: session.id), !track.points.isEmpty || !track.splits.isEmpty else { return nil }
         return track
     }
 
-    /// Le fichier GPX du tracé, réécrit à chaque affichage du détail, hors du fil principal ; rien sans point à exporter. Un
-    /// échec d'écriture retire seulement le bouton d'export.
+    /// The GPX file of the route, rewritten on each display of the detail, off the main thread; nothing without a point to export. A
+    /// write failure only removes the export button.
     private func gpxFile(of track: RunTrack?, session: WorkoutSession?) async -> URL? {
         guard let track, let session, !track.points.isEmpty else { return nil }
         let calendar = environment.calendar
@@ -64,16 +64,16 @@ public final class ActivityDetailModel {
         }.value
     }
 
-    /// Le détail se ferme : le fichier GPX (le tracé, donc des positions) ne reste pas dans le dossier temporaire. Il est réécrit
-    /// au prochain affichage.
+    /// The detail closes: the GPX file (the route, so positions) does not stay in the temporary folder. It is rewritten
+    /// on the next display.
     public func discardGPXFile() {
         guard gpxFileURL != nil else { return }
         gpxFileURL = nil
         RunGPXFile.remove(sessionID: sessionID)
     }
 
-    /// Le modèle de la section Photos de `session`, gardé s'il existe déjà ; `nil` sans service ou pour une séance qui n'accepte
-    /// pas de photos.
+    /// The model of the Photos section of `session`, kept if it already exists; `nil` without a service or for a session that does
+    /// not accept photos.
     private func makePhotos(for session: WorkoutSession?) -> SessionPhotosModel? {
         guard let session, SessionPhotoRules.acceptsPhotos(session), let service = environment.train.sessionPhotos else {
             return nil
@@ -81,13 +81,13 @@ public final class ActivityDetailModel {
         return photos ?? SessionPhotosModel(service: service, sessionID: session.id, calendar: environment.calendar)
     }
 
-    /// Vrai quand le RPE ou la note diffère de ce qui est enregistré.
+    /// True when the RPE or the note differs from what is saved.
     public var hasChanges: Bool {
         guard let session else { return false }
         return rpe != session.overallRPE || trimmedNote != session.note
     }
 
-    /// Enregistre le RPE et la note sur la séance relue à l'instant.
+    /// Saves the RPE and the note on the session just read again.
     public func save() async {
         do {
             guard var fresh = try await environment.train.workouts.session(id: sessionID) else { return }
@@ -97,7 +97,7 @@ public final class ActivityDetailModel {
             try await environment.train.workouts.save(fresh)
             session = fresh
             errorMessage = nil
-            // Le RPE de la séance compte dans la charge : l'accueil et les stats se relisent.
+            // The session RPE counts in the load: Today and stats are read again.
             environment.train.onDataChanged()
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer tes corrections.", bundle: .module)
@@ -109,7 +109,7 @@ public final class ActivityDetailModel {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     /// « mardi 17 novembre à 07:30 ».
     public var dateText: String {
@@ -119,7 +119,7 @@ public final class ActivityDetailModel {
         return String(localized: "\(day) à \(time)", bundle: .module)
     }
 
-    /// Les mesures lues, dans l'ordre de l'écran ; une mesure absente est omise. `spokenValue` est ce que VoiceOver lit.
+    /// The measures read, in screen order; a missing measure is omitted. `spokenValue` is what VoiceOver reads.
     public var metrics: [ActivityMetric] {
         guard let session else { return [] }
         var rows: [ActivityMetric] = []
@@ -152,7 +152,7 @@ public final class ActivityDetailModel {
     }
 }
 
-/// Une mesure de l'écran de détail : son libellé, sa valeur affichée et la même valeur sans abréviation pour VoiceOver.
+/// A measure of the detail screen: its label, its displayed value and the same value without abbreviation for VoiceOver.
 public struct ActivityMetric: Equatable, Sendable {
     public let label: String
     public let value: String

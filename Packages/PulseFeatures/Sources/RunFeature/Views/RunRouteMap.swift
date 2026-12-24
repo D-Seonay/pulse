@@ -3,14 +3,14 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La carte du tracé d'une course (spec V2a §4.5) : une polyligne MapKit tracée à l'encre, sur un fond désaturé dans le style
-/// argentique, sans contrôles ni interaction. Rien ne s'affiche quand le tracé est vide. VoiceOver la lit comme une image :
+/// The route map of a run (spec V2a §4.5): a MapKit polyline drawn in ink, on a desaturated background in the
+/// halftone style, without controls or interaction. Nothing is shown when the route is empty. VoiceOver reads it as an image:
 /// « Tracé de la course, 4,4 kilomètres ».
 public struct RunRouteMap: View {
     private let points: [RunTrackPoint]
     private let distanceMeters: Double?
 
-    /// `distanceMeters` : la distance de la séance à dire ; sans elle, la longueur du tracé simplifié.
+    /// `distanceMeters`: the distance of the session to speak; without it, the length of the simplified route.
     public init(points: [RunTrackPoint], distanceMeters: Double? = nil) {
         self.points = points
         self.distanceMeters = distanceMeters

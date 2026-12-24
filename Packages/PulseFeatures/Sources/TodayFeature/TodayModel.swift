@@ -7,8 +7,8 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// L'état de l'onglet « Aujourd'hui » : salutation, score du jour et ses facteurs, carte de la séance du jour,
-/// check-in si les données manquent. Toutes les lectures et écritures passent par le rafraîchisseur du jour.
+/// The state of the « Aujourd'hui » tab: greeting, today's score and its factors, today's session card,
+/// check-in if data is missing. All reads and writes go through the daily refresher.
 @MainActor
 @Observable
 public final class TodayModel {
@@ -19,93 +19,93 @@ public final class TodayModel {
     public private(set) var factors: [FactorDisplay] = []
     public private(set) var marker: String?
     public private(set) var session: TodaySession?
-    /// Le jour de la semaine d'aujourd'hui, pour dire « demain » de la prochaine séance un jour de repos.
+    /// Today's day of the week, to say « demain » for the next session on a rest day.
     var weekday: Weekday { Weekday(date: environment.now(), calendar: environment.calendar) }
-    /// La carte de la séance du jour ; en lecture tant que la première actualisation n'a pas lu le programme.
+    /// The card of today's session; loading until the first refresh has read the program.
     private(set) var card: SessionCardState = .loading
-    /// La séance d'hier à rattraper, relue à chaque actualisation ; `nil` sans offre ou une fois écartée.
+    /// Yesterday's session to catch up, reloaded at each refresh; `nil` without an offer or once dismissed.
     var catchUpOffer: CatchUpOffer?
-    /// L'échec du rattrapage, montré sous la question.
+    /// The failure of the catch-up, shown under the question.
     var catchUpError: String?
-    /// Vrai pendant le rattrapage : les deux boutons de la question restent inactifs.
+    /// True during the catch-up: both buttons of the question stay disabled.
     var isCatchingUp = false
     /// The training break covering today, its error and whether it is being ended (`TodayModel+Pause`).
     var pauseCard = PauseCardState()
-    /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.
+    /// The training load card: hidden until the history covers 28 days.
     private(set) var load: LoadCardContent = .hidden
-    /// La semaine de décharge à proposer : l'ACWR est resté ≥ 1,5 deux jours de suite (spec M6 §10).
+    /// The deload week to propose: the ACWR stayed ≥ 1.5 two days in a row (spec M6 §10).
     private(set) var deloadOffer: DeloadOffer?
-    /// Les tuiles de tendance sur 14 jours : variabilité, FC repos, sommeil. Vides avant la première lecture.
+    /// The trend tiles over 14 days: variability, resting heart rate, sleep. Empty before the first read.
     private(set) var trends: [TrendTile] = []
-    /// La feuille ouverte depuis la carte de la séance : les 20 min de mobilité.
+    /// The sheet opened from the session card: the 20 min of mobility.
     public var sheet: TodaySheet?
-    /// L'écran « Pourquoi » du score du jour ; nul tant qu'il n'y a pas de score du jour.
+    /// The « Pourquoi » screen of today's score; nil while there is no score for the day.
     private(set) var why: WhyContent?
-    /// Vrai quand l'écran « Pourquoi » est poussé dans la pile de l'accueil.
+    /// True when the « Pourquoi » screen is pushed onto the Today stack.
     var isShowingWhy = false
-    /// Vrai quand l'écran Nuit est poussé depuis la tuile Sommeil.
+    /// True when the Night screen is pushed from the Sleep tile.
     var isShowingNight = false
-    /// Change à chaque demande de l'écran Nuit (un rappel de coucher touché) : la vue l'ouvre s'il a une nuit à montrer.
+    /// Changes at each request for the Night screen (a bedtime reminder tapped): the view opens it if it has a night to show.
     private(set) var nightRequests = 0
 
-    /// Vrai quand une nuit du cache (60 jours, `NightHistory.historyDays`) a du sommeil : l'écran Nuit a de quoi s'ouvrir.
+    /// True when a night of the cache (60 days, `NightHistory.historyDays`) has sleep: the Night screen has something to open.
     private(set) var hasNightInCache = false
 
-    /// La tuile Sommeil ouvre l'écran Nuit dès qu'une nuit du cache a du sommeil, comme l'écran Nuit qui parcourt tout le
-    /// cache, même si aucune ne tombe dans les 14 jours de la tuile ; sans nuit, elle reste non touchable (spec sommeil §6.4).
+    /// The Sleep tile opens the Night screen as soon as a night of the cache has sleep, like the Night screen that goes through the whole
+    /// cache, even if none falls in the 14 days of the tile; without a night, it stays not tappable (sleep spec §6.4).
     var canOpenNight: Bool { hasNightInCache }
     public private(set) var isLoading = false
-    /// Vrai quand la dernière lecture n'a pas pu calculer le score : sans score affiché, la carte le dit et propose de réessayer.
+    /// True when the last read could not compute the score: without a displayed score, the card says so and offers to retry.
     public private(set) var scoreFailed = false
     public internal(set) var errorMessage: String?
-    /// L'échec de l'enregistrement du choix de décharge, montré sur la carte de la proposition.
+    /// The failure to save the deload choice, shown on the proposal card.
     public internal(set) var deloadErrorMessage: String?
-    /// Faux tant que l'accès à Apple Santé n'a jamais été demandé sur cet appareil : la bannière du check-in offre alors
-    /// « Connecter Apple Santé » au lieu de parler de montre. Vrai sans service d'accès.
+    /// False while access to Apple Health has never been requested on this device: the check-in banner then offers
+    /// « Connecter Apple Santé » instead of talking about a watch. True without an access service.
     var healthAccessRequested = true
-    /// Vrai pendant la demande d'accès : le bouton de la bannière reste inactif.
+    /// True during the access request: the banner button stays disabled.
     var isConnectingHealth = false
-    /// L'échec de la demande d'accès, montré sur la bannière.
+    /// The failure of the access request, shown on the banner.
     var healthAccessError: String?
     public let checkIn = CheckInForm()
-    /// Vrai pendant l'enregistrement du check-in : son bouton reste inactif.
+    /// True while the check-in is being saved: its button stays disabled.
     public private(set) var isSubmittingCheckIn = false
-    /// Le ressenti du matin, donné depuis l'écran « Pourquoi » quand le score est mesuré.
+    /// The morning feeling, given from the « Pourquoi » screen when the score is measured.
     let feeling = CheckInForm()
-    /// Les tags et la note d'hier soir, sur la carte « Hier soir » ; `nil` sans journal.
+    /// The tags and note of last evening, on the « Hier soir » card; `nil` without a journal.
     let journal: JournalEditorModel?
-    /// Vrai quand le carnet est poussé depuis la carte « Hier soir ».
+    /// True when the log is pushed from the « Hier soir » card.
     var isShowingCarnet = false
-    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Hier soir » de « Pourquoi ».
+    /// What marked yesterday evening and whose gap the next day is clear: the « Hier soir » section of « Pourquoi ».
     var lastEveningImpacts: [TagImpact] = []
     var isSubmittingFeeling = false
     var feelingError: String?
-    /// Les douleurs en cours d'année, la feuille « J'ai une douleur » et la question de suivi (#245).
+    /// The pains in progress during the year, the « J'ai une douleur » sheet and the follow-up question (#245).
     var pain = TodayPainState()
-    /// Le bilan du bloc fini du programme actif, avec « Relancer un bloc » et « Plus tard » (#247).
+    /// The recap of the finished block of the active program, with « Relancer un bloc » and « Plus tard » (#247).
     var blockEnd = TodayBlockEndState()
 
     @ObservationIgnored let environment: TodayEnvironment
-    /// Le contenu et les exercices de l'utilisateur, relus à chaque actualisation pour nommer et compter les muscles des séances.
+    /// The content and the user's exercises, reloaded at each refresh to name and count the muscles of the sessions.
     @ObservationIgnored private var directory: ExerciseDirectory
-    /// Change à chaque écriture du score (check-in, choix de la séance). Le rafraîchisseur sérialisant ses opérations, la garde
-    /// ne peut plus écarter une lecture périmée : elle ne sert qu'en défense, et peut au pire écarter sans dommage un résultat
-    /// plus récent que le score écrit.
+    /// Changes at each score write (check-in, session choice). Since the refresher serializes its operations, the guard
+    /// can no longer discard a stale read: it only serves as a defense, and at worst may discard without harm a result
+    /// newer than the score written.
     @ObservationIgnored private var scoreEpoch = 0
-    /// Le check-in du jour, qui fait le score estimé ou le ressenti ajouté au score mesuré : relu avec le jour, ou les réponses que
-    /// l'accueil vient d'enregistrer.
+    /// Today's check-in, which makes the estimated score or the feeling added to the measured score: reloaded with the day, or the answers
+    /// Today has just saved.
     @ObservationIgnored var todayCheckIn: CheckIn?
-    /// Ce que l'écran « Pourquoi » dit du calcul, relu des nuits à chaque actualisation.
+    /// What the « Pourquoi » screen says about the calculation, reloaded from the nights at each refresh.
     @ObservationIgnored private var insight: RecoveryInsight?
-    /// Le jour de la dernière actualisation : un jour de plus et le formulaire du check-in repart de zéro.
+    /// The day of the last refresh: one more day and the check-in form starts from zero again.
     @ObservationIgnored private var lastRefreshDay: Date?
-    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    /// A request that arrived during a read: the read in progress does another one at the end.
     @ObservationIgnored private var needsRefresh = false
-    /// Le profil de la dernière actualisation : il règle la hausse de charge et le lancement de la séance.
+    /// The profile of the last refresh: it sets the load increase and the session launch.
     @ObservationIgnored private(set) var profile: UserProfile?
-    /// Le programme actif de la dernière actualisation : son bloc règle la décharge prévue et la carte de fin de bloc (#247).
+    /// The active program of the last refresh: its block sets the planned deload and the end-of-block card (#247).
     @ObservationIgnored private(set) var program: Program?
-    /// La séance en cours, le bilan du jour et l'historique des exercices, relus à chaque actualisation.
+    /// The session in progress, today's recap and the exercise history, reloaded at each refresh.
     @ObservationIgnored private var live = LiveReading()
     /// The day whose score was last reported as viewed: once a day per launch (docs/analytics.md).
     @ObservationIgnored var scoreViewReportedDay: Date?
@@ -116,20 +116,20 @@ public final class TodayModel {
         journal = environment.journal.map { JournalEditorModel(service: $0, day: $0.lastEvening()) }
         greeting = Self.greeting(firstName: nil)
         dateText = Self.dateText(environment.now(), calendar: environment.calendar)
-        // La carte « Hier soir » modifiée : la section de « Pourquoi » suit.
+        // The « Hier soir » card changed: the section of « Pourquoi » follows.
         journal?.onSaved = { [weak self] in
             Task { await self?.refreshLastEveningImpacts() }
         }
     }
 
-    /// Demande l'écran Nuit : un rappel de coucher touché. La vue le pousse seulement quand une nuit du cache a de quoi
-    /// l'ouvrir ; sinon l'accueil reste affiché.
+    /// Requests the Night screen: a bedtime reminder tapped. The view pushes it only when a night of the cache has something to
+    /// open; otherwise Today stays displayed.
     public func requestNight() {
         nightRequests += 1
     }
 
-    /// L'heure de la dernière lecture d'Apple Santé réussie, « 08:00 » ; précédée du jour quand ce n'est pas aujourd'hui,
-    /// « hier 08:00 », « 30 oct. 08:00 » : une synchro ancienne ne passe pas pour celle du matin.
+    /// The time of the last successful Apple Health read, « 08:00 »; preceded by the day when it is not today,
+    /// « hier 08:00 », « 30 oct. 08:00 »: an old sync does not pass for this morning's.
     public var lastSyncText: String? {
         lastSync.map { date -> String in
             let time = Self.timeText(date, calendar: environment.calendar)
@@ -140,9 +140,9 @@ public final class TodayModel {
         }
     }
 
-    /// Relit le profil, le programme actif et Apple Santé, recalcule le score et la séance. Un appel pendant une lecture rend
-    /// la main tout de suite : l'activation de la scène ne peut pas courir contre une actualisation manuelle. La lecture en
-    /// cours en refait une à la fin, une seule : une séance supprimée ou un import arrivé entre-temps est vu (#207).
+    /// Reloads the profile, the active program and Apple Health, recomputes the score and the session. A call during a read returns
+    /// right away: the scene activation cannot race a manual refresh. The read in progress
+    /// does one more at the end, only one: a deleted session or an import that arrived in the meantime is seen (#207).
     public func refresh() async {
         guard !isLoading else {
             needsRefresh = true
@@ -183,19 +183,19 @@ public final class TodayModel {
         await updateLoadAndTrends(day: day, now: now)
     }
 
-    /// Enregistre les réponses du check-in. Sans effet hors du cas « check-in à faire », avec des réponses incomplètes
-    /// ou pendant un enregistrement déjà en cours.
+    /// Saves the check-in answers. No effect outside the « check-in à faire » case, with incomplete answers
+    /// or during a save already in progress.
     public func submitCheckIn() async {
         guard !isSubmittingCheckIn, case .needsCheckIn = score, let answers = checkIn.answers else { return }
         isSubmittingCheckIn = true
         defer { isSubmittingCheckIn = false }
-        // Un second échec redit le même message : l'effacer d'abord le fait annoncer de nouveau à VoiceOver.
+        // A second failure repeats the same message: clearing it first makes VoiceOver announce it again.
         errorMessage = nil
         do {
             let estimated = try await environment.refresher.saveCheckIn(answers)
             errorMessage = nil
             checkIn.selection = [:]
-            // Un score mesuré arrivé entre-temps garde la mesure : le check-in n'y ajoute que le ressenti.
+            // A measured score that arrived in the meantime keeps the measurement: the check-in only adds the feeling.
             todayCheckIn = CheckIn(day: estimated.day, answers: answers, score: CheckInScorer.score(answers),
                                    createdAt: estimated.createdAt, updatedAt: estimated.updatedAt)
             applyWritten(estimated)
@@ -207,8 +207,8 @@ public final class TodayModel {
         }
     }
 
-    /// Garde la séance d'origine (`true`) ou revient à la séance ajustée (`false`). Si le choix est refusé
-    /// (plus de score aujourd'hui, écriture impossible), l'accueil se relit pour montrer la séance réellement enregistrée.
+    /// Keeps the original session (`true`) or goes back to the adjusted session (`false`). If the choice is refused
+    /// (no score today, write impossible), Today reloads to show the session actually saved.
     public func chooseOriginalSession(_ chosen: Bool) async {
         do {
             applyWritten(try await environment.refresher.chooseOriginalSession(chosen))
@@ -217,11 +217,11 @@ public final class TodayModel {
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Relit les exercices de l'utilisateur, archivés compris : une séance planifiée peut encore les nommer. Si la lecture échoue,
-    /// l'annuaire précédent est gardé.
-    /// Le contenu et les exercices de l'utilisateur de la dernière actualisation : le carnet nomme les notes par exercice.
+    /// Reloads the user's exercises, archived ones included: a planned session can still name them. If the read fails,
+    /// the previous directory is kept.
+    /// The content and the user's exercises of the last refresh: the log names notes by exercise.
     var currentDirectory: ExerciseDirectory { directory }
 
     private func refreshDirectory() async {
@@ -229,7 +229,7 @@ public final class TodayModel {
         directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
     }
 
-    /// Affiche le score lu par le rafraîchissement et la séance qu'il ajuste.
+    /// Shows the score read by the refresh and the session it adjusts.
     private func showScoreAndSession(of day: DayRefresh) {
         scoreFailed = day.score == nil
         if let updated = day.score {
@@ -239,16 +239,16 @@ public final class TodayModel {
                                         cycle: day.cycle, calendar: environment.calendar)
             show(day.session)
         } else {
-            // Le calcul a échoué : le score affiché reste s'il est du jour, la séance suit le programme relu.
+            // The calculation failed: the displayed score stays if it is today's, the session follows the reloaded program.
             dropScoreOfAnotherDay()
             show(day.session.rescored(scoredToday, deload: session?.isDeload == true))
         }
     }
 
-    /// Les nuits lues font les tendances ; les séances des 28 derniers jours (et les autres entraînements d'Apple Santé) font le
-    /// ratio de charge, et celles de la veille la proposition de décharge. Le début de l'historique est celui des Stats, pour que
-    /// les deux écrans montrent le même ratio : il vient de la plus ancienne séance enregistrée, lue sans charger l'historique.
-    /// Si les séances ne se lisent pas, la carte garde son dernier contenu.
+    /// The nights read make the trends; the sessions of the last 28 days (and the other Apple Health workouts) make the load ratio,
+    /// and yesterday's make the deload offer. The history starts where the one in Stats does, so both screens show the same
+    /// ratio: it comes from the oldest recorded session, read without loading the history.
+    /// If the sessions cannot be read, the card keeps its last content.
     private func updateLoadAndTrends(day: DayRefresh, now: Date) async {
         let calendar = environment.calendar
         let today = calendar.startOfDay(for: now)
@@ -258,7 +258,7 @@ public final class TodayModel {
               let loadStart = calendar.date(byAdding: .day, value: 1, to: start),
               let end = calendar.date(byAdding: .day, value: 1, to: today),
               let sessions = try? await environment.workouts.sessions(from: start, to: end) else { return }
-        // Aucune séance enregistrée donne `nil`, qui n'est pas un échec de lecture.
+        // No recorded session gives `nil`, which is not a read failure.
         let oldest: Date?
         do {
             oldest = try await environment.workouts.oldestRecordedStart()
@@ -266,7 +266,7 @@ public final class TodayModel {
             return
         }
         let historyStart = TrainingLoad.historyStart(oldestRecorded: oldest, onboardingCompletedAt: day.profile?.onboardingCompletedAt)
-        // Les autres entraînements d'Apple Santé (natation, HIIT, sport…) comptent aussi, comme dans les Stats.
+        // The other Apple Health workouts (swimming, HIIT, sport...) count too, as in Stats.
         let extra = await environment.activities?.loadSessions(from: start, to: end, excluding: sessions) ?? []
         load = LoadCardContent.make(TrainingLoad.acwr(
             sessions: sessions.filter { $0.startedAt >= loadStart }, extra: extra.filter { $0.date >= loadStart },
@@ -275,7 +275,7 @@ public final class TodayModel {
                                    block: day.program?.block, now: now, calendar: calendar)
     }
 
-    /// Affiche un score que l'accueil vient d'écrire, et la séance qu'il ajuste.
+    /// Shows a score the Today tab just wrote, and the session it adjusts.
     func applyWritten(_ recovery: DailyRecovery) {
         scoreEpoch += 1
         scoreFailed = false
@@ -295,7 +295,7 @@ public final class TodayModel {
         updateWhy()
     }
 
-    /// L'écran « Pourquoi » suit le score du jour et la séance qu'il ajuste ; sans score, il disparaît et se referme.
+    /// The « Pourquoi » screen follows the day's score and the session it adjusts; without a score, it disappears and closes.
     private func updateWhy() {
         guard let recovery = scoredToday, let session else {
             why = nil
@@ -311,7 +311,7 @@ public final class TodayModel {
                                calendar: environment.calendar)
     }
 
-    /// La séance de la carte vue par l'écran « Pourquoi ».
+    /// The card's session, as seen by the « Pourquoi » screen.
     private var whyProgress: WhyContent.Progress {
         switch card {
         case .inProgress: .inProgress
@@ -329,7 +329,7 @@ public final class TodayModel {
         lastRefreshDay = day
     }
 
-    /// Un score calculé un autre jour ne passe pas pour celui d'aujourd'hui : sans lui, la carte dit que le calcul a échoué.
+    /// A score computed on another day does not pass for today's: without it, the card says the calculation failed.
     private func dropScoreOfAnotherDay() {
         guard let shown = scoredToday, !environment.calendar.isDate(shown.day, inSameDayAs: environment.now()) else { return }
         score = nil

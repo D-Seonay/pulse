@@ -96,7 +96,7 @@ struct AntiInterferenceTests {
         #expect(!placesRest(Fixture.input(sessions: rested, nights: short)))
     }
 
-    /// 7 nuits de 5 h sans phases : 62,5 contre l'objectif par défaut (sous 65), 83,3 contre un objectif de 6 h.
+    /// 7 nights of 5 h with no stages: 62.5 against the default goal (under 65), 83.3 against a 6 h goal.
     @Test func restDayRuleFollowsTheSleepGoal() {
         let sessions = (9...15).map { Fixture.session("2026-11-\($0)T18:00") }
         let short = (10...16).map { Fixture.night("2026-11-\($0)", asleepMinutes: 300) }

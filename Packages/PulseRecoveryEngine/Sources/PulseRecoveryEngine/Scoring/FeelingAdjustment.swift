@@ -1,29 +1,29 @@
 import PulseDomain
 
-/// Le ressenti du matin quand le score est mesuré : un léger modificateur, le score mesuré reste le cœur.
+/// How the user feels in the morning when the score is measured: a slight modifier, the measured score stays the core.
 ///
-/// - Le modificateur vaut un dixième de l'écart entre le score du check-in et le score mesuré, plafonné à ± `cap` points et
-///   compté en points entiers : le score reste un entier (`RecoveryScore`), celui qui s'affiche.
-/// - Il peut faire baisser la catégorie (se sentir mal rend la séance plus prudente), jamais la faire monter : un ressenti
-///   meilleur que la mesure monte le score au plus jusqu'au plus haut score de sa catégorie (64 pour la fatigue modérée). Un
-///   jour rouge ne passe donc jamais au vert.
+/// - The modifier is one tenth of the gap between the check-in score and the measured score, capped at ± `cap` points and
+///   counted in whole points: the score stays an integer (`RecoveryScore`), the one displayed.
+/// - It can lower the category (feeling bad makes the session more cautious), never raise it: a feeling better than the
+///   measurement raises the score at most up to the highest score of its category (64 for moderate fatigue). A red day
+///   therefore never turns green.
 public enum FeelingAdjustment {
-    /// Le plafond du modificateur, en points.
+    /// The modifier's cap, in points.
     public static let cap = 5.0
-    /// La part de l'écart ressenti / mesuré qui passe dans le score.
+    /// The share of the felt / measured gap that goes into the score.
     static let share = 0.1
 
-    /// Le score mesuré et ce que le ressenti y change.
+    /// The measured score and what the feeling changes in it.
     public struct Result: Sendable, Equatable {
-        /// Le score mesuré, avant le ressenti.
+        /// The measured score, before the feeling.
         public var measured: Double
-        /// Les points ajoutés (ou retirés) par le ressenti, plafonnés et bornés à la catégorie mesurée.
+        /// The points added (or removed) by the feeling, capped and bounded to the measured category.
         public var points: Double
         public var score: Double { measured + points }
     }
 
-    /// `measured` est le score mesuré déjà arrondi ; un score lu avec ses décimales (enregistré avant #202) est d'abord ramené
-    /// à l'entier affiché, pour que la catégorie de départ soit celle que l'écran montrait.
+    /// `measured` is the measured score, already rounded; a score read with its decimals (saved before #202) is first brought back
+    /// to the displayed integer, so that the starting category is the one the screen showed.
     public static func apply(measured: Double, checkInScore: Double) -> Result {
         let measured = RecoveryScore.rounded(measured)
         let raw = min(cap, max(-cap, (checkInScore - measured) * share))
@@ -36,7 +36,7 @@ public enum FeelingAdjustment {
 }
 
 extension RecoveryCategory {
-    /// Le plus haut score entier de la catégorie (64 pour la fatigue modérée) ; `nil` pour l'optimal, qui va jusqu'à 100.
+    /// The highest whole score of the category (64 for moderate fatigue); `nil` for optimal, which goes up to 100.
     var ceiling: Double? {
         switch self {
         case .overreached: 39

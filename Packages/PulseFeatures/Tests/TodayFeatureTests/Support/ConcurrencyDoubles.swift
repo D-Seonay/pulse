@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Une porte : `pass()` suspend l'appelant jusqu'à `open()`, et le test peut attendre qu'un appelant soit arrivé devant elle.
+/// A gate: `pass()` suspends the caller until `open()`, and the test can wait until a caller has arrived at it.
 actor Gate {
     private var isOpen = false
     private var arrivals = 0
@@ -32,7 +32,7 @@ actor Gate {
     }
 }
 
-/// Source Apple Santé qui compte les lectures de SDNN (une par lecture de nuits) et peut les suspendre derrière une porte.
+/// Apple Health source that counts SDNN reads (one per nights read) and can suspend them behind a gate.
 actor CountingHealthSource: HealthSampleSource {
     private let inner: any HealthSampleSource
     private var gate: Gate?
@@ -61,8 +61,8 @@ actor CountingHealthSource: HealthSampleSource {
     }
 }
 
-/// Dépôt de récupération qui compte les enregistrements de check-in et peut suspendre :
-/// la prochaine lecture (rendue périmée une fois la porte ouverte) ou chaque enregistrement de check-in.
+/// Recovery repository that counts check-in saves and can suspend:
+/// the next read (returned stale once the gate opens) or each check-in save.
 actor CountingRecoveryRepository: RecoveryRepository {
     private let inner: any RecoveryRepository
     private var nextReadGate: Gate?
@@ -73,7 +73,7 @@ actor CountingRecoveryRepository: RecoveryRepository {
         self.inner = inner
     }
 
-    /// Suspend une seule lecture, la prochaine, après l'avoir faite : elle rend ce qu'elle a vu avant les écritures du test.
+    /// Suspends a single read, the next one, after performing it: it returns what it saw before the test writes.
     func holdNextRead(at gate: Gate) {
         nextReadGate = gate
     }

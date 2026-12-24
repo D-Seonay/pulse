@@ -5,24 +5,24 @@ import PulseRecoveryEngine
 import Synchronization
 
 public enum ActiveSessionError: Error, Equatable {
-    /// Une séance est déjà enregistrée, lisible ou non : la reprendre ou l'abandonner d'abord.
+    /// A session is already saved, readable or not: resume it or abandon it first.
     case alreadyInProgress
-    /// Aucune séance lisible en cours.
+    /// No readable session in progress.
     case noSession
-    /// Le changement n'a pas pu être enregistré : la séance enregistrée reste celle d'avant, sans notification ni Live Activity.
+    /// The change could not be saved: the saved session stays the one from before, without notification or Live Activity.
     case notStored
-    /// « Terminer » sans aucune série validée : rien à enregistrer, la séance s'abandonne (issue #205).
+    /// « Terminer » with no validated set: nothing to save, the session is abandoned (issue #205).
     case nothingValidated
 }
 
-/// Le seul chemin vers la séance en cours (spec M4 §14 à §16) : l'écran de séance, les boutons de la Live Activity et la reprise
-/// après une relance passent par lui. Tous ses appels passent l'un après l'autre par une même file ; chaque changement est
-/// enregistré dans le snapshot avant de rendre la main, puis le repos, sa notification et la Live Activity suivent.
+/// The only path to the session in progress (spec M4 §14 to §16): the live session screen, the Live Activity buttons and the resume
+/// after a relaunch go through it. All its calls go one after the other through a single queue; each change is
+/// saved in the snapshot before handing back, then the rest, its notification and the Live Activity follow.
 public final class ActiveSessionService: Sendable {
-    /// Les dernières séances lues au moins par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au
-    /// cas où la plus récente serait une décharge. `WorkoutRepository.planningSessions` lit plus loin quand il le faut.
+    /// The latest sessions read at least per exercise at launch: two outside deload for repeated failures, one more in
+    /// case the most recent is a deload. `WorkoutRepository.planningSessions` reads further back when needed.
     public static let recentSessionCount = 3
-    /// Combien de temps le son des records garde l'historique d'un exercice avant de le relire (#291).
+    /// How long the record sound keeps an exercise's history before reading it again (#291).
     public static let recordHistoryLifetime: TimeInterval = 15 * 60
 
     let store: any ActiveSessionStore
@@ -36,20 +36,20 @@ public final class ActiveSessionService: Sendable {
     let activity: any SessionActivityControlling
     let calendar: Calendar
     let now: @Sendable () -> Date
-    /// L'écriture des séances terminées dans Apple Santé (spec M4 §19.5) ; `nil` sans Apple Santé. L'historique s'en sert
-    /// aussi pour supprimer l'entraînement d'une séance supprimée.
+    /// Writing finished sessions to Apple Health (spec M4 §19.5); `nil` without Apple Health. The history uses it
+    /// also to delete the workout of a deleted session.
     public let health: HealthWorkoutExporter?
-    /// Les photos des séances ; `nil` sans photos. Seul l'abandon d'une séance non enregistrée s'en sert, pour effacer les
-    /// photos prises pendant la séance.
+    /// The session photos; `nil` without photos. Only abandoning an unsaved session uses it, to erase the
+    /// photos taken during the session.
     let sessionPhotos: (any SessionPhotoRepository)?
-    /// Les douleurs en cours d'année (#245) : les remplaçants proposés évitent les zones des épisodes actifs, et un exercice qui
-    /// revient après une douleur guérie repart plus léger. `nil` : seules les douleurs du profil comptent.
+    /// Pains over the year (#245): the proposed replacements avoid the areas of active episodes, and an exercise that
+    /// comes back after a healed pain restarts lighter. `nil`: only the profile's pains count.
     let pains: PainService?
     /// Anonymous usage statistics: a session started, finished or abandoned (docs/analytics.md).
     let analytics: any AnalyticsTracking
     let queue = SerialTaskQueue()
-    /// L'historique lu par le son des records (#291), gardé pour la séance en cours : une lecture par exercice et par séance,
-    /// au lieu d'une à chaque série validée.
+    /// The history read by the record sound (#291), kept for the session in progress: one read per exercise and per session,
+    /// instead of one at each validated set.
     let recordHistory = Mutex(RecordHistoryCache())
 
     public init(store: any ActiveSessionStore, workouts: any WorkoutRepository, profiles: any ProfileRepository,
@@ -75,8 +75,8 @@ public final class ActiveSessionService: Sendable {
         self.analytics = analytics
     }
 
-    /// La séance en cours, ou `nil` sans snapshot lisible. Un repos fini est effacé, enregistré, et sa notification annulée ;
-    /// `lastActionAt` ne bouge pas, une reprise n'étant pas une action.
+    /// The session in progress, or `nil` without a readable snapshot. A finished rest is cleared, saved, and its notification cancelled;
+    /// `lastActionAt` does not move, a resume not being an action.
     public func current() async -> LiveSession? {
         let resumed = try? await queue.run { () async throws -> LiveSession? in
             guard let loaded = try await self.loadSession() else { return nil }
@@ -84,7 +84,7 @@ public final class ActiveSessionService: Sendable {
             var session = loaded
             session.clearRest(endedBy: now)
             guard session != loaded else { return loaded }
-            // Un échec d'écriture n'empêche pas la reprise : le prochain changement réécrira la séance.
+            // A write failure does not prevent the resume: the next change will rewrite the session.
             try? await self.save(session, at: now)
             await self.publish(from: loaded, to: session)
             return session
@@ -92,17 +92,17 @@ public final class ActiveSessionService: Sendable {
         return resumed ?? nil
     }
 
-    /// Termine les Live Activities de séance qui ne correspondent plus à la séance en cours (spec M4 §15.3). Le snapshot est lu
-    /// dans la même opération de la file : un démarrage qui passe juste avant garde son activité.
+    /// Ends the session Live Activities that no longer match the session in progress (spec M4 §15.3). The snapshot is read
+    /// in the same queue operation: a start that goes through just before keeps its activity.
     public func closeStaleActivities() async {
         _ = try? await queue.run {
             await self.activity.endAll(except: try? await self.loadSession()?.id)
         }
     }
 
-    /// Planifie la séance, l'enregistre, puis démarre la Live Activity, sauf pour une séance passée. Une séance lisible déjà
-    /// en cours bloque le départ ; un snapshot illisible, qui ne pourra jamais être repris, est effacé avec sa Live Activity
-    /// et sa notification.
+    /// Plans the session, saves it, then starts the Live Activity, except for a past session. A readable session already
+    /// in progress blocks the start; an unreadable snapshot, which can never be resumed, is erased with its Live Activity
+    /// and its notification.
     public func start(_ launch: SessionLaunch) async throws -> LiveSession {
         try await queue.run {
             try await self.discardUnreadableSnapshot()
@@ -115,19 +115,19 @@ public final class ActiveSessionService: Sendable {
             for reference in launch.day?.exercises.map(\.exercise) ?? [] where history[reference] == nil {
                 history[reference] = try await self.workouts.lastSets(for: reference, startedBefore: historyLimit)
                 settingsByExercise[reference] = try await self.settings.settings(for: reference)
-                // La pause et la note se lisent sur toutes les séances d'avant, décharge en cours comprise.
+                // The break and the note are read on all the earlier sessions, deload in progress included.
                 recent[reference] = try await self.workouts.planningSessions(
                     for: reference, startedBefore: launch.past?.start ?? .distantFuture, lastSets: history[reference] ?? [])
             }
             let start = launch.past?.start ?? self.now()
             let plateaus = try await self.plateaus(of: Array(history.keys), before: start, directory: directory)
-            // Une séance saisie après coup ne reprend pas plus léger : elle a déjà eu lieu.
+            // A session entered after the fact does not restart lighter: it already happened.
             let painReturns = launch.past == nil ? await self.painReturns(recent: recent, at: start) : []
             var session = LiveSessionPlanner.session(for: launch, directory: directory, history: history,
                                                      settings: settingsByExercise, profile: profile, now: self.now(),
                                                      recent: recent, calendar: self.calendar, plateaus: plateaus,
                                                      painReturns: painReturns)
-            // Les réglages des exercices du jour sont déjà lus, réglage absent compris.
+            // The settings of today's exercises are already read, absent settings included.
             let known = Dictionary(uniqueKeysWithValues: history.keys.map { ($0, settingsByExercise[$0]) })
             session.exercises = try await self.freezingLongTermGoals(of: session.exercises, start: session.startedAt,
                                                                      known: known)
@@ -138,8 +138,8 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// Les exercices à ajouter en séance, planifiés avec leur historique, la règle de hausse du jour et, en décharge, la baisse
-    /// de charge du lancement. La séance n'est pas changée : `apply(.addExercises(_:))` les ajoute.
+    /// The exercises to add to the session, planned with their history, the day's increase rule and, in a deload, the load
+    /// decrease of the launch. The session is not changed: `apply(.addExercises(_:))` adds them.
     public func newExercises(_ references: [ExerciseReference]) async throws -> [LiveExercise] {
         try await queue.run {
             guard let session = try await self.loadSession() else { throw ActiveSessionError.noSession }
@@ -147,7 +147,7 @@ public final class ActiveSessionService: Sendable {
             let profile = try await self.profiles.load()
             var added: [LiveExercise] = []
             var known: [ExerciseReference: ExerciseSettings?] = [:]
-            // Un muscle déjà travaillé dans la séance n'est pas échauffé une seconde fois (spec M4 §8.3).
+            // A muscle already worked in the session is not warmed up a second time (spec M4 §8.3).
             var worked = Set(session.exercises.flatMap { directory.info($0.exercise)?.primaryMuscles ?? [] })
             let plateaus = try await self.plateaus(of: references, before: session.startedAt, directory: directory)
             let episodes = session.isPastEntry ? [] : await self.pains?.episodesOrNone() ?? []
@@ -172,9 +172,9 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// Relit les objectifs à long terme de la fiche et met à jour ceux de la séance en cours, à la fermeture de la fiche
-    /// ouverte en séance : un objectif fixé après le début est figé, un objectif modifié remplace l'ancien, un objectif retiré
-    /// disparaît. Sans changement, la séance n'est pas réécrite. `lastActionAt` ne bouge pas : ce n'est pas un geste de séance.
+    /// Rereads the long-term targets of the detail screen and updates those of the session in progress, when the detail screen
+    /// opened in session closes: a target set after the start is frozen, a changed target replaces the old one, a removed target
+    /// disappears. Without a change, the session is not rewritten. `lastActionAt` does not move: it is not a session gesture.
     public func refreshLongTermGoals() async throws -> LiveSession {
         try await queue.run {
             guard let loaded = try await self.loadSession() else { throw ActiveSessionError.noSession }
@@ -186,11 +186,11 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// `exercises` avec l'objectif à long terme de leur fiche, figé s'il n'était pas encore atteint au début de la séance
-    /// (`LiveExercise.pendingLongTermGoal`), sinon sans objectif. `known` donne les réglages déjà lus, absence comprise
-    /// (`.some(nil)`) ; les autres sont lus ici. L'historique est lu une fois, et seulement s'il y a un objectif à figer,
-    /// depuis la veille de la fixation la plus ancienne : une série validée après la fixation peut appartenir à une séance
-    /// commencée juste avant.
+    /// `exercises` with the long-term target of their detail screen, frozen if it was not yet reached at the start of the session
+    /// (`LiveExercise.pendingLongTermGoal`), otherwise without a target. `known` gives the settings already read, absence included
+    /// (`.some(nil)`); the others are read here. The history is read once, and only if there is a target to freeze,
+    /// from the day before the oldest setting: a set validated after the setting may belong to a session
+    /// started just before.
     func freezingLongTermGoals(of exercises: [LiveExercise], start: Date,
                                known: [ExerciseReference: ExerciseSettings?] = [:]) async throws -> [LiveExercise] {
         var goals: [ExerciseReference: LongTermGoal] = [:]
@@ -215,8 +215,8 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// Les exercices de `references` en plateau au début d'une séance commencée à `start`, lus sur les séances des
-    /// `PlateauDetector.planningHistoryDays` jours d'avant : leurs charges baissent (`LoadDropRule`).
+    /// The exercises of `references` on a plateau at the start of a session begun at `start`, read from the sessions of the
+    /// `PlateauDetector.planningHistoryDays` days before: their loads drop (`LoadDropRule`).
     private func plateaus(of references: [ExerciseReference], before start: Date,
                           directory: ExerciseDirectory) async throws -> Set<ExerciseReference> {
         guard !references.isEmpty else { return [] }
@@ -225,8 +225,8 @@ public final class ActiveSessionService: Sendable {
         return PlateauDetector.plateaus(of: references, in: sessions, directory: directory, now: start, calendar: calendar)
     }
 
-    /// Enregistre le nombre de séries d'échauffement de l'exercice dans ses réglages, pour toutes les routines ; `nil` revient
-    /// à l'automatique. La séance en cours change par `apply(.setWarmupCount(…))`.
+    /// Saves the exercise's warm-up set count in its settings, for all routines; `nil` goes back to automatic. The session in
+    /// progress changes it with `apply(.setWarmupCount(…))`.
     public func saveWarmupCount(_ count: Int?, for reference: ExerciseReference) async throws {
         try await queue.run {
             let now = self.now()
@@ -238,8 +238,8 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// Enregistre l'incrément de charge de l'exercice dans ses réglages, pour toutes les routines et les prochaines séances, comme
-    /// la fiche exercice. La séance en cours change par `apply(.setIncrement(…))`. Un incrément nul ou négatif n'est pas enregistré.
+    /// Saves the exercise's load increment in its settings, for all routines and the next sessions, like the exercise detail
+    /// screen. The session in progress changes it with `apply(.setIncrement(…))`. A zero or negative increment is not saved.
     public func saveIncrement(_ incrementKg: Double, for reference: ExerciseReference) async throws {
         guard incrementKg > 0 else { return }
         try await queue.run {
@@ -252,8 +252,8 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// La barre d'un exercice (retenue, sinon devinée d'après l'annuaire, sinon l'olympique), le poids de chaque barre et les
-    /// disques du profil ; sans profil, ceux d'une salle courante (barres usuelles, disques de 25 à 1,25 kg).
+    /// An exercise's bar (the saved one, otherwise guessed from the directory, otherwise the Olympic bar), the weight of each
+    /// bar and the plates of the profile; without a profile, those of a typical gym (usual bars, plates from 25 to 1.25 kg).
     public func barSetup(for reference: ExerciseReference) async throws -> BarSetup {
         let profile = try await profiles.load() ?? UserProfile(createdAt: now(), updatedAt: now())
         let chosen = try await settings.settings(for: reference)?.barType
@@ -262,10 +262,10 @@ public final class ActiveSessionService: Sendable {
         return BarSetup(bar: chosen ?? guessed, barWeightsKg: weights, platesKg: profile.availablePlatesKg)
     }
 
-    /// Retient la barre choisie dans le calculateur pour l'exercice ; la barre devinée efface le choix, pour que l'exercice suive
-    /// de nouveau la détection. La barre devinée se lit dans l'annuaire : la barre d'une séance lancée est déjà la barre résolue,
-    /// choix inclus, et la prendre pour la barre devinée effacerait le choix à la séance suivante. Les autres réglages de
-    /// l'exercice sont gardés.
+    /// Saves the bar chosen in the calculator for the exercise; the guessed bar clears the choice, so that the exercise follows
+    /// detection again. The guessed bar is read from the directory: the bar of a started session is already the resolved bar,
+    /// choice included, and taking it for the guessed bar would clear the choice at the next session. The other settings of
+    /// the exercise are kept.
     public func saveBarType(_ bar: BarType, for reference: ExerciseReference) async throws {
         try await queue.run {
             let now = self.now()
@@ -279,13 +279,13 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// La barre que l'exercice laisse deviner (matériel, nom), sans choix retenu ; l'olympique sans barre devinée.
+    /// The bar the exercise lets us guess (equipment, name), with no saved choice; the Olympic bar when none is guessed.
     private func guessedBar(for reference: ExerciseReference) async throws -> BarType {
         try await directory().info(reference)?.guessedBarType ?? .olympic
     }
 
-    /// Enregistre les disques disponibles dans le profil, positifs et du plus lourd au plus léger. Sans profil, rien n'est
-    /// enregistré. Le poids des barres se règle dans les Paramètres.
+    /// Saves the available plates in the profile, positive and from heaviest to lightest. Without a profile, nothing is saved.
+    /// The weight of the bars is set in Settings.
     public func savePlates(_ platesKg: [Double]) async throws {
         try await queue.run {
             let now = self.now()
@@ -297,8 +297,8 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// Applique le geste, pose `lastActionAt`, enregistre la séance, puis règle la notification et la Live Activity. Une séance
-    /// passée n'a pas de repos.
+    /// Applies the gesture, sets `lastActionAt`, saves the session, then sets the notification and the Live Activity. A past
+    /// session has no rest.
     public func apply(_ change: LiveSessionChange) async throws -> LiveSession {
         try await queue.run {
             guard let loaded = try await self.loadSession() else { throw ActiveSessionError.noSession }
@@ -306,7 +306,7 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// Le corps de `apply(_:)`, sur la séance déjà lue, à appeler depuis une opération de la file.
+    /// The body of `apply(_:)`, on the already loaded session, to call from a queue operation.
     func apply(_ change: LiveSessionChange, to loaded: LiveSession) async throws -> LiveSession {
         let now = self.now()
         var session = loaded
@@ -320,8 +320,8 @@ public final class ActiveSessionService: Sendable {
         return session
     }
 
-    /// Lève `alreadyInProgress` si une séance lisible est enregistrée ; efface un snapshot illisible (format inconnu, écriture
-    /// corrompue), termine toute Live Activity de séance et annule la notification de repos.
+    /// Throws `alreadyInProgress` if a readable session is saved; clears an unreadable snapshot (unknown format, corrupted
+    /// write), ends any session Live Activity and cancels the rest notification.
     private func discardUnreadableSnapshot() async throws {
         guard let snapshot = try await store.load() else { return }
         guard LiveSession.decode(snapshot.payload) == nil else { throw ActiveSessionError.alreadyInProgress }
@@ -342,18 +342,18 @@ public final class ActiveSessionService: Sendable {
 }
 
 extension ActiveSessionService {
-    /// La séance du snapshot, ou `nil` sans snapshot ou s'il est illisible.
+    /// The snapshot's session, or `nil` without a snapshot or if it is unreadable.
     func loadSession() async throws -> LiveSession? {
         guard let snapshot = try await store.load() else { return nil }
         return LiveSession.decode(snapshot.payload)
     }
 
-    /// Les exercices archivés restent connus : une routine ou un historique peut encore les nommer.
+    /// Archived exercises stay known: a routine or a history can still name them.
     func directory() async throws -> ExerciseDirectory {
         ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
     }
 
-    /// Les exercices du lancement qui reviennent après une douleur guérie (#245) ; aucun sans service des douleurs.
+    /// The exercises of the launch that come back after a healed pain (#245); none without a pain service.
     func painReturns(recent: [ExerciseReference: [RecentExerciseSession]], at start: Date) async -> Set<ExerciseReference> {
         guard let pains else { return [] }
         return pains.returningExercises(recent, episodes: await pains.episodesOrNone(), now: start)

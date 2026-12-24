@@ -2,21 +2,21 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// L'action principale de la séance du jour, ancrée en bas de l'accueil (`pulseDockedAction`) : une seule à la fois, sous le
-/// pouce, quelle que soit la position du défilement. La carte « Séance du jour » ne garde que les choix secondaires.
+/// The main action of today's session, docked at the bottom of Today (`pulseDockedAction`): only one at a time, under the
+/// thumb, whatever the scroll position. The « Séance du jour » card keeps only the secondary choices.
 enum TodayPrimaryAction: Equatable {
-    /// « Démarrer la séance », « Démarrer quand même » : la musculation de la carte.
+    /// « Démarrer la séance », « Démarrer quand même »: the strength session of the card.
     case startSession(title: String)
-    /// « 20 min de mobilité » : le surmenage remplace la musculation du jour.
+    /// « 20 min de mobilité »: overreaching replaces today's strength session.
     case startMobility
-    /// « Démarrer la course » : la course telle que la carte la montre.
+    /// « Démarrer la course »: the run as the card shows it.
     case startRun(RunLaunch)
-    /// « Reprendre la séance » : une séance est en cours.
+    /// « Reprendre la séance »: a session is in progress.
     case resumeSession
 
-    /// Rien tant que le check-in attend : le formulaire a son propre bouton, et la carte garde l'action de la séance en bouton
-    /// secondaire (« Démarrer sans check-in », « Démarrer la course », « Reprendre la séance »). Rien non plus un jour de repos,
-    /// une fois la séance ou la course faite, ou sans programme : la carte n'y a qu'un choix secondaire, ou aucun.
+    /// Nothing while the check-in is waiting: the form has its own button, and the card keeps the session action as a secondary
+    /// button (« Démarrer sans check-in », « Démarrer la course », « Reprendre la séance »). Nothing either on a rest day,
+    /// once the session or run is done, or without a program: the card has only a secondary choice there, or none.
     static func make(card: SessionCardState, score: TodayScore?) -> TodayPrimaryAction? {
         if case .needsCheckIn = score { return nil }
         switch card {
@@ -45,7 +45,7 @@ enum TodayPrimaryAction: Equatable {
         }
     }
 
-    /// L'identifiant que les tests d'interface cherchent : celui que le bouton portait dans la carte.
+    /// The identifier the UI tests look for: the one the button carried in the card.
     var identifier: String {
         switch self {
         case .startSession, .startMobility: TodayIdentifiers.sessionStart

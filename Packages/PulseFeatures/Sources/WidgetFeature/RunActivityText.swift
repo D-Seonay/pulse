@@ -2,8 +2,8 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les textes de la Live Activity de la course, sans ActivityKit : ils ne viennent que de la distance GPS filtrée, du temps et de
-/// l'allure déjà présents dans l'état de l'activité. Jamais de fréquence cardiaque (frontière M8).
+/// The run Live Activity texts, without ActivityKit: they come only from the filtered GPS distance, the time and the pace
+/// already in the activity state. Never heart rate (M8 boundary).
 public enum RunActivityText {
     private static let dash = "—"
 
@@ -11,11 +11,11 @@ public enum RunActivityText {
     public static var pauseTitle: String { String(localized: "Pause", bundle: .module) }
     public static var resumeTitle: String { String(localized: "Reprendre", bundle: .module) }
 
-    /// « Interrompue » : l'activité n'a plus été mise à jour, plus rien n'enregistre la course.
+    /// « Interrompue »: the activity has not been updated anymore, nothing is recording the run.
     public static var interruptedTitle: String { String(localized: "Interrompue", bundle: .module) }
     public static var interruptedHint: String { String(localized: "Ouvre Pulse pour retrouver ta course", bundle: .module) }
 
-    /// Une activité périmée hors pause est interrompue ; en pause, rien ne tourne et elle ne se périme pas.
+    /// A stale activity outside a pause is interrupted; when paused, nothing runs and it does not go stale.
     public static func isInterrupted(isStale: Bool, isPaused: Bool) -> Bool {
         isStale && !isPaused
     }
@@ -23,7 +23,7 @@ public enum RunActivityText {
     public static var pauseLabel: String { String(localized: "Mettre la course en pause", bundle: .module) }
     public static var resumeLabel: String { String(localized: "Reprendre la course", bundle: .module) }
 
-    /// « 4,38 km » ; « — » sans distance. Deux décimales fixes : la largeur ne saute pas d'une mise à jour à l'autre.
+    /// « 4,38 km »; « — » with no distance. Two fixed decimals: the width does not jump from one update to the next.
     public static func distance(_ meters: Double?) -> String {
         guard let meters, meters.isFinite else { return dash }
         let units = PulseUnits.current
@@ -32,14 +32,14 @@ public enum RunActivityText {
         return "\(distance) \(units.distanceSymbol)"
     }
 
-    /// « 5'32" /km » ; « 5:32 /km » en anglais ; « — » sans allure.
+    /// « 5'32" /km »; « 5:32 /km » in English; « — » with no pace.
     public static func pace(_ secondsPerKm: Int?) -> String {
         guard let secondsPerKm, secondsPerKm > 0 else { return dash }
         let units = PulseUnits.current
         return "\(units.paceClock(seconds: units.paceSeconds(secondsPerKilometer: Double(secondsPerKm)))) \(units.paceSuffix)"
     }
 
-    /// « 12:34 », « 1:02:05 » : le temps en mouvement figé, affiché en pause. En marche, c'est le minuteur système qui l'affiche.
+    /// « 12:34 », « 1:02:05 »: the moving time frozen, shown when paused. When running, the system timer shows it.
     public static func elapsed(seconds: Int) -> String {
         let total = max(0, seconds)
         let hours = total / 3600
@@ -49,7 +49,7 @@ public enum RunActivityText {
         return hours > 0 ? "\(hours):\(pad(minutes)):\(pad(rest))" : "\(minutes):\(pad(rest))"
     }
 
-    /// « Effort 3/8 · 400 m », « Récupération · 1 min 30 » : le bloc en cours d'un fractionné guidé.
+    /// « Effort 3/8 · 400 m », « Récupération · 1 min 30 »: the current block of a guided intervals run.
     public static func block(_ interval: RunActivityInterval) -> String {
         let title = PulseIntervalText.title(interval.block, repetitions: interval.repetitions)
         return "\(title) · \(PulseIntervalText.length(interval.block.length))"
@@ -61,8 +61,8 @@ public enum RunActivityText {
         return "\(title), \(PulseIntervalText.lengthSpoken(interval.block.length))"
     }
 
-    /// « Course Sortie facile, en pause, 24 minutes 10, 4,4 kilomètres, 5 minutes 32 par kilomètre » : tout ce que l'activité montre,
-    /// les unités en toutes lettres. Une valeur absente n'est pas dite. Le bloc en cours d'un fractionné guidé suit le titre.
+    /// « Course Sortie facile, en pause, 24 minutes 10, 4,4 kilomètres, 5 minutes 32 par kilomètre »: everything the activity shows,
+    /// with units in full words. A missing value is not spoken. The current block of a guided intervals run follows the title.
     public static func spokenSummary(_ state: RunActivityState, elapsed: Int) -> String {
         var parts = heading(state)
         if state.isPaused { parts.append(String(localized: "en pause", bundle: .module)) }
@@ -71,8 +71,8 @@ public enum RunActivityText {
         return parts.joined(separator: ", ")
     }
 
-    /// Ce que VoiceOver lit pour l'activité. En marche, le temps n'y est pas : le minuteur système le porte et reste juste entre deux
-    /// mises à jour. En pause, le temps est figé, donc dit. Interrompue, elle le dit et lit le temps de sa dernière mise à jour.
+    /// What VoiceOver reads for the activity. Running, the time is not in it: the system timer carries it and stays right between
+    /// updates. Paused, the time is frozen, so it is spoken. Interrupted, it says so and reads the time of its last update.
     public static func accessibilityLabel(_ state: RunActivityState, isInterrupted: Bool = false) -> String {
         if isInterrupted {
             let parts = heading(state) + [String(localized: "interrompue", bundle: .module),

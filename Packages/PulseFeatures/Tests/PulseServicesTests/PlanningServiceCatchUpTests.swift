@@ -55,7 +55,7 @@ struct PlanningServiceCatchUpTests {
     @Test func onlyAMissedDayToAComingDayOfTheWeek() async throws {
         try await setUp()
         try await workouts.save(Fixture.session("2026-11-16T18:00"))
-        // Lundi est validé, mercredi n'est pas passé, mardi ne va pas sur lundi, ni sur le repos imposé, ni la semaine suivante.
+        // Monday is validated, Wednesday has not passed, Tuesday cannot go onto Monday, the imposed rest or next week.
         await #expect(throws: PlanningError.notMovable) { try await service.catchUp(day("2026-11-16"), on: day("2026-11-21")) }
         await #expect(throws: PlanningError.notMovable) { try await service.catchUp(day("2026-11-18"), on: day("2026-11-21")) }
         await #expect(throws: PlanningError.notMovable) { try await service.catchUp(day("2026-11-17"), on: day("2026-11-16")) }

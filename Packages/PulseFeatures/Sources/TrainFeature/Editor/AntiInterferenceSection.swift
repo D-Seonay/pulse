@@ -2,13 +2,13 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Les trois règles anti-interférence (maquette `programme`), chacune désactivable (spec M6 §9) : une `Section` de liste, dans
-/// l'éditeur de programme et dans les Paramètres (spec M7 §15).
+/// The three anti-interference rules (mockup `programme`), each one can be turned off (spec M6 §9): a list `Section`, in
+/// the program editor and in Settings (spec M7 §15).
 public struct AntiInterferenceSection: View {
     let disabled: [AntiInterferenceRule]
     let onChange: (AntiInterferenceRule, Bool) -> Void
 
-    /// `onChange(règle, activée)` part à chaque bascule.
+    /// `onChange(règle, activée)` fires on each toggle.
     public init(disabled: [AntiInterferenceRule], onChange: @escaping (AntiInterferenceRule, Bool) -> Void) {
         self.disabled = disabled
         self.onChange = onChange

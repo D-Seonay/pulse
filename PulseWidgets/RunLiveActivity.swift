@@ -4,9 +4,9 @@ import PulseLiveActivity
 import SwiftUI
 import WidgetKit
 
-/// La Live Activity de la course : le temps, la distance GPS filtrée, l'allure moyenne et, pour un fractionné guidé, le bloc en
-/// cours sur l'écran verrouillé et dans la Dynamic Island, avec Pause et Reprendre. Elle n'affiche rien d'autre que
-/// `ContentState`, jamais de fréquence cardiaque. Périmée (plus de mise à jour depuis deux minutes), elle se dit interrompue.
+/// The run Live Activity: time, filtered GPS distance, average pace and, for a guided interval run, the current block
+/// on the Lock Screen and in the Dynamic Island, with Pause and Resume. It shows nothing but
+/// `ContentState`, never heart rate. When stale (no update for two minutes), it says it was interrupted.
 struct RunLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PulseRunAttributes.self) { context in

@@ -19,7 +19,7 @@ public enum MoveReason: String, Sendable, Codable, CaseIterable {
     case user
 }
 
-/// Un jour de la semaine datée : séance placée, déplacée, validée (spec M2 §5.3 ; rempli en M6).
+/// A day of the dated week: session placed, moved, validated (spec M2 §5.3; filled in M6).
 public struct ScheduledDay: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var date: Date
@@ -58,9 +58,9 @@ public struct ScheduledDay: Sendable, Equatable, Codable, Identifiable {
 }
 
 extension ScheduledDay {
-    /// Vrai pour une ligne qui tient son jour devant une ligne de règle : posée par l'utilisateur (ou sans raison de
-    /// déplacement), validée à la main, ou liée à une séance faite. Quand deux appareils laissent deux lignes pour un même jour
-    /// et un même programme, celle-là fait foi ; à égalité, la plus récente.
+    /// True for a row that holds its day against a rule row: set by the user (or with no reason to move), validated by
+    /// hand, or linked to a finished session. When two devices leave two rows for the same day and the same program,
+    /// this one wins; on a tie, the most recent.
     public var holdsItsDay: Bool {
         moveReason == nil || moveReason == .user || settlesItsDay
     }

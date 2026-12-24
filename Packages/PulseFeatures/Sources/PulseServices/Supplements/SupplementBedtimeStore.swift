@@ -1,16 +1,16 @@
 import Foundation
 import Synchronization
 
-/// Les compléments « au coucher » qui suivent les nuits (« Suivre mes nuits »), gardés par appareil : l'heure qu'ils suivent
-/// vient du cache local d'Apple Santé de cet iPhone, et le réglage reste avec elle.
+/// The « au coucher » supplements that follow the nights (« Suivre mes nuits »), kept per device: the time they follow
+/// comes from this iPhone's local Apple Health cache, and the setting stays with it.
 public protocol SupplementBedtimeStore: Sendable {
-    /// Les compléments qui suivent les nuits ; aucun par défaut.
+    /// The supplements that follow the nights; none by default.
     var followingNights: Set<UUID> { get }
     func setFollowsNights(_ on: Bool, for supplementID: UUID)
 }
 
-/// Réglage gardé dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`. La clé vit dans
-/// le domaine de la suite, que la suppression totale vide en entier.
+/// Setting kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`. The key lives in the
+/// suite's domain, which the full deletion empties entirely.
 public final class UserDefaultsSupplementBedtimeStore: SupplementBedtimeStore {
     static let followingKey = "pulse.supplements.followingNights"
 
@@ -35,7 +35,7 @@ public final class UserDefaultsSupplementBedtimeStore: SupplementBedtimeStore {
     }
 }
 
-/// Réglage en mémoire, pour les tests et les aperçus.
+/// In-memory setting, for tests and previews.
 public final class InMemorySupplementBedtimeStore: SupplementBedtimeStore {
     private let ids: Mutex<Set<UUID>>
 

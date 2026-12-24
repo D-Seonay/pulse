@@ -21,7 +21,7 @@ import Testing
         return
     }
     #expect(hypnogram.rows == ["Éveil", "Paradoxal", "Léger", "Profond"])
-    // La tranche d'éveil après le réveil sort de la nuit : elle est écartée.
+    // The awake slice after waking is outside the night: it is dropped.
     #expect(hypnogram.bars.map(\.row) == [2, 3])
     #expect(hypnogram.bars.first?.start == 0)
     #expect(hypnogram.bars.last?.end == 1)

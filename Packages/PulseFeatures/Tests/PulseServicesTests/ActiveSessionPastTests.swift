@@ -3,11 +3,11 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La saisie d'une séance passée (spec M4 §19.4) : l'historique d'avant sa date, ni repos ni notification ni Live Activity,
-/// des heures de série dans la séance, et l'abandon qui annule la saisie.
+/// Entering a past session (spec M4 §19.4): the history from before its date, no rest, no notification, no Live Activity, set
+/// times in the session, and abandoning cancels the entry.
 struct ActiveSessionPastTests {
     private let fixture = ActiveSessionFixture()
-    /// Le mercredi 28 octobre 2026 de 18 h à 19 h 05, saisi le 2 novembre.
+    /// Wednesday, October 28, 2026 from 18:00 to 19:05, entered on November 2.
     private let interval = DateInterval(start: TestClock.date("2026-10-28T18:00"), end: TestClock.date("2026-10-28T19:05"))
 
     private var pastLaunch: SessionLaunch {
@@ -15,7 +15,7 @@ struct ActiveSessionPastTests {
                            programID: UUID(), interval: interval)
     }
 
-    /// L'historique du bench le 26 octobre (60 × 12, 70 × 5, 70 × 5), puis une séance plus lourde le 30, après la date saisie.
+    /// The bench history on October 26 (60 × 12, 70 × 5, 70 × 5), then a heavier session on the 30th, after the entered date.
     private func seedHistoryAroundTheDate() async throws {
         try await fixture.seedHistory(LiveFixtures.rampingBench)
         let later = TestClock.date("2026-10-30T08:00")
@@ -29,7 +29,7 @@ struct ActiveSessionPastTests {
         let session = try await fixture.makeService().start(pastLaunch)
         #expect(session.isPastEntry && session.startedAt == interval.start && session.pastEndedAt == interval.end)
         #expect(session.title == "Push" && session.routineDayID != nil)
-        // Les charges viennent du 26 octobre, pas du 90 × 3 du 30.
+        // The loads come from October 26, not from the 90 × 3 of the 30th.
         #expect(session.exercises[0].lastTimeText?.contains("70") == true)
         #expect(session.exercises[0].sets.compactMap(\.proposed.weightKg).allSatisfy { $0 < 80 })
         #expect(await fixture.activity.states.isEmpty)
@@ -59,7 +59,7 @@ struct ActiveSessionPastTests {
         }
         let recap = try await service.recap(endedAt: interval.end)
         #expect(recap.durationMinutes == 65 && recap.workingSets == 3)
-        // 75 × 5 bat le 70 × 5 du 26 octobre ; le 90 × 3 du 30, plus tard, ne compte pas.
+        // 75 × 5 beats the 70 × 5 of October 26; the 90 × 3 of the 30th, later, does not count.
         #expect(recap.beatenRecords.contains { $0.kind == .maxWeight })
 
         let saved = try await service.finish(overallRPE: 8, note: nil, endedAt: interval.end)
@@ -107,7 +107,7 @@ struct ActiveSessionPastTests {
             userExercises: fixture.userExercises, records: records, library: .bundled, calendar: TestClock.calendar,
             now: { clock.now })
         let entry = try await past.start(pastLaunch)
-        // Une séance sans série validée ne s'enregistre pas (issue #205).
+        // A session with no validated set is not saved (issue #205).
         let exercise = try #require(entry.exercises.first)
         _ = try await past.apply(.validate(exercise: exercise.id, set: exercise.sets[0].id))
         _ = try await past.finish(overallRPE: 7, note: nil, endedAt: interval.end)

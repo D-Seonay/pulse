@@ -1,13 +1,13 @@
 import Foundation
 
-/// Retire d'un rapport MetricKit les champs de texte libre qu'une exception peut porter : le message composé d'une exception
-/// Objective-C (`composedMessage`) et ses arguments (`arguments`), qui peuvent reprendre une valeur de l'app. Le reste (piles
-/// d'appels, version, appareil, durées, raison de fin système, gabarit du message) est gardé tel quel.
+/// Removes from a MetricKit report the free-text fields an exception can carry: the composed message of an Objective-C
+/// exception (`composedMessage`) and its arguments (`arguments`), which can repeat a value from the app. The rest (call
+/// stacks, version, device, durations, system termination reason, message template) is kept as is.
 public enum DiagnosticReportSanitizer {
-    /// Les clés retirées partout dans le rapport, à n'importe quelle profondeur.
+    /// The keys removed everywhere in the report, at any depth.
     static let removedKeys: Set<String> = ["composedMessage", "arguments"]
 
-    /// Le rapport nettoyé, en JSON trié et indenté pour être lisible une fois partagé ; `nil` si ce n'est pas un objet JSON.
+    /// The cleaned report, as sorted, indented JSON to be readable once shared; `nil` if it is not a JSON object.
     public static func sanitized(_ json: Data) -> Data? {
         // swiftlint:disable:next silent_try - un rapport illisible rend nil, contrat de clean(json:)
         guard let root = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] else { return nil }

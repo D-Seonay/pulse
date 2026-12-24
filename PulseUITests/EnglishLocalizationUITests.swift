@@ -1,12 +1,12 @@
 import XCTest
 
-/// La version anglaise (#95) : l'app lancée en anglais, région États-Unis, parcourt les cinq onglets et échoue si un texte affiché
-/// a l'air français (lettres accentuées du français, guillemets « », mots courants du français). Les données de départ sont
-/// celles d'un profil qui a terminé l'onboarding (`-PulseSeed onboardedPPL`) : le programme et les exercices viennent du contenu
-/// embarqué, lui aussi en anglais. Seuls les noms propres de `allowed` sont écartés. C'est Mathéo qui le lance.
+/// The English version (#95): the app launched in English, United States region, goes through the five tabs and fails if a displayed
+/// text looks French (French accented letters, « » quotes, common French words). The starting data is
+/// that of a profile that finished onboarding (`-PulseSeed onboardedPPL`): the program and exercises come from the bundled
+/// content, also in English. Only the proper names in `allowed` are dropped. The maintainer runs it.
 final class EnglishLocalizationUITests: XCTestCase {
     private static let maxSwipes = 6
-    /// Les onglets, dans l'ordre de la barre, avec un identifiant propre à chaque écran.
+    /// The tabs, in tab bar order, with an identifier specific to each screen.
     private static let tabs: [(name: String, screen: String)] = [
         ("Today", "today.score"),
         ("Train", "train.free"),
@@ -14,14 +14,14 @@ final class EnglishLocalizationUITests: XCTestCase {
         ("Stats", "stats.screen"),
         ("Profile", "profile.screen")
     ]
-    /// Les lettres et signes propres au français.
+    /// The letters and signs specific to French.
     private static let frenchCharacters = CharacterSet(charactersIn: "éèêëàâçùûôîïœÉÈÊÀÇ«»")
-    /// Des mots courants du français qu'un texte anglais ne contient pas.
+    /// Common French words that an English text does not contain.
     private static let frenchWords: Set<String> = [
         "le", "la", "les", "des", "du", "une", "et", "avec", "sur", "ton", "ta", "tes", "votre", "aujourd", "séance", "seance",
         "séances", "semaine", "jour", "jours", "repos", "série", "séries", "aucun", "aucune", "pas"
     ]
-    /// Des noms propres, écrits pareil dans les deux langues.
+    /// Proper names, written the same in both languages.
     private static let allowed: Set<String> = ["Pulse"]
 
     override func setUpWithError() throws {
@@ -31,8 +31,8 @@ final class EnglishLocalizationUITests: XCTestCase {
     @MainActor
     func testNoFrenchTextInEnglish() {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de New York, accordé à la région
-        // États-Unis et au décalage de `-PulseNow`, garde le lundi 8 h quel que soit le fuseau du Mac (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: New York's, matching the United States
+        // region and the offset of `-PulseNow`, keeps Monday 08:00 whatever the Mac's time zone (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "America/New_York"
         app.launchArguments = [
             "-PulseStore", "inMemory",
@@ -61,9 +61,9 @@ final class EnglishLocalizationUITests: XCTestCase {
         }
     }
 
-    // MARK: Aide
+    // MARK: Helpers
 
-    /// Les libellés des textes et des boutons à l'écran.
+    /// The labels of the texts and buttons on screen.
     @MainActor
     private func visibleTexts(in app: XCUIApplication) -> [String] {
         let elements = app.staticTexts.allElementsBoundByIndex + app.buttons.allElementsBoundByIndex

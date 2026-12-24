@@ -2,16 +2,16 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Le tracé d'une course Pulse terminée, synchronisé avec iCloud : points simplifiés, temps par km et dénivelé.
-/// `id` est celui de la séance. Tout est optionnel ou a une valeur par défaut et rien n'est unique, comme l'exige CloudKit.
-/// Les points, volumineux, sont rangés hors de la base (`externalStorage`).
+/// The track of a finished Pulse run, synced with iCloud: simplified points, times per km and elevation gain.
+/// `id` is the session's. Everything is optional or has a default value and nothing is unique, as CloudKit requires.
+/// The points, being large, are stored outside the database (`externalStorage`).
 @Model
 public final class StoredRunTrack {
     public var id: UUID = UUID()
     @Attribute(.externalStorage) public var points: Data?
     public var splits: Data?
     public var elevationGainMeters: Double?
-    /// Les efforts d'un fractionné guidé (`[RunIntervalEffort]` en JSON), pour leur allure ; `nil` pour une course libre (V12).
+    /// The efforts of a guided intervals workout (`[RunIntervalEffort]` as JSON), for their pace; `nil` for a free run (V12).
     public var intervalEfforts: Data?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
@@ -31,7 +31,7 @@ public final class StoredRunTrack {
         updatedAt = track.updatedAt
     }
 
-    /// Suppression logique : ne garde que la marque, jamais le tracé (donnée de localisation).
+    /// Soft deletion: keeps only the mark, never the track (location data).
     public func markDeleted(at date: Date) {
         points = nil
         splits = nil

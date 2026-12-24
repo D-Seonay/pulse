@@ -102,12 +102,12 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
         let exercise = try #require(lib.exercise(id: id))
         #expect(exercise.alternatives.allSatisfy(stations.contains), Comment(rawValue: id))
     }
-    // Le SkiErg et le rameur, machines de cardio, se remplacent l'un l'autre avant les autres machines.
+    // The SkiErg and the rowing machine, cardio machines, replace each other before the other machines.
     #expect(lib.exercise(id: "ski-erg")?.alternatives.first == "rowing-machine")
     #expect(lib.exercise(id: "rowing-machine")?.alternatives.first == "ski-erg")
     #expect(lib.exercise(id: "wall-ball")?.equipment == .medicineBall)
     #expect(lib.exercise(id: "ski-erg")?.tracksDuration == true && lib.exercise(id: "wall-ball")?.tracksDuration == false)
-    // Le SkiErg et le rameur sont des machines de cardio : une durée, sans charge ni progression.
+    // The SkiErg and the rowing machine are cardio machines: a duration, with no load or progression.
     #expect(["ski-erg", "rowing-machine"].allSatisfy { lib.exercise(id: $0)?.pattern == .cardio })
 }
 

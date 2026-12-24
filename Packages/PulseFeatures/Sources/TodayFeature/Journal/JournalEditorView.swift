@@ -6,9 +6,9 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Les tags du soir en pilules, et la note facultative : enregistrés dès qu'ils changent. La note l'est à la fin de la saisie
-/// (« Terminé », champ quitté), et aussi quand l'app quitte le premier plan ou que l'écran disparaît clavier encore ouvert : une
-/// note en cours d'écriture n'est pas perdue si l'app est fermée ou l'onglet changé (#208).
+/// The evening tags as pills, and the optional note: saved as soon as they change. The note is saved at the end of editing
+/// (« Terminé », field left), and also when the app leaves the foreground or the screen disappears with the keyboard still open: a
+/// note being written is not lost if the app is closed or the tab changed (#208).
 struct JournalEditorView: View {
     let model: JournalEditorModel
     @FocusState private var isNoteFocused: Bool
@@ -51,7 +51,7 @@ struct JournalEditorView: View {
                     if !focused { Task { await model.commitNote() } }
                 }
                 .onChange(of: model.note) { _, note in
-                    // Le champ multiligne n'envoie pas « Terminé » : un retour à la ligne vaut fin de saisie.
+                    // The multiline field does not send « Terminé »: a line break counts as the end of editing.
                     if note.contains("\n") {
                         model.note = note.replacingOccurrences(of: "\n", with: "")
                         isNoteFocused = false
@@ -74,8 +74,8 @@ struct JournalEditorView: View {
         .onDisappear { commitNoteLeavingTheScreen() }
     }
 
-    /// Enregistre la note quand l'app ou l'écran s'en va. Sur iOS, l'enregistrement est tenu par une tâche d'arrière-plan : iOS
-    /// ne suspend pas l'app avant qu'il ait fini.
+    /// Saves the note when the app or the screen goes away. On iOS, the save is held by a background task: iOS does not suspend
+    /// the app before it finishes.
     private func commitNoteLeavingTheScreen() {
         #if os(iOS)
         let background = JournalBackgroundTask()
@@ -90,8 +90,7 @@ struct JournalEditorView: View {
 }
 
 #if os(iOS)
-/// Une tâche d'arrière-plan d'UIKit, terminée une seule fois : à la fin de l'enregistrement, ou quand iOS reprend le temps
-/// accordé.
+/// A UIKit background task, ended only once: when the save finishes, or when iOS takes back the time it granted.
 @MainActor
 private final class JournalBackgroundTask {
     private var identifier: UIBackgroundTaskIdentifier = .invalid

@@ -6,7 +6,7 @@ import PulseRecoveryEngine
 @testable import StatsFeature
 import Testing
 
-/// Les textes de l'âge de forme, en français et en anglais : pluriels, bornes, écart et évolution, phrase de VoiceOver.
+/// The fitness age texts, in French and English: plurals, bounds, gap and change, VoiceOver sentence.
 struct FitnessAgeTextTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -49,7 +49,7 @@ struct FitnessAgeTextTests {
         #expect(parts(32) == ["32", "ans"])
         #expect(parts(20, .lower) == ["20", "ans ou moins"])
         #expect(parts(80, .upper) == ["80", "ans ou plus"])
-        // Le pluriel suit le mécanisme du catalogue, même hors de l'échelle.
+        // The plural follows the catalog mechanism, even outside the scale.
         #expect(parts(1) == ["1", "an"])
         AppLanguage.inEnglish {
             #expect(parts(32) == ["32", "years"])
@@ -138,7 +138,7 @@ struct FitnessAgeTextTests {
         #expect(FitnessAgeText.referenceCaption(estimate(32, sex: .female)) == "Moyenne des femmes de 36 ans")
         #expect(FitnessAgeText.referenceCaption(estimate(32, sex: .unspecified)) == "Moyenne des hommes et des femmes de 36 ans")
         #expect(FitnessAgeText.referenceCaption(estimate(32, civil: nil, reference: nil)) == nil)
-        // Hors de 20–80 ans, la valeur affichée est celle de la borne : la légende ne cite pas l'âge réel.
+        // Outside 20–80 years, the displayed value is the bound's: the caption does not quote the real age.
         #expect(FitnessAgeText.referenceCaption(estimate(20, bound: .lower, civil: 17)) == "Moyenne des hommes de 20 ans ou moins")
         #expect(FitnessAgeText.referenceCaption(estimate(60, sex: .female, civil: 84)) == "Moyenne des femmes de 80 ans ou plus")
         #expect(FitnessAgeText.referenceCaption(estimate(32, civil: 20)) == "Moyenne des hommes de 20 ans")
@@ -152,7 +152,7 @@ struct FitnessAgeTextTests {
         }
     }
 
-    // MARK: - Carte en trame de points
+    // MARK: - Halftone dot card
 
     @Test func theGapIsWrittenOnTwoLinesNextToTheNumber() {
         #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)) == ["4 ans de moins", "que ton âge"])
@@ -162,7 +162,7 @@ struct FitnessAgeTextTests {
         #expect(FitnessAgeText.gapLines(estimate(36, gap: 0)) == ["C'est ton âge"])
         #expect(spoken(estimate(36, gap: 0)).hasPrefix("Âge de forme, 36 ans, C'est ton âge, 13 mesures"))
         #expect(FitnessAgeText.gapLines(estimate(32, civil: nil, gap: nil)).isEmpty)
-        // Les deux lignes disent la même chose que la phrase de VoiceOver.
+        // The two lines say the same thing as the VoiceOver sentence.
         #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)).joined(separator: " ") == FitnessAgeText.gap(estimate(32, gap: -4)))
         AppLanguage.inEnglish {
             #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)) == ["4 years younger", "than your age"])
@@ -202,10 +202,10 @@ struct FitnessAgeTextTests {
         #expect(scale.prefix(7).allSatisfy { $0 == .filled } && scale[8] == .ring && scale[7] == .faint)
         #expect(FitnessAgeScale.labels.map(\.index) == [0, 10, 20, 30])
         #expect(FitnessAgeScale.labels.map(\.text) == ["20", "40", "60", "80 ans"])
-        // Les bornes : le premier point seul, ou toute la rangée.
+        // The bounds: the first dot alone, or the whole row.
         #expect(FitnessAgeScale.dots(estimate(20, bound: .lower)).filter { $0 == .filled }.count == 1)
         #expect(FitnessAgeScale.dots(estimate(80, bound: .upper, civil: 60)).filter { $0 == .faint }.isEmpty)
-        // Sans date de naissance ou hors de 20 à 80 ans : pas d'anneau, et la légende ne cite pas l'âge.
+        // Without a birth date or outside 20 to 80 years: no ring, and the caption does not quote the age.
         for civil in [nil, 17, 84] as [Int?] {
             let estimate = estimate(32, civil: civil)
             #expect(FitnessAgeScale.dots(estimate).allSatisfy { $0 == .filled || $0 == .faint })
@@ -217,7 +217,7 @@ struct FitnessAgeTextTests {
         }
     }
 
-    /// Un repère d'entraînement : aucun texte ne parle d'âge biologique, d'âge du cœur ou d'âge réel.
+    /// A training reference: no text talks about biological age, heart age or real age.
     @Test func noTextSoundsLikeADiagnosis() {
         let texts = [FitnessAgeText.title, FitnessAgeText.disclaimer, FitnessAgeText.method(sex: .male),
                      FitnessAgeText.method(sex: .unspecified), FitnessAgeText.source, FitnessAgeText.whatMovesIt,
@@ -237,7 +237,7 @@ struct FitnessAgeTextTests {
             == "L'Apple Watch estime ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes.")
     }
 
-    /// La VO2 max de l'Apple Watch est une estimation : aucun texte ne dit qu'elle la mesure.
+    /// The Apple Watch VO2 max is an estimate: no text says it measures it.
     @Test func theWatchEstimatesTheVO2Max() {
         let french = [FitnessAgeText.method(sex: .male), FitnessAgeText.method(sex: .unspecified), FitnessAgeText.watchHint]
         let english = AppLanguage.inEnglish {

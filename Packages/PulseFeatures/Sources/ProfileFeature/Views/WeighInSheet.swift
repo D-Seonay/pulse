@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La feuille d'une pesée : le poids au clavier décimal et la date, jamais après maintenant. À présenter dans une
-/// `NavigationStack` : elle fournit « Annuler » et « Enregistrer ». Un poids refusé laisse la feuille ouverte avec son message.
+/// The weigh-in sheet: the weight on the decimal keyboard and the date, never after now. To be presented in a
+/// `NavigationStack`: it provides « Annuler » and « Enregistrer ». A rejected weight leaves the sheet open with its message.
 struct WeighInSheet: View {
     let model: WeightModel
     @FocusState private var isWeightFocused: Bool
@@ -25,7 +25,7 @@ struct WeighInSheet: View {
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
-                // Toute la ligne est tactile, pas seulement la hauteur du texte.
+                // The whole row is tappable, not only the height of the text.
                 .contentShape(Rectangle())
                 .onTapGesture { isWeightFocused = true }
             } header: {

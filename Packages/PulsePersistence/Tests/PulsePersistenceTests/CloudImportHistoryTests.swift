@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Ce qu'un import iCloud a touché, lu dans l'historique persistant (#275) : seul un import qui apporte des séances, des séries,
-/// des exercices perso ou des records fait refaire les records. Le jeton de l'historique est retenu d'un lancement à l'autre.
+/// What an iCloud import touched, read in the persistent history (#275): only an import that brings sessions, sets,
+/// custom exercises or records makes the records be redone. The history token is kept from one launch to the next.
 struct CloudImportHistoryTests {
     private let container: ModelContainer
     private let state = InMemoryImportHistoryStateStore()
@@ -14,7 +14,7 @@ struct CloudImportHistoryTests {
         container = try TestContainer.make()
     }
 
-    /// Un contexte qui écrit comme l'import iCloud : une transaction signée, ce que l'app ne fait jamais.
+    /// A context that writes like the iCloud import: a signed transaction, which the app never does.
     private func importContext(author: String = "NSCloudKitMirroringDelegate.import") -> ModelContext {
         let context = ModelContext(container)
         context.author = author
@@ -25,7 +25,7 @@ struct CloudImportHistoryTests {
         CloudImportHistory(modelContainer: container, state: state)
     }
 
-    /// Une écriture de l'app dans chaque magasin, puis une première lecture qui pose les jetons.
+    /// An app write in each store, then a first read that sets the tokens.
     private func started() async throws -> CloudImportHistory {
         let context = ModelContext(container)
         context.insert(StoredDailyRecovery(Sample.recovery()))
@@ -54,7 +54,7 @@ struct CloudImportHistoryTests {
         #expect(try await history.importedEntityNames() == [], "Déjà lu : la lecture suivante repart de là")
     }
 
-    /// Les compléments ou le score venus d'iCloud ne touchent pas aux records.
+    /// Supplements or the score coming from iCloud do not touch the records.
     @Test func anImportWithoutSessionsDoesNotAffectTheRecords() async throws {
         let history = try await started()
         let context = importContext()
@@ -67,7 +67,7 @@ struct CloudImportHistoryTests {
         #expect(!DataChangeObserver.affectsRecords(importedEntities: names))
     }
 
-    /// Le nom exact que CloudKit donne à ses transactions n'est pas documenté : toute transaction signée compte.
+    /// The exact name CloudKit gives its transactions is not documented: any signed transaction counts.
     @Test func anySignedTransactionCountsAsAnImport() async throws {
         let history = try await started()
         let context = importContext(author: "NSCloudKitMirroringDelegate.somethingElse")
@@ -76,14 +76,14 @@ struct CloudImportHistoryTests {
         #expect(try await history.importedEntityNames()?.contains(String(describing: StoredWorkoutSession.self)) == true)
     }
 
-    /// Une séance enregistrée par l'app n'est pas un import : sa fin de séance a déjà refait ses records.
+    /// A session saved by the app is not an import: its session end has already redone its records.
     @Test func theAppsOwnWritesAreNotImports() async throws {
         let history = try await started()
         try await SwiftDataWorkoutRepository(modelContainer: container).save(Sample.session())
         #expect(try await history.importedEntityNames() == [])
     }
 
-    /// Le magasin local n'est jamais synchronisé : il n'est pas relu.
+    /// The local store is never synced: it is not read again.
     @Test func theLocalStoreIsNotRead() async throws {
         let history = try await started()
         let context = importContext()
@@ -92,7 +92,7 @@ struct CloudImportHistoryTests {
         #expect(try await history.importedEntityNames() == [])
     }
 
-    /// Un import fait app fermée (ou avant la création de la racine) est vu au lancement suivant : le jeton est retenu.
+    /// An import made while the app was closed (or before the root was created) is seen at the next launch: the token is kept.
     @Test func importsBetweenTwoLaunchesAreReadAtTheNextLaunch() async throws {
         _ = try await started()
         let context = importContext()
@@ -104,7 +104,7 @@ struct CloudImportHistoryTests {
         #expect(try await nextLaunch.importedEntityNames() == [])
     }
 
-    /// Les jetons survivent dans la suite de préférences ; une suite vidée (suppression totale) repart de zéro.
+    /// The tokens survive in the preferences suite; an emptied suite (full erase) starts over from zero.
     @Test func theStateIsKeptInThePreferences() throws {
         let suite = "CloudImportHistoryTests.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
@@ -114,7 +114,7 @@ struct CloudImportHistoryTests {
         #expect(UserDefaultsImportHistoryStateStore(suiteName: suite).load() == Data([1, 2, 3]))
     }
 
-    /// Un historique illisible ou sans réponse compte comme un import qui touche aux records : mieux vaut un recalcul de trop.
+    /// An unreadable history or one with no answer counts as an import that touches records: better one recompute too many.
     @Test func anUnknownImportAffectsTheRecords() {
         #expect(DataChangeObserver.affectsRecords(importedEntities: nil))
         #expect(DataChangeObserver.affectsRecords(importedEntities: [String(describing: StoredPersonalRecord.self)]))

@@ -46,8 +46,8 @@ struct SessionLaunchTests {
         #expect(off.day == day && off.applied.isEmpty && off.refused.isEmpty && off.policy.allowsIncrease)
     }
 
-    /// Un score estimé règle la séance et la hausse comme un score mesuré (issue #201) : sa catégorie décide, sauf douleur
-    /// aiguë ou marquée au check-in, qui bloque la hausse même un jour normal.
+    /// An estimated score sets the session and the increase like a measured score (issue #201): its category decides, except for acute
+    /// or marked pain at check-in, which blocks the increase even on a normal day.
     @Test func anEstimatedScoreAdjustsAndFollowsItsCategoryForIncreases() {
         func launch(_ category: RecoveryCategory, pain: Int?) -> SessionLaunch {
             let checkIn = pain.map {

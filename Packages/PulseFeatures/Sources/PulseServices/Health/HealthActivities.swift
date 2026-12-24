@@ -2,11 +2,11 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Les entraînements d'Apple Santé autres que course et vélo (natation, HIIT, sports, musculation d'une autre app…), lus dans le
-/// cache local à chaque calcul : ils comptent dans la charge et s'affichent dans l'assiduité et le mois, sans jamais devenir des
-/// séances. Ne comptent pas, pour ne pas compter deux fois : ceux que Pulse a lui-même écrits dans Apple Santé, ceux qui
-/// chevauchent une séance enregistrée (la montre lancée pendant une séance Pulse, une séance Hevy importée), et le double d'un
-/// entraînement écrit par deux apps (`HealthWorkoutDuplicates`).
+/// The Apple Health workouts other than run and ride (swimming, HIIT, sports, strength training from another app...), read from the
+/// local cache on every computation: they count in the load and show in consistency and the month, without ever becoming
+/// sessions. Not counted, to avoid counting twice: those Pulse wrote itself in Apple Health, those that
+/// overlap a recorded session (the watch started during a Pulse session, an imported Hevy session), and the duplicate of a
+/// workout written by two apps (`HealthWorkoutDuplicates`).
 public struct HealthActivities: Sendable {
     private let cache: any HealthSampleCache
     private let profiles: any ProfileRepository
@@ -20,8 +20,8 @@ public struct HealthActivities: Sendable {
         self.ownBundleIdentifier = ownBundleIdentifier
     }
 
-    /// La charge des entraînements commencés entre `from` et `to`, hors ceux qui chevauchent une des `sessions` ; aucune si le
-    /// cache est illisible.
+    /// The load of the workouts started between `from` and `to`, except those that overlap one of the `sessions`; none if the
+    /// cache is unreadable.
     public func loadSessions(from: Date, to: Date, excluding sessions: [WorkoutSession]) async -> [LoadSession] {
         let samples = await samples(from: from, to: to)
         guard !samples.isEmpty else { return [] }
@@ -30,7 +30,7 @@ public struct HealthActivities: Sendable {
                                  calendar: calendar)
     }
 
-    /// Les débuts des entraînements commencés entre `from` et `to`, dans l'ordre.
+    /// The starts of the workouts started between `from` and `to`, in order.
     public func starts(from: Date, to: Date) async -> [Date] {
         Self.counted(await samples(from: from, to: to), ownBundleIdentifier: ownBundleIdentifier).map(\.start).sorted()
     }
@@ -41,9 +41,9 @@ public struct HealthActivities: Sendable {
 
     // MARK: - Pur
 
-    /// Minutes × RPE : le RPE vient de la fréquence cardiaque moyenne quand elle existe (`EstimatedRPE`), sinon de la famille.
-    /// Un entraînement sans durée, écrit par Pulse, ou qui chevauche une séance terminée ou abandonnée de `sessions`, ne compte
-    /// pas.
+    /// Minutes × RPE: the RPE comes from the average heart rate when it exists (`EstimatedRPE`), otherwise from the family.
+    /// A workout without a duration, written by Pulse, or that overlaps a finished or abandoned session of `sessions`, does not
+    /// count.
     public static func loadSessions(of samples: [CachedHealthSample], excluding sessions: [WorkoutSession] = [],
                                     ownBundleIdentifier: String?, birthDate: Date?, calendar: Calendar) -> [LoadSession] {
         let taken = sessions.filter { $0.status == .completed || $0.status == .abandoned }.map(interval)
@@ -61,12 +61,12 @@ public struct HealthActivities: Sendable {
         ownBundleIdentifier == nil || sample.sourceBundleID != ownBundleIdentifier
     }
 
-    /// Les entraînements qui comptent : pas ceux de Pulse, et un seul de ceux que deux apps ont écrits.
+    /// The workouts that count: not Pulse's, and only one of those that two apps wrote.
     static func counted(_ samples: [CachedHealthSample], ownBundleIdentifier: String?) -> [CachedHealthSample] {
         HealthWorkoutDuplicates.resolve(samples.filter { isCounted($0, ownBundleIdentifier: ownBundleIdentifier) })
     }
 
-    /// Le temps d'une séance : de son début à sa fin, sinon à son début plus sa durée.
+    /// The time of a session: from its start to its end, otherwise to its start plus its duration.
     private static func interval(of session: WorkoutSession) -> (start: Date, end: Date) {
         let end = session.endedAt ?? session.startedAt.addingTimeInterval((session.durationMinutes ?? 0) * 60)
         return (session.startedAt, max(end, session.startedAt))

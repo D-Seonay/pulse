@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une série de l'export Hevy, avec la séance et l'exercice qui la portent. Un champ vide de l'export devient `nil`.
+/// A set of the Hevy export, with the session and the exercise that carry it. An empty field of the export becomes `nil`.
 public struct HevyRow: Sendable, Equatable {
     public let title: String
     public let startedAt: Date

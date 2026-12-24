@@ -4,12 +4,12 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les textes du bilan de la semaine : le titre de la semaine, la phrase d'ouverture selon le ton (jamais un constat d'échec),
-/// chaque ligne de la carte et sa forme dite par VoiceOver.
+/// The week review texts: the title of the week, the opening sentence according to the tone (never a statement of failure),
+/// each card row and its form spoken by VoiceOver.
 enum WeekReviewText {
     static var eyebrow: String { String(localized: "Bilan de la semaine", bundle: .module) }
 
-    /// « Du 16 novembre au 22 novembre » : du lundi au dimanche.
+    /// « Du 16 novembre au 22 novembre »: Monday to Sunday.
     static func title(weekStart: Date, calendar: Calendar) -> String {
         let sunday = calendar.date(byAdding: .day, value: 6, to: weekStart) ?? weekStart
         let start = StatsText.dayMonth(weekStart, calendar: calendar)
@@ -17,7 +17,7 @@ enum WeekReviewText {
         return String(localized: "Du \(start) au \(end)", bundle: .module)
     }
 
-    /// La phrase d'ouverture : douce pour une semaine calme, sans compter ce qui manque.
+    /// The opening sentence: gentle for a quiet week, without counting what is missing.
     static func headline(_ review: WeekReview) -> String {
         switch review.tone {
         case .quiet where review.sessionsDone == 0: String(localized: "Une semaine au calme", bundle: .module)
@@ -27,7 +27,7 @@ enum WeekReviewText {
         }
     }
 
-    /// La phrase sous le titre.
+    /// The sentence under the title.
     static func detail(_ review: WeekReview) -> String {
         let done = review.sessionsDone
         let planned = review.sessionsPlanned
@@ -48,12 +48,12 @@ enum WeekReviewText {
         }
     }
 
-    // MARK: - Séances
+    // MARK: - Sessions
 
     static var strengthTitle: String { String(localized: "Musculation", bundle: .module) }
     static var runTitle: String { String(localized: "Course", bundle: .module) }
 
-    /// « 3 / 4 », ou « 2 » sans séance prévue.
+    /// « 3 / 4 », or « 2 » with no planned session.
     static func tally(_ tally: WeekReviewTally) -> String {
         tally.planned > 0 ? "\(tally.done) / \(tally.planned)" : "\(tally.done)"
     }
@@ -83,16 +83,16 @@ enum WeekReviewText {
         return parts.joined(separator: ", ")
     }
 
-    /// « Jambes 24 séries », un groupe par ligne.
+    /// « Jambes 24 séries », one group per line.
     static func group(_ group: WeekReviewGroup) -> String {
         "\(group.group.localizedName) \(StatsText.setsText(group.sets))"
     }
 
-    // MARK: - Course
+    // MARK: - Run
 
     static var distanceTitle: String { String(localized: "Distance courue", bundle: .module) }
 
-    // MARK: - Sommeil et score
+    // MARK: - Sleep and score
 
     static var sleepTitle: String { String(localized: "Sommeil moyen", bundle: .module) }
 
@@ -129,7 +129,7 @@ enum WeekReviewText {
 
     static var scoreTitle: String { String(localized: "Score moyen", bundle: .module) }
 
-    /// « +4 vs semaine préc. », « −3 vs semaine préc. » ; « Pas de score la semaine d'avant ».
+    /// « +4 vs semaine préc. », « −3 vs semaine préc. »; « Pas de score la semaine d'avant ».
     static func scoreChange(_ change: Double?) -> String {
         guard let change else { return String(localized: "Pas de score la semaine d'avant", bundle: .module) }
         let points = PulseFormat.signedInteger(change, unit: "").trimmingCharacters(in: .whitespaces)
@@ -157,7 +157,7 @@ enum WeekReviewText {
         count == 1 ? String(localized: "1 record", bundle: .module) : String(localized: "\(count) records", bundle: .module)
     }
 
-    /// Les noms des exercices et des distances, sans doublon, trois au plus : « Squat, Développé couché, 5 km ».
+    /// The names of the exercises and distances, without duplicates, three at most: « Squat, Développé couché, 5 km ».
     static func recordNames(_ review: WeekReview, limit: Int = 3) -> [String] {
         var seen = Set<String>()
         let strength = review.records.map(\.name).filter { seen.insert($0).inserted }
@@ -165,12 +165,12 @@ enum WeekReviewText {
         return Array((strength + runs).prefix(limit))
     }
 
-    // MARK: - Semaine suivante
+    // MARK: - Next week
 
     static var nextWeekTitle: String { String(localized: "Semaine suivante", bundle: .module) }
     static var nothingPlanned: String { String(localized: "Aucune séance prévue pour l'instant.", bundle: .module) }
 
-    /// « lun. », le jour de la semaine en court.
+    /// « lun. », the short day of the week.
     static func weekday(_ date: Date, calendar: Calendar) -> String {
         var style = Date.FormatStyle.dateTime.weekday(.abbreviated)
         style.locale = PulseLocale.current
@@ -190,9 +190,9 @@ enum WeekReviewText {
         }
     }
 
-    // MARK: - Liste
+    // MARK: - List
 
-    /// La ligne d'un bilan passé : « 5 séances · 12 450 kg · 8,0 km », ou « Semaine calme ».
+    /// The row of a past review: « 5 séances · 12 450 kg · 8,0 km », or « Semaine calme ».
     static func summary(_ review: WeekReview) -> String {
         guard review.tone != .quiet || review.sessionsDone > 0 else { return String(localized: "Semaine calme", bundle: .module) }
         var parts = [StatsText.sessionCount(review.sessionsDone)]

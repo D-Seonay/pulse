@@ -3,10 +3,10 @@ import PulseDomain
 import Testing
 @testable import WidgetFeature
 
-/// L'unité de poids partagée avec les widgets : des kilos par défaut, réécrite seulement quand elle change, effacée avec les
-/// données.
+/// The weight unit shared with the widgets: kilograms by default, rewritten only when it changes, erased with the
+/// data.
 struct WidgetUnitsStoreTests {
-    /// Une suite neuve par test, vidée à la fin : jamais les préférences du groupe d'apps.
+    /// A fresh suite per test, emptied at the end: never the app group preferences.
     private func withStore(_ body: (WidgetUnitsStore, UserDefaults) throws -> Void) rethrows {
         let suiteName = "fr.seonay.pulse.tests.widget-units.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName) }

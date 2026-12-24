@@ -3,7 +3,7 @@ import Foundation
 import PulseServices
 import SwiftUI
 
-/// Un extrait inventé au format de l'export Hevy, pour les aperçus : deux séances, un nom inconnu et du cardio.
+/// An invented extract in the Hevy export format, for previews: two sessions, an unknown name and cardio.
 @MainActor
 enum HevyImportPreviewSupport {
     // swiftlint:disable line_length
@@ -27,7 +27,7 @@ enum HevyImportPreviewSupport {
     }
 }
 
-/// Affiche le parcours à l'étape voulue, sur l'extrait en mémoire : lu (résumé ou correspondance) ou importé (bilan).
+/// Shows the flow at the wanted step, on the in-memory extract: read (summary or mapping) or imported (recap).
 private struct HevyImportPreviewHost: View {
     enum Stage { case intro, summary, mapping, done, failed }
 

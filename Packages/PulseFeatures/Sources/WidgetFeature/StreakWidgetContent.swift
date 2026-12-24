@@ -31,7 +31,7 @@ public struct StreakWidgetContent: Sendable, Equatable {
     public var subtitle: String
     public var inlineText: String
     public var accessibilityLabel: String
-    /// Faux sans instantané du jour : le widget montre un tiret au lieu d'un nombre de semaines.
+    /// False with no snapshot for today: the widget shows a dash instead of a number of weeks.
     public var isReady: Bool
 
     public init(
@@ -56,13 +56,13 @@ public struct StreakWidgetContent: Sendable, Equatable {
         self.isReady = isReady
     }
 
-    /// Le nombre de semaines affiché : un tiret tant que la série n'est pas chargée.
+    /// The number of weeks shown: a dash until the streak is loaded.
     public var weeksText: String {
         isReady ? "\(streakWeeks)" : PulseFormat.dash
     }
 
-    /// La série et la semaine de l'instantané du jour. Sans instantané du jour ou sans série, le widget le dit au lieu d'inventer
-    /// une série.
+    /// The streak and the week from today's snapshot. With no snapshot for today or no streak, the widget says so instead of
+    /// inventing a streak.
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> StreakWidgetContent {
         guard let planning = WidgetPlanningText.planning(snapshot, at: date, calendar: calendar) else { return notReady }
         let streak = planning.streak
@@ -71,7 +71,7 @@ public struct StreakWidgetContent: Sendable, Equatable {
                        spokenDays: spokenDays(of: planning.week, calendar: calendar))
     }
 
-    /// Pas encore d'instantané du jour : ni semaines ni pastilles inventées, une invitation à ouvrir l'app.
+    /// No snapshot for today yet: no invented weeks or dots, an invitation to open the app.
     static var notReady: StreakWidgetContent {
         StreakWidgetContent(
             streakWeeks: 0, completedThisWeek: 0, targetThisWeek: 0, weekDays: [],
@@ -81,7 +81,7 @@ public struct StreakWidgetContent: Sendable, Equatable {
             isReady: false)
     }
 
-    /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
+    /// An example, for the widget gallery and the placeholder before the first load.
     public static func sample(at date: Date, calendar: Calendar) -> StreakWidgetContent {
         let week = WidgetPlanningText.sampleWeek(containing: date, calendar: calendar)
         return content(weeks: 14, completed: 3, target: 5,

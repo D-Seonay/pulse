@@ -4,11 +4,11 @@ import Testing
 
 @testable import PulseServices
 
-/// La surveillance de l'oubli n'a de sens qu'avec des points retenus.
+/// Watching for a forgotten run only makes sense with kept points.
 @Suite(.timeLimit(.minutes(1)))
 struct RunForgottenReminderTests {
-    /// Positions toutes trop imprécises (position approximative) : ni rappel ni alerte d'oubli, qui proposerait de terminer au
-    /// départ pendant que l'on court. Le premier point retenu ouvre la surveillance, à partir de lui.
+    /// All positions too imprecise (approximate location): no reminder and no forgotten alert, which would offer to end at the
+    /// start while the user is running. The first kept point opens the watch, starting from it.
     @Test func noForgottenReminderWithoutAKeptPoint() async throws {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(.free())

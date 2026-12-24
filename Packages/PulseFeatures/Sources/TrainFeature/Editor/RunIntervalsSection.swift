@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les blocs d'un fractionné dans l'éditeur de course : guidé ou non, puis l'échauffement, le nombre de répétitions, l'effort
-/// (une durée ou une distance), la récupération et le retour au calme. Chaque pas à pas dit sa valeur en mots à VoiceOver.
+/// The blocks of an interval workout in the run editor: guided or not, then the warm-up, the number of repeats, the effort
+/// (a duration or a distance), the recovery and the cool-down. Each stepper says its value in words to VoiceOver.
 struct RunIntervalsSection: View {
     static let minutesStep = 5
     static let effortSecondsStep = 15

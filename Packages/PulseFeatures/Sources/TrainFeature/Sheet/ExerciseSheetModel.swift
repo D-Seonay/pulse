@@ -6,29 +6,29 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Les trois onglets de la fiche exercice.
+/// The three tabs of the exercise detail screen.
 public enum ExerciseSheetTab: String, CaseIterable, Sendable {
     case technique
     case progression
     case alternatives
 }
 
-/// La fiche d'un exercice : technique, progression d'après l'historique et alternatives (spec M4 §10.2).
+/// An exercise's detail screen: technique, progression from the history and alternatives (spec M4 §10.2).
 @MainActor
 @Observable
 public final class ExerciseSheetModel {
-    /// Le nombre de séances de « Dernières séances ».
+    /// The number of sessions in « Dernières séances ».
     private static let recentSessionCount = 10
     private static let chartDays = 90
     private static let changeDays = 30
-    /// Niveaux de la carte musculaire : principaux au plus haut, secondaires à la moitié.
+    /// Muscle map levels: primary at the highest, secondary at half.
     private static let primaryWeight = 4.0
     private static let secondaryWeight = 2.0
 
     public let reference: ExerciseReference
     public var tab: ExerciseSheetTab = .technique
     public private(set) var info: ExerciseInfo?
-    /// Pour un exercice perso, l'exercice lui-même, à modifier ou archiver.
+    /// For a custom exercise, the exercise itself, to edit or archive.
     public private(set) var userExercise: UserExercise?
     public private(set) var painReminder: String?
     public private(set) var currentOneRepMax: Double?
@@ -37,30 +37,30 @@ public final class ExerciseSheetModel {
     public private(set) var chart: [ChartPoint] = []
     public private(set) var recentSessions: [ExerciseHistoryLine] = []
     public private(set) var alternatives: [ExerciseInfo] = []
-    /// Le plateau de l'exercice, s'il y en a un (fatigue et décharge écartées) ; `nil` sinon.
+    /// The exercise's plateau, if there is one (fatigue and deloads set aside); `nil` otherwise.
     public private(set) var plateau: ExercisePlateau?
-    /// Une variante du même plan de mouvement faisable avec le matériel du profil, pour la piste du plateau.
+    /// A variant on the same movement plane that can be done with the profile's equipment, for the plateau lead.
     public private(set) var plateauVariant: ExerciseInfo?
     public private(set) var increment: Double = 2.5
-    /// La note de la dernière séance avec l'exercice : la séance suivante la reprend sur la carte (« banc cran 3 »).
+    /// The note from the last session with the exercise: the next session carries it onto the card (« banc cran 3 »).
     public private(set) var pinnedNote: String?
     public internal(set) var errorMessage: String?
-    /// La tendance projetée du 1RM estimé (issue #150) ; `.unavailable` hors charge × répétitions.
+    /// The projected trend of the estimated 1RM (issue #150); `.unavailable` without load × reps.
     public internal(set) var trendState: ExerciseTrendState = .unavailable
-    /// La courbe en pointillés, de maintenant à +12 semaines ; vide sans tendance positive.
+    /// The dotted curve, from now to +12 weeks; empty without a positive trend.
     public internal(set) var projection: [ChartPoint] = []
-    /// Vrai quand la tendance part de la première séance faute d'ancienneté : la fiche invite à la renseigner.
+    /// True when the trend starts from the first session for lack of training age: the detail screen prompts to enter it.
     public internal(set) var asksTrainingAge = false
-    /// Les réglages de l'exercice : barre, RPE, progression, objectif à long terme ; `nil` tant que rien n'est réglé.
+    /// The exercise's settings: bar, RPE, progression, long-term goal; `nil` while nothing is set.
     public internal(set) var exerciseSettings: ExerciseSettings?
-    /// Où en est l'objectif à long terme ; `nil` sans objectif.
+    /// Where the long-term goal stands; `nil` without a goal.
     public internal(set) var goalStatus: LongTermGoalStatus?
 
     @ObservationIgnored let environment: TrainEnvironment
-    /// Les séances de l'exercice lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
+    /// The exercise's sessions read at the last load, to locate a new goal without rereading everything.
     @ObservationIgnored var history: [WorkoutSession] = []
     @ObservationIgnored var trendFit: StrengthTrend.Fit?
-    /// L'état voulu par le dernier appui sur l'étoile, tant qu'il n'est pas enregistré.
+    /// The state wanted by the last tap on the star, until it is saved.
     private var pendingFavorite: Bool?
     @ObservationIgnored private var isSavingFavorite = false
 
@@ -69,8 +69,8 @@ public final class ExerciseSheetModel {
         self.reference = reference
     }
 
-    /// Relit l'exercice, le profil, les réglages, les records et l'historique. Si une lecture échoue, la fiche garde son dernier
-    /// état et affiche une erreur.
+    /// Rereads the exercise, the profile, the settings, the records and the history. If a read fails, the detail screen keeps its
+    /// last state and shows an error.
     public func load() async {
         do {
             let userExercises = try await environment.userExercises.all(includeArchived: true)
@@ -78,8 +78,8 @@ public final class ExerciseSheetModel {
             let profile = try await environment.profiles.load()
             let settings = try await environment.exerciseSettings.settings(for: reference)
             let records = try await environment.personalRecords.records(for: reference)
-            // Les seules séances de l'exercice, entières (#291) : la courbe, la tendance, la note, les dernières séances et le
-            // plateau ne regardent qu'elles, et la fiche ne remonte plus tout l'historique à chaque ouverture.
+            // Only the exercise's sessions, whole (#291): the curve, the trend, the note, the last sessions and the plateau only look
+            // at them, and the detail screen no longer pulls the whole history on each opening.
             let sessions = try await environment.workouts.sessions(containing: [reference], from: .distantPast, to: .distantFuture)
             info = directory.info(reference)
             userExercise = userExercises.first { .user(id: $0.id) == reference }
@@ -103,8 +103,8 @@ public final class ExerciseSheetModel {
         }
     }
 
-    /// Enregistre l'incrément de l'exercice, arrondi au quart de kilo entre 0,25 et 20 kg (au quart de livre en livres). Les
-    /// autres réglages sont gardés.
+    /// Saves the exercise's increment, rounded to the quarter kilo between 0.25 and 20 kg (to the quarter pound in pounds). The
+    /// other settings are kept.
     public func setIncrement(_ kg: Double) async {
         let previous = increment
         let clamped = IncrementStore.clamped(kg)
@@ -119,17 +119,17 @@ public final class ExerciseSheetModel {
         }
     }
 
-    /// Vrai quand l'exercice est en favori, ou va l'être : l'étoile suit le dernier appui sans attendre l'écriture.
+    /// True when the exercise is a favorite, or is about to be: the star follows the last tap without waiting for the write.
     public var isFavorite: Bool {
         pendingFavorite ?? storedFavorite
     }
 
-    /// Met l'exercice en favori, ou l'en retire, en gardant ses autres réglages. L'étoile change tout de suite ; les écritures se
-    /// suivent, une à la fois, jusqu'à rejoindre le dernier appui. Si une écriture échoue, l'étoile revient à l'état enregistré
-    /// et une erreur s'affiche.
+    /// Makes the exercise a favorite, or removes it, keeping its other settings. The star changes right away; writes follow
+    /// each other, one at a time, until they catch up with the last tap. If a write fails, the star goes back to the saved
+    /// state and an error is shown.
     public func toggleFavorite() async {
         pendingFavorite = !isFavorite
-        // Une écriture en cours reprendra le nouvel état à sa fin : deux écritures croisées pourraient finir dans le désordre.
+        // A write in progress will pick up the new state when it ends: two crossed writes could end up out of order.
         guard !isSavingFavorite else { return }
         isSavingFavorite = true
         defer {
@@ -152,7 +152,7 @@ public final class ExerciseSheetModel {
         exerciseSettings?.isFavorite ?? false
     }
 
-    /// Les régions de la carte musculaire : principaux au niveau 4, secondaires au niveau 2.
+    /// The muscle map regions: primary at level 4, secondary at level 2.
     public var muscleLevels: [MuscleMapRegion: Int] {
         guard let info else { return [:] }
         var weights: [Muscle: Double] = [:]
@@ -161,7 +161,7 @@ public final class ExerciseSheetModel {
         return MuscleIntensity.levels(weights: weights)
     }
 
-    /// Le résumé de la courbe pour VoiceOver : nombre de séances, premier et dernier point, en mots. `nil` sans point.
+    /// The curve summary for VoiceOver: number of sessions, first and last point, in words. `nil` without a point.
     public var chartSummary: String? {
         guard let first = chart.first, let last = chart.last else { return nil }
         let sessions = TrainText.sessions(chart.count)
@@ -171,8 +171,8 @@ public final class ExerciseSheetModel {
         return String(localized: "\(name), \(sessions) : \(start), puis \(pointText(last)).", bundle: .module)
     }
 
-    /// Le graphique audio de la courbe : axe des dates, axe du maximum estimé dans l'unité affichée (kilos ou livres) et une
-    /// série ; `nil` sans point.
+    /// The curve's audio graph: date axis, estimated maximum axis in the displayed unit (kilos or pounds) and one series; `nil`
+    /// without a point.
     public var chartDescriptor: PulseChartDescriptor? {
         guard let summary = chartSummary else { return nil }
         let units = PulseUnits.current
@@ -189,23 +189,23 @@ public final class ExerciseSheetModel {
             calendar: environment.calendar)
     }
 
-    /// Un point de la courbe dit en mots : la date « 26 octobre » et la valeur « 80 kilos ».
+    /// A curve point spoken in words: the date « 26 octobre » and the value « 80 kilos ».
     public func pointSpoken(_ point: ChartPoint) -> (label: String, value: String) {
         (PulseSpoken.date(point.date, calendar: environment.calendar), PulseSpoken.kilos(Self.rounded(point.value)))
     }
 
-    /// « Maximum estimé sur une répétition » : le 1RM, dit en mots.
+    /// « Maximum estimé sur une répétition »: the 1RM, spoken in words.
     static var oneRepMaxName: String {
         String(localized: "Maximum estimé sur une répétition", bundle: .module)
     }
 
-    /// « 80 kilos » ; « aucune valeur » sans séance de charge.
+    /// « 80 kilos »; « aucune valeur » without a loaded session.
     public var oneRepMaxSpokenText: String {
         currentOneRepMax.map { PulseSpoken.kilos(Self.rounded($0)) } ?? String(localized: "aucune valeur", bundle: .module)
     }
 
-    /// « en hausse de 2,5 kilos en 30 jours », « en baisse de 2 kilos en 30 jours », « inchangé en 30 jours » ; `nil` sans séance
-    /// d'il y a 30 jours ou plus.
+    /// « en hausse de 2,5 kilos en 30 jours », « en baisse de 2 kilos en 30 jours », « inchangé en 30 jours »; `nil` without a
+    /// session from 30 days ago or more.
     public var oneRepMaxChangeSpokenText: String? {
         guard let change = oneRepMaxChange30Days else { return nil }
         let kilos = PulseSpoken.kilos(Self.rounded(abs(change)))
@@ -214,7 +214,7 @@ public final class ExerciseSheetModel {
         return String(localized: "inchangé en 30 jours", bundle: .module)
     }
 
-    /// « 72,5 kilos, 5 répétitions » ; « aucune série » sans série.
+    /// « 72,5 kilos, 5 répétitions »; « aucune série » without a set.
     public var bestSetSpokenText: String {
         bestSet?.spokenText ?? String(localized: "aucune série", bundle: .module)
     }
@@ -227,34 +227,34 @@ public final class ExerciseSheetModel {
         String(localized: "\(PulseSpoken.kilos(Self.rounded(point.value))) le \(dateText(point.date))", bundle: .module)
     }
 
-    /// « 26 octobre », dans le calendrier de l'environnement.
+    /// « 26 octobre », in the environment's calendar.
     public func dateText(_ date: Date) -> String {
         let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: PulseLocale.current,
                                      calendar: environment.calendar, timeZone: environment.calendar.timeZone)
         return date.formatted(style.day().month(.wide))
     }
 
-    /// Le calendrier de l'environnement, pour les dates du texte du plateau.
+    /// The environment's calendar, for the dates in the plateau text.
     var calendar: Calendar { environment.calendar }
 
-    /// Le modèle de la fiche d'un autre exercice, par exemple une alternative.
+    /// The detail screen model of another exercise, for example an alternative.
     public func sheet(for reference: ExerciseReference) -> ExerciseSheetModel {
         ExerciseSheetModel(environment: environment, reference: reference)
     }
 
-    /// La fiche d'un muscle sollicité par l'exercice.
+    /// The detail screen of a muscle worked by the exercise.
     public func muscleDetail(for muscle: Muscle) -> MuscleDetailModel {
         MuscleDetailModel(environment: environment, muscle: muscle)
     }
 
-    /// Le formulaire de modification de l'exercice perso ; `nil` pour un exercice du contenu.
+    /// The edit form of the custom exercise; `nil` for a content exercise.
     public func editor() -> CustomExerciseModel? {
         userExercise.map { CustomExerciseModel(environment: environment, draft: nil, editing: $0) }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// La courbe, les dernières séances (sans RPE s'il est coupé sur la fiche), la meilleure série et l'écart sur 30 jours.
+    /// The curve, the last sessions (without RPE if it is turned off on the detail screen), the best set and the 30-day change.
     func applyHistory(of sessions: [WorkoutSession]) {
         let now = environment.now()
         let history = ExerciseHistory(sessions: sessions, exercise: reference, loadKind: info?.loadKind ?? .external)
@@ -270,7 +270,7 @@ public final class ExerciseSheetModel {
         environment.calendar.date(byAdding: .day, value: offset, to: date)
     }
 
-    /// Les zones à risque de l'exercice que l'utilisateur a déclarées douloureuses, en une phrase ; `nil` sans recoupement.
+    /// The exercise's risk areas that the user declared painful, in one sentence; `nil` without an overlap.
     private func painReminder(for info: ExerciseInfo?, profile: UserProfile?) -> String? {
         let risks = Set(info?.content?.riskAreas ?? [])
         let areas = PainArea.allCases.filter { risks.contains($0) && (profile?.painAreas.contains($0) ?? false) }
@@ -282,7 +282,7 @@ public final class ExerciseSheetModel {
 }
 
 private extension PainArea {
-    /// La zone en toutes lettres, au pluriel et en minuscules, pour une phrase.
+    /// The area written out in full, plural and lowercase, for a sentence.
     var reminderName: String {
         switch self {
         case .shoulders: String(localized: "épaules", bundle: .module)

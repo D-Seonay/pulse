@@ -1,26 +1,26 @@
 import Foundation
 
-/// Position du curseur force / endurance qui pré-sélectionne un modèle (spec V1 §5.1).
+/// Position of the strength / endurance slider that preselects a template (spec V1 §5.1).
 public enum TrainingFocus: String, Sendable, Codable, CaseIterable {
     case strength
     case balanced
     case endurance
 }
 
-/// Nature d'un jour de routine.
+/// Kind of a routine day.
 public enum RoutineDayKind: String, Sendable, Codable, CaseIterable {
     case strength
     case run
 }
 
-/// Type d'une course planifiée (spec V1 §5.4).
+/// Type of a planned run (spec V1 §5.4).
 public enum RunType: String, Sendable, Codable, CaseIterable {
     case easy
     case intervals
     case long
 }
 
-/// Objectif d'un jour de course : durée ou distance, jamais les deux.
+/// Target of a run day: duration or distance, never both.
 public struct RunTarget: Sendable, Equatable, Codable {
     public var type: RunType
     public var targetMinutes: Int?
@@ -33,7 +33,7 @@ public struct RunTarget: Sendable, Equatable, Codable {
     }
 }
 
-/// Un exercice d'un jour de modèle, avec ses paramètres (spec M2 §4.3).
+/// An exercise of a template day, with its parameters (spec M2 §4.3).
 public struct TemplateExercise: Sendable, Equatable, Codable {
     public var exercise: String
     public var sets: Int
@@ -55,7 +55,7 @@ public struct TemplateExercise: Sendable, Equatable, Codable {
     }
 }
 
-/// Un jour d'un modèle de programme : musculation (exercices) ou course (objectif).
+/// A day of a program template: strength (exercises) or run (target).
 public struct TemplateDay: Sendable, Equatable, Codable, Identifiable {
     public var id: String
     public var name: LocalizedText
@@ -81,7 +81,7 @@ public struct TemplateDay: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
-/// Pour qui le modèle est proposé à l'onboarding.
+/// Who the template is suggested to at onboarding.
 public struct TemplateRecommendation: Sendable, Equatable, Codable {
     public var focus: TrainingFocus
     public var daysPerWeek: [Int]
@@ -92,7 +92,7 @@ public struct TemplateRecommendation: Sendable, Equatable, Codable {
     }
 }
 
-/// Un modèle de programme du bundle (spec M2 §4.3). `suggestedWeek` : 7 entrées, lundi à dimanche.
+/// A program template from the bundle (spec M2 §4.3). `suggestedWeek`: 7 entries, Monday to Sunday.
 public struct ProgramTemplate: Sendable, Equatable, Codable, Identifiable {
     public var schemaVersion: Int
     public var id: String

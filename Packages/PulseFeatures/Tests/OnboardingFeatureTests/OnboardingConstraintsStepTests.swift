@@ -2,7 +2,7 @@
 import PulseDomain
 import Testing
 
-/// L'écran des objectifs coupé en deux : l'équilibre et les séances d'abord, puis repos, matériel et douleurs.
+/// The goals screen split in two: balance and sessions first, then rest, equipment and pains.
 @MainActor
 struct OnboardingConstraintsStepTests {
     private func modelAtGoals(focus: Double = 0.5) async -> OnboardingModel {

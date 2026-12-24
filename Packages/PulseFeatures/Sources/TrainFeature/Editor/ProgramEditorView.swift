@@ -2,9 +2,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'éditeur de programme (spec M4 §11.1) : son nom, la semaine type, ses routines et ses courses, puis les autres programmes et
-/// les modèles à adopter. À présenter dans la pile de l'onglet « Séance », qui ouvre l'éditeur d'une routine ou d'une course au
-/// toucher.
+/// The program editor (spec M4 §11.1): its name, the typical week, its routines and runs, then the other programs and the
+/// templates to adopt. To present in the stack of the « Séance » tab, which opens the editor of a routine or a run on
+/// tap.
 public struct ProgramEditorView: View {
     @State private var model: ProgramEditorModel
     @State private var prompt: NamePrompt?
@@ -17,7 +17,7 @@ public struct ProgramEditorView: View {
     @State private var isEditingBlock = false
     @State private var errorMessage: String?
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The model is kept by the screen: the first one received wins, as `@State` does.
     public init(model: ProgramEditorModel) {
         _model = State(initialValue: model)
     }
@@ -96,7 +96,7 @@ public struct ProgramEditorView: View {
         .task { await model.load() }
     }
 
-    // MARK: - Programme actif
+    // MARK: - Active program
 
     @ViewBuilder
     private func activeProgram(_ program: Program) -> some View {
@@ -138,7 +138,7 @@ public struct ProgramEditorView: View {
             onRemove: { removal = $0 })
     }
 
-    // MARK: - Autres programmes et modèles
+    // MARK: - Other programs and templates
 
     private var otherPrograms: some View {
         Section {
@@ -148,7 +148,7 @@ public struct ProgramEditorView: View {
                 }
                 .accessibilityLabel(TrainText.rowSpoken(title: other.name, detail: spokenSummary(of: other)))
                 .accessibilityHint(String(localized: "Rend ce programme actif", bundle: .module))
-                // Pas de balayage complet : l'archivage passe par sa confirmation.
+                // No full swipe: archiving goes through its confirmation.
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(String(localized: "Archiver", bundle: .module), role: .destructive) {
                         archival = ProgramChoice(id: other.id, name: other.name)
@@ -180,7 +180,7 @@ public struct ProgramEditorView: View {
     }
 }
 
-// Les actions et les boîtes de dialogue, hors du corps du type pour qu'il reste court.
+// The actions and dialogs, outside the body of the type so that it stays short.
 extension ProgramEditorView {
     // MARK: - Actions
 
@@ -213,7 +213,7 @@ extension ProgramEditorView {
         return trimmed.isEmpty ? String(localized: "Nouvelle routine", bundle: .module) : trimmed
     }
 
-    /// Lance une modification ; si elle échoue, l'écran garde son état et affiche une erreur.
+    /// Runs a change; if it fails, the screen keeps its state and shows an error.
     private func perform(_ action: @escaping () async throws -> Void) {
         Task {
             do {
@@ -225,7 +225,7 @@ extension ProgramEditorView {
         }
     }
 
-    // MARK: - Boîtes de dialogue
+    // MARK: - Dialogs
 
     private var isPrompting: Binding<Bool> {
         Binding(get: { prompt != nil }, set: { if !$0 { prompt = nil } })
@@ -268,7 +268,7 @@ extension ProgramEditorView {
     }
 }
 
-/// La question posée par la boîte de saisie d'un nom.
+/// The question asked by the text input dialog for a name.
 private enum NamePrompt {
     case rename
     case newRoutine
@@ -302,7 +302,7 @@ private struct ProgramTemplateChoice: Identifiable {
     let name: String
 }
 
-/// Un autre programme à rendre actif ou à archiver, le temps de sa confirmation.
+/// Another program to make active or to archive, for the time of its confirmation.
 private struct ProgramChoice {
     let id: UUID
     let name: String

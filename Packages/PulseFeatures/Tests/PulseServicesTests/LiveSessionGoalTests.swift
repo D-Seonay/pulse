@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Le 🎯 d'une série en séance : l'objectif figé au lancement de la séance (`LiveSessionFrozenGoalTests` le suit en séance).
+/// The 🎯 of a set in session: the goal frozen when the session starts (`LiveSessionFrozenGoalTests` tracks it in session).
 struct LiveSessionGoalTests {
     private typealias Fix = FinishFixtures
 

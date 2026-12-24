@@ -46,7 +46,7 @@ struct NightTextTests {
         #expect(NightText.stageName(.asleepUnspecified, hasStages: true) == "Sans phase")
     }
 
-    /// 20 secondes sans phase (un échantillon iPhone) s'arrondissent à 0 min : ni rangée, comme dans la répartition.
+    /// 20 seconds without a stage (an iPhone sample) round to 0 min: no row, as in the breakdown.
     @Test func hypnogramIgnoresAFewUnstagedSeconds() {
         var night = NightFixtures.typicalNight()
         let start = NightFixtures.date(2026, 11, 20, 5, 50)
@@ -112,7 +112,7 @@ struct NightTextTests {
         #expect(NightText.goalGap(asleepMinutes: 430, goalMinutes: 480) == "Objectif 8 h · 50 min de moins")
     }
 
-    /// Moins de 3 h enregistrées (#197) : pas d'« il manque 7 h 40 », la nuit ne se mesure pas à l'objectif.
+    /// Less than 3 h recorded (#197): no « il manque 7 h 40 », the night is not measured against the goal.
     @Test func goalGapOfAnIncompleteNightSaysItDoesNotCount() {
         #expect(NightText.goalGap(asleepMinutes: 20, goalMinutes: 480) == "Trop peu de sommeil enregistré pour compter")
         #expect(NightText.spokenGoalGap(asleepMinutes: 179, goalMinutes: 480) == "Trop peu de sommeil enregistré pour compter")

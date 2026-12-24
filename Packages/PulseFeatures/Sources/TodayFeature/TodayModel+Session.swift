@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Une feuille ouverte depuis la carte « Séance du jour ».
+/// A sheet opened from the « Séance du jour » card.
 public enum TodaySheet: Identifiable, Equatable {
     case mobility
     /// « J'ai une douleur » (#245).
@@ -17,9 +17,9 @@ public enum TodaySheet: Identifiable, Equatable {
 }
 
 extension TodayModel {
-    /// Ce que « Démarrer la séance » lance : le jour ajusté, ou le jour prévu quand `startsOriginal` (« Séance d'origine »,
-    /// « Démarrer quand même ») avec les ajustements de la catégorie refusés. `nil` hors d'une carte de musculation à démarrer
-    /// (mobilité ou repos, course, repos, sans programme, séance faite ou en cours).
+    /// What « Démarrer la séance » starts: the adjusted day, or the planned day when `startsOriginal` (« Séance d'origine »,
+    /// « Démarrer quand même ») with the category adjustments refused. `nil` outside a strength card to start
+    /// (mobility or rest, run, rest, no program, session done or in progress).
     public func sessionLaunch(startsOriginal: Bool) -> SessionLaunch? {
         guard case .strength = card, let day = session?.originalDay else { return nil }
         return SessionLaunch.routine(day, programID: profile?.activeProgramID, recovery: scoredToday,
@@ -27,28 +27,28 @@ extension TodayModel {
                                      deload: deloadStatus, block: session?.block)
     }
 
-    /// La séance telle que la carte la montre : l'originale si elle a été rétablie, l'ajustée sinon. L'app la lance aussi depuis le
-    /// contrôle « Séance du jour ». Tant que le check-in du jour attend, c'est la séance prévue, sans ajustement faute de score :
-    /// ce que l'onglet Séance lance aussi. Le check-in reste proposé, il n'est pas un passage obligé.
+    /// The session as the card shows it: the original if it was restored, the adjusted one otherwise. The app also starts it from the
+    /// « Séance du jour » control. While today's check-in is waiting, it is the planned session, without adjustment for lack of a score:
+    /// what the Session tab also starts. The check-in stays offered, it is not a required step.
     public func shownSessionLaunch() -> SessionLaunch? {
         sessionLaunch(startsOriginal: session?.status == .restored)
     }
 
-    /// Vrai tant que le check-in du jour attend et que la carte montre une musculation à lancer : la carte offre alors
-    /// « Démarrer sans check-in », qui lance `shownSessionLaunch()`.
+    /// True while today's check-in is waiting and the card shows a strength session to start: the card then offers
+    /// « Démarrer sans check-in », which starts `shownSessionLaunch()`.
     var canStartWithoutCheckIn: Bool {
         guard case .needsCheckIn = score, case .strength = card else { return false }
         return true
     }
 
-    /// L'action ancrée en bas de l'accueil, d'après la carte et le score (voir `TodayPrimaryAction.make`).
+    /// The action docked at the bottom of Today, based on the card and the score (see `TodayPrimaryAction.make`).
     /// Nothing during a training break: the card shows the break and its « Reprendre aujourd'hui » instead.
     var primaryAction: TodayPrimaryAction? {
         guard !showsPause else { return nil }
         return TodayPrimaryAction.make(card: card, score: score)
     }
 
-    /// Ouvre les 20 min de mobilité. Rien n'est enregistré.
+    /// Opens the 20 min of mobility. Nothing is saved.
     public func startMobility() {
         sheet = .mobility
     }

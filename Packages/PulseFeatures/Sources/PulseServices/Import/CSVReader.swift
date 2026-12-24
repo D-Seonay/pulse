@@ -1,15 +1,15 @@
-/// Lecteur CSV (RFC 4180) : champs entre guillemets avec `""`, virgules et retours à la ligne dans les champs, fins de
-/// ligne `\n`, `\r\n` ou `\r`, BOM UTF-8 ignoré, lignes vides ignorées.
+/// CSV reader (RFC 4180): quoted fields with `""`, commas and line breaks inside fields, `\n`, `\r\n` or `\r` line endings,
+/// UTF-8 BOM ignored, empty lines ignored.
 enum CSVReader {
     struct Record: Equatable {
-        /// Numéro (à partir de 1) de la ligne du fichier où commence l'enregistrement.
+        /// Number (from 1) of the file line where the record starts.
         let line: Int
         let fields: [String]
     }
 
     struct Parsed: Equatable {
         let records: [Record]
-        /// Ligne où commence l'enregistrement dont un guillemet n'est jamais refermé ; `nil` si le texte est bien formé.
+        /// Line where the record starts whose quote is never closed; `nil` if the text is well formed.
         let unterminatedQuoteLine: Int?
     }
 
@@ -35,7 +35,7 @@ enum CSVReader {
         private var line = 1
         private var recordLine = 1
 
-        /// Lit un caractère ; rend le nombre de caractères consommés (2 quand `next` est absorbé).
+        /// Reads one character; returns the number of characters consumed (2 when `next` is absorbed).
         mutating func consume(_ scalar: Unicode.Scalar, next: Unicode.Scalar?) -> Int {
             if inQuotes {
                 return consumeQuoted(scalar, next: next)

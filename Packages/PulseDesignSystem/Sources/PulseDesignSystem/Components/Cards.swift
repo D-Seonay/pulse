@@ -1,10 +1,10 @@
 import PulseDomain
 import SwiftUI
 
-/// La dalle tramée : la carte du score. Une trame de points s'y imprime : encre noire sur papier en clair, argent sur noir en
-/// sombre. `heat` (0…100, en général le score de récupération) règle son intensité : une trame presque effacée à 0, un grand
-/// halo de points à 100. Sans `heat`, la dalle prend une intensité moyenne. La trame s'efface derrière les vues marquées
-/// `opalClearing()` (en-têtes, colonnes de petit texte) : elles restent lisibles quelle que soit la forme de la dalle.
+/// The halftone slab: the score card. A halftone of dots is printed on it: black ink on paper in light mode, silver on black
+/// in dark mode. `heat` (0…100, usually the recovery score) sets its intensity: a nearly erased halftone at 0, a large halo
+/// of dots at 100. Without `heat`, the slab takes a medium intensity. The halftone clears behind views marked
+/// `opalClearing()` (headers, columns of small text): they stay legible whatever the shape of the slab.
 public struct OpalCard<Content: View>: View {
     private let heat: Double?
     private let content: Content
@@ -27,7 +27,7 @@ public struct OpalCard<Content: View>: View {
                                  clearings: anchors.map { proxy[$0] })
                 }
             }
-            // Les zones dégagées ne valent que pour cette dalle.
+            // The cleared areas only apply to this slab.
             .transformAnchorPreference(key: OpalClearingKey.self, value: .bounds) { value, _ in value = [] }
             .clipShape(shape)
             .overlay(shape.strokeBorder(LitEdge.gradient(strength: 1.6), lineWidth: 1))
@@ -40,14 +40,14 @@ public struct OpalCard<Content: View>: View {
         RoundedRectangle(cornerRadius: PulseMetrics.radiusHero, style: .continuous)
     }
 
-    /// La lumière de la dalle, de 0 à 1 : le score ramené sur 1, 0,55 sans score ou s'il n'est pas fini.
+    /// The light of the slab, from 0 to 1: the score scaled to 1, 0.55 without a score or if it is not finite.
     nonisolated static func temperature(for heat: Double?) -> Double {
         guard let heat, heat.isFinite else { return 0.55 }
         return min(max(heat, 0), 100) / 100
     }
 }
 
-/// Les cadres des vues à garder hors de la trame, dans la dalle qui les contient.
+/// The frames of the views to keep out of the halftone, in the slab that contains them.
 struct OpalClearingKey: PreferenceKey {
     static var defaultValue: [Anchor<CGRect>] { [] }
 
@@ -57,21 +57,21 @@ struct OpalClearingKey: PreferenceKey {
 }
 
 extension View {
-    /// Dégage la trame d'une `OpalCard` derrière cette vue : les points rapetissent jusqu'à disparaître autour d'elle. Pour le petit
-    /// texte gris (en-têtes en capitales, colonnes de facteurs) qu'une trame dense rendrait illisible (#169).
+    /// Clears the halftone of an `OpalCard` behind this view: the dots shrink until they vanish around it. For small gray text
+    /// (uppercase headers, factor columns) that a dense halftone would make unreadable (#169).
     public func opalClearing() -> some View {
         anchorPreference(key: OpalClearingKey.self, value: .bounds) { [$0] }
     }
 }
 
-/// Le fond de la dalle : la lumière tombe du coin haut droit et s'étend avec le score, sans jamais entrer au centre où se lit
-/// le score ; un voile du fond de la dalle, en bas, garde les facteurs lisibles, et la trame s'efface derrière les vues marquées
-/// `opalClearing()`. En sombre, un reflet de lumière diffuse, très bas, adoucit la trame ; sur le papier, l'encre se suffit.
+/// The slab background: light falls from the top right corner and grows with the score, never reaching the center where
+/// the score is read; a veil of the slab background at the bottom keeps the factors legible, and the halftone clears behind
+/// `opalClearing()` views. In dark mode, a very low diffuse glow softens the halftone; on paper, the ink is enough.
 private struct HalftoneSlab: View {
     let temperature: Double
     let isDark: Bool
     let size: CGSize
-    /// Les cadres à dégager, en points dans la dalle.
+    /// The frames to clear, in points within the slab.
     let clearings: [CGRect]
 
     var body: some View {
@@ -94,8 +94,8 @@ private struct HalftoneSlab: View {
     }
 }
 
-/// Carte obsidienne : un graphite mat (une feuille blanche en clair), cernée d'un filet. Pour tout le reste : elle reste calme
-/// pour laisser l'intensité à la dalle du score et au bouton principal.
+/// Obsidian card: a matte graphite (a white sheet in light mode), outlined by a hairline. For everything else: it stays calm
+/// to leave the intensity to the score slab and to the primary button.
 public struct ObsidianCard<Content: View>: View {
     private let content: Content
 
@@ -119,8 +119,8 @@ public struct ObsidianCard<Content: View>: View {
     }
 }
 
-/// Le filet des cartes et des boutons, dans l'encre de l'apparence : net en haut, plus léger en bas, comme une arête éclairée
-/// par le dessus.
+/// The hairline of cards and buttons, in the ink of the appearance: sharp at the top, lighter at the bottom, like an edge lit
+/// from above.
 public enum LitEdge {
     public static func gradient(strength: Double = 1) -> LinearGradient {
         let ink = PulsePalette.ink

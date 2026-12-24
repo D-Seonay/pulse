@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Un exercice de la routine : un en-tête qui résume ses réglages et, déplié, les commandes de chacun (spec M4 §11.2) : séries,
-/// fourchette de répétitions (ou de secondes) commune ou par série, RPE, repos, super set, retrait.
+/// An exercise of the routine: a header that sums up its settings and, expanded, the controls for each (spec M4 §11.2): sets,
+/// rep range (or seconds) common or per set, RPE, rest, superset, removal.
 struct RoutineExerciseEditor: View {
     let model: RoutineEditorModel
     let index: Int
@@ -33,7 +33,7 @@ struct RoutineExerciseEditor: View {
         }
     }
 
-    // MARK: - En-tête
+    // MARK: - Header
 
     private func header(_ exercise: RoutineExercise) -> some View {
         let name = model.name(of: exercise.exercise)
@@ -47,7 +47,7 @@ struct RoutineExerciseEditor: View {
                     Text(name)
                         .font(.headline)
                         .foregroundStyle(PulsePalette.text)
-                    // Une erreur ne tient pas qu'à la couleur : une icône précède le résumé tant que la ligne est repliée.
+                    // An error does not rely on color alone: an icon precedes the summary while the row is collapsed.
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         if hasIssue {
                             Image(systemName: "exclamationmark.triangle.fill")
@@ -71,7 +71,7 @@ struct RoutineExerciseEditor: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        // Un style explicite : seul l'en-tête répond à l'appui, pas les commandes de la ligne.
+        // An explicit style: only the header responds to the tap, not the controls of the row.
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TrainText.routineExerciseLabel(name: name, exercise: exercise, tracksDuration: tracksDuration,
@@ -81,7 +81,7 @@ struct RoutineExerciseEditor: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: - Commandes
+    // MARK: - Controls
 
     @ViewBuilder
     private func controls(_ exercise: RoutineExercise) -> some View {
@@ -100,7 +100,7 @@ struct RoutineExerciseEditor: View {
         options(exercise)
     }
 
-    /// Le RPE cible et le repos.
+    /// The target RPE and the rest.
     @ViewBuilder
     private func pacing(_ exercise: RoutineExercise) -> some View {
         Stepper(value: Binding(get: { exercise.targetRPE }, set: { model.setRPE($0, at: index) }), in: RoutineRules.rpe,
@@ -119,7 +119,7 @@ struct RoutineExerciseEditor: View {
         .frame(minHeight: 44)
     }
 
-    /// Le super set, les erreurs et le retrait.
+    /// The superset, the errors and the removal.
     @ViewBuilder
     private func options(_ exercise: RoutineExercise) -> some View {
         Toggle(isOn: Binding(get: { model.isSuperset(at: index) }, set: { _ in model.toggleSuperset(at: index) })) {
@@ -127,14 +127,14 @@ struct RoutineExerciseEditor: View {
         }
         .disabled(!model.canToggleSuperset(at: index))
         .frame(minHeight: 44)
-        // L'incrément est un réglage de l'exercice, écrit tout de suite : il se règle sur sa fiche, pas dans le brouillon de la
-        // routine qu'« Annuler » abandonne.
+        // The increment is a setting of the exercise, written right away: it is set on its detail screen, not in the draft of the
+        // routine that « Annuler » discards.
         ForEach(model.issues[index] ?? [], id: \.self) { issue in
             Text(issue.message(tracksDuration: model.tracksDuration(exercise.exercise)))
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.bad)
         }
-        // Sans style sans bordure, un bouton dans une ligne de liste prend toute la ligne : un appui sur un pas à pas le déclencherait.
+        // Without a borderless style, a button in a list row takes the whole row: a tap on a stepper would trigger it.
         Button(role: .destructive) {
             confirmsRemoval = true
         } label: {
@@ -144,7 +144,7 @@ struct RoutineExerciseEditor: View {
         .frame(minHeight: 44)
     }
 
-    /// La fourchette commune, ou une fourchette par série.
+    /// The common range, or a range per set.
     @ViewBuilder
     private func repetitions(_ exercise: RoutineExercise) -> some View {
         let held = model.tracksDuration(exercise.exercise)
@@ -173,13 +173,13 @@ struct RoutineExerciseEditor: View {
     }
 }
 
-/// Deux pas à pas, minimum et maximum d'une fourchette : monter le minimum au-delà du maximum pousse le maximum, et inversement.
+/// Two steppers, minimum and maximum of a range: raising the minimum above the maximum pushes the maximum, and the reverse.
 private struct RangeSteppers: View {
     let target: SetTarget
     let held: Bool
-    /// Le pas : une répétition, 5 s pour un exercice tenu, une minute pour une machine de cardio.
+    /// The step: one rep, 5 s for a held exercise, one minute for a cardio machine.
     let step: Int
-    /// Le numéro de la série (à partir de 1) quand la fourchette est propre à une série ; `nil` pour la fourchette commune.
+    /// The number of the set (starting at 1) when the range belongs to one set; `nil` for the common range.
     var setNumber: Int?
     let onChange: (SetTarget) -> Void
 
@@ -205,7 +205,7 @@ private struct RangeSteppers: View {
         .frame(minHeight: 44)
     }
 
-    /// La valeur affichée et son unité : « 8 rép. », « 30 s », « 20 min » pour une machine de cardio réglée à la minute.
+    /// The displayed value and its unit: « 8 rép. », « 30 s », « 20 min » for a cardio machine set by the minute.
     private func shown(_ value: Int) -> (value: Int, unit: String) {
         guard held else { return (value, String(localized: "rép.", bundle: .module)) }
         if step == 60, SetDurationText.isInMinutes(value) { return (value / 60, "min") }
@@ -214,7 +214,7 @@ private struct RangeSteppers: View {
 }
 
 extension RoutineIssue {
-    /// Ce qu'il faut corriger, en une phrase.
+    /// What to fix, in one sentence.
     func message(tracksDuration: Bool) -> String {
         switch self {
         case .sets:

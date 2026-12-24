@@ -1,6 +1,6 @@
 import Foundation
 
-/// Le score de récupération d'un jour, avec ses sous-scores et ses valeurs brutes (spec M2 §5.3).
+/// The recovery score of a day, with its sub-scores and its raw values (spec M2 §5.3).
 public struct DailyRecovery: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var day: Date
@@ -16,20 +16,20 @@ public struct DailyRecovery: Sendable, Equatable, Codable, Identifiable {
     public var restingHeartRateBaseline: Double?
     public var asleepMinutes: Int?
     public var deepMinutes: Int?
-    /// Les minutes de léger, paradoxal, endormi sans phase et d'éveil de la nuit ; nulles sans phases (spec sommeil §6.2).
+    /// The minutes of light, REM, asleep with no stage and awake during the night; nil without stages (sleep spec §6.2).
     public var coreMinutes: Int?
     public var remMinutes: Int?
     public var unspecifiedMinutes: Int?
     public var awakeMinutes: Int?
-    /// L'endormissement et le réveil de la nuit (début et fin du bloc principal de l'écran Nuit). Remplis seulement à l'export,
-    /// depuis le cache local d'Apple Santé : jamais enregistrés, ni en local ni sur iCloud (frontière M8).
+    /// Falling asleep and waking up of the night (start and end of the main block of the Night screen). Filled only at export,
+    /// from the local Apple Health cache: never stored, neither locally nor on iCloud (M8 boundary).
     public var fellAsleep: Date?
     public var wokeUp: Date?
     public var missingFactors: [Factor]
     public var calibration: CalibrationState
     public var adjustments: [SessionAdjustment]
     public var frozenAt: Date?
-    /// Vrai si l'utilisateur a gardé la séance prévue malgré l'ajustement proposé ; nul tant qu'il n'a pas choisi.
+    /// True if the user kept the planned session despite the proposed adjustment; nil until they have chosen.
     public var originalSessionChosen: Bool?
     public var createdAt: Date
     public var updatedAt: Date

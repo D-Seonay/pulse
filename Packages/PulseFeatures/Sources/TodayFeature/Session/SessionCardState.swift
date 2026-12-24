@@ -5,65 +5,65 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// La carte d'une séance de musculation : titre, badge, résumé du jour à faire et boutons.
+/// The card of a strength session: title, badge, summary of the day's work and buttons.
 struct StrengthCard: Equatable {
     enum Badge: Equatable {
         case adjusted, planned
-        /// Une semaine de décharge acceptée allège la séance (spec M6 §10).
+        /// An accepted deload week lightens the session (spec M6 §10).
         case deload
     }
 
     var title: String
     var badge: Badge
     var summary: SessionSummary
-    /// « Pourquoi ? » n'a de sens que si un ajustement existe, gardé ou quitté.
+    /// « Pourquoi ? » only makes sense if an adjustment exists, kept or left.
     var showsWhy: Bool
-    /// « Rétablir la séance d'origine » ou « Revenir à l'ajustée », comme sur l'écran « Pourquoi » ; nul sans ajustement.
+    /// « Rétablir la séance d'origine » or « Revenir à l'ajustée », as on the « Pourquoi » screen; nil without an adjustment.
     var originButton: String?
     var startButton: String
-    /// La semaine du bloc et sa consigne (#247), « Semaine 5 / 6 · Intensification : RPE visé + 0,5 » ; nul sans bloc en cours.
+    /// The week of the block and its instruction (#247), « Semaine 5 / 6 · Intensification : RPE visé + 0,5 »; nil without a block.
     var blockNote: String?
 }
 
-/// La carte d'une course : type, cible et, sous un score bas, la consigne du jour. « Démarrer la course » lance `launch`, la
-/// course telle que la carte la montre (fractionné échangé contre une sortie facile sous une fatigue modérée).
+/// The card of a run: type, target and, under a low score, the instruction of the day. « Démarrer la course » starts `launch`,
+/// the run as the card shows it (intervals swapped for an easy outing under moderate fatigue).
 struct RunCard: Equatable {
     var title: String
     var target: String?
-    /// La cible dite par VoiceOver, quand elle diffère de l'affichage (les blocs d'un fractionné guidé).
+    /// The target as VoiceOver speaks it, when it differs from the display (the blocks of guided intervals).
     var targetSpoken: String?
     var suggestion: String?
-    /// « Allure cible 6:10–6:40 /km », ou « Allure des efforts 4:45–4:55 /km » d'un fractionné guidé ; `nil` sans cible.
+    /// « Allure cible 6:10–6:40 /km », or « Allure des efforts 4:45–4:55 /km » for guided intervals; `nil` without a target.
     var pace: String?
-    /// La cible dite par VoiceOver : « Allure cible : 6 minutes 10 à 6 minutes 40 par kilomètre ».
+    /// The target as VoiceOver speaks it: « Allure cible : 6 minutes 10 à 6 minutes 40 par kilomètre ».
     var paceSpoken: String?
     var launch: RunLaunch
-    /// Une course est déjà terminée aujourd'hui : ni consigne ni « Démarrer la course ».
+    /// A run is already finished today: no instruction and no « Démarrer la course ».
     var isDone = false
 }
 
-/// Ce que la carte « Séance du jour » montre, d'après la séance du jour et le score.
+/// What the « Séance du jour » card shows, based on today's session and the score.
 enum SessionCardState: Equatable {
-    /// Avant la première lecture du programme : la carte dit qu'elle lit, jamais « Aucune séance prévue » à tort.
+    /// Before the first read of the program: the card says it is reading, never « Aucune séance prévue » by mistake.
     case loading
     case strength(StrengthCard)
-    /// Surmenage un jour de musculation : 20 min de mobilité ou repos complet, au choix ; la séance prévue reste disponible.
+    /// Overreaching on a strength day: 20 min of mobility or full rest, user's choice; the planned session stays available.
     case mobilityOrRest(dayName: String)
     case run(RunCard)
-    /// `suggestsMobility` : le score du jour est sous 65, la carte propose 20 min de mobilité.
+    /// `suggestsMobility`: today's score is under 65, the card offers 20 min of mobility.
     case rest(next: NextSession?, suggestsMobility: Bool)
     case noProgram
-    /// La séance de musculation du jour est terminée : son bilan remplace « Démarrer ».
+    /// Today's strength session is finished: its recap replaces « Démarrer ».
     case done(DoneCard)
-    /// Une séance est en cours : la carte propose de la reprendre.
+    /// A session is in progress: the card offers to resume it.
     case inProgress(title: String)
 
     static let mobilityThreshold = 65.0
 
-    /// Une séance en cours prime sur tout le reste. Le bilan de la séance faite ne remplace que la carte de musculation : un jour de
-    /// repos, de course ou de mobilité garde la sienne. Une course faite aujourd'hui (`runDone`) retire le départ de la carte de
-    /// course. `programID` est le programme actif, que la course lancée rappelle. `paceSource` : le meilleur effort récent, d'où
-    /// vient l'allure cible d'une course.
+    /// A session in progress takes priority over everything else. The recap of the finished session only replaces the strength card: a
+    /// rest, run or mobility day keeps its own. A run done today (`runDone`) removes the start from the run card.
+    /// `programID` is the active program, which the started run points back to. `paceSource`: the best recent effort, where the
+    /// target pace of a run comes from.
     static func make(session: TodaySession, score: TodayScore?, directory: ExerciseDirectory, done: DoneCard? = nil,
                      runDone: Bool = false, inProgressTitle: String? = nil, programID: UUID? = nil,
                      paceSource: RunPaceEffort? = nil) -> SessionCardState {
@@ -82,8 +82,8 @@ enum SessionCardState: Equatable {
         return state
     }
 
-    /// Sans score du jour (avant 4 h, check-in à faire), la séance reste planifiée : aucun ajustement n'est proposé,
-    /// et « Séance d'origine » serait refusée faute de score à modifier.
+    /// Without a score for the day (before 4:00, check-in to do), the session stays planned: no adjustment is offered,
+    /// and « Séance d'origine » would be refused for lack of a score to change.
     private static func planned(session: TodaySession, score: TodayScore?, directory: ExerciseDirectory,
                                 programID: UUID?, paceSource: RunPaceEffort?) -> SessionCardState {
         let today: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
@@ -92,17 +92,17 @@ enum SessionCardState: Equatable {
         case .noProgram:
             return .noProgram
         case .rest(let next):
-            // Le score brut, pas l'arrondi : 64,6 s'affiche « 65 » mais reste une fatigue modérée.
+            // The raw score, not the rounded one: 64.6 shows as « 65 » but is still moderate fatigue.
             let suggestsMobility = today.map { $0.score < mobilityThreshold } ?? false
             return .rest(next: next, suggestsMobility: suggestsMobility)
         case .run(let day):
             let suggestion = status == .adjusted ? session.adjusted.flatMap(runSuggestion) : nil
-            // L'ajustement ne part avec la course que tant qu'il tient : « Séance d'origine » rétablie, la course reste telle que prévue.
-            // Sans score, l'allure cible reste celle d'un jour ordinaire ; en fatigue modérée, elle glisse de 10 s/km.
+            // The adjustment goes with the run only while it holds: once « Séance d'origine » is restored, the run stays as planned.
+            // Without a score, the target pace is that of an ordinary day; under moderate fatigue, it slips by 10 s/km.
             let launch = RunLaunch.planned(day, programID: programID, adjusted: status == .adjusted ? session.adjusted : nil,
                                            paceSource: paceSource, easesPace: today != nil && session.easesRunPace)
-            // Un fractionné guidé montre ses blocs tels qu'ils partiront, allégés en fatigue modérée ; échangé contre une sortie
-            // facile, la durée estimée avec laquelle elle partira.
+            // Guided intervals show their blocks as they will start, lightened under moderate fatigue; swapped for an easy
+            // outing, the estimated duration it will start with.
             return .run(RunCard(title: day.runType?.localizedName ?? day.name,
                                 target: launch.intervals.map(PulseIntervalText.summary)
                                     ?? runTarget(minutes: launch.targetMinutes, kilometres: launch.targetKm),
@@ -114,7 +114,7 @@ enum SessionCardState: Equatable {
             var state = strength(day, session: session, status: status, directory: directory)
             if case .strength(var card) = state, let block = session.block {
                 card.blockNote = BlockText.sessionNote(block, isDeload: session.isDeload)
-                // Une décharge ou une consigne du bloc se dit dans « Pourquoi ? », dès qu'il y a un score du jour.
+                // A deload or a block instruction is explained in « Pourquoi ? », as soon as there is a score for the day.
                 card.showsWhy = card.showsWhy || (today != nil && !WhyChanges.blockChanges(session).isEmpty)
                 state = .strength(card)
             }
@@ -155,7 +155,7 @@ enum SessionCardState: Equatable {
             return String(localized: "Surmenage : repos conseillé aujourd'hui, la course peut attendre.", bundle: .module)
         }
         if let swap = adjusted.adjustments.first(where: { $0.kind == .swapIntervalsForEasy }) {
-            // Un fractionné guidé n'a pas de durée prévue : l'ajustement porte sa durée estimée.
+            // Guided intervals have no planned duration: the adjustment applies to their estimated duration.
             if let minutes = swap.value.map({ Int($0) }) {
                 return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de \(minutes) min.",
                               bundle: .module)
@@ -174,8 +174,8 @@ enum SessionCardState: Equatable {
         return nil
     }
 
-    /// « Allure cible 6:10–6:40 /km », « Allure des efforts 4:45–4:55 /km » ; `spoken` : « Allure cible : 6 minutes 10 à
-    /// 6 minutes 40 par kilomètre ». Par mile dans une région en miles.
+    /// « Allure cible 6:10–6:40 /km », « Allure des efforts 4:45–4:55 /km » ; `spoken`: « Allure cible : 6 minutes 10 à
+    /// 6 minutes 40 par kilomètre ». Per mile in a region that uses miles.
     static func paceText(_ target: RunPaceTarget, spoken: Bool = false) -> String {
         let range = target.range
         if spoken {
@@ -188,12 +188,12 @@ enum SessionCardState: Equatable {
             : String(localized: "Allure cible \(text)", bundle: .module)
     }
 
-    /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.
+    /// « 40 min », « 8 km » or « 40 min · 8 km »; `nil` without a target.
     static func runTarget(_ day: RoutineDay) -> String? {
         runTarget(minutes: day.runTargetMinutes, kilometres: day.runTargetKm)
     }
 
-    /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.
+    /// « 40 min », « 8 km » or « 40 min · 8 km »; `nil` without a target.
     static func runTarget(minutes: Int?, kilometres: Double?) -> String? {
         var parts: [String] = []
         if let minutes {

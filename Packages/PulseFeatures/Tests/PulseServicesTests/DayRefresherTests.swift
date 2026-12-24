@@ -48,7 +48,7 @@ struct DayRefresherTests {
         await fixture.refresher.refresh(origin: .foreground)
 
         #expect(await relocation.callCount == 1)
-        // Aucune lecture d'Apple Santé n'avait encore eu lieu quand le déplacement a été appelé, et il y en a eu ensuite.
+        // No Apple Health read had happened yet when the move was called, and there was one afterwards.
         #expect(reads.withLock { $0 } == [0])
         #expect(await fixture.source.changeCalls > 0)
     }
@@ -149,7 +149,7 @@ struct DayRefresherTests {
         #expect(fixture.activity.lastOpenedAt() == nil)
     }
 
-    /// La planification est suspendue : sans file, les trois passages arriveraient devant la porte avant que le premier ait noté le jour.
+    /// Scheduling is suspended: without a queue, the three runs would reach the gate before the first one has noted the day.
     @Test func concurrentBackgroundRefreshesNotifyOnce() async throws {
         let gate = Gate()
         let fixture = RefresherFixture(scenario: .badNight, at: "2026-11-02T07:30", holdingNotificationsAt: gate)
@@ -207,8 +207,8 @@ struct DayRefresherTests {
         #expect(try await fixture.score(on: "2026-11-02T00:00") == nil)
     }
 
-    /// Juste après une suppression totale il n'y a plus de profil : une passe au premier plan ne relit pas Apple Santé et ne
-    /// republie pas le widget (spec M4 §20).
+    /// Right after a full erase there is no profile: a foreground run does not reread Apple Health and does not
+    /// republish the widget (spec M4 §20).
     @Test func foregroundRightAfterAnEraseDoesNothing() async throws {
         let fixture = RefresherFixture(scenario: .goodNight)
         try await fixture.refresher.eraseEverything(using: NothingLeftEraser(), options: EraseOptions(includeAppleHealth: false))
@@ -326,9 +326,9 @@ struct DayRefresherTests {
     }
 }
 
-// Le rattrapage des phases est à part : le corps de la suite resterait sinon au-delà de la limite de longueur.
+// The stage catch-up is separate: otherwise the suite body would go over the length limit.
 extension DayRefresherTests {
-    /// Hier a un score enregistré avant les phases (480 min, profond 96) : le passage du jour lui ajoute ses phases, et rien d'autre.
+    /// Yesterday has a score recorded before the stages (480 min, deep 96): the day run adds its stages, and nothing else.
     @Test func refreshBackfillsStagesOfPastNights() async throws {
         let fixture = RefresherFixture(scenario: .goodNight)
         try await fixture.adopt()
@@ -347,8 +347,8 @@ extension DayRefresherTests {
 }
 
 extension DayRefresherTests {
-    /// Couché à minuit au lieu de 23 h : 420 min dont 96 de profond. Le facteur sommeil vaut 91,25 contre l'objectif par défaut,
-    /// 100 contre l'objectif de 7 h du profil.
+    /// In bed at midnight instead of 23:00: 420 min with 96 deep. The sleep factor is 91.25 against the default goal,
+    /// 100 against the 7 h goal of the profile.
     @Test func refreshScoresAgainstTheProfileGoal() async throws {
         let start = "2026-11-02T08:00"
         let scenario = ScenarioHealthSource(scenario: .goodNight, now: TestClock.date(start), calendar: TestClock.calendar)
@@ -364,7 +364,7 @@ extension DayRefresherTests {
     }
 }
 
-/// Une source Apple Santé dont la nuit qui commence à `bedtime` commence une heure plus tard.
+/// An Apple Health source where the night that starts at `bedtime` starts one hour later.
 private struct LateBedtimeSource: HealthSampleSource {
     let inner: ScenarioHealthSource
     let bedtime: Date
@@ -386,7 +386,7 @@ private struct LateBedtimeSource: HealthSampleSource {
     }
 }
 
-/// Une suppression totale sur des dépôts déjà vides.
+/// A full erase on repositories that are already empty.
 private struct NothingLeftEraser: DataEraser {
     func eraseEverything(options: EraseOptions) async throws {}
 }

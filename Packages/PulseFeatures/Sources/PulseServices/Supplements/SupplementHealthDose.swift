@@ -1,21 +1,21 @@
 import Foundation
 import PulseDomain
 
-/// La dose d'une prise dans l'unité de son type Apple Santé (spec M5 §6) : µg pour la vitamine D, mg pour le magnésium et la
-/// caféine, g pour les protéines. `nil` quand l'unité ne se convertit pas (ml, dose) : rien n'est écrit.
+/// The dose of an intake in the unit of its Apple Health type (spec M5 §6): µg for vitamin D, mg for magnesium and
+/// caffeine, g for protein. `nil` when the unit does not convert (ml, dose): nothing is written.
 public enum SupplementHealthDose {
-    /// 1 µg de vitamine D vaut 40 UI.
+    /// 1 µg of vitamin D is 40 IU.
     static let vitaminDUnitsPerMicrogram = 40.0
 
     public static func amount(dose: Double, unit: DoseUnit, type: SupplementHealthType) -> Double? {
         guard dose > 0 else { return nil }
         if unit == .iu { return type == .vitaminD ? dose / vitaminDUnitsPerMicrogram : nil }
         guard let from = exponent(of: unit) else { return nil }
-        // Puissance de dix vers l'unité du type, sans passer par le gramme : 0,3 g donnent 300 mg tout rond.
+        // Power of ten to the type's unit, without going through the gram: 0.3 g gives exactly 300 mg.
         return dose * pow(10, Double(from - targetExponent(of: type)))
     }
 
-    /// La puissance de dix d'une unité de masse en grammes ; `nil` hors masse.
+    /// The power of ten of a mass unit in grams; `nil` for non-mass units.
     private static func exponent(of unit: DoseUnit) -> Int? {
         switch unit {
         case .gram: 0

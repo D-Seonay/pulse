@@ -6,16 +6,16 @@ import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
-/// La vue Charge (spec M7 §6) : aiguë (« 7 derniers jours »), chronique (« Moyenne sur 28 jours ») et ratio du jour, la courbe
-/// du ratio et son bilan, la charge par discipline, puis les totaux de la période. Comme dans toutes les vues de Stats, une
-/// tuile sans valeur reste à sa place et dit pourquoi (`StatsEmptyNote`) : avant 28 jours d'historique, combien il en manque.
+/// The Load view (spec M7 §6): acute (« 7 derniers jours »), chronic (« Moyenne sur 28 jours ») and the day's ratio, the ratio
+/// curve and its summary, the load per discipline, then the totals of the period. As in all Stats views, a tile with no value
+/// stays in place and says why (`StatsEmptyNote`): before 28 days of history, how many are missing.
 struct LoadSection: View {
     let load: LoadStats
     let window: StatsWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
-            // Les trois chiffres du jour sur une seule ligne, leurs titres sur deux lignes au plus.
+            // The three figures of the day on a single line, their titles on two lines at most.
             StatsTileGrid(tiles: tiles, columns: 3, compactTitleLines: 2)
             StatsNote(text: String(localized: "Ratio aigu / chronique = 7 derniers jours ÷ moyenne sur 28 jours.", bundle: .module))
             LoadRatioCard(load: load, window: window)
@@ -35,11 +35,11 @@ struct LoadSection: View {
             acuteSpoken.append(String(localized: "\(change) par rapport à la semaine passée", bundle: .module))
         }
         return [
-            // La charge aiguë : la somme des 7 derniers jours, aujourd'hui compris.
+            // Acute load: the sum of the last 7 days, today included.
             StatsTileContent(title: String(localized: "7 derniers jours", bundle: .module),
                              value: today.map { StatsText.number($0.acute) }, details: acuteDetails, emptyReason: reason,
                              spokenTitle: String(localized: "Charge des 7 derniers jours", bundle: .module), spokenDetails: acuteSpoken),
-            // La charge chronique : la somme des 28 derniers jours divisée par 4, une semaine moyenne.
+            // Chronic load: the sum of the last 28 days divided by 4, an average week.
             StatsTileContent(title: String(localized: "Moyenne sur 28 jours", bundle: .module),
                              value: today.map { StatsText.number($0.chronic) },
                              details: [String(localized: "par semaine", bundle: .module)], emptyReason: reason,
@@ -51,7 +51,7 @@ struct LoadSection: View {
         ]
     }
 
-    /// Pourquoi le ratio du jour manque : l'historique est trop court, ou ses 28 jours n'ont aucune charge.
+    /// Why the day's ratio is missing: the history is too short, or its 28 days have no load.
     static func missingRatioReason(daysUntilRatio: Int?) -> String {
         guard let days = daysUntilRatio else {
             return String(localized: "aucune séance chronométrée sur les 28 derniers jours", bundle: .module)
@@ -61,7 +61,7 @@ struct LoadSection: View {
             : String(localized: "28 jours d'historique nécessaires, encore \(days) jours", bundle: .module)
     }
 
-    /// La phrase de la carte du ratio avant 28 jours d'historique, à la place de la courbe.
+    /// The sentence of the ratio card before 28 days of history, in place of the curve.
     static func ratioWaitingText(days: Int) -> String {
         days == 1
             ? String(localized: "Le ratio aigu / chronique s'affiche après 28 jours d'historique (encore 1 jour)", bundle: .module)
@@ -78,7 +78,7 @@ struct LoadSection: View {
         }
     }
 
-    /// La phrase de bilan sous la courbe : factuelle, sans conseil.
+    /// The summary sentence under the curve: factual, no advice.
     static func sentence(for verdict: LoadVerdict, calendar: Calendar) -> String {
         switch verdict {
         case .deload(let until):
@@ -100,10 +100,10 @@ struct LoadSection: View {
     }
 }
 
-// MARK: - Courbe du ratio
+// MARK: - Ratio curve
 
-/// La courbe du ratio, la bande optimale 0,8 – 1,3 et la ligne de risque à 1,5, seule touche de couleur ; avant 28 jours
-/// d'historique, une phrase à la place. Le ratio du jour est dans sa tuile, pas répété ici.
+/// The ratio curve, the optimal band 0.8 – 1.3 and the risk line at 1.5, the only touch of color; before 28 days
+/// of history, a sentence instead. The day's ratio is in its tile, not repeated here.
 private struct LoadRatioCard: View {
     let load: LoadStats
     let window: StatsWindow
@@ -118,7 +118,7 @@ private struct LoadRatioCard: View {
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)
             } else if load.ratioPoints.isEmpty {
-                // Un jour n'a pas de point quand les 28 jours qui finissent ce jour-là n'ont aucune charge.
+                // A day has no point when the 28 days ending that day have no load.
                 StatsEmptyNote(reason: String(localized: "aucune séance chronométrée sur la période ni sur les 28 jours d'avant",
                                               bundle: .module))
             } else {
@@ -139,13 +139,13 @@ private struct LoadRatioCard: View {
         let dayName = String(localized: "Jour", bundle: .module)
         let ratioName = String(localized: "Ratio", bundle: .module)
         return Chart {
-            // Les décorations (bande, ligne de risque, courbe) sont tues : le résumé et le descripteur disent tout, et le point du
-            // jour est lu une fois, avec sa date.
+            // The decorations (band, risk line, curve) are silent: the summary and the descriptor say everything, and the day's
+            // point is read once, with its date.
             RectangleMark(yStart: .value(String(localized: "Bas de la zone optimale", bundle: .module), 0.8),
                           yEnd: .value(String(localized: "Haut de la zone optimale", bundle: .module), 1.3))
                 .foregroundStyle(StatsInk.zone)
                 .accessibilityHidden(true)
-            // Le fond pâle ne se voit pas seul (1,15:1) : ses deux bords sont tracés à 3:1 et la zone est nommée, comme le risque.
+            // The pale background is not visible alone (1.15:1): its two edges are drawn at 3:1 and the zone is named, like the risk.
             ForEach([0.8, 1.3], id: \.self) { edge in
                 RuleMark(y: .value(String(localized: "Zone optimale", bundle: .module), edge))
                     .foregroundStyle(StatsInk.light)
@@ -194,9 +194,9 @@ private struct LoadRatioCard: View {
     }
 }
 
-// MARK: - Totaux
+// MARK: - Totals
 
-/// Les totaux de la période ; une ligne sans donnée (aucune course, aucun tonnage) n'apparaît pas plutôt que d'afficher 0.
+/// The totals of the period; a row with no data (no run, no tonnage) is not shown rather than displaying 0.
 private struct LoadTotalsCard: View {
     let totals: LoadTotals
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -213,7 +213,7 @@ private struct LoadTotalsCard: View {
                 StatsEmptyNote(reason: String(localized: "aucune séance sur la période", bundle: .module))
             } else {
                 if dynamicTypeSize.isAccessibilitySize {
-                    // Une ligne par total : l'étiquette, puis la valeur dessous, à pleine largeur.
+                    // One row per total: the label, then the value below, at full width.
                     VStack(alignment: .leading, spacing: PulseSpacing.md) {
                         ForEach(rows, id: \.label) { row in
                             VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
@@ -228,9 +228,9 @@ private struct LoadTotalsCard: View {
                 } else {
                     Grid(alignment: .leading, horizontalSpacing: PulseSpacing.lg, verticalSpacing: 10) {
                         ForEach(rows, id: \.label) { row in
-                            // Un seul élément par ligne : la cellule de gauche est tue, celle de droite dit l'étiquette et la valeur.
+                            // A single element per row: the left cell is silent, the right one says the label and the value.
                             GridRow {
-                                // L'étiquette prend la largeur qui reste : les valeurs s'alignent au bord droit de la carte.
+                                // The label takes the remaining width: the values align to the right edge of the card.
                                 Text(row.label).pulseEyebrow().accessibilityHidden(true)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 valueText(row)
@@ -255,7 +255,7 @@ private struct LoadTotalsCard: View {
     }
 
     private var rows: [Row] {
-        // Musculation, course et vélo, abandons compris : la vue Séances, elle, ne compte que la musculation terminée.
+        // Strength, run and bike, abandoned ones included: the Sessions view counts only finished strength sessions.
         var rows = [Row(label: String(localized: "Séances, tous sports", bundle: .module), value: "\(totals.sessions)",
                         spoken: "\(totals.sessions)")]
         if totals.minutes > 0 {
@@ -282,7 +282,7 @@ private struct LoadTotalsCard: View {
     }
 }
 
-/// La répartition de la charge : musculation en encre pleine, endurance (course et vélo) en encre moyenne.
+/// The load split: strength in solid ink, endurance (run and bike) in medium ink.
 private struct ShareBar: View {
     let strengthShare: Double
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

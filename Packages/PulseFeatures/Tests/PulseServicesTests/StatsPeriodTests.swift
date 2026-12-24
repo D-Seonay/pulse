@@ -15,7 +15,7 @@ struct StatsPeriodTests {
         #expect(previous.end == TestClock.date("2026-10-22T00:00"))
     }
 
-    /// Le passage à l'heure d'hiver (25 octobre 2026) allonge une journée de 24 h à 25 h : 30 jours restent 30 jours de calendrier.
+    /// The switch to winter time (October 25, 2026) stretches one day from 24 h to 25 h: 30 days are still 30 calendar days.
     @Test func periodSpansDaylightSavingChange() {
         let interval = StatsPeriod.month.interval(now: now, calendar: calendar)
         #expect(interval.duration != 30 * 86_400)

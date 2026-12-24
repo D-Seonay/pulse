@@ -5,10 +5,10 @@ import SwiftUI
 import UIKit
 #endif
 
-/// La feuille « 20 min de mobilité » : un minuteur pausable, cinq consignes, et la précision que rien n'est enregistré.
+/// The « 20 min de mobilité » sheet: a pausable timer, five instructions, and the note that nothing is recorded.
 ///
-/// Le minuteur lit l'horloge murale (`Date.now` au toucher, la date du `TimelineView`) : une horloge fixée par `-PulseNow`
-/// figerait le décompte. C'est de l'interface, toute la logique reste dans `MobilityTimer`.
+/// The timer reads the wall clock (`Date.now` on touch, the `TimelineView` date): a clock fixed by `-PulseNow`
+/// would freeze the countdown. This is UI, all the logic stays in `MobilityTimer`.
 public struct MobilitySheet: View {
     @State private var timer = MobilityTimer()
     @ScaledMetric(relativeTo: .largeTitle) private var digitSize: CGFloat = 72
@@ -39,21 +39,21 @@ public struct MobilitySheet: View {
                 .padding(PulseMetrics.spacing)
             }
         }
-        // Un glissement ne ferme pas la feuille pendant le décompte : seul « Fermer » le fait. L'écran reste allumé tant qu'il tourne.
+        // A swipe does not close the sheet during the countdown: only « Fermer » does. The screen stays on while it runs.
         .interactiveDismissDisabled(timer.isRunning)
         .onChange(of: timer.isRunning) { _, running in Self.keepScreenAwake(running) }
         .onDisappear { Self.keepScreenAwake(false) }
     }
 
-    /// Empêche (ou rend) la mise en veille de l'écran. Sans effet hors iOS.
+    /// Prevents (or allows) the screen from sleeping. No effect outside iOS.
     private static func keepScreenAwake(_ awake: Bool) {
         #if os(iOS)
         UIApplication.shared.isIdleTimerDisabled = awake
         #endif
     }
 
-    /// Le minuteur est arrivé au bout (ou « Terminer ») : il passe à terminé, ce qui rend la veille et le glissement, et le
-    /// téléphone vibre.
+    /// The timer reached the end (or « Terminer »): it moves to finished, which allows sleep and swipe again, and the
+    /// phone vibrates.
     private func timerDidEnd() {
         timer.finish()
         PulseHaptics.restEnded()
@@ -63,7 +63,7 @@ public struct MobilitySheet: View {
         String(localized: "Rien n'est enregistré : la mobilité ne compte ni dans la charge ni dans ta série.", bundle: .module)
     }
 
-    // MARK: - Minuteur
+    // MARK: - Timer
 
     private var clock: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -77,7 +77,7 @@ public struct MobilitySheet: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .accessibilityLabel(Self.spokenText(remaining))
-                        // Le décompte change chaque seconde : VoiceOver ne le relit pas de lui-même.
+                        // The countdown changes every second: VoiceOver does not read it again by itself.
                         .accessibilityAddTraits(.updatesFrequently)
                     if isOver {
                         Text(String(localized: "Mobilité terminée", bundle: .module))
@@ -89,7 +89,7 @@ public struct MobilitySheet: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            // Le minuteur arrive à zéro (ou « Terminer ») sous le focus : on le dit.
+            // The timer reaches zero (or « Terminer ») under the focus: we say it.
             .pulseAnnounce(Self.finishedAnnouncement(isOver: isOver))
             .onChange(of: isOver) { _, over in
                 if over { timerDidEnd() }
@@ -97,7 +97,7 @@ public struct MobilitySheet: View {
         }
     }
 
-    /// « Mobilité terminée » quand le minuteur est arrivé au bout ; `nil` tant qu'il tourne.
+    /// « Mobilité terminée » when the timer reached the end; `nil` while it runs.
     nonisolated static func finishedAnnouncement(isOver: Bool) -> String? {
         isOver ? String(localized: "Mobilité terminée", bundle: .module) : nil
     }
@@ -131,14 +131,14 @@ public struct MobilitySheet: View {
             .buttonStyle(SecondaryButtonStyle())
     }
 
-    /// « Temps restant 18 minutes 55 », « Temps restant 1 minute », « Temps restant 45 secondes » : la durée dite par
-    /// `PulseSpoken`, au singulier jusqu'à 1.
+    /// « Temps restant 18 minutes 55 », « Temps restant 1 minute », « Temps restant 45 secondes »: the duration spoken by
+    /// `PulseSpoken`, singular up to 1.
     static func spokenText(_ remaining: TimeInterval) -> String {
         let duration = PulseSpoken.duration(seconds: Int(max(0, remaining).rounded(.up)))
         return String(localized: "Temps restant \(duration)", bundle: .module)
     }
 
-    // MARK: - Consignes
+    // MARK: - Instructions
 
     private var guide: some View {
         ObsidianCard {

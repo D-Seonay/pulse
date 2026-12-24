@@ -3,10 +3,10 @@ import PulseDomain
 import SwiftUI
 import WidgetKit
 
-/// Le petit widget de l'écran d'accueil pour la prochaine séance (maquette `ios-page2`) :
-/// horaire en couleur run, titre de la séance, zone cardiaque et graduation des 5 zones.
-/// En monochrome (`pulseMonochrome`), la zone active se lit à l'opacité, pleine contre des barres pâles, et va dans le groupe
-/// d'accent avec l'horaire.
+/// The small Home Screen widget for the next session (mock-up `ios-page2`):
+/// time in run color, session title, heart rate zone and graduation of the 5 zones.
+/// In monochrome (`pulseMonochrome`), the active zone reads by opacity, full against pale bars, and goes in the accent
+/// group with the time.
 public struct NextWorkoutWidgetSmallView: View {
     private let content: NextWorkoutWidgetContent
 
@@ -20,7 +20,7 @@ public struct NextWorkoutWidgetSmallView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `NextWorkoutWidgetSmallView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `NextWorkoutWidgetSmallView`: its `@ScaledMetric` values read the already capped size.
 struct NextWorkoutWidgetSmallViewBody: View {
     let content: NextWorkoutWidgetContent
 
@@ -29,7 +29,7 @@ struct NextWorkoutWidgetSmallViewBody: View {
     @ScaledMetric(relativeTo: .title3) private var titleSize = 19
     @ScaledMetric(relativeTo: .caption) private var zoneSize = 12
 
-    /// L'opacité d'une barre de zone éteinte en monochrome : assez pour compter les cinq zones, loin de la zone active.
+    /// The opacity of an off zone bar in monochrome: enough to count the five zones, far from the active zone.
     static let monochromeIdleOpacity = 0.25
 
     var body: some View {

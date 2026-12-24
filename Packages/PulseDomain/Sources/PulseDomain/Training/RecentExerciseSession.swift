@@ -1,8 +1,8 @@
 import Foundation
 
-/// Une séance passée vue depuis un de ses exercices : sa date, si elle a été faite en décharge, les séries hors échauffement de
-/// l'exercice dans l'ordre, et la note de l'exercice. Les charges proposées en lisent la pause et les échecs répétés, la
-/// séance suivante en reprend la note.
+/// A past session seen from one of its exercises: its date, whether it was done in a deload, the exercise's non-warm-up
+/// sets in order, and the exercise's note. The suggested loads read its break and repeated failures from it, and the
+/// next session takes its note.
 public struct RecentExerciseSession: Sendable, Equatable {
     public var startedAt: Date
     public var isDeloaded: Bool
@@ -16,8 +16,8 @@ public struct RecentExerciseSession: Sendable, Equatable {
         self.note = note
     }
 
-    /// La même lecture sur une séance entière : `nil` quand elle n'a aucune série hors échauffement de l'exercice. Un exercice
-    /// fait deux fois garde les notes des deux cartes (`ExerciseNote.merged`).
+    /// The same reading on a whole session: `nil` when it has no non-warm-up set of the exercise. An exercise done twice
+    /// keeps the notes of both cards (`ExerciseNote.merged`).
     public init?(_ session: WorkoutSession, exercise: ExerciseReference) {
         let sets = session.sets.filter { $0.exercise == exercise && $0.setType != .warmup }.sorted { $0.order < $1.order }
         guard !sets.isEmpty else { return nil }

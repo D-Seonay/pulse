@@ -1,25 +1,25 @@
 import Foundation
 
-/// Ce que Pulse dit quand son magasin ne s'est pas ouvert au lancement (#216). Le processus tourne alors sur un magasin de
-/// secours en mémoire, vide, que seule une relance remplace : l'écran « stockage indisponible » le dit au premier plan, mais
-/// une action d'arrière-plan (« Pris » d'un rappel, réponse rapide au check-in, raccourci Siri) n'a pas d'écran. Elle est
-/// refusée, et le refus est dit ici, plutôt que perdue en silence ou écrite dans un magasin que personne ne relira.
+/// What Pulse says when its store did not open at launch (#216). The process then runs on an empty in-memory fallback store,
+/// which only a relaunch replaces: the « stockage indisponible » screen says so in the foreground, but a background action
+/// (« Pris » on a reminder, quick check-in answer, Siri shortcut) has no screen. It is refused, and the refusal is stated
+/// here, rather than lost silently or written to a store nobody will read.
 public enum StorageUnavailableText {
-    /// Une écriture d'arrière-plan refusée faute de stockage.
+    /// A background write refused for lack of storage.
     public enum Refusal: Sendable, Equatable, CaseIterable {
-        /// « Pris », sur un rappel de complément.
+        /// « Pris », on a supplement reminder.
         case supplementIntake
-        /// Une réponse rapide, sur le rappel de check-in.
+        /// A quick answer, on the check-in reminder.
         case checkIn
     }
 
-    /// La réponse d'un raccourci Siri, qu'il lise ou qu'il écrive : le magasin de secours est vide, toute réponse serait fausse.
+    /// The reply of a Siri shortcut, whether it reads or writes: the fallback store is empty, any answer would be wrong.
     public static var shortcutReply: String {
         String(localized: "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ferme puis rouvre Pulse, puis recommence.",
                bundle: .module)
     }
 
-    /// Le titre de la notification qui remplace le rappel dont l'action a été refusée.
+    /// The title of the notification that replaces the reminder whose action was refused.
     public static func noticeTitle(_ refusal: Refusal) -> String {
         switch refusal {
         case .supplementIntake: String(localized: "Prise non enregistrée", bundle: .module)
@@ -27,8 +27,7 @@ public enum StorageUnavailableText {
         }
     }
 
-    /// Le corps de cette notification : quoi faire. Ouvrir l'app ne suffit pas, le magasin de secours reste en place jusqu'à
-    /// la relance.
+    /// The body of that notification: what to do. Opening the app is not enough, the fallback store stays until the relaunch.
     public static var noticeBody: String {
         String(localized: "Pulse n'a pas pu ouvrir son stockage. Ferme puis rouvre Pulse, puis recommence.", bundle: .module)
     }

@@ -6,7 +6,7 @@ import SwiftUI
 import Testing
 @testable import WidgetFeature
 
-/// Les widgets Série, Semaine, Prochaine séance et Charge sur l'instantané réel (spec M6 §11). Mercredi 4 novembre 2026.
+/// The Streak, Week, Next session and Load widgets on the real snapshot (spec M6 §11). Wednesday 4 November 2026.
 struct PlanningWidgetsContentTests {
     private let calendar = WidgetClock.calendar
     private let now = WidgetClock.date("2026-11-04T09:00")
@@ -34,7 +34,7 @@ struct PlanningWidgetsContentTests {
             + "Lundi fait, mardi repos, aujourd'hui mercredi, à venir, jeudi à venir, vendredi à venir, samedi repos, dimanche repos")
     }
 
-    /// Un instantané d'un autre jour, ou aucun : les widgets disent qu'ils ne sont pas prêts, jamais l'exemple de la galerie.
+    /// A snapshot from another day, or none: the widgets say they are not ready, never the gallery example.
     @Test func aSnapshotOfAnotherDayIsNotShownAsReal() {
         let stale = snapshot(day: "2026-11-03T00:00")
         let streak = StreakWidgetContent.make(snapshot: stale, at: now, calendar: calendar)
@@ -128,7 +128,7 @@ struct PlanningWidgetsContentTests {
         #expect(WidgetPlanningText.spokenDetail("Sortie longue · 7,8 mi") == "Sortie longue, 7,8 miles")
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1 mi") == "Sortie, 1 mile")
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1,9 km") == "Sortie, 1,9 kilomètre")
-        // Dit d'après la valeur arrondie à une décimale : « 2 kilomètres », jamais « 2 kilomètre ».
+        // Said from the value rounded to one decimal: « 2 kilomètres », never « 2 kilomètre ».
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1,99 km") == "Sortie, 2 kilomètres")
         #expect(WidgetPlanningText.spokenDetail("5 exercices · 16 séries") == "5 exercices, 16 séries")
         #expect(WidgetPlanningText.spokenDetail("1 exercice · 1 série") == "1 exercice, 1 série")
@@ -164,7 +164,7 @@ struct PlanningWidgetsContentTests {
         #expect(ready.zone == .optimal && early.zone == nil)
     }
 
-    /// Le texte de zone suit la zone, aux bornes du moteur, et sa couleur celle de la carte Charge de l'accueil.
+    /// The zone text follows the zone, at the engine bounds, and its color follows the Load card on Today.
     @Test func theZoneTextFollowsTheZone() {
         #expect([0.79, 0.8, 1.3, 1.31, 1.49, 1.5].map(WidgetLoadZone.init(ratio:))
             == [.undertraining, .optimal, .optimal, .elevated, .elevated, .risk])
@@ -175,7 +175,7 @@ struct PlanningWidgetsContentTests {
         #expect(WeekWidgetContent.make(snapshot: snapshot(loadRatio: 1.4), at: now, calendar: calendar).acwrZone == .elevated)
     }
 
-    /// Issue #266 : les lettres des jours suivent la langue de l'app (« M T W T F S S » en anglais).
+    /// Issue #266: the day letters follow the app language (« M T W T F S S » in English).
     @Test func weekLettersFollowTheAppLanguage() {
         let letters = AppLanguage.inEnglish {
             WeekWidgetContent.make(snapshot: snapshot(), at: now, calendar: calendar).days.map(\.letter)

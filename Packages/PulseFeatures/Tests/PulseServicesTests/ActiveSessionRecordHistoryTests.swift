@@ -3,8 +3,8 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// Le son des records ne relit pas l'historique de l'exercice à chaque série validée (#291) : il est lu une fois par séance et
-/// par exercice, puis gardé.
+/// The record sound does not reread the exercise history at every validated set (#291): it is read once per session and per
+/// exercise, then kept.
 struct ActiveSessionRecordHistoryTests {
     private typealias Fix = FinishFixtures
 
@@ -40,7 +40,7 @@ struct ActiveSessionRecordHistoryTests {
         let service = service()
         let sets = [Fix.set(65, 5, at: "2026-11-02T08:20"), Fix.set(72.5, 5, at: "2026-11-02T08:40"),
                     Fix.set(75, 5, at: "2026-11-02T08:44")]
-        // La séance telle que l'écran la passe après chaque série validée.
+        // The session as the screen passes it after each validated set.
         var session = Fix.session([Fix.bench([sets[0]])])
         let first = await service.beatsRecord(set: sets[0].id, in: session)
         session.exercises = [Fix.bench(Array(sets.prefix(2)))]
@@ -50,15 +50,15 @@ struct ActiveSessionRecordHistoryTests {
         #expect([first, second, third] == [false, true, true])
         #expect(await reads.exerciseReads == [[LiveFixtures.bench]])
 
-        // Une autre séance relit son historique.
+        // Another session reads its history again.
         let next = Fix.session([Fix.bench(Array(sets.prefix(2)))])
         let again = await service.beatsRecord(set: sets[1].id, in: next)
         #expect(again)
         #expect(await reads.exerciseReads.count == 2)
     }
 
-    /// Une longue séance relit l'historique au-delà de `recordHistoryLifetime` : une séance importée ou modifiée entre-temps
-    /// compte pour les records suivants.
+    /// A long session rereads the history after `recordHistoryLifetime`: a session imported or edited in the meantime counts for the
+    /// next records.
     @Test func aLongSessionReadsTheHistoryAgain() async throws {
         try await seedBench(70, 5)
         let service = service()
@@ -73,7 +73,7 @@ struct ActiveSessionRecordHistoryTests {
         #expect(await reads.exerciseReads.count == 2)
     }
 
-    /// Terminer ou abandonner la séance vide l'historique gardé.
+    /// Finishing or abandoning the session empties the kept history.
     @Test func endingTheSessionForgetsTheHistory() async throws {
         try await seedBench(70, 5)
         let service = service()

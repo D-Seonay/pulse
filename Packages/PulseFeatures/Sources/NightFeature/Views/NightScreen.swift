@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'écran Nuit (spec sommeil §6.3) : le titre de la nuit et ‹ ›, la durée endormie, l'endormissement et le réveil,
-/// l'hypnogramme, les autres blocs comptés, puis la répartition par phase (ou la phrase qui dit que la source n'en donne pas).
+/// The Night screen (sleep spec §6.3): the title of the night and ‹ ›, the time asleep, falling asleep and waking,
+/// the hypnogram, the other counted blocks, then the breakdown by stage (or the sentence saying the source gives none).
 public struct NightScreen: View {
     private let model: NightModel
     @Environment(\.scenePhase) private var scenePhase
@@ -47,14 +47,14 @@ public struct NightScreen: View {
         .task {
             if !model.hasLoaded { await model.load() }
         }
-        // L'écran resté ouvert d'un jour sur l'autre : au retour au premier plan, il relit le cache des nuits (#208).
+        // The screen left open from one day to the next: on return to foreground, it rereads the nights cache (#208).
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, model.hasLoaded { Task { await model.load() } }
         }
     }
 }
 
-/// « Nuit du 19 au 20 nov. » entre ‹ et › ; chaque bouton dit la nuit qu'il ouvre.
+/// « Nuit du 19 au 20 nov. » between ‹ and ›; each button says the night it opens.
 private struct NightHeader: View {
     let model: NightModel
     let night: NightSleep
@@ -101,8 +101,8 @@ private struct NightHeader: View {
     }
 }
 
-/// La durée endormie en grand, puis l'endormissement, le réveil et les réveils, l'écart à l'objectif, la dette de sommeil des 7 nuits
-/// et la régularité du coucher.
+/// The time asleep in large type, then falling asleep, waking and awakenings, the gap to the goal, the 7-night sleep debt
+/// and the regularity of bedtime.
 private struct SummaryCard: View {
     let detail: NightDetail
     let goalMinutes: Int
@@ -149,7 +149,7 @@ private struct SummaryCard: View {
     }
 }
 
-/// Une phrase seule dans une carte : nuit sans phases, ou aucune nuit enregistrée.
+/// A single sentence in a card: night with no stages, or no night recorded.
 private struct NoteCard: View {
     let text: String
 

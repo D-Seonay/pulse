@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// Les retours de la séance : vibrations de fin d'exercice et de séance, compte à rebours du repos, ajout et suppression, et
-// la progression que l'écran affiche.
+// The session's feedback: haptics at the end of an exercise and of a session, rest countdown, adding and deleting, and the
+// progress that the screen displays.
 
 @MainActor @Test func finishingAnExerciseAddsTheSuccessHapticOnce() async throws {
     let fixture = LiveFixture()
@@ -22,7 +22,7 @@ import Testing
     #expect(fixture.haptics.validation == 3)
     #expect(fixture.haptics.exerciseDone == 1)
     #expect(fixture.haptics.sessionDone == 0)
-    // Dévalider est un pas en arrière : vibration molle, l'exercice n'est plus fini.
+    // Unvalidating is a step back: soft haptic, the exercise is no longer finished.
     await model.tap(set: sets[2])
     #expect(fixture.haptics.soft == 1)
     #expect(!model.session.exercises[0].isDone)
@@ -43,7 +43,7 @@ import Testing
     }
     #expect(model.session.isDone)
     #expect(fixture.haptics.sessionDone == 1)
-    // La fin de la séance remplace celle de l'exercice : une seule fête.
+    // The end of the session replaces that of the exercise: a single celebration.
     #expect(fixture.haptics.exerciseDone == 0)
 }
 
@@ -63,7 +63,7 @@ import Testing
     model.restCountdown(secondsLeft: 1)
     model.restCountdown(secondsLeft: 0)
     #expect(fixture.haptics.tick == 3)
-    // Fin atteinte : +30 s relance le repos sans refaire le compte à rebours de ce repos-là.
+    // End reached: +30 s restarts the rest without redoing that rest's countdown.
     model.didReachRestEnd()
     model.restCountdown(secondsLeft: 1)
     #expect(fixture.haptics.tick == 3)

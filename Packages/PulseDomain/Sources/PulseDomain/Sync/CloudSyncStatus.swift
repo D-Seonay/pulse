@@ -1,22 +1,22 @@
 import Foundation
 
-/// Ce qui empêche la synchronisation iCloud, ramené aux cas qu'on sait expliquer.
+/// What prevents iCloud sync, brought down to the cases we know how to explain.
 public enum CloudSyncProblem: String, Sendable, Equatable, Codable, CaseIterable {
-    /// Le stockage iCloud est plein.
+    /// iCloud storage is full.
     case quotaExceeded
-    /// Aucun compte iCloud, ou compte momentanément indisponible.
+    /// No iCloud account, or account temporarily unavailable.
     case noAccount
-    /// Pas de réseau, ou iCloud injoignable.
+    /// No network, or iCloud unreachable.
     case network
-    /// iCloud saturé ou qui demande d'attendre (trop de requêtes, zone occupée, service indisponible) : il reprendra seul.
+    /// iCloud overloaded or asking to wait (too many requests, busy zone, service unavailable): it will resume by itself.
     case busy
-    /// Une partie des enregistrements n'est pas passée.
+    /// Some of the records did not go through.
     case partialFailure
-    /// Tout le reste.
+    /// Everything else.
     case other
 }
 
-/// Une synchronisation finie (import, export ou mise en place) : réussie si `problem` est nul.
+/// A finished sync (import, export or setup): successful if `problem` is nil.
 public struct CloudSyncEvent: Sendable, Equatable {
     public var endDate: Date
     public var problem: CloudSyncProblem?
@@ -27,16 +27,16 @@ public struct CloudSyncEvent: Sendable, Equatable {
     }
 }
 
-/// La dernière synchronisation réussie et la dernière erreur, gardées d'un lancement à l'autre.
+/// The last successful sync and the last error, kept from one launch to the next.
 public struct CloudSyncStatus: Sendable, Equatable, Codable {
-    /// Au-delà, une erreur sans succès depuis est durable : elle peut se montrer ailleurs que dans « Mes données ».
+    /// Beyond this, an error with no success since is durable: it may show elsewhere than in « Mes données ».
     public static let durableErrorAge: TimeInterval = 24 * 3_600
 
     public var lastSuccess: Date?
-    /// L'erreur de la dernière synchronisation, si elle a échoué ; nulle après un succès.
+    /// The error of the last sync, if it failed; nil after a success.
     public var lastError: CloudSyncProblem?
     public var lastErrorAt: Date?
-    /// Le premier échec de la série en cours, sans succès depuis.
+    /// The first failure of the current series, with no success since.
     public var failingSince: Date?
 
     public init(lastSuccess: Date? = nil, lastError: CloudSyncProblem? = nil, lastErrorAt: Date? = nil, failingSince: Date? = nil) {
@@ -46,7 +46,7 @@ public struct CloudSyncStatus: Sendable, Equatable, Codable {
         self.failingSince = failingSince
     }
 
-    /// Note une synchronisation finie ; un événement plus ancien que le dernier noté est ignoré.
+    /// Records a finished sync; an event older than the last one recorded is ignored.
     public mutating func record(_ event: CloudSyncEvent) {
         let latest = [lastSuccess, lastErrorAt].compactMap { $0 }.max()
         if let latest, event.endDate < latest { return }
@@ -62,20 +62,20 @@ public struct CloudSyncStatus: Sendable, Equatable, Codable {
         }
     }
 
-    /// Vrai si la synchronisation échoue depuis plus de 24 h sans un succès.
+    /// True if sync has been failing for more than 24 h with no success.
     public func isDurableError(at now: Date) -> Bool {
         guard lastError != nil, let failingSince else { return false }
         return now.timeIntervalSince(failingSince) >= Self.durableErrorAge
     }
 }
 
-/// L'état de la synchronisation iCloud de l'appareil.
+/// The state of the device's iCloud sync.
 public protocol CloudSyncMonitoring: Sendable {
-    /// `nil` quand les données ne vont pas dans iCloud (simulateur, mode local, magasin de secours).
+    /// `nil` when data does not go to iCloud (simulator, local mode, fallback store).
     func status() async -> CloudSyncStatus?
 }
 
-/// Pas d'iCloud : l'état n'est jamais affiché.
+/// No iCloud: the state is never shown.
 public struct NoCloudSync: CloudSyncMonitoring {
     public init() {}
 

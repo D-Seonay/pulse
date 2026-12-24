@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Ancre d'une lecture HealthKit incrémentale (M3), locale seulement.
+/// Anchor of an incremental HealthKit read (M3), local only.
 @Model
 public final class StoredHealthQueryAnchor {
     public var kind: String = HealthSampleKind.sdnn.rawValue

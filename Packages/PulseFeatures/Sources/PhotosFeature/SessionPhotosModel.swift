@@ -3,29 +3,29 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// L'état de la section Photos d'une séance : les photos, leurs vignettes, l'ajout et la suppression. L'ajout ne bloque rien :
-/// le traitement de l'image tourne dans le service (hors de l'acteur principal), le modèle ne fait qu'attendre sa réponse.
+/// The state of the Photos section of a session: the photos, their thumbnails, adding and deleting. Adding blocks nothing:
+/// the image processing runs in the service (off the main actor), the model only waits for its answer.
 @MainActor @Observable
 public final class SessionPhotosModel {
     public private(set) var photos: [SessionPhoto] = []
     public private(set) var thumbnails: [UUID: Data] = [:] {
         didSet { decoded.keep(Set(thumbnails.keys)) }
     }
-    /// Les vignettes décodées, pour les cases de la section ; jamais plus que les vignettes détenues.
+    /// The decoded thumbnails, for the cells of the section; never more than the thumbnails held.
     @ObservationIgnored let decoded = DecodedPhotoCache()
-    /// Vrai tant qu'au moins un ajout est en cours : la vue montre une case « en cours ».
+    /// True while at least one add is in progress: the view shows an « en cours » cell.
     public private(set) var isAdding = false
     public private(set) var errorMessage: String?
-    /// La dernière annonce VoiceOver (« Photo ajoutée », « Photo supprimée ») ; la vue la poste.
+    /// The last VoiceOver announcement (« Photo ajoutée », « Photo supprimée »); the view posts it.
     public private(set) var announcement: String?
-    /// Change à chaque annonce : deux « Photo ajoutée » de suite se disent deux fois.
+    /// Changes with each announcement: two « Photo ajoutée » in a row are spoken twice.
     public private(set) var announcementSerial = 0
 
     @ObservationIgnored private let service: SessionPhotoService
     @ObservationIgnored private let sessionID: UUID
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private var addsInFlight = 0
-    /// Vrai une fois la séance abandonnée sans être enregistrée (`discard`) : plus rien ne s'ajoute.
+    /// True once the session is discarded without being saved (`discard`): nothing is added anymore.
     @ObservationIgnored public private(set) var isDiscarded = false
 
     public init(service: SessionPhotoService, sessionID: UUID, calendar: Calendar) {
@@ -37,7 +37,7 @@ public final class SessionPhotosModel {
     public var remainingSlots: Int { SessionPhotoRules.remainingSlots(current: photos.count) }
     public var canAdd: Bool { remainingSlots > 0 && !isDiscarded }
 
-    /// Lit les photos de la séance et les vignettes qui manquent.
+    /// Reads the photos of the session and the missing thumbnails.
     public func load() async {
         do {
             let loaded = try await service.photos(for: sessionID)
@@ -49,14 +49,14 @@ public final class SessionPhotosModel {
         }
     }
 
-    /// Garde les premières données dans la limite ; au-delà, `errorMessage` le dit. Une image illisible est sautée et signalée.
+    /// Keeps the first data within the limit; beyond it, `errorMessage` says so. An unreadable image is skipped and reported.
     public func add(_ items: [Data]) async {
         await add(loading: items.map { data in { data } })
     }
 
-    /// Comme `add(_:)`, mais l'état « en cours » commence avant que les images soient lues : un original iCloud ou l'encodage
-    /// d'une photo prise peut durer des secondes. Les chargeurs au-delà de la limite ne sont pas appelés, et un seul original
-    /// est en mémoire à la fois. Un chargeur qui rend `nil` compte comme une image illisible.
+    /// Like `add(_:)`, but the « en cours » state starts before the images are read: an iCloud original or the encoding
+    /// of a taken photo can take seconds. Loaders beyond the limit are not called, and only one original
+    /// is in memory at a time. A loader that returns `nil` counts as an unreadable image.
     public func add(loading loaders: [@Sendable () async -> Data?]) async {
         errorMessage = nil
         let kept = loaders.prefix(remainingSlots)
@@ -72,7 +72,7 @@ public final class SessionPhotosModel {
                 let data = await loader() ?? Data()
                 guard !isDiscarded else { break }
                 let photo = try await service.add(data, to: sessionID)
-                // La séance a été abandonnée pendant l'ajout : la photo arrivée trop tard ne reste pas dans iCloud.
+                // The session was discarded during the add: the photo that arrived too late does not stay in iCloud.
                 guard !isDiscarded else {
                     try? await service.delete(photoID: photo.id)
                     break
@@ -95,9 +95,9 @@ public final class SessionPhotosModel {
         if added > 0 { announce(PhotoText.photosAdded(added)) }
     }
 
-    /// La séance a été abandonnée sans être enregistrée : les ajouts en cours s'arrêtent, une photo qui arrive encore est
-    /// supprimée, et celles déjà ajoutées le sont aussi (suppression logique, l'image est effacée). L'abandon les a déjà
-    /// supprimées, mais un ajout qui finissait pendant l'abandon pouvait en laisser une, sans séance, dans iCloud. Idempotent.
+    /// The session was discarded without being saved: adds in progress stop, a photo that still arrives is
+    /// deleted, and those already added are too (soft delete, the image is erased). Discarding already deleted
+    /// them, but an add that finished during the discard could leave one, with no session, in iCloud. Idempotent.
     public func discard() async {
         isDiscarded = true
         photos = []
@@ -105,7 +105,7 @@ public final class SessionPhotosModel {
         try? await service.deleteAll(sessionID: sessionID)
     }
 
-    /// Supprime la photo ; une place se libère.
+    /// Deletes the photo; a slot is freed.
     public func delete(_ photoID: UUID) async {
         do {
             try await service.delete(photoID: photoID)
@@ -118,8 +118,8 @@ public final class SessionPhotosModel {
         }
     }
 
-    /// L'image entière (JPEG) de la photo, pour la visionneuse et le partage ; `nil` si elle n'existe plus ou ne se lit pas (dans
-    /// ce cas, `errorMessage` le dit).
+    /// The full image (JPEG) of the photo, for the viewer and sharing; `nil` if it no longer exists or cannot be read (in
+    /// that case, `errorMessage` says so).
     public func image(of photoID: UUID) async -> Data? {
         do {
             return try await service.image(of: photoID)

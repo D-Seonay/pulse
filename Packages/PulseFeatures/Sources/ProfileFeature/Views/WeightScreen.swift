@@ -4,19 +4,19 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'écran Poids (spec M7 §14), poussé depuis la page Profil : la tendance et la courbe des 90 derniers jours, la dernière masse
-/// grasse, « Ajouter une pesée » et les mesures de l'année avec leur source. Une saisie manuelle se modifie au toucher et se
-/// supprime par balayage, après confirmation (issue #330) ; une mesure Apple Santé n'a ni l'un ni l'autre.
+/// The Weight screen (spec M7 §14), pushed from the Profile page: the trend and the 90-day curve, the latest body fat,
+/// « Ajouter une pesée » and the year's measurements with their source. A manual entry is edited by tapping and deleted by
+/// swiping, after confirmation (issue #330); an Apple Health measurement has neither.
 struct WeightScreen: View {
     @State private var model: WeightModel
-    /// Les pesées telles que la page Profil vient de les relire : quand elles changent (une pesée d'Apple Santé lue au retour
-    /// au premier plan), l'écran se relit aussi.
+    /// The weigh-ins as the Profile page has just reloaded them: when they change (an Apple Health weigh-in read on returning to
+    /// the foreground), the screen reloads too.
     private let profileBody: BodyOverview?
     @Environment(\.scenePhase) private var scenePhase
-    /// La pesée dont la suppression attend une confirmation : elle ne se défait pas.
+    /// The weigh-in whose deletion awaits confirmation: it is not undone.
     @State private var deleting: BodyMeasurement?
 
-    /// `onChanged` part après chaque écriture : la page Profil se recharge.
+    /// `onChanged` fires after each write: the Profile page reloads.
     init(environment: ProfileEnvironment, profileBody: BodyOverview? = nil, onChanged: @escaping @MainActor () async -> Void) {
         _model = State(initialValue: WeightModel(environment: environment, onChanged: onChanged))
         self.profileBody = profileBody
@@ -71,8 +71,8 @@ struct WeightScreen: View {
             Text(String(localized: "Elle est retirée de Pulse. Ça ne se défait pas.", bundle: .module))
         }
         .task { await model.load() }
-        // L'écran resté ouvert : au retour au premier plan il relit les pesées (#208), puis une fois encore quand le passage du
-        // jour a fini de lire Apple Santé et que la page Profil s'est relue.
+        // The screen left open: on returning to the foreground it reloads the weigh-ins (#208), then once more when the day run has
+        // finished reading Apple Health and the Profile page has reloaded.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, model.hasLoaded { Task { await model.load() } }
         }
@@ -87,7 +87,7 @@ struct WeightScreen: View {
         Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
     }
 
-    // MARK: Tendance
+    // MARK: Trend
 
     private func trendSection(_ overview: BodyOverview) -> some View {
         let trend = overview.trend
@@ -130,7 +130,7 @@ struct WeightScreen: View {
                         .foregroundStyle(PulsePalette.text)
                         .accessibilityLabel(ProfileText.bodyFatLineSpoken(trend, calendar: calendar, today: today) ?? "")
                 }
-                // Sans aucun jour pesé, la note du dessus suffit : pas de seconde note à la place de la courbe.
+                // With no weighed day, the note above is enough: no second note in place of the curve.
                 if !trend.days.isEmpty {
                     WeightChart(trend: trend, targetWeightKg: overview.targetWeightKg, calendar: calendar, today: today)
                 }
@@ -149,10 +149,10 @@ struct WeightScreen: View {
         }
     }
 
-    // MARK: Objectif
+    // MARK: Goal
 
-    /// Le poids visé, dans l'unité de l'app : il s'écrit à la validation ou quand le champ perd le focus, et un champ vidé retire
-    /// l'objectif. La courbe le montre en pointillés.
+    /// The target weight, in the app's unit: it is written on submit or when the field loses focus, and an emptied field removes
+    /// the goal. The curve shows it dashed.
     private func goalSection(_ overview: BodyOverview) -> some View {
         let units = PulseUnits.current
         return Section {
@@ -171,7 +171,7 @@ struct WeightScreen: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    // MARK: Mesures
+    // MARK: Measurements
 
     private func measurementsSection(_ overview: BodyOverview) -> some View {
         let today = model.environment.now()
@@ -202,12 +202,12 @@ struct WeightScreen: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Sans mesure lue, HealthKit ne dit pas si la lecture est refusée : l'écran renvoie vers Santé (spec M7 §14).
+    /// With no measurement read, HealthKit does not say whether reading is denied: the screen points to Health (spec M7 §14).
     static var healthHint: String {
         String(localized: "Aucune pesée dans Apple Santé. Vérifie l'accès de Pulse dans Santé → Partage.", bundle: .module)
     }
 
-    // MARK: État vide
+    // MARK: Empty state
 
     private var emptyState: some View {
         Section {
@@ -229,14 +229,14 @@ struct WeightScreen: View {
     }
 }
 
-/// Une mesure : sa valeur (« 78,4 kg », « 17,5 % de masse grasse »), sa date et sa source.
+/// A measurement: its value (« 78,4 kg », « 17,5 % de masse grasse »), its date and its source.
 private struct MeasurementRow: View {
     let measurement: BodyMeasurement
     let calendar: Calendar
     let today: Date
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// La valeur, la date et la source sur une ligne ; aux tailles d'accessibilité, l'une sous l'autre.
+    /// The value, the date and the source on one line; at accessibility sizes, one under the other.
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -263,7 +263,7 @@ private struct MeasurementRow: View {
 }
 
 #if DEBUG
-/// Prépare l'environnement de l'aperçu (avec deux saisies manuelles en plus des pesées d'Apple Santé) puis pousse l'écran.
+/// Prepares the preview environment (with two manual entries on top of the Apple Health weigh-ins) then pushes the screen.
 private struct WeightPreviewHost: View {
     var withHistory = true
     @State private var environment: ProfileEnvironment?
@@ -288,7 +288,7 @@ private struct WeightPreviewHost: View {
     }
 }
 
-/// La feuille de pesée ouverte sur une nouvelle pesée.
+/// The weigh-in sheet opened on a new weigh-in.
 private struct WeighInPreviewHost: View {
     @State private var model: WeightModel?
 

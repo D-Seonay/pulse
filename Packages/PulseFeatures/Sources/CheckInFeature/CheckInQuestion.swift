@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les trois questions du check-in du matin. Chaque réponse vaut 0 à 4, 4 étant la meilleure pour la récupération.
+/// The three morning check-in questions. Each answer is worth 0 to 4, 4 being the best for recovery.
 public enum CheckInQuestion: CaseIterable, Sendable, Hashable {
     case sleep
     case pain
@@ -14,8 +14,8 @@ public enum CheckInQuestion: CaseIterable, Sendable, Hashable {
         }
     }
 
-    /// Les réponses dans l'ordre affiché, avec la valeur que lit le moteur de score. Les trois échelles vont de la pire à la
-    /// meilleure pour la récupération : la valeur monte de gauche à droite, douleurs comprises.
+    /// The answers in display order, with the value the score engine reads. The three scales go from worst to best for recovery: the
+    /// value rises from left to right, pain included.
     public var options: [(label: String, value: Int)] {
         switch self {
         case .sleep:
@@ -45,26 +45,26 @@ public enum CheckInQuestion: CaseIterable, Sendable, Hashable {
         }
     }
 
-    /// Les réponses comme une échelle sur une ligne : la case porte un numéro de 1 à 5, le mot reste son étiquette parlée.
+    /// The answers as a one-line scale: the box carries a number from 1 to 5, the word stays its spoken label.
     var scale: [ScaleStep] {
         options.enumerated().map { index, option in
             ScaleStep(number: String(index + 1), label: option.label, value: option.value)
         }
     }
 
-    /// Les mots écrits aux deux bouts de l'échelle : la pire réponse à gauche, la meilleure à droite.
+    /// The words written at the two ends of the scale: the worst answer on the left, the best on the right.
     var scaleEnds: (worst: String, best: String) {
         (options.first?.label ?? "", options.last?.label ?? "")
     }
 
-    /// Le mot de la réponse choisie, écrit à côté de la question ; `nil` sans réponse ou pour une valeur inconnue.
+    /// The word of the chosen answer, written next to the question; `nil` with no answer or for an unknown value.
     func label(for value: Int?) -> String? {
         guard let value else { return nil }
         return options.first { $0.value == value }?.label
     }
 }
 
-/// Une case de l'échelle d'une question : son numéro affiché, son mot et la valeur que lit le moteur de score.
+/// One box of a question's scale: its displayed number, its word and the value the score engine reads.
 struct ScaleStep: Equatable {
     let number: String
     let label: String

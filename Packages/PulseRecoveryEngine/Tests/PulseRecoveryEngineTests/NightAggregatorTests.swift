@@ -8,7 +8,7 @@ import Testing
     let day = TestCalendar.day(2026, 11, 20)
     let d = TestCalendar.date
 
-    /// Nuit du 19 au 20 novembre : 450 min endormi dont 90 profond, une pause éveillée de 10 min.
+    /// Night of 19 to 20 November: 450 min asleep including 90 deep, one awake break of 10 min.
     var typicalSleep: [SleepInterval] {
         [SleepInterval(start: d(2026, 11, 19, 23, 10), end: d(2026, 11, 20, 1, 0), stage: .core),
          .init(start: d(2026, 11, 20, 1, 0), end: d(2026, 11, 20, 2, 30), stage: .deep),
@@ -39,8 +39,8 @@ import Testing
         #expect(n.restingHeartRate == nil)
     }
 
-    /// Un assoupissement devant la télé à 19 h, la nuit à 23 h 10 : ni la mesure prise pendant l'assoupissement, ni celle de
-    /// la soirée éveillée n'entrent dans la moyenne de la nuit.
+    /// A doze in front of the TV at 19:00, the night at 23:10: neither the measurement taken during the doze, nor the one
+    /// from the awake evening, enters the night's mean.
     @Test func eveningDozeAndWakingEveningStayOutOfTheMean() {
         let doze = SleepInterval(start: d(2026, 11, 19, 19, 0), end: d(2026, 11, 19, 19, 30), stage: .core)
         let sdnn = typicalSDNN + [TimedSample(date: d(2026, 11, 19, 19, 15), value: 80), .init(date: d(2026, 11, 19, 21, 0), value: 90)]
@@ -49,7 +49,7 @@ import Testing
         #expect(n.sleep?.asleepMinutes == 480, "L'assoupissement reste compté dans le sommeil")
     }
 
-    /// Une sieste à 10 h : la mesure de la matinée éveillée et celle de la sieste restent hors de la moyenne.
+    /// A nap at 10:00: the measurement from the awake morning and the one from the nap stay out of the mean.
     @Test func morningNapAndWakingMorningStayOutOfTheMean() {
         let nap = SleepInterval(start: d(2026, 11, 20, 10, 0), end: d(2026, 11, 20, 10, 40), stage: .core)
         let sdnn = typicalSDNN + [TimedSample(date: d(2026, 11, 20, 10, 20), value: 95)]
@@ -57,7 +57,7 @@ import Testing
         #expect(n.sdnnMs == 50)
     }
 
-    /// Une mesure prise pendant l'éveil de 3 h 30, ou dans un trou sans donnée du bloc principal, n'est pas une mesure endormie.
+    /// A measurement taken during the 03:30 wake-up, or in a gap without data in the main block, is not an asleep measurement.
     @Test func samplesWhileAwakeInsideTheMainBlockAreIgnored() {
         let awake = TimedSample(date: d(2026, 11, 20, 3, 35), value: 100)
         let n = aggregator.night(for: day, sdnn: typicalSDNN + [awake], restingHeartRate: [], sleep: typicalSleep)
@@ -70,7 +70,7 @@ import Testing
         #expect(aggregator.night(for: day, sdnn: sdnn, restingHeartRate: [], sleep: withGap).sdnnMs == 50)
     }
 
-    /// Aucune mesure pendant le sommeil du bloc principal : la nuit n'a pas de SDNN, même avec des mesures autour.
+    /// No measurement during sleep in the main block: the night has no SDNN, even with measurements around it.
     @Test func noSampleWhileAsleepInTheMainBlockGivesNoSDNN() {
         let doze = SleepInterval(start: d(2026, 11, 19, 19, 0), end: d(2026, 11, 19, 19, 30), stage: .core)
         let sdnn = [TimedSample(date: d(2026, 11, 19, 19, 15), value: 80), .init(date: d(2026, 11, 19, 21, 0), value: 90),
@@ -91,12 +91,12 @@ import Testing
         #expect(n.sleep == typicalSummary)
     }
 
-    /// Le résumé de `typicalSleep` : 300 min de léger, 90 de profond, 60 de paradoxal, 10 d'éveil.
+    /// The summary of `typicalSleep`: 300 min light, 90 deep, 60 REM, 10 awake.
     var typicalSummary: SleepSummary {
         SleepSummary(asleepMinutes: 450, deepMinutes: 90, coreMinutes: 300, remMinutes: 60, unspecifiedMinutes: 0, awakeMinutes: 10)
     }
 
-    /// Le moteur de l'écran Nuit et celui du score comptent les mêmes minutes endormies et profondes pour la même nuit.
+    /// The Night screen's engine and the score's engine count the same asleep and deep minutes for the same night.
     @Test func builderAgreesWithAggregatorOnTotals() {
         let builder = NightSleepBuilder(calendar: TestCalendar.paris)
         let wakeDayDST = TestCalendar.day(2026, 10, 25)
@@ -125,11 +125,11 @@ import Testing
     }
 
     @Test func dstNightUsesCalendar() {
-        // Nuit du 24 au 25 octobre 2026 : retour à l'heure d'hiver, 3 h → 2 h. La nuit dure 9 h réelles.
+        // Night of 24 to 25 October 2026: back to winter time, 03:00 → 02:00. The night lasts 9 real hours.
         let wakeDay = TestCalendar.day(2026, 10, 25)
         let bedtime = d(2026, 10, 24, 23, 0)
         let sleep = [SleepInterval(start: bedtime, end: d(2026, 10, 25, 7, 0), stage: .core)]
-        let sdnn = [TimedSample(date: bedtime.addingTimeInterval(3.5 * 3600), value: 55)] // 02:30 heure d'hiver
+        let sdnn = [TimedSample(date: bedtime.addingTimeInterval(3.5 * 3600), value: 55)] // 02:30 winter time
         let n = aggregator.night(for: wakeDay, sdnn: sdnn, restingHeartRate: [], sleep: sleep)
         #expect(n.sleep?.asleepMinutes == 540)
         #expect(n.sdnnMs == 55)
@@ -147,7 +147,7 @@ import Testing
         #expect(aggregator.night(for: day, sdnn: [], restingHeartRate: rhr, sleep: []).restingHeartRate == nil)
     }
 
-    /// Sans sommeil, l'échantillon Apple le plus proche de 8 h : une mise à jour de fin de matinée ne remplace pas celle du matin.
+    /// Without sleep, the Apple sample nearest to 08:00: a late-morning update does not replace the morning one.
     @Test func restingHeartRateWithoutSleepTakesTheSampleNearestEight() {
         let rhr = [TimedSample(date: d(2026, 11, 20, 8, 0), value: 51), .init(date: d(2026, 11, 20, 10, 0), value: 49)]
         let n = aggregator.night(for: day, sdnn: [], restingHeartRate: rhr, sleep: [])
@@ -155,7 +155,7 @@ import Testing
         #expect(n.restingHeartRateSource == .appleNearWake)
     }
 
-    /// Le réveil est à 06:50 : l'échantillon de 07:30 l'emporte sur celui de 11:45, écrit après une marche ou un café.
+    /// Wake-up is at 06:50: the 07:30 sample wins over the 11:45 one, written after a walk or a coffee.
     @Test func restingHeartRateFallbackTakesTheSampleNearestWake() {
         let rhr = [TimedSample(date: d(2026, 11, 20, 7, 30), value: 52), .init(date: d(2026, 11, 20, 11, 45), value: 60)]
         let n = aggregator.night(for: day, sdnn: [], restingHeartRate: rhr, sleep: typicalSleep)
@@ -163,8 +163,8 @@ import Testing
         #expect(n.restingHeartRateSource == .appleNearWake)
     }
 
-    /// Une mesure toutes les 10 minutes pendant le sommeil, de 23:10 à 06:50, plus une mesure aberrante à 30 bpm et des mesures
-    /// éveillées plus basses hors du bloc : la FC de repos est le 5e centile des mesures endormies.
+    /// One measurement every 10 minutes during sleep, from 23:10 to 06:50, plus an outlier at 30 bpm and lower awake
+    /// measurements outside the block: the resting heart rate is the 5th percentile of the asleep measurements.
     @Test func restingHeartRateIsTheOvernightFifthPercentile() {
         var heartRate = stride(from: 0, to: 460, by: 10).map { minutes in
             TimedSample(date: d(2026, 11, 19, 23, 10).addingTimeInterval(Double(minutes) * 60), value: 52 + Double(minutes % 30) / 10)
@@ -187,8 +187,8 @@ import Testing
         #expect(n.restingHeartRateSource == .appleNearWake)
     }
 
-    /// Dix mesures endormies de 50 à 59 et une à 30 bpm (montre qui glisse) : hors de la plage plausible, elle ne fait pas la FC
-    /// de repos des 7 jours suivants. Sur si peu de mesures, le 5e centile s'interpole entre les deux plus basses.
+    /// Ten asleep measurements from 50 to 59 and one at 30 bpm (slipping watch): outside the plausible range, it does not make
+    /// the resting heart rate of the next 7 days. With so few measurements, the 5th percentile interpolates between the two lowest.
     @Test func implausibleHeartRatesAreIgnored() {
         var heartRate = (0..<10).map { index in
             TimedSample(date: d(2026, 11, 20, 0, 0).addingTimeInterval(Double(index) * 1200), value: 50 + Double(index))
@@ -207,7 +207,7 @@ import Testing
         #expect(n.restingHeartRateSource == .appleNearWake)
     }
 
-    /// `nights` trie la fréquence cardiaque une fois pour toutes : le résultat ne dépend pas de l'ordre des mesures.
+    /// `nights` sorts the heart rate once and for all: the result does not depend on the order of the measurements.
     @Test func nightsReadUnsortedHeartRates() {
         let heartRate = (0..<10).map { TimedSample(date: d(2026, 11, 20, 0, 0).addingTimeInterval(Double($0) * 1800), value: 50) }
         let sorted = aggregator.nights(days: [day], sdnn: [], restingHeartRate: [], heartRate: heartRate, sleep: typicalSleep)
@@ -217,7 +217,7 @@ import Testing
         #expect(sorted.first?.restingHeartRate == 50)
     }
 
-    /// Le score n'est recalculé que jusqu'à midi : sans nouvelle nuit, de nouveaux échantillons de la matinée ne changent rien.
+    /// The score is recomputed only until noon: without a new night, new samples from the morning change nothing.
     @Test func lateMorningSamplesDoNotChangeTheNight() {
         let heartRate = (0..<10).map { TimedSample(date: d(2026, 11, 20, 0, 0).addingTimeInterval(Double($0) * 1800), value: 50) }
         let rhr = [TimedSample(date: d(2026, 11, 20, 7, 0), value: 54)]

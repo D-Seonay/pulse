@@ -12,7 +12,7 @@ import UserNotifications
         #expect(router.selectedTab == .today)
     }
 
-    /// Un lien vers l'accueil referme l'écran Compléments et fait refermer l'écran « Pourquoi ».
+    /// A link to Today closes the Supplements screen and makes the « Pourquoi » screen close.
     @Test func openingTodayPopsThePushedScreens() {
         let router = AppRouter()
         router.open(.supplements)
@@ -23,7 +23,7 @@ import UserNotifications
         #expect(router.todayRootVersion == version + 1)
     }
 
-    /// Le rappel de photos ouvre l'onglet Profil et demande l'écran Photos de corps, qui garde son verrou.
+    /// The photo reminder opens the Profile tab and asks for the Body photos screen, which keeps its lock.
     @Test func bodyPhotosLinkOpensProfileAndAsksForThePhotos() {
         let router = AppRouter()
         router.open(.bodyPhotos)
@@ -32,7 +32,7 @@ import UserNotifications
         #expect(!router.isShowingSupplements)
     }
 
-    /// Le rappel de photos ne dit rien du sujet sur l'écran verrouillé et n'a pas d'image.
+    /// The photo reminder says nothing about the subject on the Lock Screen and has no image.
     @Test func bodyPhotoReminderIsNeutral() {
         let content = UserNotificationScheduler.bodyPhotoContent()
         #expect(content.attachments.isEmpty)
@@ -48,7 +48,7 @@ import UserNotifications
         #expect(!router.pendingSessionStart)
     }
 
-    /// Le contrôle « Séance du jour » ouvre l'accueil et laisse une demande de lancement aux onglets.
+    /// The « Séance du jour » control opens Today and leaves a start request for the tabs.
     @Test func startSessionLinkOpensTodayAndAsksForTheSession() {
         let router = AppRouter()
         router.selectedTab = .stats
@@ -58,8 +58,8 @@ import UserNotifications
         #expect(router.sessionStartRequests == 1)
     }
 
-    /// « Voir pourquoi » du raccourci Siri : l'accueil sans l'écran Compléments, sans changer la version qui refermerait
-    /// l'écran « Pourquoi » demandé.
+    /// « Voir pourquoi » of the Siri shortcut: Today without the Supplements screen, without changing the version that would close
+    /// the requested « Pourquoi » screen.
     @Test func whyLinkOpensTodayAndAsksForTheWhyScreen() {
         let router = AppRouter()
         router.open(.supplements)
@@ -73,8 +73,8 @@ import UserNotifications
         #expect(router.whyRequests == 1)
     }
 
-    /// Un rappel de coucher touché : l'accueil sans l'écran Compléments, puis l'écran Nuit demandé ; la demande s'oublie avec
-    /// les autres.
+    /// A bedtime reminder tapped: Today without the Supplements screen, then the Night screen requested; the request is forgotten
+    /// with the others.
     @Test func nightLinkOpensTodayAndAsksForTheNightScreen() {
         let router = AppRouter()
         router.open(.supplements)
@@ -88,7 +88,7 @@ import UserNotifications
         #expect(!router.pendingNight)
     }
 
-    /// « Lancer une course » laisse une demande de course aux onglets, sans changer d'onglet.
+    /// « Lancer une course » leaves a run request for the tabs, without changing tab.
     @Test func runLinkAsksForTheRun() {
         let router = AppRouter()
         router.selectedTab = .stats

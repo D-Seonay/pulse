@@ -2,7 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Ce que les widgets Série, Semaine et Prochaine séance lisent de la semaine datée (spec M6 §11).
+/// What the Streak, Week and Next session widgets read from the dated week (spec M6 §11).
 public struct WidgetPlanning: Sendable, Equatable {
     public var streak: WidgetStreak
     public var week: [WidgetDay]
@@ -16,7 +16,7 @@ public struct WidgetPlanning: Sendable, Equatable {
         self.loadRatio = loadRatio
     }
 
-    /// La prochaine séance est cherchée dans les 7 jours après aujourd'hui : dans la semaine datée, puis dans la semaine type.
+    /// The next session is searched in the 7 days after today: in the dated week, then in the template week.
     public static func make(overview: PlanningOverview, loadRatio: Double?, now: Date, calendar: Calendar) -> WidgetPlanning {
         let current = overview.streak.currentWeek
         let streak = WidgetStreak(weeks: overview.streak.streak, completed: current?.count ?? 0,
@@ -63,7 +63,7 @@ public struct WidgetPlanning: Sendable, Equatable {
         }
     }
 
-    /// « 5 exercices · 16 séries », « 1 exercice · 1 série » : le singulier jusqu'à 1. Les widgets le disent sans le point médian
+    /// « 5 exercices · 16 séries », « 1 exercice · 1 série »: singular up to 1. The widgets say it without the middle dot
     /// (`WidgetPlanningText.spokenDetail`).
     static func strengthDetail(exercises: Int, sets: Int) -> String {
         let exercisesText = exercises <= 1 ? String(localized: "\(exercises) exercice", bundle: .module)
@@ -73,7 +73,7 @@ public struct WidgetPlanning: Sendable, Equatable {
         return String(localized: "\(exercisesText) · \(setsText)", bundle: .module)
     }
 
-    /// « 5 exercices · 16 séries » pour la musculation, « Sortie facile · 45 min » pour une course.
+    /// « 5 exercices · 16 séries » for strength, « Sortie facile · 45 min » for a run.
     static func detail(of routine: RoutineDay) -> String? {
         switch routine.kind {
         case .strength:
@@ -93,7 +93,7 @@ public struct WidgetPlanning: Sendable, Equatable {
 }
 
 extension WidgetSnapshot {
-    /// L'instantané avec la série, la semaine, la prochaine séance et la charge.
+    /// The snapshot with the streak, the week, the next session and the load.
     public func adding(_ planning: WidgetPlanning?) -> WidgetSnapshot {
         guard let planning else { return self }
         var snapshot = self
@@ -106,14 +106,14 @@ extension WidgetSnapshot {
 }
 
 extension PlanningService {
-    /// La semaine datée, la série et la charge des 28 derniers jours, pour les widgets.
+    /// The dated week, the streak and the load of the last 28 days, for the widgets.
     public func widgetPlanning() async throws -> WidgetPlanning {
         let overview = try await overview()
         let now = now()
         let today = calendar.startOfDay(for: now)
         let start = calendar.date(byAdding: .day, value: -28, to: today) ?? today
         let end = calendar.date(byAdding: .day, value: 1, to: today) ?? now
-        // La charge ne lit que la durée et le RPE des séances : leurs en-têtes (#214).
+        // The load only reads the duration and RPE of sessions: their headers (#214).
         let sessions = try await workouts.sessionHeaders(from: start, to: end)
         let extra = await activities?.loadSessions(from: start, to: end, excluding: sessions) ?? []
         let ratio = TrainingLoad.acwr(sessions: sessions, extra: extra, historyStart: overview.loadHistoryStart, now: now,

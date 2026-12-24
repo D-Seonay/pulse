@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Fait d'une séance réalisée un jour de routine (spec M4 §12).
+/// Turns a completed session into a routine day (spec M4 §12).
 public enum RoutineFromSession {
-    /// Une séance qui s'écarte de plus de cette marge entre ses séries reçoit une fourchette par série.
+    /// A session that deviates by more than this margin between its sets gets a per-set range.
     private static let perSetSpread = 3
-    /// L'écart visé entre les deux bornes d'une fourchette unique.
+    /// The target gap between the two bounds of a single range.
     private static let singleRangeWidth = 4
-    /// La largeur de la fourchette d'une machine de cardio, en secondes.
+    /// The width of a cardio machine's range, in seconds.
     private static let cardioRangeWidth = 300
     private static let rampThreshold = 10
 
@@ -26,9 +26,8 @@ public enum RoutineFromSession {
         return RoutineEditor.normalized(day)
     }
 
-    /// Les séries, répétitions, secondes et le repos sont ramenés dans les bornes de `RoutineRules` : la routine s'enregistre
-    /// telle quelle.
-    /// Un exercice tenu garde une seule fourchette : des écarts de quelques secondes ne font pas une progression par série.
+    /// Sets, reps, seconds and rest are clamped to the bounds of `RoutineRules`: the routine saves as is.
+    /// A held exercise keeps a single range: gaps of a few seconds do not make a per-set progression.
     private static func exercise(at position: Int, reference: ExerciseReference, sets: [WorkoutSet],
                                  directory: ExerciseDirectory) -> RoutineExercise {
         let info = directory.info(reference)
@@ -47,7 +46,7 @@ public enum RoutineFromSession {
             exercise.repsMin = exercise.setTargets?.map(\.repsMin).min() ?? low
             exercise.repsMax = exercise.setTargets?.map(\.repsMax).max() ?? high
         } else {
-            // Une machine de cardio garde cinq minutes de marge sous sa plus longue série, pas quatre secondes.
+            // A cardio machine keeps five minutes of margin under its longest set, not four seconds.
             let width = info?.pattern.isCardio == true ? cardioRangeWidth : singleRangeWidth
             exercise.repsMin = max(bounds.lowerBound, min(low, high - width))
             exercise.repsMax = high
@@ -61,8 +60,8 @@ public enum RoutineFromSession {
             : SetTarget(repsMin: max(1, reps - 1), repsMax: reps + 1)
     }
 
-    /// Reprend les super sets de la séance : les exercices consécutifs qui partagent un groupe, de deux à
-    /// `RoutineEditor.maxSupersetSize`, forment un groupe. Un groupe plus long est coupé en morceaux de cette taille.
+    /// Takes over the session's supersets: consecutive exercises that share a group, from two to
+    /// `RoutineEditor.maxSupersetSize`, form a group. A longer group is cut into pieces of that size.
     private static func pairedSupersets(_ exercises: [RoutineExercise], sets: [ExerciseReference: [WorkoutSet]],
                                         references: [ExerciseReference]) -> [RoutineExercise] {
         let groups = references.map { sets[$0]?.compactMap(\.supersetGroup).first }

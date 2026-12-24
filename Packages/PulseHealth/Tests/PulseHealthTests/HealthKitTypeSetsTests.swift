@@ -2,9 +2,9 @@ import HealthKit
 @testable import PulseHealth
 import Testing
 
-/// HealthKit lève une exception Objective-C, que Swift ne rattrape pas, quand une demande ou une vérification d'accès porte sur
-/// le tracé d'une course (`HKSeriesType.workoutRoute()`) sans l'entraînement auquel il se rattache (`HKWorkoutType`) : l'app
-/// plantait à chaque ouverture en 1.0.5 (9) et (10). Chaque ensemble de types passé à Apple Santé garde donc le parent.
+/// HealthKit raises an Objective-C exception, which Swift does not catch, when an access request or check covers
+/// the route of a run (`HKSeriesType.workoutRoute()`) without the workout it belongs to (`HKWorkoutType`): the app
+/// crashed on every launch in 1.0.5 (9) and (10). So every set of types passed to Apple Health keeps the parent.
 struct HealthKitTypeSetsTests {
     @Test(arguments: [
         ("lecture", HealthKitTypes.read),
@@ -16,12 +16,12 @@ struct HealthKitTypeSetsTests {
         #expect(types.contains(HKWorkoutType.workoutType()), "\(name) : le tracé sans l'entraînement")
     }
 
-    /// L'âge de forme lit la VO2 max : elle fait partie de la demande d'accès, comme les autres types lus.
+    /// The fitness age reads VO2 max: it is part of the access request, like the other types read.
     @Test func vo2MaxIsRead() {
         #expect(HealthKitTypes.read.contains(HKQuantityType(.vo2Max)))
     }
 
-    /// Le flux menstruel n'est demandé qu'à qui allume « Tenir compte de mon cycle » (#243), jamais avec les autres types.
+    /// Menstrual flow is only requested from whoever turns on « Tenir compte de mon cycle » (#243), never with the other types.
     @Test func menstrualFlowIsOnlyAskedOnItsOwn() {
         #expect(!HealthKitTypes.read.contains(HKCategoryType(.menstrualFlow)))
         #expect(HealthKitReader.cycleTypes == [HKCategoryType(.menstrualFlow)])

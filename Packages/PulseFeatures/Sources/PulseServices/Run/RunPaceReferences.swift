@@ -1,11 +1,11 @@
 import Foundation
 import PulseDomain
 
-/// Les efforts d'où vient l'allure cible des courses planifiées : les meilleurs segments déjà calculés des courses (5 km, 10 km,
-/// semi, cache rempli à la fin d'une course et au passage du jour) et chaque sortie entière à son allure moyenne, comme les
-/// records de course des Stats. Rien n'est écrit, aucun tracé n'est relu.
+/// The efforts that the target pace of planned runs comes from: the best segments already computed for runs (5 km, 10 km,
+/// half marathon, cache filled at the end of a run and in the day pass) and each whole outing at its average pace, like the
+/// run records in Stats. Nothing is written, no track is read again.
 public enum RunPaceReferences {
-    /// Les efforts des courses terminées de `sessions` : leurs segments du cache, puis la sortie entière (distance et durée).
+    /// The efforts of the finished runs in `sessions`: their segments from the cache, then the whole outing (distance and duration).
     public static func efforts(sessions: [WorkoutSession], segments: [UUID: RunBestEfforts]) -> [RunPaceEffort] {
         sessions.filter { $0.kind == .run && $0.status == .completed }.flatMap { run -> [RunPaceEffort] in
             var efforts = (segments[run.id]?.efforts ?? []).filter { $0.seconds > 0 }.map {
@@ -18,9 +18,9 @@ public enum RunPaceReferences {
         }
     }
 
-    /// Le meilleur effort exploitable des 180 derniers jours (`RunPaceEffort.best`), lu dans les en-têtes des séances et le cache
-    /// des segments ; `nil` sans effort exploitable ou si les séances ne se lisent pas. Sans cache, seules les sorties entières
-    /// comptent.
+    /// The best usable effort of the last 180 days (`RunPaceEffort.best`), read from the session headers and the cache
+    /// of segments; `nil` with no usable effort or if the sessions cannot be read. Without a cache, only whole outings
+    /// count.
     public static func best(workouts: any WorkoutRepository, store: (any RunBestEffortStore)?, now: Date,
                             calendar: Calendar) async -> RunPaceEffort? {
         let start = calendar.date(byAdding: .day, value: -RunPaceEffort.windowDays, to: now) ?? .distantPast

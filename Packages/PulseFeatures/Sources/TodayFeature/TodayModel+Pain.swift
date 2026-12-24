@@ -4,34 +4,34 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les douleurs en cours d'année vues de l'accueil (#245).
+/// The pains in progress during the year as seen from Today (#245).
 struct TodayPainState {
-    /// Les épisodes, actifs et guéris, relus à chaque actualisation.
+    /// The episodes, active and healed, reloaded at each refresh.
     var episodes: [PainEpisode] = []
-    /// La feuille « J'ai une douleur » : son état, neuf à chaque ouverture. Il reste après la fermeture, pour ne pas vider la
-    /// feuille pendant l'animation.
+    /// The « J'ai une douleur » sheet: its state, new at each opening. It stays after closing, so the sheet does not
+    /// empty during the animation.
     var form: PainEpisodeForm?
-    /// L'échec de la réponse à la question de suivi, montré sur sa carte.
+    /// The failure of the answer to the follow-up question, shown on its card.
     var followUpError: String?
-    /// Vrai pendant l'enregistrement d'une réponse : les boutons de la question restent inactifs.
+    /// True while an answer is being saved: the buttons of the question stay disabled.
     var isAnswering = false
 }
 
 extension TodayModel {
-    /// Vrai quand l'accueil offre « J'ai une douleur » : avec le service des douleurs.
+    /// True when Today offers « J'ai une douleur »: with the pain service.
     var offersPainReport: Bool { environment.pains != nil }
 
-    /// Les douleurs en cours, de la plus ancienne à la plus récente.
+    /// The pains in progress, from the oldest to the most recent.
     var activePains: [PainEpisode] {
         pain.episodes.filter(\.isActive).sorted { $0.startedAt < $1.startedAt }
     }
 
-    /// La douleur dont Pulse demande des nouvelles ce matin (tous les trois jours) ; `nil` sans question à poser.
+    /// The pain Pulse asks about this morning (every three days); `nil` without a question to ask.
     var painFollowUp: PainEpisode? {
         PainRules.followUpDue(pain.episodes, now: environment.now(), calendar: environment.calendar)
     }
 
-    /// Vrai quand une douleur en cours appelle le conseil de consulter.
+    /// True when a pain in progress calls for the advice to see a professional.
     func advisesConsulting(_ episode: PainEpisode) -> Bool {
         PainRules.advisesConsulting(episode, now: environment.now(), calendar: environment.calendar)
     }
@@ -41,31 +41,31 @@ extension TodayModel {
         PainText.activeDuration(days: PainRules.days(of: episode, now: environment.now(), calendar: environment.calendar))
     }
 
-    /// Relit les douleurs ; une lecture qui échoue n'en montre aucune.
+    /// Reloads the pains; a read that fails shows none.
     func refreshPains() async {
         guard let pains = environment.pains else { return }
         pain.episodes = await pains.episodesOrNone()
     }
 
-    /// Les exercices de `recent` qui reviennent après une douleur guérie : « Pourquoi » dit leur reprise allégée.
+    /// The exercises of `recent` that return after a healed pain: « Pourquoi » tells about their lightened return.
     func painReturns(in recent: [ExerciseReference: [RecentExerciseSession]]) -> Set<ExerciseReference> {
         environment.pains?.returningExercises(recent, episodes: pain.episodes, now: environment.now()) ?? []
     }
 
-    /// Ouvre la feuille « J'ai une douleur », vide.
+    /// Opens the « J'ai une douleur » sheet, empty.
     func openPainReport() {
         guard offersPainReport else { return }
         pain.form = PainEpisodeForm(now: environment.now())
         sheet = .painReport
     }
 
-    /// Ferme la feuille.
+    /// Closes the sheet.
     func closePainReport() {
         if sheet == .painReport { sheet = nil }
     }
 
-    /// Enregistre la douleur de la feuille, la ferme, puis relit l'accueil : la séance du jour écarte déjà la zone. Un échec garde
-    /// la feuille ouverte avec son message.
+    /// Saves the pain of the sheet, closes it, then reloads Today: today's session already skips the area. A failure keeps
+    /// the sheet open with its message.
     func savePainReport() async {
         guard let pains = environment.pains, let form = pain.form, let area = form.area, let intensity = form.intensity,
               !form.isSaving else { return }
@@ -83,7 +83,7 @@ extension TodayModel {
         environment.onDataChanged()
     }
 
-    /// Répond à « ça va mieux ? » ; « Guéri » ferme l'épisode et rend ses exercices à la séance suivante, allégés la première fois.
+    /// Answers « ça va mieux ? »; « Guéri » closes the episode and gives its exercises back to the next session, lightened the first time.
     func answerPainFollowUp(_ answer: PainFollowUpAnswer) async {
         guard let pains = environment.pains, let episode = painFollowUp, !pain.isAnswering else { return }
         pain.isAnswering = true

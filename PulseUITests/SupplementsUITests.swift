@@ -1,7 +1,7 @@
 import XCTest
 
-/// Spec M5 §12 : créer un complément depuis l'accueil, puis le cocher. L'action « Pris » de la notification réelle se vérifie
-/// à la main sur l'iPhone.
+/// M5 spec §12: create a supplement from Today, then check it. The « Pris » action of the real notification is verified
+/// by hand on the iPhone.
 final class SupplementsUITests: XCTestCase {
     private static let maxSwipes = 6
 
@@ -12,15 +12,15 @@ final class SupplementsUITests: XCTestCase {
     @MainActor
     func testCreateASupplementThenTakeIt() {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
-        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: Paris's keeps the same day, whatever
+        // the time zone of the Mac running the tests (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "Europe/Paris"
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseSeed", "onboardedPPL",
             "-PulseHealthScenario", "goodNight",
             "-PulseNow", "2026-11-02T07:00:00+01:00",
-            // Textes en français, quelle que soit la langue du simulateur (les catalogues ont aussi l'anglais, #95).
+            // Texts in French, whatever the simulator's language (the catalogs also have English, #95).
             "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
         ]
         app.launch()
@@ -33,9 +33,9 @@ final class SupplementsUITests: XCTestCase {
         dose.typeText("5")
         tapWhenHittable(app.buttons["supplements.form.save"], in: app)
 
-        // Créatine à 8:00, et il est 7:00 : c'est la prochaine prise.
-        // La coche est un interrupteur (nom = le complément, valeur « Pris » / « Pas pris ») : XCTest peut la ranger sous
-        // `button` ou `switch`, on interroge donc `.any`.
+        // Creatine at 08:00, and it is 07:00: it is the next intake.
+        // The check is a switch (name = the supplement, value « Pris » / « Pas pris »): XCTest may file it under
+        // `button` or `switch`, so we query `.any`.
         let check = app.descendants(matching: .any).matching(identifier: "supplements.check.Créatine").firstMatch
         tapWhenHittable(check, in: app, timeout: 10)
         let summary = app.descendants(matching: .any).matching(identifier: "supplements.summary").firstMatch
@@ -46,12 +46,12 @@ final class SupplementsUITests: XCTestCase {
         XCTAssertTrue(summary.label.hasPrefix("1"), "Prise non comptée : \(summary.label)")
     }
 
-    /// #181 : la pastille « Collagène », la dernière de la rangée, préremplit le nom ; la dose reste à saisir.
+    /// #181: the « Collagène » chip, the last of the row, prefills the name; the dose is still to be entered.
     @MainActor
     func testCollagenPillFillsTheForm() {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
-        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: Paris's keeps the same day, whatever
+        // the time zone of the Mac running the tests (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "Europe/Paris"
         app.launchArguments = [
             "-PulseStore", "inMemory",
@@ -66,7 +66,7 @@ final class SupplementsUITests: XCTestCase {
         tapWhenHittable(app.buttons["supplements.add"], in: app)
         let pill = app.buttons["Collagène"]
         XCTAssertTrue(pill.waitForExistence(timeout: 5), "Pastille « Collagène » introuvable")
-        // La rangée des pastilles défile à l'horizontale : on la fait glisser jusqu'à la dernière.
+        // The chip row scrolls horizontally: we drag it to the last one.
         let row = app.scrollViews.containing(.button, identifier: "Collagène").firstMatch
         var swipes = 0
         while !pill.isHittable, swipes < Self.maxSwipes {
@@ -79,8 +79,8 @@ final class SupplementsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["supplements.form.save"].isEnabled, "Sans dose, « Enregistrer » reste inactif")
     }
 
-    /// #182 : sans poids, « Dose selon mon poids » est grisé ; une pesée ajoutée depuis le formulaire l'active, et le ratio saisi
-    /// donne la dose calculée (75 kg × 0,1 g/kg = 7,5 g).
+    /// #182: without a weight, « Dose selon mon poids » is grayed out; a weigh-in added from the form enables it, and the ratio
+    /// entered gives the computed dose (75 kg × 0.1 g/kg = 7.5 g).
     @MainActor
     func testPerKgDoseNeedsAWeighInThenComputesTheDose() {
         let app = XCUIApplication()
@@ -113,7 +113,7 @@ final class SupplementsUITests: XCTestCase {
         let enabled = NSPredicate(format: "isEnabled == true")
         expectation(for: enabled, evaluatedWith: perKg)
         waitForExpectations(timeout: 5)
-        // Un interrupteur de formulaire se touche par son bouton, à droite de la ligne.
+        // A form switch is tapped by its button, on the right of the row.
         perKg.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let ratio = app.textFields["supplements.form.ratio"]
         tapWhenHittable(ratio, in: app)

@@ -2,8 +2,8 @@ import Foundation
 @testable import PulseServices
 import Testing
 
-/// Les mots que le module des services dit lui-même (`PulseFormat` du design system n'y est pas accessible) : le singulier
-/// jusqu'à 1, les milliers séparés, d'après la valeur arrondie telle qu'elle est dite.
+/// The words that the services module says itself (`PulseFormat` of the design system is not accessible there): the singular
+/// up to 1, thousands separated, based on the rounded value as it is said.
 struct LiveSessionSpokenTextTests {
     @Test func kilosAgreeInNumberFromTheRoundedValue() {
         #expect(LiveSessionText.kilosSpoken(70) == "70 kilos")

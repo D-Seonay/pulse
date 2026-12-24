@@ -91,7 +91,7 @@ struct SessionActivityTextTests {
         #expect(SessionActivityText.spokenNextSet("Squat barre · série 1 · 135 lb × 5")
             == "Squat barre, série 1, 135 livres, 5 répétitions")
         #expect(SessionActivityText.spokenNextSet("Dips · série 2 · +22,5 lb × 8") == "Dips, série 2, plus 22,5 livres, 8 répétitions")
-        // L'unité dite est celle du texte, même quand l'app est dans l'autre unité.
+        // The spoken unit is the one in the text, even when the app is in the other unit.
         PulseUnits.$scoped.withValue(PulseUnits(weightUnit: .lb)) {
             #expect(SessionActivityText.spokenNextSet("Squat barre · 70 kg × 5") == "Squat barre, 70 kilos, 5 répétitions")
         }

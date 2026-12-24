@@ -1,14 +1,14 @@
 import SwiftData
 
-/// Quatrième version (M8a) : trois modèles locaux pour les valeurs d'Apple Health (`StoredRecoveryReading`,
-/// `StoredImportedWorkout`, `StoredImportedBodyMeasurement`) ; aucun modèle synchronisé ne change (migration légère).
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Fourth version (M8a): three local models for Apple Health values (`StoredRecoveryReading`,
+/// `StoredImportedWorkout`, `StoredImportedBodyMeasurement`); no synced model changes (lightweight migration).
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV4: VersionedSchema {
     public static let versionIdentifier = Schema.Version(4, 0, 0)
 
-    /// Les 15 modèles synchronisés, figés en V2a : `StoredRunTrack`, ajouté en V5, n'en fait pas partie ; `StoredProfile`,
-    /// qui gagne les réglages de sommeil en V8, par sa copie figée.
+    /// The 15 synced models, frozen in V2a: `StoredRunTrack`, added in V5, is not part of it; `StoredProfile`,
+    /// which gains the sleep settings in V8, by its frozen copy.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV7.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self, StoredUserExercise.self,
@@ -19,7 +19,7 @@ public enum PulseSchemaV4: VersionedSchema {
         PulseSchemaV10.StoredExerciseSettings.self
     ]
 
-    /// Les 6 modèles locaux, figés en V2a : `StoredRunDraft` et `StoredRunHealthSummary`, ajoutés en V5, n'en font pas partie.
+    /// The 6 local models, frozen in V2a: `StoredRunDraft` and `StoredRunHealthSummary`, added in V5, are not part of it.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         PulseSchemaV6.StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self

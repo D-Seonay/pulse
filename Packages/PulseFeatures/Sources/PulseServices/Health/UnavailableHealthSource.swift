@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Repli de production quand Apple Santé n'est pas disponible sur l'appareil : chaque appel échoue, l'historique retombe sur le cache.
+/// Production fallback when Apple Health is unavailable on the device: every call fails, the history falls back on the cache.
 public struct UnavailableHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource,
     HealthCycleSource {
     public enum Failure: Error, Equatable {
@@ -30,7 +30,7 @@ public struct UnavailableHealthSource: HealthSampleSource, HealthWorkoutSource, 
         throw Failure.unavailable
     }
 
-    /// Rien à demander : Apple Santé n'existe pas sur cet appareil.
+    /// Nothing to ask for: Apple Health does not exist on this device.
     public func needsVO2MaxAuthorization() async -> Bool {
         false
     }

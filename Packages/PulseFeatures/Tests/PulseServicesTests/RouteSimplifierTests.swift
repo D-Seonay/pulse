@@ -8,7 +8,7 @@ struct RouteSimplifierTests {
     private let start = TestClock.date("2026-11-24T07:00")
     private let metersPerDegree = RunTraceFactory.metersPerDegree
 
-    /// Un point à (`east`, `north`) mètres du départ, à la seconde `second`.
+    /// A point at (`east`, `north`) meters from the start, at second `second`.
     private func point(east: Double, north: Double, second: Int) -> RunTrackPoint {
         let longitude = RunTraceFactory.originLongitude
             + east / (metersPerDegree * cos(RunTraceFactory.originLatitude * .pi / 180))
@@ -17,7 +17,7 @@ struct RouteSimplifierTests {
             latitude: RunTraceFactory.originLatitude + north / metersPerDegree, longitude: longitude, horizontalAccuracy: 5)
     }
 
-    /// Une heure de boucle : cercle de 400 m de rayon, 4 tours, 1 point par seconde.
+    /// One hour of loop: circle of 400 m radius, 4 laps, 1 point per second.
     private func loop() -> [RunTrackPoint] {
         (0..<3_600).map { second in
             let angle = 4 * 2 * Double.pi * Double(second) / 3_600
@@ -25,7 +25,7 @@ struct RouteSimplifierTests {
         }
     }
 
-    /// Coordonnées locales (m) d'un point, autour du départ de la trace.
+    /// Local coordinates (m) of a point, around the start of the track.
     private func local(_ point: RunTrackPoint) -> (x: Double, y: Double) {
         (
             (point.longitude - RunTraceFactory.originLongitude) * metersPerDegree * cos(RunTraceFactory.originLatitude * .pi / 180),

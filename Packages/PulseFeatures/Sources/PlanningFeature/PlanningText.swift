@@ -4,9 +4,9 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les textes de l'onglet Planning, tirés de la semaine datée (spec M6 §7).
+/// The texts of the Planning tab, taken from the dated week (spec M6 §7).
 enum PlanningText {
-    /// « 11 240 kg », sans décimale.
+    /// « 11 240 kg », without decimals.
     static func tonnage(_ kilograms: Double) -> String {
         PulseUnits.current.weight(kilograms, maxFractionDigits: 0, grouped: true)
     }
@@ -19,7 +19,7 @@ enum PlanningText {
         return "\(distance) \(units.distanceSymbol)"
     }
 
-    /// « 5:29 /km » ; `nil` sans distance ou sans durée.
+    /// « 5:29 /km »; `nil` without distance or without duration.
     static func pace(minutes: Double?, meters: Double?) -> String? {
         let units = PulseUnits.current
         return secondsPerKilometer(minutes: minutes, meters: meters).map {
@@ -28,7 +28,7 @@ enum PlanningText {
         }
     }
 
-    /// « 5 minutes 29 par kilomètre » ; `nil` sans distance ou sans durée.
+    /// « 5 minutes 29 par kilomètre »; `nil` without distance or without duration.
     static func paceSpoken(minutes: Double?, meters: Double?) -> String? {
         secondsPerKilometer(minutes: minutes, meters: meters).map { PulseSpoken.pace(secondsPerKilometer: $0) }
     }
@@ -43,8 +43,8 @@ enum PlanningText {
         PulseSpoken.kilometres(meters / 1000)
     }
 
-    /// « 3 semaines d'affilée · 2 sur 5 cette semaine » ; dit « 3 semaines d'affilée, 2 sur 5 cette semaine » : le point
-    /// médian n'est pas lu. Same words as the « Régularité » widget.
+    /// « 3 semaines d'affilée · 2 sur 5 cette semaine »; spoken as « 3 semaines d'affilée, 2 sur 5 cette semaine »: the middle
+    /// dot is not read. Same words as the « Régularité » widget.
     static func streakRow(weeks: Int, count: Int, target: Int, spoken: Bool = false) -> String {
         let streak = String(localized: "\(weeksText(weeks)) d'affilée", bundle: .module)
         let progress = String(localized: "\(count) sur \(target) cette semaine", bundle: .module)
@@ -53,7 +53,7 @@ enum PlanningText {
             : String(localized: "\(streak) · \(progress)", bundle: .module)
     }
 
-    /// « Mois et régularité, 3 semaines d'affilée, 2 sur 5 cette semaine » : la rangée qui ouvre le mois, d'un seul tenant.
+    /// « Mois et régularité, 3 semaines d'affilée, 2 sur 5 cette semaine »: the row that opens the month, in one piece.
     static func monthEntrySpoken(weeks: Int, count: Int, target: Int) -> String {
         let title = String(localized: "Mois et régularité", bundle: .module)
         return String(localized: "\(title), \(streakRow(weeks: weeks, count: count, target: target, spoken: true))", bundle: .module)
@@ -66,7 +66,7 @@ enum PlanningText {
         return String(localized: "\(done) sur les \(total) dernières", bundle: .module)
     }
 
-    /// « semaine d'affilée », « semaines d'affilée » : le mot sous le compteur de la série.
+    /// « semaine d'affilée », « semaines d'affilée »: the word under the streak counter.
     static func weeksInARow(_ weeks: Int) -> String {
         PulseLocale.takesSingular(Double(weeks))
             ? String(localized: "semaine d'affilée", bundle: .module) : String(localized: "semaines d'affilée", bundle: .module)
@@ -82,15 +82,15 @@ enum PlanningText {
         String(localized: "\(beatsPerMinute) battements par minute", bundle: .module)
     }
 
-    /// « Aujourd'hui · mercredi 18 » ; dit « Aujourd'hui, mercredi 18 » : le point médian n'est pas lu.
+    /// « Aujourd'hui · mercredi 18 »; spoken as « Aujourd'hui, mercredi 18 »: the middle dot is not read.
     static func todayHeading(weekday: String, number: String, spoken: Bool = false) -> String {
         spoken
             ? String(localized: "Aujourd'hui, \(weekday) \(number)", bundle: .module)
             : String(localized: "Aujourd'hui · \(weekday) \(number)", bundle: .module)
     }
 
-    /// « lundi 16, aujourd'hui, Pectoraux, Prévue » : la bande et la liste lisent un jour de la même façon. Le détail est
-    /// celui de `PlanningModel.spokenDetail(of:)`, sans abréviation.
+    /// « lundi 16, aujourd'hui, Pectoraux, Prévue »: the strip and the list read a day the same way. The detail is
+    /// that of `PlanningModel.spokenDetail(of:)`, without abbreviation.
     static func dayAccessibility(weekday: String, number: String, isToday: Bool, title: String, detail: String) -> String {
         var parts = ["\(weekday) \(number)"]
         if isToday { parts.append(String(localized: "aujourd'hui", bundle: .module)) }
@@ -99,8 +99,8 @@ enum PlanningText {
         return parts.joined(separator: ", ")
     }
 
-    /// Ce qu'une séance faite a donné : tonnage d'une séance de musculation, distance ou durée d'une course ou d'un vélo.
-    /// `spoken` écrit les unités en toutes lettres (« 11 240 kilos », « 8,2 kilomètres », « 45 minutes »).
+    /// What a session done gave: tonnage of a strength session, distance or duration of a run or a ride.
+    /// `spoken` writes the units in full (« 11 240 kilos », « 8,2 kilomètres », « 45 minutes »).
     static func result(of session: WorkoutSession, spoken: Bool = false) -> String {
         switch session.kind {
         case .strength:
@@ -115,8 +115,8 @@ enum PlanningText {
         }
     }
 
-    /// « Sortie facile · 45 min », « Fractionné · 8 km », « Course » ; dit « Sortie facile, 45 minutes ». Un fractionné guidé
-    /// montre ses blocs : « Fractionné · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
+    /// « Sortie facile · 45 min », « Fractionné · 8 km », « Course »; spoken as « Sortie facile, 45 minutes ». A guided interval session
+    /// shows its blocks: « Fractionné · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
     static func run(_ day: RoutineDay, spoken: Bool = false) -> String {
         var parts = [day.runType?.localizedName ?? String(localized: "Course", bundle: .module)]
         if day.runType == .intervals, let intervals = day.runIntervals {
@@ -133,7 +133,7 @@ enum PlanningText {
         return parts.joined(separator: spoken ? ", " : " · ")
     }
 
-    /// L'icône d'une discipline.
+    /// The icon of a discipline.
     static func icon(of kind: SessionKind) -> String {
         switch kind {
         case .strength: "dumbbell.fill"
@@ -149,6 +149,6 @@ enum PlanningText {
         }
     }
 
-    /// L'icône neutre d'un autre entraînement d'Apple Santé (natation, HIIT, sport…).
+    /// The neutral icon of another Apple Health workout (swimming, HIIT, sport…).
     static let activityIcon = "circle.dashed"
 }

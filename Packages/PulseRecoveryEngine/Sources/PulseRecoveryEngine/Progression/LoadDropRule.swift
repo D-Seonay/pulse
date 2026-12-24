@@ -1,24 +1,23 @@
 import Foundation
 import PulseDomain
 
-/// Une baisse proposée des charges d'un exercice : après une pause, sur un plateau, ou après deux séances de suite sous la
-/// fourchette.
+/// A suggested drop in an exercise's loads: after a layoff, on a plateau, or after two sessions in a row below the range.
 public struct LoadDrop: Sendable, Equatable, Codable {
     public enum Reason: Sendable, Equatable, Codable {
-        /// Une reprise après `weeks` semaines pleines sans l'exercice.
+        /// A return after `weeks` full weeks without the exercise.
         case layoff(weeks: Int)
-        /// Deux séances de suite où le bas de la fourchette n'a pas été atteint.
+        /// Two sessions in a row where the bottom of the range was not reached.
         case misses
-        /// Un plateau (`PlateauDetector`, dans PulseServices) : le meilleur 1RM estimé n'est plus dépassé.
+        /// A plateau (`PlateauDetector`, in PulseServices): the best estimated 1RM is no longer exceeded.
         case plateau
-        /// La première séance de l'exercice après la guérison d'une douleur qui l'avait écarté (#245).
+        /// The first session of the exercise after recovery from a pain that had kept it out (#245).
         case painReturn
         /// The first session of the exercise after a training break taken for illness (`TrainingBreak`).
         case illnessReturn
     }
 
     public var reason: Reason
-    /// La baisse en pour cent : 15 pour −15 %.
+    /// The drop in percent: 15 for −15%.
     public var percent: Int
 
     public init(reason: Reason, percent: Int) {
@@ -26,11 +25,11 @@ public struct LoadDrop: Sendable, Equatable, Codable {
         self.percent = percent
     }
 
-    /// Le facteur des charges : 0,85 pour −15 %.
+    /// The factor of the loads: 0.85 for −15%.
     public var factor: Double { 1 - Double(percent) / 100 }
 
     /// « Reprise après 6 semaines : −5 % », « Plateau : on repart un peu plus léger, −10 % », « Deux séances sous la
-    /// fourchette : −5 % ». Une pause de 29 à 34 jours, quatre semaines pleines mais au-delà de la règle, se dit « Reprise
+    /// fourchette : −5 % ». A break of 29 to 34 days, four full weeks but beyond the rule, reads « Reprise
     /// après plus de 4 semaines ».
     public var text: String {
         switch reason {
@@ -50,40 +49,40 @@ public struct LoadDrop: Sendable, Equatable, Codable {
     }
 }
 
-/// Quand et de combien baisser les charges proposées d'un exercice. Pur : l'historique est lu avant l'appel.
+/// When and by how much to lower an exercise's suggested loads. Pure: the history is read before the call.
 ///
-/// **Reprise** (issue #149, barème d'Overload `SPEC.md` §7.10). La pause se compte en jours de calendrier (`calendarDays`)
-/// depuis la dernière séance avec l'exercice (décharge comprise) :
+/// **Layoff** (issue #149, Overload scale `SPEC.md` §7.10). The break is counted in calendar days (`calendarDays`)
+/// since the last session with the exercise (deload included):
 ///
-/// | Pause                    | Baisse |
+/// | Break                    | Drop |
 /// |--------------------------|--------|
-/// | 4 semaines (28 jours) ou moins | aucune |
-/// | plus de 4, jusqu'à 8 sem. | −5 %   |
-/// | plus de 8, jusqu'à 12 sem. | −10 % |
-/// | plus de 12, jusqu'à 16 sem. | −15 % |
-/// | plus de 16 semaines      | −20 %  |
+/// | 4 weeks (28 days) or less | none |
+/// | more than 4, up to 8 wks | −5%   |
+/// | more than 8, up to 12 wks | −10% |
+/// | more than 12, up to 16 wks | −15% |
+/// | more than 16 weeks       | −20%  |
 ///
-/// La force maximale se garde presque intacte pendant environ quatre semaines d'arrêt, puis se perd avec la durée de l'arrêt
-/// (Bosquet et al. 2013) ; la double progression remonte vite.
+/// Maximal strength stays almost intact for about four weeks of rest, then declines with the length of the rest
+/// (Bosquet et al. 2013); double progression climbs back quickly.
 ///
-/// **Plateau.** Quand `PlateauDetector` (PulseServices) voit un plateau sur l'exercice, ses charges baissent de 10 % et les
-/// répétitions repartent du bas de la fourchette : une décharge de l'exercice seul, heuristique (Bell et al. 2023, sans valeur
-/// validée). Le détecteur écarte déjà les séances en fatigue ou en décharge, et repart de la séance qui a reçu cette baisse.
+/// **Plateau.** When `PlateauDetector` (PulseServices) sees a plateau on the exercise, its loads drop by 10% and the
+/// reps restart from the bottom of the range: a deload of that exercise alone, heuristic (Bell et al. 2023, no validated
+/// value). The detector already skips sessions in fatigue or deload, and restarts from the session that received this drop.
 ///
-/// **Échecs répétés.** Une séance « sous la fourchette » a au moins une série de travail ou à l'échec (ni échauffement, ni
-/// dégressive, ni série sans répétitions saisies) sous sa propre cible : les répétitions proposées ce jour-là, ou le bas de la
-/// fourchette de sa série dans la routine d'aujourd'hui s'il est plus bas. Un squat fait en 5 × 5 n'échoue donc pas quand la
-/// fourchette du jour est 8–12 (exercice ajouté en séance, changement de programme). Une série sans répétitions proposées
-/// (importée, exercice tenu) ne dit pas sa cible : elle n'est pas comptée. Deux séances de suite ainsi, hors décharge : −5 %,
-/// ou −10 % quand plus de la moitié des séries comptées ont manqué les deux fois.
-/// **Reprise après une douleur** (#245). La première fois qu'un exercice écarté par une douleur revient, après la guérison :
-/// −10 %, comme un plateau, le temps de vérifier que la zone tient. Heuristique, sans valeur validée.
+/// **Repeated misses.** A session « sous la fourchette » has at least one working or to-failure set (no warmup, no
+/// drop set, no set without reps entered) below its own target: the reps suggested that day, or the bottom of the
+/// range of its set in today's routine if it is lower. A squat done as 5 × 5 therefore does not fail when the day's
+/// range is 8–12 (exercise added during the session, program change). A set without suggested reps (imported, held
+/// exercise) does not state its target: it is not counted. Two sessions in a row like that, outside deload: −5%,
+/// or −10% when more than half of the counted sets missed both times.
+/// **Return after pain** (#245). The first time an exercise ruled out by pain comes back, after recovery:
+/// −10%, like a plateau, while checking that the area holds. Heuristic, no validated value.
 ///
-/// Une reprise passe avant le plateau, qui passe avant les échecs répétés : les séances d'avant la pause ne disent plus
-/// grand-chose, et la baisse du plateau couvre celle des échecs. Une pause de plus de quatre semaines garde sa propre baisse,
-/// la reprise après une douleur vient juste après.
+/// A layoff takes precedence over the plateau, which takes precedence over repeated misses: the sessions before the break
+/// say little now, and the plateau drop covers the misses one. A break of more than four weeks keeps its own drop,
+/// the return after pain comes right after.
 public enum LoadDropRule {
-    /// Au-delà de quatre semaines sans l'exercice (29 jours et plus), la séance est une reprise.
+    /// Beyond four weeks without the exercise (29 days and more), the session is a layoff.
     public static let layoffDays = 29
     static let missPercent = 5
     static let heavyMissPercent = 10
@@ -93,13 +92,13 @@ public enum LoadDropRule {
     /// A heuristic, without a validated value.
     static let illnessReturnPercent = 10
 
-    /// Les jours de calendrier de `start` à `end`, de minuit à minuit dans `calendar` : lundi 19 h puis deux lundis plus tard à
-    /// 18 h 30 font 14 jours. La pause des charges proposées et la reprise du plateau se comptent ainsi toutes les deux.
+    /// The calendar days from `start` to `end`, midnight to midnight in `calendar`: Monday at 19:00 then two Mondays later at
+    /// 18:30 make 14 days. The break in suggested loads and the plateau restart are both counted this way.
     public static func calendarDays(from start: Date, to end: Date, calendar: Calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
     }
 
-    /// La baisse d'une reprise après `days` jours sans l'exercice, `nil` jusqu'à quatre semaines.
+    /// The drop of a layoff after `days` days without the exercise, `nil` up to four weeks.
     public static func layoffPercent(daysSinceLast days: Int) -> Int? {
         switch days {
         case ..<layoffDays: nil
@@ -110,11 +109,11 @@ public enum LoadDropRule {
         }
     }
 
-    /// La baisse du jour, ou `nil`. `daysSinceLast` : les jours depuis la dernière séance avec l'exercice ; `recentSets` : les
-    /// séries hors échauffement de ses dernières séances hors décharge, de la plus récente à la plus ancienne ; `plateau` :
-    /// un plateau est détecté sur l'exercice ; `painReturn` : l'exercice revient après la guérison d'une douleur qui l'avait écarté.
+    /// The day's drop, or `nil`. `daysSinceLast`: the days since the last session with the exercise; `recentSets`: the
+    /// non-warmup sets of its latest non-deload sessions, from most recent to oldest; `plateau`: a plateau is detected on
+    /// the exercise; `painReturn`: the exercise comes back after recovery from a pain that had kept it out.
     /// `illnessReturn`: the exercise comes back for the first time after an illness break; it comes right after a layoff.
-    /// Pour un exercice tenu, la fourchette se lit en secondes.
+    /// For a held exercise, the range is read in seconds.
     public static func drop(daysSinceLast: Int?, recentSets: [[WorkoutSet]], exercise: RoutineExercise,
                             tracksDuration: Bool, plateau: Bool = false, painReturn: Bool = false,
                             illnessReturn: Bool = false) -> LoadDrop? {
@@ -131,9 +130,9 @@ public enum LoadDropRule {
         return LoadDrop(reason: .misses, percent: heavy ? heavyMissPercent : missPercent)
     }
 
-    /// Les séries comptées d'une séance et celles sous leur cible : les répétitions proposées ce jour-là, ou le bas de la
-    /// fourchette de la série *n* de la routine s'il est plus bas. Sans cible enregistrée, la série n'est pas comptée. Un
-    /// exercice tenu n'enregistre pas sa durée prévue : aucune de ses séries ne compte.
+    /// The counted sets of a session and those under their target: the reps suggested that day, or the bottom of the range of
+    /// set *n* of the routine if it is lower. Without a recorded target, the set is not counted. A held exercise does not
+    /// record its planned duration: none of its sets count.
     static func misses(in sets: [WorkoutSet], exercise: RoutineExercise, tracksDuration: Bool) -> (checked: Int, missed: Int) {
         guard !tracksDuration else { return (0, 0) }
         var checked = 0
@@ -146,12 +145,12 @@ public enum LoadDropRule {
         return (checked, missed)
     }
 
-    /// Une baisse de plus de deux fois celle voulue n'est pas proposée : 4 kg → 2 kg ferait −50 % pour une règle à −5 %.
+    /// A drop of more than twice the wanted one is not suggested: 4 kg → 2 kg would make −50% for a −5% rule.
     static let maximumCutRatio = 2.0
 
-    /// `weightKg` baissé de `factor`, arrondi à la charge faisable la plus proche, et au moins un cran plus bas. Inchangé quand
-    /// rien ne descend plus : la barre seule, une charge nulle, la plus petite charge de l'appareil (jamais 0 kg), ou un cran
-    /// de plus de deux fois la baisse voulue (un petit haltère au pas de 2 kg).
+    /// `weightKg` lowered by `factor`, rounded to the nearest feasible load, and at least one step lower. Unchanged when
+    /// nothing goes lower: the bar alone, a zero load, the machine's smallest load (never 0 kg), or a step
+    /// of more than twice the wanted drop (a small dumbbell in 2 kg steps).
     public static func lower(_ weightKg: Double, factor: Double, incrementKg: Double, rounding: WeightRounding) -> Double {
         let nearest = PlateRounding.nearestLoad(weightKg * factor, increment: incrementKg, rounding: rounding)
         let candidate = nearest < weightKg ? nearest
@@ -162,16 +161,16 @@ public enum LoadDropRule {
         return candidate
     }
 
-    /// La plus petite charge qui se règle : la barre seule, sinon un cran ; jamais 0 kg.
+    /// The smallest load that can be set: the bar alone, otherwise one step; never 0 kg.
     private static func smallestLoad(incrementKg: Double, rounding: WeightRounding) -> Double {
         if case .plates(let barKg, _) = rounding, barKg > 0 { return barKg }
         return max(incrementKg, 0.01)
     }
 
     // swiftlint:disable function_parameter_count
-    /// Les séries proposées après la baisse : la série *n* repart de la charge de la série *n* de la dernière fois (la
-    /// dernière série faute de mieux), baissée, au bas de sa fourchette, sans hausse. Une série sans charge de référence garde
-    /// sa proposition. `nil` quand aucune charge ne baisse : la baisse n'a alors pas lieu d'être dite.
+    /// The sets suggested after the drop: set *n* restarts from the load of set *n* of last time (the last set as a
+    /// fallback), lowered, at the bottom of its range, with no increase. A set without a reference load keeps its
+    /// suggestion. `nil` when no load goes down: the drop is then not announced.
     public static func lowered(_ proposed: [ProposedSet], lastSets: [WorkoutSet], exercise: RoutineExercise, tracksDuration: Bool,
                                drop: LoadDrop, incrementKg: Double, rounding: WeightRounding) -> [ProposedSet]? {
         var anyLowered = false

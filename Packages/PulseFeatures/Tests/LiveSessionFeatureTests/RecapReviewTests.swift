@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les séries du premier exercice validées dans l'ordre, au RPE donné.
+/// The sets of the first exercise validated in order, at the given RPE.
 @MainActor
 private func validateBench(_ model: LiveSessionModel, rpes: [Double?]) async {
     for (index, rpe) in rpes.enumerated() {
@@ -14,7 +14,7 @@ private func validateBench(_ model: LiveSessionModel, rpes: [Double?]) async {
     }
 }
 
-/// Quatre séances Pulse terminées avant la séance du jour, sans bench : la séance du jour sera la 5e.
+/// Four Pulse sessions finished before today's session, without bench: today's session will be the 5th.
 @MainActor
 private func seedFourSessions(_ fixture: LiveFixture) async throws {
     for day in ["2026-10-05T08:00", "2026-10-12T08:00", "2026-10-19T08:00", "2026-10-26T08:00"] {
@@ -52,7 +52,7 @@ private func seedFourSessions(_ fixture: LiveFixture) async throws {
     #expect(model.shouldRequestReview)
     #expect(store.lastRequestedVersion == "1.0.4")
 
-    // Déjà demandé pour 1.0.4 : la séance suivante ne redemande pas.
+    // Already asked for 1.0.4: the next session does not ask again.
     let next = LiveFixture()
     try await seedFourSessions(next)
     let again = try await next.startedModel(LiveFixture.plankLaunch)
@@ -65,7 +65,7 @@ private func seedFourSessions(_ fixture: LiveFixture) async throws {
 }
 
 @MainActor @Test func aWantedReviewIsHandedToTheScreenThatStays() async throws {
-    // La demande ne part pas du récap, qui se ferme : la suite la signale avant de fermer la séance.
+    // The request does not start from the recap, which closes: the rest flags it before closing the session.
     let fixture = LiveFixture()
     try await seedFourSessions(fixture)
     var environment = fixture.environment

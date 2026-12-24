@@ -4,8 +4,8 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// Le récap ne charge plus tout l'historique (#214) : les séances des exercices de la séance pour les records et les plateaus,
-/// la fenêtre de 28 jours et le début de l'historique pour le ratio. Il rend exactement le bilan calculé sur tout l'historique.
+/// The recap no longer loads the whole history (#214): the sessions of the session's exercises for records and plateaus,
+/// the 28-day window and the start of the history for the ratio. It returns exactly the recap computed on the whole history.
 struct SessionRecapHistoryReadTests {
     private typealias Fix = FinishFixtures
     private static let squat = ExerciseReference.content(id: "back-squat-barbell")
@@ -49,8 +49,8 @@ struct SessionRecapHistoryReadTests {
                                              overallRPE: rpe, durationMinutes: minutes, sets: ordered, createdAt: day, updatedAt: day))
     }
 
-    /// Dix semaines d'historique : un bench qui stagne à 70 × 5 (un plateau), un pec deck, du squat que la séance ne fait pas,
-    /// une course, une sortie importée d'Apple Santé, une séance Hevy ancienne et une séance d'après la séance passée.
+    /// Ten weeks of history: a bench stalled at 70 × 5 (a plateau), a pec deck, squat that the session does not do,
+    /// a run, a run imported from Apple Health, an old Hevy session and a session after the one being passed.
     private func seedHistory() async throws {
         try await seed("2026-06-01T08:00", [LiveFixtures.done(LiveFixtures.bench, 50, 8)], source: .hevy)
         try await seed("2026-05-20T08:00", [], kind: .ride, source: .appleHealth)
@@ -65,7 +65,7 @@ struct SessionRecapHistoryReadTests {
         try await seed("2026-11-20T08:00", [LiveFixtures.done(LiveFixtures.bench, 90, 5)])
     }
 
-    /// Le bilan d'avant #214 : tout l'historique lu avec ses séries, puis le même calcul.
+    /// The pre-#214 recap: the whole history read with its sets, then the same computation.
     private func recapOnTheWholeHistory(_ session: LiveSession, endedAt: Date) async throws -> SessionRecap {
         let draft = session.workoutSession(status: .completed, endedAt: endedAt, overallRPE: nil, note: nil, savedAt: clock.now)
         let history = try await memory.sessions(from: .distantPast, to: session.historyLimit).filter { $0.id != session.id }
@@ -93,7 +93,7 @@ struct SessionRecapHistoryReadTests {
         try await seedHistory()
         try await profiles.save(UserProfile(onboardingCompletedAt: TestClock.date("2026-09-01T08:00"), createdAt: .t0, updatedAt: .t0))
         clock.set("2026-11-21T08:00")
-        // 92,5 × 5 bat le record de charge ; le pec deck égale, les tractions font deux répétitions de plus.
+        // 92.5 × 5 beats the load record; the pec deck ties, the pull-ups gain two reps.
         let session = LiveSession(title: "Push", startedAt: clock.now, lastActionAt: clock.now, exercises: [
             Fix.bench([Fix.set(92.5, 5, at: "2026-11-21T08:10")]),
             Fix.pecDeck([Fix.set(47, 10, at: "2026-11-21T08:20")]),
@@ -115,8 +115,8 @@ struct SessionRecapHistoryReadTests {
     }
 
     @Test func aSessionAlreadyWrittenDoesNotCountForItself() async throws {
-        // Aucun autre historique : la séance déjà écrite par un `finish` interrompu n'est ni son propre record ni le début de
-        // l'historique.
+        // No other history: the session already written by an interrupted `finish` is neither its own record nor the start of
+        // the history.
         let session = Fix.session([Fix.bench(Fix.benchSets())])
         try await memory.save(session.workoutSession(status: .completed, endedAt: clock.now, overallRPE: 7, note: nil,
                                                      savedAt: clock.now))
@@ -128,14 +128,14 @@ struct SessionRecapHistoryReadTests {
 
     @Test func aPastSessionOnlySeesWhatComesBeforeIt() async throws {
         try await seedHistory()
-        // Saisie après coup pour le 15 octobre : la séance du 20 novembre (90 kg) et celles d'après ne comptent pas.
+        // Entered after the fact for October 15: the November 20 session (90 kg) and the ones after it do not count.
         let start = TestClock.date("2026-10-15T08:00")
         let session = LiveSession(title: "Push", startedAt: start, lastActionAt: start, exercises: [
             Fix.bench([Fix.set(72.5, 5, at: "2026-10-15T08:10")])
         ], pastEndedAt: start.addingTimeInterval(3_600))
         let recap = try await expectTheSameRecap(session, endedAt: start.addingTimeInterval(3_600))
         #expect(recap.beatenRecords.map(\.kind).contains(.maxWeight))
-        // Sans rien avant elle, le début de l'historique n'est pas une séance d'après.
+        // With nothing before it, the start of the history is not a later session.
         let first = LiveSession(title: "Push", startedAt: TestClock.date("2026-01-05T08:00"),
                                 lastActionAt: TestClock.date("2026-01-05T08:00"),
                                 exercises: [Fix.bench([Fix.set(40, 5, at: "2026-01-05T08:10")])],
@@ -150,7 +150,7 @@ struct SessionRecapHistoryReadTests {
         let saved = try await service.finish(overallRPE: 7, note: nil, endedAt: clock.now.addingTimeInterval(3_300))
         #expect(await reads.readTheWholeHistory == false)
         #expect(await reads.exerciseReads == [[LiveFixtures.bench]])
-        // 72,5 × 5 le 2 novembre bat les 70 kg d'avant ; la séance du 20 novembre garde son record de 90 kg.
+        // 72.5 × 5 on November 2 beats the earlier 70 kg; the November 20 session keeps its 90 kg record.
         #expect(saved.sets.map(\.isPersonalRecord) == [false, false, true])
     }
 }

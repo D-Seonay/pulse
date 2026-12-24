@@ -1,28 +1,28 @@
 import Foundation
 import PulseDomain
 
-/// Ce que la course annonce à voix haute : un km passé, la moitié de l'objectif, l'objectif atteint, pour un fractionné guidé
-/// chaque changement de bloc et sa fin, et une allure hors de la cible.
+/// What the run announces aloud: a km passed, half of the target, the target reached, and for guided intervals
+/// each block change and the end, and a pace outside the target.
 public enum RunAnnouncementEvent: Sendable, Equatable {
     case kilometer(Int, movingSeconds: Int, splitSeconds: Int)
     case halfTarget
     case targetReached
-    /// Le fractionné entre dans `block` (« Effort 3 sur 8, 400 mètres ») ; `effortPace` : l'allure de l'effort qui vient de
-    /// finir (s/km), s'il y en a un et que sa distance est connue.
+    /// The intervals workout enters `block` (« Effort 3 sur 8, 400 mètres »); `effortPace`: the pace of the effort that just
+    /// finished (s/km), if there is one and its distance is known.
     case intervalBlock(IntervalBlock, repetitions: Int, effortPace: Int?)
-    /// Le dernier bloc du fractionné est terminé.
+    /// The last block of the intervals workout is finished.
     case intervalsFinished(effortPace: Int?)
-    /// L'allure sort de la cible (`RunPaceCoach`).
+    /// The pace leaves the target (`RunPaceCoach`).
     case pace(RunPaceAlert)
 
-    /// L'annonce du bloc où se trouve `progress` : le bloc en cours, ou la fin du fractionné.
+    /// The announcement of the block `progress` is in: the current block, or the end of the intervals workout.
     public static func interval(_ progress: IntervalProgress) -> RunAnnouncementEvent {
         guard let current = progress.current else { return .intervalsFinished(effortPace: progress.finishedEffortPace) }
         return .intervalBlock(current.block, repetitions: progress.repetitions, effortPace: progress.finishedEffortPace)
     }
 
-    /// Les événements à dire quand la course passe de `previous` à `current` (progression d'objectif et km).
-    /// Un km passé vient avant `halfTarget` et `targetReached`.
+    /// The events to say when the run goes from `previous` to `current` (target progress and km).
+    /// A km passed comes before `halfTarget` and `targetReached`.
     public static func events(kilometer: Int?, splits: [RunSplit], movingSeconds: Double,
                               previousProgress: Double?, progress: Double?) -> [RunAnnouncementEvent] {
         var events: [RunAnnouncementEvent] = []

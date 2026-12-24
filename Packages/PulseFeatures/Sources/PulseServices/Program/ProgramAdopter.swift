@@ -2,11 +2,11 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Copie un modèle de programme du bundle en programme de l'utilisateur, adapté à son matériel, à ses zones douloureuses
-/// et à ses jours de repos.
+/// Copies a bundled program template into the user's program, adapted to their equipment, their painful areas and their rest
+/// days.
 public struct ProgramAdopter: Sendable {
     private let library: ContentLibrary
-    /// L'annuaire du contenu : il dit quelles séances du modèle sont « jambes lourdes » quand il faut placer des sorties.
+    /// The content directory: it says which template sessions are « jambes lourdes » (heavy legs) when runs need to be placed.
     private let directory: ExerciseDirectory
 
     public init(library: ContentLibrary) {
@@ -14,13 +14,11 @@ public struct ProgramAdopter: Sendable {
         directory = ExerciseDirectory(library: library, userExercises: [])
     }
 
-    /// Sans `split`, le modèle est copié tel quel (l'éditeur de programme). Avec le partage de la semaine que demande
-    /// l'onboarding :
-    /// - un modèle qui se raccourcit (`canBeShortened`) ne place que ses premières routines de musculation, autant que le
-    ///   partage en demande et au moins une ; les autres restent dans le programme, hors semaine. Les autres modèles sont
-    ///   adoptés entiers ;
-    /// - les sorties qui manquent sont posées par `RunDayPlanner`, une fois la semaine glissée hors des repos obligatoires,
-    ///   sans jamais dépasser les séances par semaine demandées ni déplacer une séance de musculation.
+    /// Without `split`, the template is copied as is (the program editor). With the week split the onboarding asks for:
+    /// - a template that can shorten (`canBeShortened`) places only its first strength routines, as many as the split asks for
+    ///   and at least one; the others stay in the program, outside the week. Other templates are adopted whole;
+    /// - the missing runs are placed by `RunDayPlanner`, once the week is slid off the mandatory rests, never exceeding the
+    ///   requested sessions per week nor moving a strength session.
     public func adopt(_ template: ProgramTemplate, equipment: EquipmentAccess, painAreas: [PainArea],
                       restWeekdays: [Weekday], split: WeekSplit? = nil, now: Date) -> Program {
         var program = Program(template: template, now: now)
@@ -40,7 +38,7 @@ public struct ProgramAdopter: Sendable {
             return day
         }
         if let split, template.canBeShortened {
-            // Au moins une séance : un modèle de musculation choisi à la main garde de la musculation, même curseur à fond.
+            // At least one session: a strength template picked by hand keeps strength, even with the slider all the way up.
             program.weekLayout = WeekLayoutArranger.keeping(strengthDays: max(1, split.strength), of: program)
         }
         program.weekLayout = WeekLayoutArranger.arrange(program.weekLayout, restWeekdays: restWeekdays)
@@ -50,8 +48,8 @@ public struct ProgramAdopter: Sendable {
                                     directory: directory)
     }
 
-    /// L'exercice lui-même s'il convient ; sinon le premier remplaçant acceptable (ses alternatives, puis les exercices actifs
-    /// du même plan de mouvement) ; à défaut, l'exercice d'origine.
+    /// The exercise itself if it fits; otherwise the first acceptable replacement (its alternatives, then the active exercises
+    /// of the same movement pattern); failing that, the original exercise.
     public func substitute(_ exerciseID: String, equipment: EquipmentAccess, painAreas: [PainArea],
                            excluding used: Set<String>) -> String {
         guard let exercise = library.exercise(id: exerciseID),
@@ -66,8 +64,8 @@ public struct ProgramAdopter: Sendable {
         return exerciseID
     }
 
-    /// `exercise` tel quel quand le remplaçant se compte comme l'exercice d'origine ; sinon (secondes contre répétitions), la
-    /// fourchette d'un exercice ajouté, sans fourchettes par série : 40–60 s de farmer's carry ne font pas 40–60 burpees.
+    /// `exercise` as is when the replacement counts like the original exercise; otherwise (seconds versus reps), the range of an
+    /// added exercise, with no per-set ranges: 40–60 s of farmer's carry is not 40–60 burpees.
     private func sameUnit(_ exercise: RoutineExercise, from original: String, to replacement: String) -> RoutineExercise {
         let timed = library.exercise(id: replacement)?.tracksDuration ?? false
         guard (library.exercise(id: original)?.tracksDuration ?? false) != timed else { return exercise }

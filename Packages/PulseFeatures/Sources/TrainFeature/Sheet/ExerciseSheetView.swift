@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La fiche d'un exercice (spec M4 §10.2) : technique, progression, alternatives. Elle se montre dans une pile de navigation,
-/// où toucher une alternative pousse sa fiche.
+/// An exercise's detail screen (spec M4 §10.2): technique, progression, alternatives. It shows in a navigation stack,
+/// where tapping an alternative pushes its detail screen.
 public struct ExerciseSheetView: View {
     @State private var model: ExerciseSheetModel
     @State private var opened: ExerciseReference?
@@ -14,7 +14,7 @@ public struct ExerciseSheetView: View {
     @State private var hasLoaded = false
     @Environment(\.dismiss) private var dismiss
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The model is kept by the screen: the first one received wins, as `@State` requires.
     public init(model: ExerciseSheetModel) {
         _model = State(initialValue: model)
     }
@@ -114,13 +114,13 @@ private extension ExerciseSheetTab {
 
 // MARK: - Technique
 
-/// La silhouette qui fait le mouvement (#183), the pain reminder, the cues and the mistakes to avoid, then la carte musculaire
-/// avec le rôle de chaque muscle, le matériel et le plan de mouvement, et les prises et variantes avec ce qu'elles changent.
-/// Un exercice perso n'a que ce qu'il possède : ni illustration, ni variantes, ni consignes, ni erreurs.
+/// The figure doing the movement (#183), the pain reminder, the cues and the mistakes to avoid, then the muscle map with
+/// each muscle's role, the equipment and the movement plane, and the grips and variants with what they change.
+/// A custom exercise only has what it owns: no illustration, no variants, no cues, no mistakes.
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
     let onOpenMuscle: (Muscle) -> Void
-    /// Le rond du numéro de consigne suit le texte, qui grandit avec Dynamic Type.
+    /// The cue number circle follows the text, which grows with Dynamic Type.
     @ScaledMetric(relativeTo: .footnote) private var cueBadge: CGFloat = 26
 
     var body: some View {
@@ -239,7 +239,7 @@ private struct TechniquePane: View {
                     .foregroundStyle(PulsePalette.text)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                // La douleur déclarée est le vrai risque de la fiche : elle prend le signal, les erreurs de technique l'encre.
+                // The declared pain is the real risk on the detail screen: it takes the signal color, the technique mistakes take ink.
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(PulsePalette.signal)
                     .accessibilityHidden(true)

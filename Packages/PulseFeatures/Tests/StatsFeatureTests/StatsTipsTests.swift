@@ -2,9 +2,9 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Quand les astuces des Stats deviennent éligibles (issue #100).
+/// When the Stats tips become eligible (issue #100).
 @Suite struct StatsTipsTests {
-    /// Le doigt sur un graphique : sur Charge ou Biométrie, dès qu'une courbe a deux points à choisir.
+    /// Finger on a chart: on Load or Biometrics, as soon as a curve has two points to choose from.
     @Test func chartTipNeedsAChartWithTwoPoints() {
         #expect(StatsTipRules.chartSelection(view: .load, longestSeries: 2))
         #expect(StatsTipRules.chartSelection(view: .biometry, longestSeries: 12))
@@ -13,7 +13,7 @@ import Testing
         #expect(!StatsTipRules.chartSelection(view: .muscles, longestSeries: 12))
     }
 
-    /// Toucher ou garder le doigt sur un record : sur la vue Records, dès qu'une ligne de force ou un record récent existe.
+    /// Touching or holding a record: on the Records view, as soon as a strength row or a recent record exists.
     @Test func recordsTipNeedsARecordToTouch() {
         #expect(StatsTipRules.records(view: .records, rows: 1))
         #expect(!StatsTipRules.records(view: .records, rows: 0))
@@ -21,7 +21,7 @@ import Testing
         #expect(StatsTipRules.recordRows(RecordStats(strength: [], runs: [], recent: [])) == 0)
     }
 
-    /// Le geste fait ferme l'astuce qui l'explique : un point choisi sur un graphique, un record ouvert.
+    /// The gesture done closes the tip that explains it: a point chosen on a chart, a record opened.
     @Test func eachGestureClosesItsOwnTip() {
         #expect(StatsTips.tip(for: .selectChart).id == "pulse.tip.chartSelection")
         #expect(StatsTips.tip(for: .openRecord).id == "pulse.tip.records")

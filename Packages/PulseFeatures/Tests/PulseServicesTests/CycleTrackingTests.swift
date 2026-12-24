@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Une source de règles qui compte les demandes et les lectures ; `failsReading` simule un iPhone verrouillé.
+/// A period source that counts the requests and the reads; `failsReading` simulates a locked iPhone.
 actor FakeCycleSource: HealthCycleSource {
     struct Failure: Error {}
 
@@ -35,11 +35,11 @@ actor FakeCycleSource: HealthCycleSource {
     }
 }
 
-/// « Tenir compte de mon cycle » (#243) : coupé par défaut, gardé par appareil, lu à la demande.
+/// « Tenir compte de mon cycle » (#243): off by default, kept per device, read on demand.
 struct CycleTrackingTests {
     private let now = TestClock.date("2026-12-08T08:00")
 
-    /// Des règles de 5 jours commencées `ago` jours avant `now`, notées à 9 h.
+    /// Periods of 5 days that started `ago` days before `now`, noted at 9:00.
     private func period(startingDaysAgo ago: Int) -> [Date] {
         let today = TestClock.calendar.startOfDay(for: now)
         return (0..<5).compactMap { TestClock.calendar.date(byAdding: .hour, value: 9 + 24 * ($0 - ago), to: today) }
@@ -94,7 +94,7 @@ struct CycleTrackingTests {
         #expect(await tracking(failing, enabled: true).reading(at: now) == .unreadable)
     }
 
-    /// Une passe d'arrière-plan, iPhone verrouillé, ne lit pas Apple Santé : la dernière lecture réussie, gardée en mémoire, sert.
+    /// A background run, iPhone locked, does not read Apple Health: the last successful read, kept in memory, is used.
     @Test func aLockedPhoneKeepsTheLastRead() async {
         let source = FakeCycleSource(flowDays: period(startingDaysAgo: 20))
         let cycle = tracking(source, enabled: true)
@@ -148,7 +148,7 @@ struct CycleTrackingTests {
         #expect(UserDefaultsCyclePreferenceStore(suiteName: suite).considersCycle)
     }
 
-    /// Le passage du jour lit la phase quand le réglage est allumé, et la rend avec les nuits pour l'écran « Pourquoi ».
+    /// The day run reads the phase when the setting is on, and returns it with the nights for the « Pourquoi » screen.
     @Test func theDayPassCarriesThePhase() async throws {
         let at = "2026-12-08T08:00"
         let source = FakeCycleSource(flowDays: period(startingDaysAgo: 20))

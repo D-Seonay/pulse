@@ -5,8 +5,8 @@ import Testing
 
 @testable import PulseDesignSystem
 
-/// Les phases de sommeil se distinguent par leur motif, sans couleur : quatre motifs différents pour les quatre phases, le
-/// temps sans phase à l'encre pâle.
+/// Sleep stages are told apart by their pattern, without color: four different patterns for the four stages, time with no stage
+/// in faded ink.
 @Test func sleepStagesHaveDistinctInkPatterns() {
     #expect(SleepStage.deep.inkPattern == .solid)
     #expect(SleepStage.core.inkPattern == .dots)
@@ -16,8 +16,8 @@ import Testing
     #expect(Set([SleepStage.deep, .core, .rem, .awake, .asleepUnspecified].map(\.inkPattern)).count == 5)
 }
 
-/// WCAG 1.4.11 : l'encre pâle du temps sans phase atteint 3:1 sur le papier et la carte en clair, sur le noir et la carte
-/// sombre en sombre. Les autres motifs sont tracés à l'encre pleine.
+/// WCAG 1.4.11: the faded ink of time with no stage reaches 3:1 on paper and on the card in light mode, on black and on the dark
+/// card in dark mode. The other patterns are drawn in full ink.
 @Test func fadedInkReachesThreeToOne() {
     let light = PulseRGBA(hex: 0x0B0B0A, opacity: InkPattern.fadedOpacity)
     let dark = PulseRGBA(hex: 0xFFFFFF, opacity: InkPattern.fadedOpacity)
@@ -32,7 +32,7 @@ import Testing
     }
 }
 
-/// La trame et les hachures partent du coin du rectangle : le même dessin pour la même taille, où que soit la surface.
+/// The halftone and the hatching start from the rect's corner: the same drawing for the same size, wherever the surface is.
 @Test func patternsAreAnchoredToTheirRect() {
     let size = CGSize(width: 40, height: 20)
     let origin = CGRect(origin: .zero, size: size)
@@ -48,13 +48,13 @@ import Testing
     #expect(InkPattern.hatchPath(in: .zero).isEmpty)
 }
 
-/// Les hachures couvrent tout le rectangle, d'un bord à l'autre.
+/// The hatching covers the whole rect, from one edge to the other.
 @Test func hatchCoversTheWholeRect() {
     let bounds = InkPattern.hatchPath(in: CGRect(x: 0, y: 0, width: 60, height: 14)).boundingRect
     #expect(bounds.minX <= 0 && bounds.maxX >= 60 && bounds.minY == 0 && bounds.maxY == 14)
 }
 
-/// La barre partagée : les parts se suivent dans l'ordre, séparées d'un intervalle, et remplissent la largeur.
+/// The shared bar: the parts follow each other in order, separated by a gap, and fill the width.
 @Test func sharedBarSplitsItsWidthByWeight() {
     let frames = InkPatternBarGeometry.frames(weights: [90, 250, 110, 0], width: 300)
     #expect(frames[3].width == 0)
@@ -64,7 +64,7 @@ import Testing
     #expect(abs(frames[2].minX + frames[2].width - 300) < 0.001)
 }
 
-/// Une part présente mais minuscule (2 min d'éveil) garde une largeur visible ; rien ne se dessine sans poids ni largeur.
+/// A part that is present but tiny (2 min awake) keeps a visible width; nothing is drawn without weight or width.
 @Test func sharedBarKeepsAThinSliceVisible() {
     let frames = InkPatternBarGeometry.frames(weights: [90, 250, 110, 2], width: 300)
     #expect(frames[3].width == 4)

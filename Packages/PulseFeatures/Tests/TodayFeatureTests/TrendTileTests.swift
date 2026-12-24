@@ -18,7 +18,7 @@ struct TrendTileTests {
         TrendTile.make(nights: await nights(scenario), day: calendar.startOfDay(for: monday), calendar: calendar)
     }
 
-    /// Une nuit incomplète (moins de 3 h enregistrées, #197) vaut une nuit sans mesure dans la tuile Sommeil.
+    /// An incomplete night (under 3 h recorded, #197) counts as a night without measurement in the Sleep tile.
     @Test func anIncompleteNightIsLeftOutOfTheSleepTile() {
         let day = calendar.startOfDay(for: monday)
         let nights = [(0, 20), (1, 420), (2, 480)].map { offset, asleep in
@@ -60,7 +60,7 @@ struct TrendTileTests {
         #expect(TrendTile.direction(of: series(old: 40, new: 48)) == .up)
         #expect(TrendTile.direction(of: series(old: 50, new: 44)) == .down)
         #expect(TrendTile.direction(of: series(old: 50, new: 51)) == .steady)
-        // Moins de 5 % d'écart : stable, des deux côtés.
+        // Less than 5% difference: steady, in both directions.
         #expect(TrendTile.direction(of: series(old: 50, new: 52.4)) == .steady)
         #expect(TrendTile.direction(of: series(old: 50, new: 47.6)) == .steady)
         #expect(TrendTile.direction(of: series(old: 50, new: 52.6)) == .up)

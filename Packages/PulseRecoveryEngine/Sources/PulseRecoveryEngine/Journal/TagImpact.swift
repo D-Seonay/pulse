@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Ce qu'on compare au lendemain d'une soirée taguée (issue #141).
+/// What is compared on the morning after a tagged evening (issue #141).
 public enum TagImpactMetric: String, Sendable, CaseIterable, Identifiable {
     case score
     case hrv
@@ -10,7 +10,7 @@ public enum TagImpactMetric: String, Sendable, CaseIterable, Identifiable {
 
     public var id: String { rawValue }
 
-    /// Vrai quand une valeur plus haute est meilleure ; faux pour la FC au repos.
+    /// True when a higher value is better; false for resting heart rate.
     public var higherIsBetter: Bool { self != .restingHeartRate }
 
     func value(of recovery: DailyRecovery) -> Double? {
@@ -18,26 +18,26 @@ public enum TagImpactMetric: String, Sendable, CaseIterable, Identifiable {
         case .score: recovery.score
         case .hrv: recovery.sdnnMs
         case .restingHeartRate: recovery.restingHeartRate
-        // Une nuit incomplète (moins de 3 h enregistrées, #197) n'est pas une mesure de sommeil.
+        // An incomplete night (less than 3 hours recorded, #197) is not a sleep measurement.
         case .sleep: recovery.asleepMinutes.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : Double($0) }
         }
     }
 }
 
-/// L'écart d'une mesure entre les lendemains d'une soirée taguée et les autres matins.
+/// The gap in a measurement between the mornings after a tagged evening and the other mornings.
 public struct TagImpactEffect: Sendable, Equatable, Identifiable {
     public var metric: TagImpactMetric
-    /// Moyenne des lendemains tagués, et des autres matins.
+    /// Mean of the tagged next mornings, and of the other mornings.
     public var taggedMean: Double
     public var otherMean: Double
-    /// `(taggedMean − otherMean) / otherMean` : −0,14 pour « 14 % plus bas ».
+    /// `(taggedMean − otherMean) / otherMean`: −0.14 for « 14 % plus bas ».
     public var relativeChange: Double
-    /// L'écart rapporté à la variabilité habituelle (écart type des autres matins) : la taille d'effet.
+    /// The gap relative to the usual variability (standard deviation of the other mornings): the effect size.
     public var effectSize: Double
-    /// L'erreur type de l'écart entre les deux moyennes (Welch : `√(s²ₜ/nₜ + s²ₒ/nₒ)`) : ce dont l'écart bougerait par le seul
-    /// hasard du tirage, d'autant plus grand que les lendemains sont peu nombreux ou dispersés. 0 quand rien ne varie.
+    /// The standard error of the gap between the two means (Welch: `√(s²ₜ/nₜ + s²ₒ/nₒ)`): how much the gap would move by the
+    /// chance of the draw alone, larger when next mornings are few or scattered. 0 when nothing varies.
     public var standardError: Double
-    /// Le nombre de lendemains tagués et d'autres matins où cette mesure existe.
+    /// The number of tagged next mornings and of other mornings where this measurement exists.
     public var taggedCount: Int
     public var otherCount: Int
 
@@ -55,30 +55,30 @@ public struct TagImpactEffect: Sendable, Equatable, Identifiable {
         self.otherCount = otherCount
     }
 
-    /// Vrai quand l'écart est net : il dépasse la demi-variabilité habituelle (il compte) et au moins deux erreurs types (il ne
-    /// tient pas au hasard de quelques matins). Sinon « peu d'effet ».
+    /// True when the gap is clear: it exceeds half the usual variability (it matters) and at least two standard errors (it is not
+    /// due to the chance of a few mornings). Otherwise « peu d'effet ».
     public var isNotable: Bool {
         abs(effectSize) >= TagImpactAnalyzer.notableEffectSize
             && abs(taggedMean - otherMean) >= TagImpactAnalyzer.notableStandardErrors * standardError
     }
 
-    /// Vrai quand l'écart va dans le mauvais sens (VFC, score ou sommeil plus bas, FC au repos plus haute).
+    /// True when the gap goes the wrong way (lower HRV, score or sleep, higher resting heart rate).
     public var isUnfavorable: Bool { metric.higherIsBetter ? taggedMean < otherMean : taggedMean > otherMean }
 }
 
-/// Avec quels matins un tag est comparé.
+/// Which mornings a tag is compared with.
 public enum ImpactComparison: Sendable, Equatable {
-    /// Les lendemains des soirées notées dans le journal sans ce tag (« Rien de particulier » compris) : le groupe de
-    /// référence quand il compte au moins `TagImpactAnalyzer.minimumCount` matins.
+    /// The next mornings of evenings logged in the journal without this tag (« Rien de particulier » included): the reference
+    /// group when it has at least `TagImpactAnalyzer.minimumCount` mornings.
     case loggedEvenings
-    /// Tous les autres matins mesurés, journal rempli ou non : le repli tant qu'il y a trop peu de soirées notées.
+    /// All the other measured mornings, journal filled or not: the fallback while there are too few logged evenings.
     case allMornings
 }
 
-/// Ce qu'un tag change, en moyenne, au lendemain. Sans assez de soirées des deux côtés, `effects` est vide.
+/// What a tag changes, on average, the next morning. Without enough evenings on both sides, `effects` is empty.
 public struct TagImpact: Sendable, Equatable, Identifiable {
     public var factor: ImpactFactor
-    /// Les soirées taguées suivies d'un matin mesuré, et les matins de comparaison.
+    /// The tagged evenings followed by a measured morning, and the comparison mornings.
     public var taggedCount: Int
     public var otherCount: Int
     public var comparison: ImpactComparison
@@ -99,40 +99,40 @@ public struct TagImpact: Sendable, Equatable, Identifiable {
         taggedCount >= TagImpactAnalyzer.minimumCount && otherCount >= TagImpactAnalyzer.minimumCount
     }
 
-    /// Les écarts nets, le plus fort d'abord.
+    /// The clear gaps, strongest first.
     public var notableEffects: [TagImpactEffect] {
         effects.filter(\.isNotable).sorted { abs($0.effectSize) > abs($1.effectSize) }
     }
 
-    /// Le plus fort écart, net ou non : ce qui résume le tag.
+    /// The strongest gap, clear or not: what sums up the tag.
     public var strongestEffect: TagImpactEffect? {
         effects.max { abs($0.effectSize) < abs($1.effectSize) }
     }
 }
 
-/// Relie ce qui marque les soirées (tags saisis ou détectés) aux mesures du lendemain, sans rien en déduire : une moyenne,
-/// son nombre d'occurrences, et seulement au-delà d'un minimum. Les matins estimés (check-in sans montre) ne comptent pas.
-/// La comparaison se fait avec les lendemains des soirées notées sans ce tag ; tant qu'il y en a moins que le minimum, avec
-/// tous les autres matins mesurés (issue #143).
+/// Links what marks evenings (entered or detected tags) to the next day's measurements, without deducing anything: a mean,
+/// its number of occurrences, and only beyond a minimum. Estimated mornings (check-in without a watch) do not count.
+/// The comparison is made with the next mornings of evenings logged without this tag; while there are fewer than the minimum,
+/// with all the other measured mornings (issue #143).
 public enum TagImpactAnalyzer {
-    /// Il faut au moins ce nombre de lendemains tagués, et de matins de comparaison, pour comparer. 10 et non plus 5 (#200) :
-    /// avec 5 matins, le hasard seul franchissait le seuil sur l'une des quatre mesures plus d'une fois sur deux. En dessous,
-    /// l'écran dit « pas encore assez de soirées ».
+    /// At least this number of tagged next mornings, and of comparison mornings, is needed to compare. 10 and not 5 (#200):
+    /// with 5 mornings, chance alone crossed the threshold on one of the four measurements more than once in two. Below it, the
+    /// screen says « pas encore assez de soirées ».
     public static let minimumCount = 10
-    /// La période lue, en jours.
+    /// The period read, in days.
     public static let windowDays = 90
-    /// Au-delà d'une demi-variabilité habituelle, l'écart est dit net, s'il dépasse aussi `notableStandardErrors` erreurs types.
+    /// Beyond half the usual variability, the gap is called clear, if it also exceeds `notableStandardErrors` standard errors.
     public static let notableEffectSize = 0.5
-    /// L'écart doit valoir au moins deux erreurs types (#200). Sur un grand échantillon, c'est à peu près le seuil usuel de 5 %
-    /// pour une mesure ; à 10 lendemains, le hasard seul le franchit plutôt 7 à 8 fois sur 100, et plus souvent encore sur l'une
-    /// des quatre mesures. Les deux conditions s'ajoutent, c'est le choix le plus prudent : un écart n'est dit net que s'il est à
-    /// la fois assez grand et assez sûr.
+    /// The gap must be worth at least two standard errors (#200). On a large sample, that is roughly the usual 5% threshold for
+    /// one measurement; at 10 next mornings, chance alone crosses it rather 7 to 8 times in 100, and even more often on one of
+    /// the four measurements. The two conditions add up, the most cautious choice: a gap is called clear only if it is both large
+    /// enough and certain enough.
     public static let notableStandardErrors = 2.0
-    /// La taille d'effet donnée quand les matins de comparaison ne varient pas du tout.
+    /// The effect size given when the comparison mornings do not vary at all.
     static let saturatedEffectSize = 99.0
 
-    /// Un résultat par facteur présent au moins une fois, le plus marqué d'abord, puis ceux sans assez de données (les plus
-    /// avancés d'abord).
+    /// One result per factor present at least once, the most marked first, then those without enough data (the most advanced
+    /// first).
     public static func impacts(entries: [JournalEntry], sessions: [WorkoutSession] = [], recoveries: [DailyRecovery],
                                calendar: Calendar) -> [TagImpact] {
         var mornings: [Date: DailyRecovery] = [:]
@@ -165,8 +165,8 @@ public enum TagImpactAnalyzer {
         return results.sorted(by: isShownBefore)
     }
 
-    /// Les résultats des facteurs présents sur la soirée `evening` qui ont au moins un écart net, le plus marqué d'abord :
-    /// ce que l'écran « Pourquoi » dit de la soirée d'hier (issue #145).
+    /// The results of the factors present on the evening `evening` that have at least one clear gap, most marked first:
+    /// what the « Pourquoi » screen says about yesterday evening (issue #145).
     public static func notable(_ impacts: [TagImpact], on evening: Date, entries: [JournalEntry], sessions: [WorkoutSession],
                                calendar: Calendar) -> [TagImpact] {
         let present = ImpactFactor.evenings(entries: entries, sessions: sessions, calendar: calendar)[calendar.startOfDay(for: evening)]
@@ -197,7 +197,7 @@ public enum TagImpactAnalyzer {
         if spread > 0 {
             effectSize = (taggedMean - otherMean) / spread
         } else {
-            // Des autres matins tous identiques : la moindre différence est nette.
+            // All other mornings identical: the slightest difference is clear.
             effectSize = taggedMean == otherMean ? 0 : (taggedMean > otherMean ? saturatedEffectSize : -saturatedEffectSize)
         }
         return TagImpactEffect(metric: metric, taggedMean: taggedMean, otherMean: otherMean,
@@ -209,7 +209,7 @@ public enum TagImpactAnalyzer {
         values.reduce(0, +) / Double(values.count)
     }
 
-    /// L'écart type de l'échantillon (n − 1).
+    /// The sample standard deviation (n − 1).
     private static func standardDeviation(_ values: [Double], mean: Double) -> Double {
         guard values.count > 1 else { return 0 }
         let squares = values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Ce qui démarre une course : le titre et, pour une séance planifiée, son objectif et son origine.
+/// What starts a run: the title and, for a planned session, its goal and its origin.
 public struct RunLaunch: Sendable, Equatable, Codable {
     public var title: String
     public var programID: UUID?
@@ -8,13 +8,12 @@ public struct RunLaunch: Sendable, Equatable, Codable {
     public var runType: RunType?
     public var targetMinutes: Int?
     public var targetKm: Double?
-    /// Ajustement du moteur à rappeler pendant la course, en français.
+    /// Engine adjustment to recall during the run, in French.
     public var adjustmentNote: String?
-    /// Le fractionné à guider, bloc par bloc, après l'ajustement du moteur ; `nil` pour une course libre. Absent des brouillons
-    /// plus anciens.
+    /// The intervals to guide, block by block, after the engine adjustment; `nil` for a free run. Absent from older drafts.
     public var intervals: IntervalWorkout?
-    /// L'allure cible tirée des meilleurs efforts récents (sortie facile ou longue, ou efforts du fractionné) ; `nil` sans effort
-    /// exploitable ou pour une course libre. Absente des brouillons plus anciens.
+    /// The target pace taken from recent best efforts (easy or long run, or interval efforts); `nil` without a usable effort or for
+    /// a free run. Absent from older drafts.
     public var paceTarget: RunPaceTarget?
 
     public init(title: String, programID: UUID? = nil, routineDayID: UUID? = nil, runType: RunType? = nil,
@@ -31,8 +30,8 @@ public struct RunLaunch: Sendable, Equatable, Codable {
         self.paceTarget = paceTarget
     }
 
-    /// Progression 0…1 vers l'objectif ; `nil` sans objectif, ou sans distance quand l'objectif en est une.
-    /// Non bornée au-dessus de 1, pour que l'annonce « objectif atteint » se déclenche à 1 ou plus.
+    /// Progress 0…1 toward the goal; `nil` without a goal, or without distance when the goal is a distance.
+    /// Not capped above 1, so the « objectif atteint » announcement fires at 1 or more.
     public func targetProgress(movingSeconds: Double, distanceMeters: Double?) -> Double? {
         if let targetMinutes, targetMinutes > 0 {
             return movingSeconds / (Double(targetMinutes) * 60)

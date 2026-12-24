@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Le poids tel que l'écran Poids le montre : la tendance, les mesures de l'année et la présence de données Apple Santé.
+/// The weight as the Weight screen shows it: the trend, the year's measurements and the presence of Apple Health data.
 public struct BodyOverview: Sendable, Equatable {
     public var trend: WeightTrend
-    /// Les 365 derniers jours, plus récente d'abord.
+    /// The last 365 days, most recent first.
     public var measurements: [BodyMeasurement]
     public var hasAppleHealthData: Bool
-    /// Le poids visé, en kilos (`UserProfile.targetWeightKg`) ; nul sans objectif.
+    /// The target weight, in kilos (`UserProfile.targetWeightKg`); nil without a goal.
     public var targetWeightKg: Double?
 
     public init(trend: WeightTrend, measurements: [BodyMeasurement], hasAppleHealthData: Bool, targetWeightKg: Double? = nil) {
@@ -17,7 +17,7 @@ public struct BodyOverview: Sendable, Equatable {
         self.targetWeightKg = targetWeightKg
     }
 
-    /// Où en est la tendance par rapport à l'objectif ; nul sans objectif ou sans tendance.
+    /// Where the trend stands relative to the goal; nil without a goal or without a trend.
     public var goal: WeightGoal? {
         WeightGoal(targetKg: targetWeightKg, currentKg: trend.current)
     }
@@ -28,7 +28,7 @@ public enum BodyServiceError: Error, Equatable {
     case notManual
 }
 
-/// Les pesées saisies dans Pulse (spec M7 §14). Chaque ajout, modification ou suppression remet `UserProfile.weightKg` sur la tendance.
+/// The weigh-ins entered in Pulse (spec M7 §14). Each add, edit or delete puts `UserProfile.weightKg` back on the trend.
 public struct BodyService: Sendable {
     public static let weightRange = 20.0...400.0
 
@@ -51,13 +51,13 @@ public struct BodyService: Sendable {
         let end = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         let all = try await measurements.measurements(from: start, to: end)
         let newestFirst = all.sorted { lhs, rhs in lhs.date != rhs.date ? lhs.date > rhs.date : lhs.createdAt > rhs.createdAt }
-        // Un profil illisible ne cache pas les pesées : l'écran les montre, sans objectif.
+        // An unreadable profile does not hide the weigh-ins: the screen shows them, without a goal.
         let target = (try? await profiles.load())?.targetWeightKg
         return BodyOverview(trend: WeightTrend.make(measurements: all, now: now(), calendar: calendar), measurements: newestFirst,
                             hasAppleHealthData: all.contains { $0.source == .appleHealth }, targetWeightKg: target)
     }
 
-    /// Règle le poids visé, en kilos, dans les bornes d'une pesée ; `nil` retire l'objectif. N'écrit que si la valeur change.
+    /// Sets the target weight, in kilos, within weigh-in bounds; `nil` removes the goal. Only writes if the value changes.
     public func setTargetWeight(_ kilograms: Double?) async throws {
         if let kilograms, !Self.weightRange.contains(kilograms) { throw BodyServiceError.invalidWeight }
         let stamp = now()
@@ -75,7 +75,7 @@ public struct BodyService: Sendable {
         try await syncProfile()
     }
 
-    /// Une mesure `.manual` seulement, sinon `.notManual`.
+    /// A `.manual` measurement only, otherwise `.notManual`.
     public func updateManual(_ measurement: BodyMeasurement) async throws {
         guard measurement.source == .manual else { throw BodyServiceError.notManual }
         guard let weight = measurement.weightKg, Self.weightRange.contains(weight) else { throw BodyServiceError.invalidWeight }
@@ -86,14 +86,14 @@ public struct BodyService: Sendable {
         try await syncProfile()
     }
 
-    /// Une mesure `.manual` seulement, sinon `.notManual`.
+    /// A `.manual` measurement only, otherwise `.notManual`.
     public func deleteManual(id: UUID) async throws {
         try await requireManual(id: id)
         try await measurements.delete(id: id)
         try await syncProfile()
     }
 
-    /// La mesure enregistrée sous cet identifiant, si elle existe, doit être manuelle : on ne modifie pas ce qu'Apple Santé a lu.
+    /// The measurement saved under this identifier, if it exists, must be manual: what Apple Health read is not edited.
     private func requireManual(id: UUID) async throws {
         let stored = try await measurements.measurements(from: .distantPast, to: .distantFuture)
         if let existing = stored.first(where: { $0.id == id }), existing.source != .manual {

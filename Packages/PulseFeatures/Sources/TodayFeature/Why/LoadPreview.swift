@@ -2,17 +2,17 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Les charges du jour, dites sur l'écran « Pourquoi » avant que la séance démarre : le planificateur de la séance en direct est
-/// lu sans rien écrire, sur le jour à faire et l'historique relu par l'accueil. Chaque exercice garde sa raison en une ligne :
-/// une hausse, une charge gardée pour confirmer, un effort facile, ou une baisse (reprise, retour après une douleur, plateau,
-/// échecs répétés).
+/// The day's loads, said on the « Pourquoi » screen before the session starts: the live session planner is
+/// read without writing anything, on the day to do and the history reread by the Today tab. Each exercise keeps its reason in one line:
+/// an increase, a load kept to confirm, an easy effort, or a decrease (restart, return after a pain, plateau,
+/// repeated failures).
 enum LoadPreview {
     // swiftlint:disable function_parameter_count
-    /// Les ajustements de charge du jour ; vide si aucun exercice ne change. Quand la hausse est fermée (fatigue modérée,
-    /// mesurée ou estimée, ou douleur du check-in, #273), seulement les baisses, qui ont lieu quand même : une reprise, un
-    /// plateau, des échecs répétés. `nil` quand l'écran n'a rien à dire des charges : une journée sans musculation, un jour de
-    /// surmenage (séance remplacée), ou une hausse fermée sans aucune baisse. La raison d'une hausse fermée par la douleur se
-    /// dit à part (`WhyChanges.painHold`), même sans baisse.
+    /// The day's load adjustments; empty if no exercise changes. When the increase is closed (moderate fatigue,
+    /// measured or estimated, or check-in pain, #273), only the decreases, which happen anyway: a restart, a
+    /// plateau, repeated failures. `nil` when the screen has nothing to say about loads: a day without strength, an
+    /// overreaching day (session replaced), or a closed increase with no decrease. The reason for an increase closed by pain is
+    /// said separately (`WhyChanges.painHold`), even without a decrease.
     static func adjustments(session: TodaySession, recovery: DailyRecovery, checkIn: CheckIn?, profile: UserProfile?,
                             reading: LiveReading, directory: ExerciseDirectory, now: Date, calendar: Calendar,
                             painReturns: Set<ExerciseReference> = []) -> [SessionAdjustment]? {
@@ -29,8 +29,8 @@ enum LoadPreview {
         return planned.appliedAdjustments.filter { $0.kind == .load } + drops
     }
 
-    /// La baisse d'un exercice dite comme un ajustement : « Développé couché — Plateau : on repart un peu plus léger, −10 % »,
-    /// la pastille donnant l'écart de la plus lourde charge.
+    /// An exercise's decrease said as an adjustment: « Développé couché — Plateau : on repart un peu plus léger, −10 % »,
+    /// the pill giving the gap of the heaviest load.
     static func drop(of exercise: LiveExercise) -> SessionAdjustment? {
         guard let drop = exercise.loadDrop else { return nil }
         let before = drop.originalSets.compactMap(\.weightKg).max()

@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseRecoveryEngine
 import SwiftUI
 
-/// « Hier soir » (issue #145) : ce qui a marqué la soirée de la veille, saisi ou détecté, quand son écart habituel au
-/// lendemain est net. Un rappel, jamais une cause : rien ne change le score ni la séance.
+/// « Hier soir » (issue #145): what marked the previous evening, entered or detected, when its usual gap to the
+/// next day is clear. A reminder, never a cause: nothing changes the score or the session.
 struct WhyEveningSection: View {
     let impacts: [TagImpact]
 

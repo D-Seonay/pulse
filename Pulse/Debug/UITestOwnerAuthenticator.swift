@@ -3,9 +3,9 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// La doublure de Face ID des tests d'interface : elle répond selon `-PulseOwnerAuthentication`, sans jamais présenter la
-/// demande système. Elle n'existe qu'en Debug, et le câblage ne la branche que dans les modes des tests d'interface
-/// (`Wiring.useMemoryDoubles`) : l'app réelle, et toute build Release, gardent le vrai Face ID.
+/// The Face ID fake for UI tests: it answers according to `-PulseOwnerAuthentication`, and never shows the system prompt. It exists
+/// only in Debug, and the wiring only plugs it in for the UI test modes (`Wiring.useMemoryDoubles`): the real app, and any Release
+/// build, keep the real Face ID.
 struct UITestOwnerAuthenticator: DeviceOwnerAuthenticating {
     let scenario: OwnerAuthenticationScenario
 

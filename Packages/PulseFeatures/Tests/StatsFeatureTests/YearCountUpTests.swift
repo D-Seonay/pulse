@@ -1,7 +1,7 @@
 @testable import StatsFeature
 import Testing
 
-/// Les chiffres qui montent sur les pages du bilan : chaque nombre monte, dans la forme de la valeur finale.
+/// The numbers that count up on the review pages: each number goes up, in the shape of the final value.
 struct YearCountUpTests {
     @Test func theEndIsTheWrittenValue() {
         for value in ["412,3 t", "142", "7 h 40", "+17,5 kg", "1\u{202F}610 kg", "—", ""] {

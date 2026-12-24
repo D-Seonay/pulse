@@ -1,22 +1,22 @@
 import Foundation
 
 public protocol ProfileRepository: Sendable {
-    /// Le profil non supprimé le plus ancien par `createdAt`, puis par `id.uuidString` croissant, s'il en existe plusieurs
-    /// après une restauration.
+    /// The oldest non-deleted profile by `createdAt`, then by ascending `id.uuidString`, if there are several
+    /// after a restore.
     func load() async throws -> UserProfile?
-    /// Écrit le profil entier, par son `id` (création, brouillon de l'onboarding, données de départ). Pour modifier quelques champs
-    /// d'un profil existant, passer par `update(_:)`, sans quoi une autre écriture entre la lecture et l'enregistrement est perdue.
+    /// Writes the whole profile, by its `id` (creation, onboarding draft, starter data). To change a few fields
+    /// of an existing profile, use `update(_:)`, otherwise another write between the read and the save is lost.
     func save(_ profile: UserProfile) async throws
-    /// Suppression logique : le profil n'est plus renvoyé par `load()`.
+    /// Soft delete: the profile is no longer returned by `load()`.
     func delete(id: UUID) async throws
-    /// Lit le profil de `load()`, lui applique `transform` et l'enregistre, d'un seul tenant : aucune autre écriture ne s'intercale
-    /// entre la lecture et l'enregistrement, donc `transform` ne doit toucher que ses propres champs. Rien n'est écrit si `transform`
-    /// lève une erreur (elle est relancée) ou laisse le profil inchangé. `nil` sans profil, rien n'est alors écrit.
+    /// Reads the profile from `load()`, applies `transform` to it and saves it, in one go: no other write comes in
+    /// between the read and the save, so `transform` must only touch its own fields. Nothing is written if `transform`
+    /// throws (it is rethrown) or leaves the profile unchanged. `nil` without a profile, nothing is then written.
     @discardableResult
     func update(_ transform: @Sendable (inout UserProfile) throws -> Void) async throws -> ProfileUpdate?
 }
 
-/// Le profil avant et après `ProfileRepository.update(_:)`. `after` est le profil tel qu'enregistré.
+/// The profile before and after `ProfileRepository.update(_:)`. `after` is the profile as saved.
 public struct ProfileUpdate: Sendable, Equatable {
     public var before: UserProfile
     public var after: UserProfile
@@ -26,6 +26,6 @@ public struct ProfileUpdate: Sendable, Equatable {
         self.after = after
     }
 
-    /// Faux si `transform` n'a rien changé : rien n'a été écrit.
+    /// False if `transform` changed nothing: nothing was written.
     public var didChange: Bool { before != after }
 }

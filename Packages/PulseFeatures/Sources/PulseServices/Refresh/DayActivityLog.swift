@@ -1,20 +1,20 @@
 import Foundation
 import Synchronization
 
-/// Ce que l'app retient de son activité pour décider de la notification du matin : la dernière ouverture, le dernier jour annoncé,
-/// et l'heure de la notification planifiée pour plus tard (score sans sommeil, #199).
+/// What the app remembers of its activity to decide on the morning notification: the last opening, the last day announced,
+/// and the time of the notification scheduled for later (score without sleep, #199).
 public protocol DayActivityLog: Sendable {
     func lastOpenedAt() -> Date?
     func markOpened(at: Date)
     func lastNotifiedDay() -> Date?
     func markNotified(day: Date)
-    /// L'heure où sonne la dernière notification du matin planifiée pour plus tard ; passée, elle a sonné.
+    /// The time the last morning notification scheduled for later rings; once past, it has rung.
     func pendingMorningScoreDate() -> Date?
     func markMorningScorePending(at: Date)
 }
 
-/// Journal gardé dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
-/// Les deux clés vivent dans le domaine de la suite, que la suppression totale vide en entier.
+/// Log kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
+/// Both keys live in the suite's domain, which the full deletion clears entirely.
 public final class UserDefaultsDayActivityLog: DayActivityLog {
     static let lastOpenedAtKey = "pulse.lastOpenedAt"
     static let lastNotifiedDayKey = "pulse.lastNotifiedDay"
@@ -55,7 +55,7 @@ public final class UserDefaultsDayActivityLog: DayActivityLog {
     }
 }
 
-/// Journal en mémoire, pour les tests et les aperçus.
+/// Log in memory, for tests and previews.
 public final class InMemoryDayActivityLog: DayActivityLog {
     private struct State {
         var lastOpenedAt: Date?

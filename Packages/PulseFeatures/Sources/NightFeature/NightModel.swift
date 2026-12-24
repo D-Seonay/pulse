@@ -3,22 +3,22 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// L'état de l'écran Nuit (spec sommeil §6.3) : les nuits du cache et celle affichée. ‹ et › passent à la nuit voisine qui a
-/// des données ; les nuits sans sommeil ne sont jamais dans la liste.
+/// The state of the Night screen (sleep spec §6.3): the nights of the cache and the one displayed. ‹ and › go to the
+/// neighboring night that has data; nights with no sleep are never in the list.
 @MainActor
 @Observable
 public final class NightModel {
     private(set) var details: [NightDetail] = []
     private(set) var index: Int?
     private(set) var hasLoaded = false
-    /// L'objectif de sommeil du profil, lu à chaque `load()` ; l'objectif par défaut avant.
+    /// The sleep goal of the profile, read at each `load()`; the default goal before.
     private(set) var goalMinutes = SleepGoal.defaultMinutes
 
     @ObservationIgnored private let service: NightDetailService
     @ObservationIgnored private let initialDay: Date?
     @ObservationIgnored let calendar: Calendar
 
-    /// `initialDay` : un instant du jour de réveil à ouvrir ; sans nuit ce jour-là (ou sans jour), la plus récente.
+    /// `initialDay`: an instant of the wake-up day to open; with no night that day (or no day), the most recent.
     public init(service: NightDetailService, initialDay: Date?, calendar: Calendar) {
         self.service = service
         self.initialDay = initialDay
@@ -37,21 +37,21 @@ public final class NightModel {
         index.map { $0 < details.count - 1 } ?? false
     }
 
-    /// La nuit que ‹ ouvrirait, pour le libellé VoiceOver du bouton.
+    /// The night that ‹ would open, for the VoiceOver label of the button.
     var previous: NightDetail? {
         guard let index, index > 0 else { return nil }
         return details[index - 1]
     }
 
-    /// La nuit que › ouvrirait.
+    /// The night that › would open.
     var next: NightDetail? {
         guard let index, index < details.count - 1 else { return nil }
         return details[index + 1]
     }
 
-    /// Lit les nuits du cache. À la première lecture, l'écran s'ouvre sur `initialDay`, sinon sur la nuit la plus récente. Aux
-    /// suivantes (retour au premier plan), la nuit regardée reste affichée ; quand c'était la plus récente, l'écran suit la
-    /// nouvelle nuit arrivée entre-temps.
+    /// Reads the nights of the cache. On the first read, the screen opens on `initialDay`, otherwise on the most recent night. On
+    /// later ones (return to foreground), the night being viewed stays displayed; when it was the most recent, the screen follows the
+    /// new night that arrived in the meantime.
     public func load() async {
         let shown = current?.night.day
         let wasOnLatest = index.map { $0 == details.count - 1 } ?? true

@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Une semaine type Push Pull Legs, course le jeudi, Push le vendredi, repos le week-end ; la semaine du lundi 16 novembre 2026.
+/// A typical Push Pull Legs week, run on Thursday, Push on Friday, rest on the weekend; the week of Monday, November 16, 2026.
 enum PlanningFixtures {
     static let created = TestClock.date("2026-10-01T08:00")
     static let push = RoutineDay(order: 0, name: "Push", kind: .strength)

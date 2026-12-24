@@ -6,8 +6,8 @@ import Testing
 
 private let day: TimeInterval = 86_400
 
-/// La lecture « en-têtes » (#214) rend les mêmes séances que la lecture entière, dans le même ordre, sans leurs séries : séances
-/// Pulse, course Pulse avec son résumé cardio local, séance importée d'Apple Santé, séance supprimée et bornes comprises.
+/// The « en-têtes » read (#214) returns the same sessions as the full read, in the same order, without their sets: Pulse sessions,
+/// Pulse run with its local cardio summary, session imported from Apple Health, deleted session and bounds included.
 @Test func sessionHeadersAreTheSessionsWithoutTheirSets() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     var strength = Sample.session(startedAt: Fixed.t0, sets: 6)

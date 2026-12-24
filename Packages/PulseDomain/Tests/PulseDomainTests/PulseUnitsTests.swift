@@ -2,14 +2,14 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-/// En série : un test pose l'unité de l'app, que d'autres lisent.
-@Suite("Unités d'affichage", .serialized)
+/// Serialized: one test sets the app's unit, which others read.
+@Suite("Display units", .serialized)
 struct PulseUnitsTests {
     private let metric = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
     private let imperial = PulseUnits(weightUnit: .kg, measurementSystem: .us)
 
-    @Test("kilos : virgule décimale, aucune décimale superflue")
+    @Test("kilos: decimal comma, no superfluous decimal")
     func kilograms() {
         #expect(metric.weight(82.5, maxFractionDigits: 1) == "82,5 kg")
         #expect(metric.weight(80, maxFractionDigits: 2) == "80 kg")
@@ -18,13 +18,13 @@ struct PulseUnitsTests {
         #expect(metric.weightSymbol == "kg")
     }
 
-    @Test("kilos groupés : espace fine insécable entre les milliers")
+    @Test("grouped kilos: narrow no-break space between thousands")
     func groupedKilograms() {
         #expect(metric.weight(12_450, maxFractionDigits: 1, grouped: true) == "12\u{202F}450 kg")
         #expect(metric.weight(12_450, maxFractionDigits: 1) == "12450 kg")
     }
 
-    @Test("livres : conversion à l'affichage, retour en kilos à la saisie")
+    @Test("pounds: conversion on display, back to kilos on input")
     func poundsConversion() {
         #expect(pounds.weight(100, maxFractionDigits: 1) == "220,5 lb")
         #expect(pounds.weightSymbol == "lb")
@@ -33,7 +33,7 @@ struct PulseUnitsTests {
         #expect(metric.kilograms(displayed: 82.5) == 82.5)
     }
 
-    @Test("kilomètres")
+    @Test("kilometers")
     func kilometres() {
         #expect(metric.distance(meters: 8_420, maxFractionDigits: 2) == "8,42 km")
         #expect(metric.distance(meters: 5_000, maxFractionDigits: 1) == "5 km")
@@ -42,7 +42,7 @@ struct PulseUnitsTests {
         #expect(metric.meters(displayed: 7.5) == 7_500)
     }
 
-    @Test("miles, d'après le système de mesure de la région")
+    @Test("miles, based on the region measurement system")
     func miles() {
         #expect(imperial.distanceUnit == .mi)
         #expect(PulseUnits(weightUnit: .kg, measurementSystem: .uk).distanceUnit == .mi)
@@ -53,11 +53,11 @@ struct PulseUnitsTests {
         #expect(metric.displayedDistance(kilometres: 7.5) == 7.5)
         #expect(metric.distance(kilometres: 7.5, maxFractionDigits: 1) == "7,5 km")
         #expect(imperial.distance(kilometres: 10, maxFractionDigits: 1) == "6,2 mi")
-        // Le poids suit le profil, pas la région.
+        // Weight follows the profile, not the region.
         #expect(imperial.weight(80, maxFractionDigits: 1) == "80 kg")
     }
 
-    @Test("allure en min/km")
+    @Test("pace in min/km")
     func paceKilometres() {
         #expect(metric.pace(secondsPerKilometer: 329) == "5'29\"/km")
         #expect(metric.pace(secondsPerKilometer: 305) == "5'05\"/km")
@@ -65,26 +65,26 @@ struct PulseUnitsTests {
         #expect(metric.paceSuffix == "/km")
     }
 
-    @Test("allure en min/mi")
+    @Test("pace in min/mi")
     func paceMiles() {
         #expect(imperial.paceSeconds(secondsPerKilometer: 329) == 529)
         #expect(imperial.pace(secondsPerKilometer: 329) == "8'49\"/mi")
         #expect(imperial.paceSuffix == "/mi")
     }
 
-    @Test("une valeur non finie s'affiche « — », sans unité")
+    @Test("a non-finite value is displayed « — », without a unit")
     func nonFinite() {
         #expect(metric.weight(.nan, maxFractionDigits: 1) == "\u{2014}")
         #expect(metric.distance(meters: .infinity, maxFractionDigits: 1) == "\u{2014}")
     }
 
-    @Test("l'app est en kilos tant qu'aucune unité n'est posée, la distance suit la région")
+    @Test("the app is in kilos until a unit is set, the distance follows the region")
     func currentDefaultsToKilograms() {
         #expect(PulseUnits.current.weightUnit == .kg)
         #expect(PulseUnits.current.distanceUnit == PulseUnits(measurementSystem: Locale.autoupdatingCurrent.measurementSystem).distanceUnit)
     }
 
-    @Test("setWeightUnit pose l'unité de poids de l'app")
+    @Test("setWeightUnit sets the weight unit of the app")
     func settingTheWeightUnit() {
         let previous = PulseUnits.current.weightUnit
         defer { PulseUnits.setWeightUnit(previous) }
@@ -93,7 +93,7 @@ struct PulseUnitsTests {
         #expect(PulseUnits.current.weight(100, maxFractionDigits: 1) == "220,5 lb")
     }
 
-    @Test("une portée remplace les unités de l'app")
+    @Test("a scope replaces the units of the app")
     func scopedUnits() {
         PulseUnits.$scoped.withValue(pounds) {
             #expect(PulseUnits.current == pounds)
@@ -101,17 +101,17 @@ struct PulseUnitsTests {
         #expect(PulseUnits.current.weightUnit == .kg)
     }
 
-    @Test("livres : au quart ou au dixième de livre, une charge saisie en livres se relit ronde")
+    @Test("pounds: to the quarter or the tenth of a pound, a load entered in pounds reads back rounded")
     func poundsRounding() {
-        // 135 lb stockées en kilos, puis arrondies au centième de kilo par le moteur : 134,99 lb.
+        // 135 lb stored in kilograms, then rounded to the hundredth of a kilo by the engine: 134.99 lb.
         let stored = pounds.kilograms(displayed: 135)
         #expect(pounds.weight(stored, maxFractionDigits: 2) == "135 lb")
         #expect(pounds.weight(61.23, maxFractionDigits: 2) == "135 lb")
         #expect(pounds.weightNumber(61.23, maxFractionDigits: 2) == "135")
         #expect(pounds.weight(1.25, maxFractionDigits: 2) == "2,75 lb")
-        // Une charge entrée en kilos se lit au dixième de livre, même avec deux décimales permises.
+        // A load entered in kilograms reads to the tenth of a pound, even with two decimals allowed.
         #expect(pounds.weight(100, maxFractionDigits: 2) == "220,5 lb")
-        // Un micro-disque de 1,25 lb garde ses deux décimales.
+        // A 1.25 lb micro plate keeps its two decimals.
         #expect(pounds.weight(pounds.kilograms(displayed: 1.25), maxFractionDigits: 2) == "1,25 lb")
         #expect(pounds.editableWeight(kilograms: pounds.kilograms(displayed: 1.25)) == 1.25)
         #expect(pounds.editableWeight(kilograms: 61.23) == 135)
@@ -120,7 +120,7 @@ struct PulseUnitsTests {
         #expect(metric.weightFractionDigits(2) == 2 && pounds.weightFractionDigits(2) == 2)
     }
 
-    @Test("allers-retours de saisie : livres ↔ kilos, miles ↔ mètres")
+    @Test("input round trips: pounds ↔ kilos, miles ↔ meters")
     func inputRoundTrips() {
         for value in [45.0, 135, 2.5, 315.5] {
             #expect(abs(pounds.displayedWeight(kilograms: pounds.kilograms(displayed: value)) - value) < 0.000_000_1)
@@ -133,10 +133,10 @@ struct PulseUnitsTests {
         #expect(metric.splitMeters == 1_000 && imperial.splitMeters == 1_609.344)
     }
 
-    @Test("incrément affiché : tel quel en kilos, au quart de livre en livres")
+    @Test("displayed increment: as is in kilos, to the quarter pound in pounds")
     func displayedIncrement() {
         #expect(metric.displayedIncrement(kilograms: 2.5) == 2.5)
-        // Au quart de livre : un pas resté en kilos se lit tel que le moteur l'ajoute.
+        // To the quarter pound: a step left in kilograms reads as the engine adds it.
         #expect(pounds.displayedIncrement(kilograms: 2.5) == 5.5)
         #expect(pounds.displayedIncrement(kilograms: 1.25) == 2.75)
         #expect(pounds.displayedIncrement(kilograms: pounds.kilograms(displayed: 5.25)) == 5.25)
@@ -144,7 +144,7 @@ struct PulseUnitsTests {
         #expect(pounds.displayedIncrement(kilograms: 0.25) == 0.5)
     }
 
-    @Test("la distance suit le système de mesure de la locale")
+    @Test("the distance follows the locale measurement system")
     func distanceFromLocale() {
         let american = PulseUnits(weightUnit: .lb, measurementSystem: Locale(identifier: "en_US").measurementSystem)
         #expect(american.distanceUnit == .mi)

@@ -3,8 +3,8 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Des coordinateurs de course pour les aperçus, sur les doublures du domaine et des dépôts en mémoire : le départ, la course en
-/// cours ou en pause, la localisation refusée et le récap. À garder en `@State` : le modèle ne retient pas son coordinateur.
+/// Run coordinators for previews, on the domain fakes and in-memory repositories: the start, the run in progress
+/// or paused, location denied and the recap. Keep in `@State`: the model does not retain its coordinator.
 @MainActor
 enum RunPreviewSupport {
     static let start = Date(timeIntervalSinceNow: -1_453)
@@ -65,7 +65,7 @@ enum RunPreviewSupport {
         RunSplit(kilometer: 5, seconds: 125, distanceMeters: 380)
     ]
 
-    /// Une boucle d'environ 4,4 km autour d'un parc.
+    /// A loop of about 4.4 km around a park.
     static func loop() -> [RunTrackPoint] {
         let center = (latitude: 48.8462, longitude: 2.3371)
         let radius = 700.0

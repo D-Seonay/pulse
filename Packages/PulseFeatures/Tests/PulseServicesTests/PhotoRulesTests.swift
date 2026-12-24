@@ -63,7 +63,7 @@ struct PhotoRulesTests {
     }
 
     @Test func laterCreationWinsEvenWithEarlierTakenDate() {
-        // La photo ajoutée en dernier remplace l'autre, même si sa date de prise est plus ancienne.
+        // The photo added last replaces the other, even if its capture date is older.
         let addedFirst = photo(.front, "2026-11-01T20:00", createdAt: "2026-11-02T09:00")
         let addedLast = photo(.front, "2026-11-01T08:00", createdAt: "2026-11-03T09:00")
         let day = TestClock.date("2026-11-01T12:00")
@@ -106,7 +106,7 @@ struct PhotoRulesTests {
     }
 
     @Test func weightChangeAveragesTheWeighingsOfTheWindow() throws {
-        // Le 27 et le 28 octobre : 70 puis 69. La tendance du 28 est leur moyenne (69,5), pas la pesée brute (69).
+        // October 27 and 28: 70 then 69. The trend of the 28th is their average (69.5), not the raw weigh-in (69).
         let weight = trend([weighing("2026-08-01T07:00", 70), weighing("2026-10-27T07:00", 70), weighing("2026-10-28T07:00", 69)])
         let change = BodyPhotoTimeline.weightChange(trend: weight, from: TestClock.date("2026-08-04T10:00"),
                                                     to: TestClock.date("2026-10-30T10:00"), calendar: calendar)

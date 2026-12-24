@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le bloc du programme actif dans l'éditeur (#247) : « Organiser en bloc » sans bloc ; sinon sa durée, son début et la semaine
-/// en cours, qui ouvrent la feuille du bloc au toucher. Une `Section` de liste.
+/// The block of the active program in the editor (#247): « Organiser en bloc » without a block; otherwise its length, its start and the
+/// current week, which open the block sheet on tap. A list `Section`.
 struct BlockSection: View {
     let model: ProgramEditorModel
     let onEdit: () -> Void
@@ -36,8 +36,8 @@ struct BlockSection: View {
     }
 }
 
-/// La feuille du bloc : la durée (4 à 8 semaines), le lundi de départ (le lundi prochain par défaut), ce que fait chaque semaine,
-/// et « Retirer le bloc » quand il existe, qui demande confirmation.
+/// The block sheet: the length (4 to 8 weeks), the starting Monday (next Monday by default), what each week does,
+/// and « Retirer le bloc » when it exists, which asks for confirmation.
 struct BlockEditorSheet: View {
     let model: ProgramEditorModel
     let onSave: (Int, Date) -> Void
@@ -98,7 +98,7 @@ struct BlockEditorSheet: View {
         }
     }
 
-    /// « Retirer le bloc », après confirmation (issue #330) : un bloc commencé ne se relance pas au même lundi.
+    /// « Retirer le bloc », after confirmation (issue #330): a block that has started does not restart on the same Monday.
     private var removeSection: some View {
         Section {
             ConfirmedRemoveButton(String(localized: "Retirer le bloc", bundle: .module),
@@ -115,7 +115,7 @@ struct BlockEditorSheet: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Les lundis proposés, avec le début d'un bloc déjà commencé s'il est plus ancien.
+    /// The Mondays offered, with the start of a block already started if it is older.
     private var startChoices: [Date] {
         let choices = model.blockStartChoices
         guard let current = model.blockStart, !choices.contains(current) else { return choices }

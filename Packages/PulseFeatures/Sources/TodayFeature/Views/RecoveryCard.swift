@@ -3,18 +3,18 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La dalle tramée de récupération, dont la lumière suit le score : catégorie, jauge, marqueur, les trois facteurs de la
-/// nuit (masqués si aucun n'est mesuré), la source d'un score estimé et le lien « Pourquoi ce score ? » ; toucher la dalle
-/// ouvre aussi l'écran « Pourquoi ».
-/// Avant 4 h, elle montre le score de la veille. `.needsCheckIn` n'est pas une carte : l'accueil affiche alors le check-in.
+/// The halftone recovery slab, whose light follows the score: category, gauge, marker, the three night factors
+/// (hidden if none is measured), the source of an estimated score and the « Pourquoi ce score ? » link; touching the slab
+/// also opens the « Pourquoi » screen.
+/// Before 4:00, it shows yesterday's score. `.needsCheckIn` is not a card: the Today tab then shows the check-in.
 struct RecoveryCard: View {
     let score: TodayScore?
     let factors: [FactorDisplay]
     let marker: String?
-    /// Le marqueur tel que VoiceOver le dit (« estimé », « en calibration, 9 nuits »).
+    /// The marker as VoiceOver says it (« estimé », « en calibration, 9 nuits »).
     var spokenMarker: String?
     var onWhy: () -> Void = {}
-    /// Sans score : la lecture d'Apple Santé est en cours (indicateur) ou a échoué (message et façon de réessayer).
+    /// Without a score: the Apple Health read is in progress (indicator) or failed (message and way to retry).
     var isLoading = false
     var scoreFailed = false
 
@@ -29,15 +29,15 @@ struct RecoveryCard: View {
         }
     }
 
-    // MARK: - Score du jour
+    // MARK: - Today's score
 
-    /// Toucher la carte ouvre « Pourquoi ». La jauge reste un texte à part (les tests d'interface la lisent) : VoiceOver y trouve
-    /// l'action « Pourquoi ce score ? ».
+    /// Touching the card opens « Pourquoi ». The gauge stays a separate text (the UI tests read it): VoiceOver finds the
+    /// « Pourquoi ce score ? » action there.
     private func scoredCard(_ recovery: DailyRecovery) -> some View {
         OpalCard(heat: recovery.score) {
             VStack(spacing: PulseSpacing.lg) {
                 CardHeader(title: String(localized: "Récupération", bundle: .module), category: recovery.category, marker: marker)
-                // La jauge dit aussi la catégorie et le marqueur : la pastille de l'en-tête n'est pas relue.
+                // The gauge also says the category and the marker: the header pill is not read again.
                 RecoveryGauge(score: recovery.score, category: recovery.category, style: .large,
                               accessibilityLabel: RecoveryCardText.gaugeLabel(recovery: recovery, marker: spokenMarker))
                     .frame(maxWidth: .infinity)
@@ -54,7 +54,7 @@ struct RecoveryCard: View {
                         .opalClearing()
                 }
                 if RecoveryCardText.showsFactors(factors) {
-                    // Les colonnes ne s'impriment pas sur la trame, même avec un bon score (#169).
+                    // The columns are not printed on the halftone, even with a good score (#169).
                     FactorColumns(factors: factors)
                         .opalClearing()
                 }
@@ -65,7 +65,7 @@ struct RecoveryCard: View {
         .onTapGesture(perform: onWhy)
     }
 
-    // MARK: - Veille
+    // MARK: - Yesterday
 
     private func yesterdayCard(_ yesterday: DailyRecovery?) -> some View {
         OpalCard(heat: yesterday?.score) {
@@ -91,9 +91,9 @@ struct RecoveryCard: View {
         String(localized: "Pas de score hier. Le score du jour se calcule après 4 h", bundle: .module)
     }
 
-    // MARK: - Avant la première lecture
+    // MARK: - Before the first read
 
-    /// La jauge vide, avec ce qui se passe : la lecture en cours, ou l'échec du calcul et comment réessayer. Jamais un « — » muet.
+    /// The empty gauge, with what is happening: the read in progress, or the calculation failure and how to retry. Never a mute « — ».
     private var placeholderCard: some View {
         OpalCard {
             VStack(spacing: PulseSpacing.lg) {
@@ -134,7 +134,7 @@ struct RecoveryCard: View {
     }
 }
 
-/// « Récupération » et la pastille de catégorie ; la pastille passe sous le titre quand le texte grandit.
+/// « Récupération » and the category pill; the pill moves under the title when the text grows.
 private struct CardHeader: View {
     let title: String
     let category: RecoveryCategory?
@@ -165,14 +165,14 @@ private struct CardHeader: View {
     @ViewBuilder
     private var badge: some View {
         if let category {
-            // La jauge de la carte dit déjà la catégorie et le marqueur.
+            // The card's gauge already says the category and the marker.
             CategoryBadge(category: category, marker: marker, onOpal: true)
                 .accessibilityHidden(true)
         }
     }
 }
 
-/// « Pourquoi ce score ? » en bas de la dalle : toute la dalle s'ouvre au toucher, ce lien le montre et donne une cible nette.
+/// « Pourquoi ce score ? » at the bottom of the slab: the whole slab opens on touch, this link shows it and gives a clear target.
 private struct WhyLink: View {
     let action: () -> Void
 
@@ -195,8 +195,8 @@ private struct WhyLink: View {
     }
 }
 
-/// Sommeil, variabilité, FC repos : côte à côte, empilées dès les grandes tailles de texte (xxLarge) : trois colonnes ne
-/// tiennent plus sans tronquer « Variabilité ».
+/// Sleep, variability, resting heart rate: side by side, stacked from large text sizes (xxLarge): three columns no
+/// longer fit without truncating « Variabilité ».
 private struct FactorColumns: View {
     let factors: [FactorDisplay]
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

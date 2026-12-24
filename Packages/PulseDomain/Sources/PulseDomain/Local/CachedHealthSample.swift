@@ -3,19 +3,19 @@ import Foundation
 public enum HealthSampleKind: String, Sendable, Codable, CaseIterable {
     case sdnn
     case restingHeartRate
-    /// La fréquence cardiaque brute, lue pour la FC la plus basse de la nuit (spec moteur #118).
+    /// The raw heart rate, read for the lowest heart rate of the night (engine spec #118).
     case heartRate
     case sleep
     case run
     case ride
     case bodyMass
     case bodyFat
-    /// Les entraînements d'Apple Santé autres que course et vélo (natation, HIIT, sports, musculation d'une autre app…). Gardés
-    /// dans le cache seulement, jamais en séance : leur famille (`WorkoutFamily`) est dans `value`.
+    /// Apple Health workouts other than run and bike (swimming, HIIT, sports, strength from another app…). Kept
+    /// in the cache only, never in a session: their family (`WorkoutFamily`) is in `value`.
     case otherWorkout
 }
 
-/// Un échantillon Apple Santé mis en cache localement, reconstructible (spec M2 §5.4). Jamais synchronisé, jamais exporté.
+/// An Apple Health sample cached locally, rebuildable (spec M2 §5.4). Never synced, never exported.
 public struct CachedHealthSample: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var kind: HealthSampleKind

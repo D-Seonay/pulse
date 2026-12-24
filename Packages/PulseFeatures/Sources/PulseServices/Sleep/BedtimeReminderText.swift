@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les textes du rappel de coucher : le titre donne le coucher conseillé, le corps la raison du soir.
+/// The bedtime reminder texts: the title gives the recommended bedtime, the body the reason for the evening.
 public enum BedtimeReminderText {
     /// « Au lit avant 22:45 ».
     public static func title(bedtime: Date, calendar: Calendar) -> String {
@@ -9,11 +9,11 @@ public enum BedtimeReminderText {
         return String(localized: "Au lit avant \(clock)", bundle: .module)
     }
 
-    /// La dette de sommeil à partir de laquelle le rappel en parle : une heure.
+    /// The sleep debt from which the reminder mentions it: one hour.
     public static let debtThresholdMinutes = 60
 
-    /// La dette des 7 nuits (à partir d'une heure) ou la nuit courte d'hier, et la séance de demain d'abord ; sans rien de cela,
-    /// l'heure du réveil visé.
+    /// The 7-night debt (from one hour up) or last night's short night, and tomorrow's session first; with none of these, the target
+    /// wake time.
     public static func body(goalMinutes: Int, wakeMinutes: Int, shortNightMinutes: Int?, sessionName: String?,
                             debtMinutes: Int? = nil) -> String {
         let goal = duration(minutes: goalMinutes)
@@ -36,7 +36,7 @@ public enum BedtimeReminderText {
         }
     }
 
-    /// « 8 h », « 6 h 10 », « 7 h 05 », « 45 min », comme `PulseFormat.duration` (que PulseServices ne voit pas).
+    /// « 8 h », « 6 h 10 », « 7 h 05 », « 45 min », like `PulseFormat.duration` (which PulseServices cannot see).
     public static func duration(minutes: Int) -> String {
         let hours = minutes / 60
         let rest = minutes % 60

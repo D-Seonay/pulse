@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Le réglage du rappel de check-in, gardé par appareil (hors du profil synchronisé, comme le rappel de photos de corps).
+/// The check-in reminder setting, kept per device (outside the synced profile, like the body photo reminder).
 public protocol CheckInReminderStore: Sendable {
     var settings: CheckInReminderSettings { get }
     func save(_ settings: CheckInReminderSettings)
 }
 
-/// Réglage gardé dans `UserDefaults`, dans la suite que la suppression totale vide. Seul le nom de la suite est retenu :
-/// `UserDefaults` n'est pas `Sendable`.
+/// Setting kept in `UserDefaults`, in the suite that the full deletion empties. Only the suite name is kept:
+/// `UserDefaults` is not `Sendable`.
 public final class UserDefaultsCheckInReminderStore: CheckInReminderStore {
     static let disabledKey = "pulse.checkInReminder.disabled"
     static let minutesKey = "pulse.checkInReminder.minutes"
@@ -39,7 +39,7 @@ public final class UserDefaultsCheckInReminderStore: CheckInReminderStore {
     }
 }
 
-/// Réglage en mémoire, pour les tests et les aperçus.
+/// In-memory setting, for tests and previews.
 public final class InMemoryCheckInReminderStore: CheckInReminderStore {
     private let stored: Mutex<CheckInReminderSettings>
 
@@ -54,12 +54,12 @@ public final class InMemoryCheckInReminderStore: CheckInReminderStore {
     }
 }
 
-/// Le rappel quotidien de check-in pour qui n'a pas de montre (`CheckInReminderRule`) : lit le réglage, les dernières mesures de
-/// montre du cache d'Apple Santé, le check-in et le score du jour et les réveils habituels, puis remet les rappels au
-/// planificateur. Replanifié à chaque passage du jour (premier plan et arrière-plan) et après un check-in. Les recalculs passent
-/// l'un après l'autre et chacun relit tout : la dernière demande l'emporte.
+/// The daily check-in reminder for users without a watch (`CheckInReminderRule`): reads the setting, the latest watch
+/// measurements from the Apple Health cache, the day's check-in and score and the usual wake times, then hands the
+/// reminders back to the scheduler. Rescheduled on each run of the day (foreground and background) and after a check-in.
+/// Recomputations run one after the other and each rereads everything: the last request wins.
 public struct CheckInReminderService: Sendable {
-    /// Les jours de mesures de montre relus : au-delà, plus rien ne change.
+    /// The days of watch measurements reread: beyond that, nothing changes anymore.
     static let watchWindowDays = 30
 
     private let store: any CheckInReminderStore
@@ -92,8 +92,8 @@ public struct CheckInReminderService: Sendable {
 
     public var settings: CheckInReminderSettings { store.settings }
 
-    /// Active ou coupe le rappel. L'activer demande l'autorisation des notifications (sans effet si elle a déjà été donnée ou
-    /// refusée).
+    /// Turns the reminder on or off. Turning it on asks for notification permission (no effect if already granted or
+    /// denied).
     public func setEnabled(_ enabled: Bool) async {
         var settings = store.settings
         settings.enabled = enabled
@@ -102,7 +102,7 @@ public struct CheckInReminderService: Sendable {
         await reschedule()
     }
 
-    /// Choisit l'heure du rappel ; `nil` : au réveil habituel.
+    /// Chooses the reminder time; `nil`: at the usual wake time.
     public func setChosenMinutes(_ minutes: Int?) async {
         var settings = store.settings
         settings.chosenMinutes = minutes
@@ -110,9 +110,9 @@ public struct CheckInReminderService: Sendable {
         await reschedule()
     }
 
-    /// Une réponse rapide touchée sur la notification du jour `day` : enregistre le check-in et replanifie. Rend faux, sans rien
-    /// écrire, pour la notification d'un autre jour (une réponse après minuit) ou un check-in qui n'a pas pu s'enregistrer ; les
-    /// rappels sont replanifiés dans tous les cas, ce qui prolonge leur suite.
+    /// A quick answer tapped on the notification of day `day`: saves the check-in and reschedules. Returns false, writing
+    /// nothing, for the notification of another day (an answer after midnight) or a check-in that could not be saved; the
+    /// reminders are rescheduled in all cases, which extends their sequence.
     @discardableResult
     public func answer(_ quick: CheckInQuickAnswer, day: Date) async -> Bool {
         var saved = false
@@ -123,20 +123,20 @@ public struct CheckInReminderService: Sendable {
         return saved
     }
 
-    /// Recalcule les rappels. Un profil, un cache ou des scores illisibles laissent les rappels en attente en place.
+    /// Recomputes the reminders. An unreadable profile, cache or scores leave the pending reminders in place.
     public func reschedule() async {
         try? await queue.run { await self.replaceReminders() }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private func replaceReminders() async {
         let now = now()
         guard let context = await context(now: now) else { return }
         let settings = store.settings
         let reminders = CheckInReminderRule.reminders(settings: settings, context: context, now: now, calendar: calendar)
-        // Le rappel déjà reçu ne part du centre de notifications qu'une fois inutile, pas parce que son heure est passée : une
-        // replanification d'arrière-plan (déverrouillage, livraison Apple Santé) ne l'efface pas avant qu'on y réponde.
+        // The reminder already received only leaves the notification center once useless, not because its time has passed: a
+        // background reschedule (unlock, Apple Health delivery) does not erase it before it is answered.
         let neededToday = CheckInReminderRule.isNeededToday(settings: settings, context: context, now: now, calendar: calendar)
         await scheduler.replaceCheckInReminders(with: reminders, clearDelivered: !neededToday)
     }

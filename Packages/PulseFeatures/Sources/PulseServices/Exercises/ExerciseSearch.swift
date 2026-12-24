@@ -2,20 +2,20 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// La recherche de la bibliothèque : le nom de l'exercice compte le plus, puis ses muscles principaux (« pecs », « ischios »,
-/// « dos »), puis ses muscles secondaires, son matériel et son mouvement. Les accents, la casse et le pluriel ne comptent pas,
-/// quelques abréviations courantes sont comprises (« dc », « sdt », « rdl ») et une faute de frappe est rattrapée quand rien ne
-/// correspond exactement.
+/// The library search: the exercise name counts the most, then its primary muscles (« pecs », « ischios »,
+/// « dos »), then its secondary muscles, its equipment and its movement. Accents, case and plurals do not count,
+/// a few common abbreviations are understood (« dc », « sdt », « rdl ») and a typo is caught when nothing
+/// matches exactly.
 enum ExerciseSearch {
-    /// Les mots repliés de la requête, au singulier, sans les petits mots, abréviations développées.
+    /// The folded words of the query, singular, without small words, abbreviations expanded.
     static func words(_ query: String) -> [String] {
         let raw = SearchText.fold(query).split(separator: " ").map(String.init)
         let meaningful = raw.filter { !stopWords.contains($0) }
         return (meaningful.isEmpty ? raw : meaningful).flatMap { abbreviations[$0] ?? [singular($0)] }
     }
 
-    /// La pertinence de l'exercice pour ces mots ; `nil` quand un mot ne correspond à rien. `fuzzy` accepte une faute de frappe
-    /// (une lettre de trop, de moins ou inversée ; deux pour un mot de 7 lettres et plus).
+    /// The relevance of the exercise for these words; `nil` when a word matches nothing. `fuzzy` accepts a typo
+    /// (one letter too many, too few or swapped; two for a word of 7 letters or more).
     static func score(_ exercise: ExerciseInfo, words: [String], fuzzy: Bool) -> Int? {
         guard !words.isEmpty else { return 0 }
         let fields = Fields(exercise)
@@ -30,19 +30,19 @@ enum ExerciseSearch {
         return total
     }
 
-    /// Le singulier approximatif d'un mot replié : « fessiers » → « fessier », « abdominaux » → « abdominau ». Appliqué aux deux
-    /// côtés de la comparaison, il suffit à confondre singulier et pluriel.
+    /// The approximate singular of a folded word: « fessiers » → « fessier », « abdominaux » → « abdominau ». Applied to both
+    /// sides of the comparison, it is enough to confuse singular and plural.
     static func singular(_ word: String) -> String {
         guard word.count > 3, let last = word.last, last == "s" || last == "x" else { return word }
         return String(word.dropLast())
     }
 
-    /// Les mots repliés et au singulier d'un texte.
+    /// The folded, singular words of a text.
     static func tokens(_ text: String) -> [String] {
         SearchText.fold(text).split(separator: " ").map { singular(String($0)) }
     }
 
-    /// La distance de Damerau-Levenshtein restreinte, arrêtée dès qu'elle dépasse `limit`.
+    /// The restricted Damerau-Levenshtein distance, stopped as soon as it exceeds `limit`.
     static func distance(_ lhs: String, _ rhs: String, limit: Int) -> Int {
         let left = Array(lhs), right = Array(rhs)
         guard abs(left.count - right.count) <= limit else { return limit + 1 }
@@ -67,22 +67,22 @@ enum ExerciseSearch {
         return previous[right.count]
     }
 
-    // MARK: - Champs
+    // MARK: - Fields
 
-    /// Ce que la recherche lit d'un exercice, déjà replié. Le nom affiché compte le plus ; l'autre nom (l'anglais dans l'app en
-    /// français, le français dans l'app en anglais) sert d'alias et compte peu, pour que « pecs » ne remonte pas l'oiseau
-    /// (« Reverse Pec Deck ») avant les exercices de pectoraux.
+    /// What the search reads from an exercise, already folded. The displayed name counts the most; the other name (English in the
+    /// French app, French in the English app) serves as an alias and counts little, so that « pecs » does not bring up the bird
+    /// (« Reverse Pec Deck ») before the chest exercises.
     private struct Fields {
-        /// Le nom affiché, replié (pour « contient » et le bonus de début de nom).
+        /// The displayed name, folded (for « contient » and the start-of-name bonus).
         let names: [String]
         let nameTokens: Set<String>
         let aliasNames: [String]
         let aliasTokens: Set<String>
-        /// Le premier muscle principal, celui qui définit l'exercice.
+        /// The first primary muscle, the one that defines the exercise.
         let mainMuscle: Set<String>
-        /// Les autres muscles principaux et leur groupe.
+        /// The other primary muscles and their group.
         let primary: Set<String>
-        /// Muscles secondaires, matériel et mouvement.
+        /// Secondary muscles, equipment and movement.
         let secondary: Set<String>
 
         init(_ exercise: ExerciseInfo) {
@@ -110,8 +110,8 @@ enum ExerciseSearch {
             return fuzzy ? fuzzyPoints(for: word) : 0
         }
 
-        /// Une faute de frappe : 2 quand le mot entier est proche d'un mot connu, 1 quand il est proche du début d'un mot
-        /// (mot tapé à moitié, à partir de 5 lettres), 0 sinon.
+        /// A typo: 2 when the whole word is close to a known word, 1 when it is close to the start of a word
+        /// (half-typed word, from 5 letters), 0 otherwise.
         private func fuzzyPoints(for word: String) -> Int {
             guard word.count >= 4 else { return 0 }
             let limit = word.count >= 7 ? 2 : 1
@@ -127,18 +127,18 @@ enum ExerciseSearch {
         }
     }
 
-    // MARK: - Vocabulaire
+    // MARK: - Vocabulary
 
     private static let stopWords: Set<String> = ["a", "au", "aux", "d", "de", "des", "du", "en", "l", "la", "le", "les", "the",
                                                  "with", "et", "and", "avec"]
 
-    /// Abréviations de salle développées en mots du nom.
+    /// Gym abbreviations expanded into words of the name.
     private static let abbreviations: [String: [String]] = [
         "dc": ["developpe", "couche"], "di": ["developpe", "incline"], "dm": ["developpe", "militaire"],
         "sdt": ["souleve", "terre"], "rdl": ["roumain"], "ohp": ["overhead", "press"], "bss": ["bulgare"]
     ]
 
-    /// Les mots qui désignent un muscle, en français et en anglais, plus son nom et celui de son groupe dans la langue de l'app.
+    /// The words that name a muscle, in French and English, plus its name and that of its group in the app language.
     static func keywords(for muscle: Muscle) -> [String] {
         tokens(muscleWords[muscle] ?? "") + tokens(muscle.localizedName) + tokens(MuscleGroup(muscle).localizedName)
     }
@@ -166,7 +166,7 @@ enum ExerciseSearch {
         .hipFlexors: "psoas flechisseurs hanches hip flexors"
     ]
 
-    /// Les mots qui désignent un matériel, en français et en anglais, plus son nom dans la langue de l'app.
+    /// The words that name a piece of equipment, in French and English, plus its name in the app language.
     static func keywords(for equipment: Equipment) -> [String] {
         let words: String = switch equipment {
         case .barbell: "barre barbell"

@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le widget rectangulaire d'écran verrouillé pour la séance du jour (maquette `ios-verrouille`) :
-/// icône et titre de séance, séries et ajustement, intensité cible.
+/// The rectangular Lock Screen widget for today's session (mock-up `ios-verrouille`):
+/// icon and session title, sets and adjustment, target intensity.
 public struct TodaySessionWidgetRectangularView: View {
     private let content: TodaySessionWidgetContent
 
@@ -17,7 +17,7 @@ public struct TodaySessionWidgetRectangularView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `TodaySessionWidgetRectangularView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `TodaySessionWidgetRectangularView`: its `@ScaledMetric` values read the already capped size.
 struct TodaySessionWidgetRectangularViewBody: View {
     let content: TodaySessionWidgetContent
 
@@ -55,7 +55,7 @@ struct TodaySessionWidgetRectangularViewBody: View {
         }
     }
 
-    /// Sans séance chargée, une flèche de rechargement plutôt qu'une haltère ou un lit.
+    /// With no session loaded, a reload arrow rather than a dumbbell or a bed.
     private var iconName: String {
         guard content.isReady else { return "arrow.clockwise" }
         return content.isRest ? "bed.double.fill" : "dumbbell.fill"

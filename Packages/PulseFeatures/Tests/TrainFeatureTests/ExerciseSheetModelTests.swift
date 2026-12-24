@@ -7,7 +7,7 @@ import Testing
 
 private let bench = ExerciseReference.content(id: "bench-press-barbell")
 
-/// Trois séances de développé couché : 2 oct 60×10 (1RM 80), 12 oct 70×5 (78,75), 26 oct 72,5×5 (81,56), records recalculés.
+/// Three bench press sessions: Oct 2 60×10 (1RM 80), Oct 12 70×5 (78.75), Oct 26 72.5×5 (81.56), records recomputed.
 @MainActor
 private func benchFixture() async throws -> TrainFixture {
     let fixture = TrainFixture()
@@ -37,7 +37,7 @@ private func benchFixture() async throws -> TrainFixture {
     var last = try await fixture.log(on: TrainClock.date(month: 10, day: 28, hour: 18), sets: [LoggedSet(weightKg: 72.5, reps: 6)])
     last.exerciseNotes = [ExerciseNote(exercise: bench, text: "Banc cran 3")]
     try await fixture.environment.workouts.save(last)
-    // Une séance en cours n'est pas « la dernière fois ».
+    // A session in progress is not « la dernière fois ».
     var live = try await fixture.log(on: TrainClock.date(month: 10, day: 30, hour: 18), sets: [LoggedSet(weightKg: 75, reps: 5)],
                                      status: .inProgress)
     live.exerciseNotes = [ExerciseNote(exercise: bench, text: "Brouillon")]
@@ -50,7 +50,7 @@ private func benchFixture() async throws -> TrainFixture {
     let fixture = try await benchFixture()
     let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
     await model.load()
-    // Le 2 oct est antérieur au 3 oct (30 jours avant le 2 nov) : 81,5625 − 80.
+    // Oct 2 is before Oct 3 (30 days before Nov 2): 81.5625 − 80.
     #expect(model.oneRepMaxChange30Days.map { ($0 * 100).rounded() / 100 } == 1.56)
     #expect(model.bestSet?.weightKg == 72.5)
     #expect(model.bestSet?.reps == 5)
@@ -216,8 +216,8 @@ private func benchFixture() async throws -> TrainFixture {
     #expect(empty.chartSummary == nil)
 }
 
-/// Tractions assistées : la meilleure série est la moins assistée, l'assistance ne compte pas dans le tonnage et s'affiche en
-/// négatif.
+/// Assisted pull-ups: the best set is the least assisted, the assistance does not count in the tonnage and is shown
+/// as negative.
 @MainActor @Test func assistedSetsRankByTheLeastAssistance() async throws {
     let fixture = TrainFixture()
     let assisted = ExerciseReference.content(id: "assisted-pull-up-machine")
@@ -298,7 +298,7 @@ private func benchFixture() async throws -> TrainFixture {
 }
 
 @MainActor @Test func sheetFlagsAPlateauWithAVariant() async throws {
-    // 80 × 5 (90 kg estimés) le 1er octobre, puis quatre séances sans mieux jusqu'au 29 octobre : 4 semaines.
+    // 80 × 5 (90 kg estimated) on October 1, then four sessions with no improvement until October 29: 4 weeks.
     let fixture = TrainFixture()
     for (day, reps) in [(1, 5), (8, 4), (15, 5), (22, 4), (29, 5)] {
         try await fixture.log(on: TrainClock.date(month: 10, day: day, hour: 18), sets: [LoggedSet(weightKg: 80, reps: reps)])
@@ -309,15 +309,15 @@ private func benchFixture() async throws -> TrainFixture {
     #expect(plateau.bestDate == TrainClock.date(month: 10, day: 1, hour: 18) && plateau.sessionCount == 4)
     #expect(model.plateauVariant != nil && model.plateauVariant?.reference != bench)
 
-    // Une progression à trois semaines du meilleur : pas de plateau.
+    // A progression three weeks from the best: no plateau.
     let progressing = try await benchFixture()
     let other = ExerciseSheetModel(environment: progressing.environment, reference: bench)
     await other.load()
     #expect(other.plateau == nil && other.plateauVariant == nil)
 }
 
-/// RPE coupé sur la fiche (Overload, `SPEC.md` §7.8) : « Dernières séances » ne montre plus le RPE de l'exercice, ni à l'écran
-/// ni à VoiceOver, sans l'effacer ; le réactiver le fait réapparaître.
+/// RPE off on the detail screen (Overload, `SPEC.md` §7.8): « Dernières séances » no longer shows the exercise's RPE, neither on screen
+/// nor to VoiceOver, without erasing it; turning it back on makes it reappear.
 @MainActor @Test func sheetHidesTheRPEOfTheRecentSessionsWhenItIsTurnedOff() async throws {
     let fixture = TrainFixture()
     try await fixture.log(on: TrainClock.date(month: 10, day: 26, hour: 18), sets: [LoggedSet(weightKg: 70, reps: 5, rpe: 8.5)])
@@ -336,7 +336,7 @@ private func benchFixture() async throws -> TrainFixture {
     #expect(model.recentSessions.first?.maxRPE == nil)
 }
 
-/// Un dépôt qui retient si une lecture a remonté toutes les séances, séries comprises.
+/// A repository that remembers whether a read brought back all the sessions, sets included.
 private actor WholeHistoryWatcher: WorkoutRepository {
     let inner: any WorkoutRepository
     private(set) var readEverything = false
@@ -380,8 +380,8 @@ private actor WholeHistoryWatcher: WorkoutRepository {
     }
 }
 
-/// La fiche ne lit que les séances de son exercice (#291) : plus souvent ouverte depuis la page muscle et les variantes, elle ne
-/// remonte plus tout l'historique. Le contenu reste celui de la lecture entière.
+/// The detail screen reads only the sessions of its exercise (#291): opened more often from the muscle page and the variants, it
+/// no longer reads the whole history. The content stays that of the full read.
 @MainActor @Test func sheetReadsOnlyTheSessionsOfItsExercise() async throws {
     let fixture = try await benchFixture()
     try await fixture.log(.content(id: "back-squat-barbell"), on: TrainClock.date(month: 10, day: 20, hour: 18),

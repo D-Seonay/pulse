@@ -3,11 +3,11 @@ import PulseDomain
 import SwiftUI
 import WidgetKit
 
-/// Le widget moyen de l'écran d'accueil pour la séance du jour (maquette `ios-accueil`) :
-/// cartographie musculaire, titre de séance, badge ajustée, métadonnées et action.
-/// Quand il y a une séance à lancer (`startsSession`), l'action est un vrai bouton : `startButton` habille le libellé
-/// (`TodaySessionStartLabel`) d'un `Button(intent:)` de l'extension, que le paquet ne connaît pas. Sinon, une ligne « Ouvrir
-/// Pulse » sans air de bouton : c'est le widget entier qui ouvre l'app.
+/// The medium Home Screen widget for today's session (mock-up `ios-accueil`):
+/// muscle map, session title, adjusted badge, metadata and action.
+/// When there is a session to start (`startsSession`), the action is a real button: `startButton` wraps the label
+/// (`TodaySessionStartLabel`) in a `Button(intent:)` of the extension, which the package does not know. Otherwise, an « Ouvrir
+/// Pulse » row with no button look: the whole widget opens the app.
 public struct TodaySessionWidgetMediumView<StartButton: View>: View {
     private let content: TodaySessionWidgetContent
     private let startButton: (TodaySessionStartLabel) -> StartButton
@@ -27,14 +27,14 @@ public struct TodaySessionWidgetMediumView<StartButton: View>: View {
 }
 
 public extension TodaySessionWidgetMediumView where StartButton == TodaySessionStartLabel {
-    /// Le libellé seul, sans bouton : pour les aperçus.
+    /// The label alone, with no button: for previews.
     init(content: TodaySessionWidgetContent) {
         self.init(content: content) { $0 }
     }
 }
 
-/// Le libellé du bouton « Démarrer » : une capsule pleine de l'accent en couleur pleine. En monochrome (widget teinté,
-/// transparent, en veille), une capsule cernée : le texte se perdrait dans l'aplat, aplati à la même teinte que lui.
+/// The label of the « Démarrer » button: a capsule filled with the accent in solid color. In monochrome (tinted, clear
+/// or sleep widget), an outlined capsule: the text would get lost in the fill, flattened to the same tint as itself.
 public struct TodaySessionStartLabel: View {
     let text: String
 
@@ -70,9 +70,9 @@ public struct TodaySessionStartLabel: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `TodaySessionWidgetMediumView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `TodaySessionWidgetMediumView`: its `@ScaledMetric` values read the already capped size.
 struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
-    /// L'ambiance choisie dans l'app, posée par l'extension.
+    /// The mood chosen in the app, set by the extension.
     @Environment(\.pulseTheme) private var theme
     @Environment(\.pulseMonochrome) private var isMonochrome
     let content: TodaySessionWidgetContent
@@ -96,7 +96,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        // VoiceOver lit la séance d'un bloc, puis atteint le bouton « Démarrer » à part.
+        // VoiceOver reads the session as one block, then reaches the « Démarrer » button separately.
         .accessibilityElement(children: .contain)
     }
 
@@ -112,7 +112,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
             ZStack {
                 restDisc
                     .frame(width: 64, height: 64)
-                // Sans séance chargée, une flèche de rechargement plutôt que le lit du jour de repos.
+                // With no session loaded, a reload arrow rather than the bed of the rest day.
                 Image(systemName: content.isReady ? "bed.double.fill" : "arrow.clockwise")
                     .font(.system(size: restIconSize))
                     .foregroundStyle(ink.muted)
@@ -121,7 +121,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
         }
     }
 
-    /// Le disque sous l'icône du repos : la surface 2 en couleur pleine, un contour pâle en monochrome.
+    /// The disc under the rest icon: surface 2 in solid color, a pale outline in monochrome.
     @ViewBuilder
     private var restDisc: some View {
         if isMonochrome {
@@ -178,7 +178,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
         .widgetAccentable()
     }
 
-    /// Le vrai bouton quand il y a une séance à lancer ; sinon une ligne qui dit ce que fait le toucher : ouvrir l'app.
+    /// The real button when there is a session to start; otherwise a row that says what the tap does: open the app.
     @ViewBuilder
     private var action: some View {
         if content.startsSession {

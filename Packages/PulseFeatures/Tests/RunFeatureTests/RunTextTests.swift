@@ -170,14 +170,14 @@ struct RunTextTests {
         #expect(RunText.kilometerPassed(from: nil, to: 2_100) == nil)
     }
 
-    /// Issue #206 : la perte du signal en pleine course s'écrit, et VoiceOver la dit une fois, comme son retour.
+    /// Issue #206: losing the signal in the middle of a run is written, and VoiceOver says it once, like its return.
     @Test func signalLossIsWrittenAndAnnouncedOnce() {
         #expect(RunText.signalLost == "Signal GPS perdu : la distance reprend dès qu'il revient.")
         #expect(RunText.signalAnnouncement(from: false, to: true) == "Signal GPS perdu")
         #expect(RunText.signalAnnouncement(from: true, to: true) == nil)
         #expect(RunText.signalAnnouncement(from: true, to: false) == "Signal GPS retrouvé")
         #expect(RunText.signalAnnouncement(from: false, to: false) == nil)
-        // Le premier état, ou la fin de la course : rien à dire.
+        // The first state, or the end of the run: nothing to say.
         #expect(RunText.signalAnnouncement(from: nil, to: false) == nil)
         #expect(RunText.signalAnnouncement(from: true, to: nil) == nil)
     }
@@ -207,13 +207,13 @@ struct RunTextTests {
             #expect(RunText.pace(329) == "8'49\"/mi")
             #expect(RunText.paceSpoken(329) == "8 minutes 49 par mile")
             #expect(RunText.distanceSpoken(3_218.688) == "2 miles")
-            // Les temps sont pris à chaque kilomètre : le kilomètre partiel reste en kilomètres.
+            // Splits are taken at each kilometer: the partial kilometer stays in kilometers.
             #expect(RunText.splitLabel(RunSplit(kilometer: 5, seconds: 130, distanceMeters: 420)) == "0,42 km")
             #expect(RunText.splitLabel(RunSplit(kilometer: 3, seconds: 332, distanceMeters: 1_000)) == "Km 3")
         }
     }
 
-    /// L'échelle d'effort : dix notes puis « Pas évalué », avec les identifiants que les tests d'interface touchent.
+    /// The effort scale: ten ratings then « Pas évalué », with the identifiers the UI tests touch.
     @MainActor @Test func theEffortScaleKeepsItsValuesAndIdentifiers() {
         #expect(RunEffortPicker.valueOptions.map(\.value) == (1...10).map { RunEffortPicker.Choice.value($0) })
         #expect(RunEffortPicker.valueOptions.first?.identifier == "run.recap.rpe.1")

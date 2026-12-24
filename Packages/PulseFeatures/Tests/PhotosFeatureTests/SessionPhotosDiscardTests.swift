@@ -5,7 +5,7 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// Une séance abandonnée sans être enregistrée pendant un ajout de photos : rien ne doit rester dans iCloud.
+/// A session discarded without being saved during a photo add: nothing must remain in iCloud.
 @MainActor
 struct SessionPhotosDiscardTests {
     private let sessionID = UUID()
@@ -14,7 +14,7 @@ struct SessionPhotosDiscardTests {
         SessionPhotoService(repository: repository, timeZone: .gmt, now: { PhotosTestClock.date("2026-08-01T18:42") })
     }
 
-    /// Une image encore en chargement quand la séance est abandonnée : ni elle ni la photo déjà ajoutée ne restent.
+    /// An image still loading when the session is discarded: neither it nor the photo already added remain.
     @Test func discardDuringALoadKeepsNothing() async throws {
         let repository = InMemorySessionPhotoRepository()
         let model = SessionPhotosModel(service: service(repository), sessionID: sessionID, calendar: PhotosTestClock.calendar)
@@ -38,14 +38,14 @@ struct SessionPhotosDiscardTests {
         #expect(!model.isAdding && !model.canAdd)
     }
 
-    /// Une photo dont l'écriture finit après l'abandon est supprimée aussitôt écrite.
+    /// A photo whose write finishes after the discard is deleted as soon as it is written.
     @Test func photoWrittenDuringTheDiscardIsDeleted() async throws {
         let repository = GatedSessionPhotoRepository()
         let model = SessionPhotosModel(service: service(repository), sessionID: sessionID, calendar: PhotosTestClock.calendar)
         let adding = Task { await model.add([TestImages.jpeg()]) }
         while await !repository.isAdding { await Task.yield() }
 
-        // L'abandon attend dans la file du service que l'ajout commencé finisse.
+        // The discard waits in the service queue for the add in progress to finish.
         let discarding = Task { await model.discard() }
         while !model.isDiscarded { await Task.yield() }
         await repository.open()
@@ -53,12 +53,12 @@ struct SessionPhotosDiscardTests {
         await adding.value
         #expect(try await repository.photos(for: sessionID).isEmpty)
         #expect(model.photos.isEmpty)
-        // Idempotent : un second appel ne change rien.
+        // Idempotent: a second call changes nothing.
         await model.discard()
         #expect(try await repository.photos(for: sessionID).isEmpty)
     }
 
-    /// `discard` ne touche qu'à la séance du modèle.
+    /// `discard` only touches the model's session.
     @Test func discardLeavesOtherSessionsAlone() async throws {
         let repository = InMemorySessionPhotoRepository()
         let photos = service(repository)
