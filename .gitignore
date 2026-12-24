@@ -13,8 +13,10 @@ Packages/*/.build/
 # Secrets
 *.p8
 *.mobileprovision
-# Worktrees des sessions Claude
+# Claude session worktrees
 .claude/worktrees/
-# Dossiers d'outils d'IA locaux (#290)
+# Local AI tool folders (#290)
 .agents/
 .gemini/
+# Marketing working files and renders (posters, store frames, pins, reels): kept out of the public repository (#290)
+marketing/
