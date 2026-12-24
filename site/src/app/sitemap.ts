@@ -5,13 +5,13 @@ import { guideLanguages } from "@/lib/guide-seo";
 import { HOME_LANGUAGES, HOME_PATH, LEGAL_LANGUAGES, LEGAL_PATH, LOCALES } from "@/lib/i18n";
 
 /**
- * Les `hreflang` des deux accueils, des deux mentions légales et des guides, en adresses complètes (sans `x-default`,
- * que le format du plan ne porte pas).
+ * The `hreflang` entries of both home pages, both legal notices and the guides, as full URLs (without `x-default`,
+ * which the sitemap format does not carry).
  */
 const languages = { fr: `${SITE_URL}${HOME_LANGUAGES.fr}`, en: `${SITE_URL}${HOME_LANGUAGES.en}` };
 const legalLanguages = { fr: `${SITE_URL}${LEGAL_LANGUAGES.fr}`, en: `${SITE_URL}${LEGAL_LANGUAGES.en}` };
 
-/** Des chemins du site en adresses complètes. */
+/** Site paths as full URLs. */
 const absolute = (paths: Record<string, string>) =>
   Object.fromEntries(Object.entries(paths).map(([language, path]) => [language, `${SITE_URL}${path}`]));
 const guidesLanguages = absolute({ fr: GUIDES_PATHS.fr, en: GUIDES_PATHS.en });

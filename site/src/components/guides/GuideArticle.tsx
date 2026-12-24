@@ -16,10 +16,10 @@ import { jsonLdScript } from "@/lib/seo";
 export const guideLink =
   "focus-ring rounded-sm underline decoration-rule decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink";
 
-/** Un lien du fil d'Ariane : au moins 24 px de haut, la cible minimale de WCAG 2.5.8, pour un texte de 12 px. */
+/** A breadcrumb link: at least 24 px tall, the minimum target of WCAG 2.5.8, for 12 px text. */
 const crumbLink = `${guideLink} inline-flex min-h-6 items-center`;
 
-/** Le fil d'Ariane visible : Accueil › Guides › le guide (ou Accueil › Guides sur la page des guides). */
+/** The visible breadcrumb: Accueil › Guides › the guide (or Accueil › Guides on the guides page). */
 export function Breadcrumb({ locale, current }: { locale: Locale; current?: string }) {
   const copy = GUIDE_COPY[locale];
   return (
@@ -56,7 +56,7 @@ export function Breadcrumb({ locale, current }: { locale: Locale; current?: stri
 /** Where a guide card sits, sent with `guide-open`: the home page teaser, the guides page, or "read next" on a guide. */
 export type GuideCardPlacement = "home" | "index" | "related";
 
-/** Une carte vers un guide : son titre et sa description, toute la carte cliquable. */
+/** A card linking to a guide: its title and description, the whole card clickable. */
 export function GuideCard({
   guide,
   headingLevel = "h3",
@@ -89,10 +89,10 @@ export function GuideCard({
 }
 
 /**
- * La page d'un guide : le fil d'Ariane, le titre, la réponse courte en tête, le sommaire, les parties, ce que Pulse
- * fait de la question avec le badge de l'App Store, les questions fréquentes, les sources et d'autres guides. Une
- * colonne de lecture d'environ 68 caractères, le sommaire collé à gauche sur grand écran. Le lien vers l'autre langue
- * mène à la traduction du guide.
+ * A guide's page: the breadcrumb, the title, the short answer up front, the table of contents, the sections, what
+ * Pulse does with the question along with the App Store badge, the frequent questions, the sources and other guides.
+ * A reading column of about 68 characters, the table of contents pinned to the left on large screens. The link to
+ * the other language leads to the guide's translation.
  */
 export function GuideArticle({ guide }: { guide: Guide }) {
   const { locale } = guide;
@@ -208,7 +208,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
                         className={guideLink}
                       >
                         {source.label}
-                        {/* Le lien ouvre un nouvel onglet, comme les autres liens « ↗ » du site. */}
+                        {/* The link opens a new tab, like the site's other « ↗ » links. */}
                         <span aria-hidden="true"> ↗</span>
                       </a>
                     </li>

@@ -1,24 +1,25 @@
 #!/bin/sh
-# Installe SwiftLint à la version figée dans .swiftlint-version, sans Homebrew : `brew install swiftlint` prend la dernière
-# version, et une règle ajoutée par une nouvelle version casse `swiftlint lint --strict` sans qu'une ligne du dépôt ait
-# changé. Sert à la CI GitHub (.github/workflows/ci.yml) et à Xcode Cloud (ci_scripts/ci_post_clone.sh).
+# Installs SwiftLint at the version pinned in .swiftlint-version, without Homebrew: `brew install swiftlint` takes the
+# latest version, and a rule added by a new version breaks `swiftlint lint --strict` without a single line of the
+# repository having changed. Used by the GitHub CI (.github/workflows/ci.yml) and by Xcode Cloud
+# (ci_scripts/ci_post_clone.sh).
 #
-# Usage : scripts/install-swiftlint.sh <dossier>
-# Télécharge le binaire universel publié par SwiftLint, vérifie son empreinte, et pose `swiftlint` dans <dossier>.
-# Pour changer de version : mets-la dans .swiftlint-version et remplace l'empreinte ci-dessous par celle de
-# portable_swiftlint.zip (champ « digest » de `gh api repos/realm/SwiftLint/releases/tags/<version>`), puis installe la
-# même version sur ton poste (`make lint` prévient si elle diffère).
+# Usage: scripts/install-swiftlint.sh <directory>
+# Downloads the universal binary published by SwiftLint, checks its digest, and puts `swiftlint` in <directory>.
+# To change the version: put it in .swiftlint-version and replace the digest below with the one of
+# portable_swiftlint.zip (the "digest" field of `gh api repos/realm/SwiftLint/releases/tags/<version>`), then install
+# the same version on your machine (`make lint` warns when it differs).
 set -eu
 
-# Empreinte SHA-256 de portable_swiftlint.zip pour la version de .swiftlint-version (0.65.1).
+# SHA-256 digest of portable_swiftlint.zip for the version in .swiftlint-version (0.65.1).
 SHA256=c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 version=$(tr -d '[:space:]' < "$root/.swiftlint-version")
-destination="${1:?usage : scripts/install-swiftlint.sh <dossier>}"
+destination="${1:?usage: scripts/install-swiftlint.sh <directory>}"
 
 if [ -x "$destination/swiftlint" ] && [ "$("$destination/swiftlint" version)" = "$version" ]; then
-	echo "SwiftLint $version est déjà dans $destination."
+	echo "SwiftLint $version is already in $destination."
 	exit 0
 fi
 
@@ -31,7 +32,7 @@ curl --fail --silent --show-error --location --retry 3 \
 
 found=$(shasum -a 256 "$work/swiftlint.zip" | cut -d ' ' -f 1)
 if [ "$found" != "$SHA256" ]; then
-	echo "erreur : empreinte inattendue pour SwiftLint $version ($found au lieu de $SHA256)." >&2
+	echo "error: unexpected digest for SwiftLint $version ($found instead of $SHA256)." >&2
 	exit 1
 fi
 
@@ -41,7 +42,7 @@ chmod +x "$destination/swiftlint"
 
 installed=$("$destination/swiftlint" version)
 if [ "$installed" != "$version" ]; then
-	echo "erreur : le binaire installé est en version $installed, pas $version." >&2
+	echo "error: the installed binary is version $installed, not $version." >&2
 	exit 1
 fi
-echo "SwiftLint $version installé dans $destination."
+echo "SwiftLint $version installed in $destination."

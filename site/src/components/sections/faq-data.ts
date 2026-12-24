@@ -68,8 +68,8 @@ export const FAQ: FaqEntry[] = [
 ];
 
 /**
- * Les mêmes questions en anglais, avec les mêmes identifiants et dans le même ordre, dans les mots de la fiche
- * anglaise (docs/app-store/fiche.md, §5 bis) et de l'app en anglais.
+ * The same questions in English, with the same identifiers and in the same order, in the words of the English
+ * App Store listing (docs/app-store/fiche.md, §5 bis) and of the app in English.
  */
 export const FAQ_EN: FaqEntry[] = [
   {

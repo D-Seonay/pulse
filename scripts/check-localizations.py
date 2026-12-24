@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Vérifie les catalogues de chaînes (#95) : chaque clé à traduire a une valeur anglaise traduite, et les spécificateurs de format
-de l'anglais (%@, %lld, %1$@…) sont ceux du français, avec le même type à la même position.
+"""Checks the string catalogs (#95): every key to translate has a translated English value, and the format specifiers
+of the English (%@, %lld, %1$@…) are those of the French, with the same type at the same position.
 
-Usage : scripts/check-localizations.py [catalogue…] ; sans argument, tous les .xcstrings du dépôt hors .build et DerivedData.
-Code 1 dès qu'un écart est trouvé, chacun avec son message.
+Usage: scripts/check-localizations.py [catalog…]; without arguments, every .xcstrings of the repository outside .build
+and DerivedData. Exits 1 as soon as a gap is found, each with its message.
 """
 import json
 import os
@@ -26,7 +26,7 @@ def catalogs():
 
 
 def specifiers(text):
-    """Les arguments d'une chaîne, par position (à partir de 1) : « int », « float » ou « object »."""
+    """The arguments of a string, by position (from 1): "int", "float" or "object"."""
     arguments = {}
     position = 0
     for match in SPECIFIER.finditer(text):
@@ -44,9 +44,9 @@ def specifiers(text):
 
 
 def leaves(localization, path=""):
-    """Les valeurs d'une localisation : la valeur simple, ou chaque cas des variantes (pluriel, appareil)."""
+    """The values of a localization: the plain value, or each case of the variations (plural, device)."""
     if "stringUnit" in localization:
-        yield path or "valeur", localization["stringUnit"]
+        yield path or "value", localization["stringUnit"]
     for kind, cases in localization.get("variations", {}).items():
         for case, nested in cases.items():
             yield from leaves(nested, f"{path}{kind}.{case} ")
@@ -68,7 +68,7 @@ def check(path):
         catalog = json.load(handle)
     relative = os.path.relpath(path, ROOT)
     if catalog.get("sourceLanguage") != "fr":
-        errors.append(f"{relative} : la langue source doit rester le français.")
+        errors.append(f"{relative}: the source language must remain French.")
     for key, entry in catalog.get("strings", {}).items():
         if not needs_translation(key, entry):
             continue
@@ -79,22 +79,22 @@ def check(path):
             reference = specifiers(source["stringUnit"].get("value", key))
         english = localizations.get("en")
         if english is None:
-            errors.append(f"{relative} : « {key} » n'a pas de valeur anglaise.")
+            errors.append(f"{relative}: « {key} » has no English value.")
             continue
         found = list(leaves(english))
         if not found:
-            errors.append(f"{relative} : « {key} » a une valeur anglaise vide.")
+            errors.append(f"{relative}: « {key} » has an empty English value.")
         for where, unit in found:
             value = unit.get("value", "")
             if unit.get("state") != "translated" or not value.strip():
-                errors.append(f"{relative} : « {key} » ({where.strip()}) n'est pas traduite en anglais.")
+                errors.append(f"{relative}: « {key} » ({where.strip()}) is not translated into English.")
                 continue
             arguments = specifiers(value)
             if where.startswith("substitution"):
                 continue
             if arguments != reference and not substitutes(value):
-                errors.append(f"{relative} : « {key} » ({where.strip()}) : spécificateurs {describe(arguments)} en anglais, "
-                              f"{describe(reference)} en français.")
+                errors.append(f"{relative}: « {key} » ({where.strip()}): specifiers {describe(arguments)} in English, "
+                              f"{describe(reference)} in French.")
     return errors
 
 
@@ -112,9 +112,9 @@ def main(arguments):
     for path in paths:
         errors.extend(check(path))
     for error in errors:
-        print(f"erreur : {error}", file=sys.stderr)
+        print(f"error: {error}", file=sys.stderr)
     if not errors:
-        print(f"{len(paths)} catalogues : chaque clé a sa valeur anglaise, spécificateurs alignés.")
+        print(f"{len(paths)} catalogs: every key has its English value, specifiers aligned.")
     return 1 if errors else 0
 
 

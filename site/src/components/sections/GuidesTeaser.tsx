@@ -4,10 +4,10 @@ import { guideByKey, GUIDES_BY_LOCALE, GUIDES_PATHS, type Guide, type GuideKey }
 import { GUIDE_COPY } from "@/guides/copy";
 import type { Locale } from "@/lib/i18n";
 
-/** Les guides mis en avant sur l'accueil : la nuit, la VFC et le volume, les trois questions au cœur du score. */
+/** The guides featured on the home page: the night, HRV and volume, the three questions at the heart of the score. */
 const FEATURED: GuideKey[] = ["recoveryScore", "sleep", "hrv"];
 
-/** Sur l'accueil, avant la FAQ : trois guides de la langue de la page et un lien vers tous. */
+/** On the home page, before the FAQ: three guides in the page's language and a link to all of them. */
 export function GuidesTeaser({ locale = "fr" }: { locale?: Locale } = {}) {
   const copy = GUIDE_COPY[locale];
   const featured = FEATURED.map((key) => guideByKey(key, locale)).filter((guide): guide is Guide => guide !== undefined);

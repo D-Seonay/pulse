@@ -9,7 +9,7 @@ import { guidesIndexJsonLd } from "@/lib/guide-seo";
 import { HOME_PATH, type Locale } from "@/lib/i18n";
 import { jsonLdScript } from "@/lib/seo";
 
-/** La page des guides d'une langue : un titre, une phrase, puis chaque guide en carte. */
+/** The guides page of one language: a title, a sentence, then each guide as a card. */
 export function GuidesIndex({ locale }: { locale: Locale }) {
   const copy = GUIDE_COPY[locale];
   const other: Locale = locale === "fr" ? "en" : "fr";

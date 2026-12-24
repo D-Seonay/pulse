@@ -67,7 +67,7 @@ const layersFor = (features: Feature[], locale: Locale): SwapLayer[] =>
 export function Features({ locale = "fr" }: { locale?: Locale } = {}) {
   const copy = COPY[locale].features;
   const FEATURES = featuresFor(locale);
-  // En anglais, la note dit ce qui reste en français : tous les écrans, ou seulement les écrans dessinés.
+  // In English, the note says what remains in French: all the screens, or only the drawn screens.
   const screensNote = allScreensInEnglish() ? copy.drawnScreensNote : copy.screensNote;
   return (
     <section

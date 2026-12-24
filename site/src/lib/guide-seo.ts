@@ -19,8 +19,8 @@ function breadcrumb(siteUrl: string, trail: { name: string; path: string }[]) {
 }
 
 /**
- * Les données structurées d'un guide : l'article, son fil d'Ariane et les questions que la page affiche. Rien que ce
- * qui est visible sur la page : même titre, mêmes dates, mêmes questions et réponses, dans la langue du guide.
+ * A guide's structured data: the article, its breadcrumb and the questions the page displays. Only what is
+ * visible on the page: same title, same dates, same questions and answers, in the guide's language.
  */
 export function guideJsonLd(siteUrl: string, guide: Guide): object {
   const { locale } = guide;
@@ -41,7 +41,7 @@ export function guideJsonLd(siteUrl: string, guide: Guide): object {
         dateModified: guide.updated,
         mainEntityOfPage: url,
         url,
-        // La carte Open Graph du guide a une adresse à empreinte que Next calcule au build : l'icône a une adresse stable.
+        // The guide's Open Graph card has a hashed URL that Next computes at build time: the icon has a stable URL.
         image: `${siteUrl}/icon/light-1024.png`,
         author: { "@id": publisher["@id"] },
         publisher: { "@id": publisher["@id"] },
@@ -50,7 +50,7 @@ export function guideJsonLd(siteUrl: string, guide: Guide): object {
         citation: guide.sources.map((source) => source.label),
         ...(translation
           ? {
-              // La version française est l'originale, l'anglaise sa traduction.
+              // The French version is the original, the English one its translation.
               [locale === "fr" ? "workTranslation" : "translationOfWork"]: {
                 "@id": `${siteUrl}${guidePath(translation.slug, translation.locale)}#article`,
               },
@@ -76,7 +76,7 @@ export function guideJsonLd(siteUrl: string, guide: Guide): object {
   };
 }
 
-/** Les données structurées d'une page des guides : la liste des guides, dans l'ordre de la page, et son fil d'Ariane. */
+/** The structured data of a guides page: the list of guides, in the page's order, and its breadcrumb. */
 export function guidesIndexJsonLd(siteUrl: string, locale: Locale = "fr"): object {
   const copy = GUIDE_COPY[locale];
   const url = `${siteUrl}${GUIDES_PATHS[locale]}`;
@@ -109,13 +109,13 @@ export function guidesIndexJsonLd(siteUrl: string, locale: Locale = "fr"): objec
   };
 }
 
-/** Le titre (50 caractères au plus, « | Pulse » s'ajoute) et la description (160 au plus) de la page des guides. */
+/** The title (50 characters at most, « | Pulse » is added) and the description (160 at most) of the guides page. */
 export const GUIDES_INDEX_META = { title: GUIDE_COPY.fr.index.metaTitle, description: GUIDE_COPY.fr.index.description };
 
-/** Les `hreflang` des deux pages des guides. */
+/** The `hreflang` entries of both guides pages. */
 const INDEX_LANGUAGES = { fr: GUIDES_PATHS.fr, en: GUIDES_PATHS.en, "x-default": GUIDES_PATHS.fr };
 
-/** Les métadonnées d'une page des guides. */
+/** The metadata of a guides page. */
 export function guidesIndexMetadata(locale: Locale): Metadata {
   const { metaTitle, description } = GUIDE_COPY[locale].index;
   return {
@@ -126,7 +126,7 @@ export function guidesIndexMetadata(locale: Locale): Metadata {
   };
 }
 
-/** Les `hreflang` d'un guide : lui et sa traduction, `x-default` sur la version française. */
+/** A guide's `hreflang` entries: itself and its translation, `x-default` on the French version. */
 export function guideLanguages(guide: Guide): Record<string, string> | undefined {
   const translation = translationOf(guide);
   if (!translation) return undefined;
@@ -139,7 +139,7 @@ export function guideLanguages(guide: Guide): Record<string, string> | undefined
   };
 }
 
-/** Les métadonnées d'un guide. */
+/** A guide's metadata. */
 export function guideMetadata(guide: Guide): Metadata {
   const path = guidePath(guide.slug, guide.locale);
   return {

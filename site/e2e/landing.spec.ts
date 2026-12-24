@@ -264,7 +264,7 @@ test.describe("English version", () => {
     expect(await (await request.get("/en/legal")).text()).toContain('lang="en"');
     const missing = await request.get("/en/nope");
     expect(missing.status()).toBe(404);
-    // La page 404 globale ne connaît pas l'adresse demandée : elle parle les deux langues.
+    // The global 404 page does not know the requested URL: it speaks both languages.
     const page404 = await missing.text();
     expect(page404).toContain("Pas de pouls sur cette page.");
     expect(page404).toMatch(/<section lang="en"[^>]*>[\s\S]*No pulse on this page\./);

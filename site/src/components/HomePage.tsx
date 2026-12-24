@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 import { homeJsonLd, jsonLdScript } from "@/lib/seo";
 
-/** L'accueil, dans une langue : les mêmes sections, les mêmes ancres, les textes et le badge de cette langue. */
+/** The home page, in one language: the same sections, the same anchors, that language's texts and badge. */
 export function HomePage({ locale }: { locale: Locale }) {
   return (
     <>

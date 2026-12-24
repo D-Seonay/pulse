@@ -38,7 +38,7 @@ const MINUS = "−";
 
 // ---------- Spoken values ----------
 
-/** « 7 h 30 » en français, « 7 h 30 min » en anglais, où « 7 h 30 » ne se dit pas. */
+/** « 7 h 30 » in French, « 7 h 30 min » in English, where « 7 h 30 » is not said. */
 export function sleepValueText(hours: number, locale: Locale = "fr"): string {
   const whole = Math.floor(hours);
   const minutes = Math.round((hours - whole) * 60);
@@ -56,7 +56,7 @@ function relation(value: number, locale: Locale = "fr"): string {
   return value < 0 ? "sous ta normale" : "au-dessus de ta normale";
 }
 
-/** « 5 % » en français, « 5% » en anglais. */
+/** « 5 % » in French, « 5% » in English. */
 const percentText = (value: string, locale: Locale) => (locale === "en" ? `${value}%` : `${value} %`);
 
 export function hrvValueText(percent: number, locale: Locale = "fr"): string {
@@ -91,7 +91,7 @@ const formatRest = (seconds: number) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 };
 
-/** « 7,5 » en français, « 7.5 » en anglais. */
+/** « 7,5 » in French, « 7.5 » in English. */
 const formatRpe = (locale: Locale) => (rpe: number) => {
   const tenth = Math.round(rpe * 10) / 10;
   if (Number.isInteger(tenth)) return String(tenth);

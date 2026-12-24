@@ -1,10 +1,13 @@
-# Ce qui se vérifie sans simulateur : le lint, les tests des packages, la compilation de l'app (Release, puis Debug avec ses
-# cibles de test) et le site (lint, typage, tests, build).
-# Les tests de la cible app et les tests d'interface demandent un simulateur : ils restent à Xcode Cloud (issue #97).
+# What can be checked without a simulator: the lint, the package tests, the app build (Release, then Debug with its test
+# targets) and the site (lint, type check, tests, build).
+# The app target's tests and the UI tests need a simulator: they run in tests-app.yml (issue #97).
 #
-# Le workflow se déclenche toujours, et le job « Fichiers modifiés » décide quels jobs tournent : un job écarté par son `if`
-# est rapporté « skipped », ce que la protection de branche compte comme réussi. Un filtre `paths` sur le workflow, lui,
-# laisserait un contrôle requis en attente pour toujours sur une pull request qui ne touche pas ses fichiers.
+# The workflow always starts, and the `Fichiers modifiés` job decides which jobs run: a job set aside by its `if` is
+# reported as "skipped", which the branch protection counts as passed. A `paths` filter on the workflow would instead
+# leave a required check pending forever on a pull request that touches none of its files.
+#
+# The job names stay as they are: they are the required status checks of the `master` branch protection, and renaming
+# one means updating the protection in the same pass.
 name: CI
 
 on:
@@ -13,9 +16,9 @@ on:
     branches: [master]
 
 concurrency:
-  # Une pull request partage son groupe avec ses passages précédents, qu'un nouveau push annule. Sur master, chaque push a
-  # son propre groupe et va au bout : dans un groupe commun, même sans `cancel-in-progress`, GitHub remplace le passage en
-  # attente par le suivant (merges de #255, #257, #260 et #261 annulés le 9 décembre).
+  # A pull request shares its group with its earlier runs, which a new push cancels. On master, each push has its own
+  # group and runs to the end: in a shared group, even without `cancel-in-progress`, GitHub replaces the pending run
+  # with the next one (the merges of #255, #257, #260 and #261 were canceled on December 9).
   group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || format('ci-push-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -23,7 +26,7 @@ permissions:
   contents: read
 
 env:
-  # Le Xcode du poste de développement (27.0) : le même compilateur que les builds envoyés à TestFlight.
+  # The Xcode of the development machine (27.0): the same compiler as the builds sent to TestFlight.
   DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
 
 jobs:
@@ -35,19 +38,19 @@ jobs:
       app: ${{ steps.filter.outputs.app }}
       site: ${{ steps.filter.outputs.site }}
     steps:
-      # actions/checkout v5.1.0, épinglé par SHA : une étiquette peut être déplacée, pas un commit.
+      # actions/checkout v5.1.0, pinned by SHA: a tag can be moved, a commit cannot.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           fetch-depth: 0
-      - name: Trier les fichiers modifiés
+      - name: Sort the changed files
         id: filter
         env:
-          # Pull request : la base de la branche. Push : le commit d'avant le push.
+          # Pull request: the base of the branch. Push: the commit before the push.
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           app=false
           site=false
-          # Sans base lisible (premier push d'une branche, historique réécrit), tout tourne.
+          # Without a readable base (first push of a branch, rewritten history), everything runs.
           if ! files=$(git diff --name-only --no-renames "$BASE" HEAD 2>/dev/null); then
             app=true
             site=true
@@ -55,15 +58,15 @@ jobs:
           fi
           while IFS= read -r file; do
             [ -n "$file" ] || continue
-            # Le site, et ce que ses tests lisent hors de site/ : les pages de docs/, la fiche App Store, le catalogue
-            # d'exercices, la fenêtre de la ligne de base et l'adresse de confidentialité de l'app.
+            # The site, and what its tests read outside site/: the pages of docs/, the App Store listing, the exercise
+            # catalog, the baseline window and the app's privacy URL.
             case "$file" in
               site/* | docs/* | .github/workflows/ci.yml | Pulse/Info.plist | \
               Packages/PulseContent/Sources/PulseContent/Resources/exercises.json | \
               Packages/PulseRecoveryEngine/Sources/PulseRecoveryEngine/Recovery/RecoveryCalculator.swift)
                 site=true ;;
             esac
-            # L'app : tout le reste, sauf le site, la documentation, les images et les maquettes HTML de la racine.
+            # The app: everything else, except the site, the documentation, the images and the HTML mockups at the root.
             case "$file" in
               site/* | docs/* | assets/* | *.md) ;;
               */*) app=true ;;
@@ -85,15 +88,15 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Installer SwiftLint
-        # La version de .swiftlint-version, pas la dernière de Homebrew : le lint est --strict.
+      - name: Install SwiftLint
+        # The version in .swiftlint-version, not Homebrew's latest: the lint is --strict.
         run: |
           scripts/install-swiftlint.sh "$RUNNER_TEMP/swiftlint"
           echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
       - name: Lint
         run: make lint
-      - name: Tests des packages
-        # -k : un package en échec n'empêche pas de tester les suivants.
+      - name: Package tests
+        # -k: a failing package does not stop the next ones from being tested.
         run: make -k test-packages
 
   app:
@@ -104,7 +107,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Compiler en Release
+      - name: Build in Release
         run: make build-release
 
   app-debug:
@@ -115,10 +118,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Compiler en Debug, avec les cibles de test
-        # build-for-testing sur une destination générique : le code sous #if DEBUG, PulseTests, PulseUITests et les tests
-        # des packages sont compilés, sans simulateur. Rien n'est exécuté ici : les tests de l'app et les tests
-        # d'interface se lancent à la demande par le workflow « Tests de l'app » (tests-app.yml, issue #97).
+      - name: Build in Debug, with the test targets
+        # build-for-testing on a generic destination: the code under #if DEBUG, PulseTests, PulseUITests and the package
+        # tests are compiled, without a simulator. Nothing runs here: the app tests and the UI tests are started on
+        # demand by the `Tests de l'app` workflow (tests-app.yml, issue #97).
         run: make build-app
 
   site:
@@ -132,20 +135,20 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      # actions/setup-node v7.2.0, épinglé par SHA.
+      # actions/setup-node v7.2.0, pinned by SHA.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: site/package-lock.json
-      - name: Installer les dépendances
+      - name: Install the dependencies
         run: npm ci
       - name: Lint
         run: npm run lint
-      - name: Typage
+      - name: Type check
         run: npm run typecheck
       - name: Tests
         run: npm test
       - name: Build
-        # Le build que Vercel fera au déploiement de master : une page qui ne se génère plus s'arrête ici.
+        # The build Vercel will run when master is deployed: a page that no longer generates stops here.
         run: npm run build

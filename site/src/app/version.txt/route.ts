@@ -1,6 +1,6 @@
 /**
- * Le commit servi en production, en texte brut. Le workflow IndexNow (.github/workflows/indexnow.yml) attend que cette
- * adresse donne le commit qu'il vient de recevoir avant d'annoncer les pages aux moteurs de recherche.
+ * The commit served in production, as plain text. The IndexNow workflow (.github/workflows/indexnow.yml) waits for
+ * this URL to return the commit it has just received before announcing the pages to the search engines.
  */
 export function GET() {
   return new Response(process.env.VERCEL_GIT_COMMIT_SHA ?? "local", {
