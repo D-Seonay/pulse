@@ -108,13 +108,16 @@ struct StatsTile: View {
             VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                 // In a row of three, the title fits on one line (or two, `compactTitleLines`): the three figures stay aligned. A
                 // shrunk or shorter title keeps the reserved height: the neighboring figures stay at the same height.
-                let reservesTwoLines = isCompact && !isLarge && compactTitleLines > 1
+                // Above the default text size, the title wraps freely rather than shrinking into its lines: in a row of three, a
+                // capped title was cut as the text grew (#356). The figures of the row may then no longer line up.
+                let titleWraps = isLarge || dynamicTypeSize > .large
+                let reservesTwoLines = isCompact && !titleWraps && compactTitleLines > 1
                 ZStack(alignment: .topLeading) {
                     Text(verbatim: reservesTwoLines ? "0\n0" : "0").pulseEyebrow().hidden()
                     Text(content.title)
                         .pulseEyebrow()
-                        .lineLimit(isLarge ? nil : (isCompact ? compactTitleLines : 2))
-                        .minimumScaleFactor(isLarge ? 1 : (isCompact && compactTitleLines == 1 ? 0.7 : 0.8))
+                        .lineLimit(titleWraps ? nil : (isCompact ? compactTitleLines : 2))
+                        .minimumScaleFactor(titleWraps ? 1 : (isCompact && compactTitleLines == 1 ? 0.7 : 0.8))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let value = content.value {

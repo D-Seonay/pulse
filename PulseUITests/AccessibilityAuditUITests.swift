@@ -130,11 +130,24 @@ final class AccessibilityAuditUITests: XCTestCase {
     // MARK: Audit
 
     /// Runs every audit type on the displayed screen and keeps the findings: the test reports the whole list at the end, since
-    /// stopping at the first one would cost a full run per finding.
+    /// stopping at the first one would cost a full run per finding. An audit that runs out of time is tried once more: on a
+    /// CI runner, the live session (its duration ticks every second) once took longer than the audit allows.
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
+        do {
+            try auditOnce(app, screen: screen)
+        } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+            print("Accessibility audit: \(screen): out of time, once more")
+            try auditOnce(app, screen: screen)
+        }
+    }
+
+    @MainActor
+    private func auditOnce(_ app: XCUIApplication, screen: String) throws {
         try XCTContext.runActivity(named: "Accessibility audit: \(screen)") { _ in
             var unnamedKinds: XCUIAccessibilityAuditType = []
+            // Kept apart until the audit completes: an attempt that runs out of time does not count its findings twice.
+            var screenFindings: [String: [String]] = [:]
             try app.performAccessibilityAudit { issue in
                 // Without an element (one the audit cannot hand over, often inside a combined container), the detailed
                 // description is all there is.
@@ -147,11 +160,12 @@ final class AccessibilityAuditUITests: XCTestCase {
                 // black button (`PaletteTests` computes the real ratios), and « partially unsupported » text sizes, flagged
                 // on labels that use a text style.
                 if issue.auditType != .contrast, !issue.compactDescription.contains("partially unsupported") {
-                    self.findings[kind, default: []].append(name)
+                    screenFindings[kind, default: []].append(name)
                     if issue.element == nil { unnamedKinds.insert(issue.auditType) }
                 }
                 return true
             }
+            findings.merge(screenFindings) { $0 + $1 }
             describeUnnamedFindings(unnamedKinds, in: app, screen: screen)
         }
     }
