@@ -51,10 +51,14 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
     /// The guided intervals of a run of type `.intervals`; `nil` for a free run, guided by its target alone.
     public var runIntervals: IntervalWorkout?
     public var exercises: [RoutineExercise]
+    /// The mixed circuit of a Hyrox-style day; `nil` for a plain strength or run day.
+    public var mixedCircuit: MixedCircuit?
+
+    public var isMixed: Bool { mixedCircuit != nil }
 
     public init(id: UUID = UUID(), order: Int, name: String, kind: RoutineDayKind, runType: RunType? = nil,
                 runTargetMinutes: Int? = nil, runTargetKm: Double? = nil, runIntervals: IntervalWorkout? = nil,
-                exercises: [RoutineExercise] = []) {
+                exercises: [RoutineExercise] = [], mixedCircuit: MixedCircuit? = nil) {
         self.id = id
         self.order = order
         self.name = name
@@ -64,6 +68,7 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
         self.runTargetKm = runTargetKm
         self.runIntervals = runIntervals
         self.exercises = exercises
+        self.mixedCircuit = mixedCircuit
     }
 }
 
@@ -104,7 +109,7 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
                            RoutineExercise(order: position, exercise: .content(id: exercise.exercise), sets: exercise.sets,
                                            repsMin: exercise.repsMin, repsMax: exercise.repsMax, targetRPE: exercise.targetRPE,
                                            restSeconds: exercise.restSeconds, supersetGroup: exercise.supersetGroup)
-                       })
+                       }, mixedCircuit: day.mixedCircuit)
         }
         let idsByTemplateDay = Dictionary(zip(template.days.map(\.id), days.map(\.id)), uniquingKeysWith: { first, _ in first })
         self.init(name: template.name.localized, templateID: template.id, sessionsPerWeek: template.sessionsPerWeek,
