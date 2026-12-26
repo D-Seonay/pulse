@@ -180,3 +180,36 @@ struct HealthWorkoutExporterTests {
         #expect(await service.requestHealthAccess() == .unavailable)
     }
 }
+
+/// A logged activity goes to Apple Health as its own workout type, with the energy of its sport.
+struct HealthActivityExportTests {
+    private let workouts = InMemoryWorkoutRepository()
+    private let profiles = InMemoryProfileRepository()
+    private let start = TestClock.date("2026-11-02T08:00")
+
+    @Test func anActivityIsWrittenWithItsSportAndItsEnergy() async throws {
+        try await profiles.save(UserProfile(weightKg: 80, createdAt: .t0, updatedAt: .t0))
+        let writer = StubWorkoutHealthWriter()
+        let exporter = HealthWorkoutExporter(writer: writer, workouts: workouts, profiles: profiles,
+                                             measurements: InMemoryBodyMeasurementRepository(), calendar: TestClock.calendar)
+        let golf = WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(2 * 3_600), kind: .activity, source: .pulse,
+                                  status: .completed, title: "Golf", overallRPE: 4, durationMinutes: 120, activityType: .golf,
+                                  createdAt: start, updatedAt: start)
+        try await workouts.save(golf)
+        let written = await exporter.export(golf)
+        let entry = try #require(await writer.saved.values.first)
+        // 4.8 MET × 80 kg × 2 h.
+        #expect(entry.activityType == .golf && abs((entry.energyKcal ?? 0) - 768) < 0.001)
+        #expect(written.healthKitUUID != nil)
+    }
+
+    @Test func aRunOrARideIsNeverWritten() async throws {
+        let writer = StubWorkoutHealthWriter()
+        let exporter = HealthWorkoutExporter(writer: writer, workouts: workouts, profiles: profiles,
+                                             measurements: InMemoryBodyMeasurementRepository(), calendar: TestClock.calendar)
+        let ride = WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(3_600), kind: .ride, source: .pulse,
+                                  status: .completed, title: "Vélo", durationMinutes: 60, createdAt: start, updatedAt: start)
+        _ = await exporter.export(ride)
+        #expect(await writer.saved.isEmpty)
+    }
+}

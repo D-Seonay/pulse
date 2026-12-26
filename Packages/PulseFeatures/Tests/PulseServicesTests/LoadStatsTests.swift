@@ -103,6 +103,16 @@ struct LoadStatsTests {
         #expect(bar.run == 0)
     }
 
+    /// A logged activity has its own slice and total, with no cap: an hour of football at 8 weighs 480.
+    @Test func activitiesHaveTheirOwnSlice() throws {
+        let result = stats(fiveWeeks + [session(daysAgo: 5, kind: .activity, minutes: 60, rpe: 8)], historyDays: 40, period: .month)
+        let week = WeekSchedule.weekStart(of: day(5), calendar: calendar)
+        let bar = try #require(result.bars.first { $0.start == week })
+        #expect(bar.activity == 480)
+        #expect(result.totals.activityLoad == 480)
+        #expect(result.totals.totalLoad == result.totals.strengthLoad + result.totals.runLoad + result.totals.rideLoad + 480)
+    }
+
     @Test func barsCoverTheWholePeriodInOrder() {
         let month = stats(fiveWeeks, historyDays: 40, period: .month)
         #expect(month.bars.map(\.start) == month.bars.map(\.start).sorted())

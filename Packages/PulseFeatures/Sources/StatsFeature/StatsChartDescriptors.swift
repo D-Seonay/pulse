@@ -23,7 +23,7 @@ enum StatsChartDescriptors {
     }
 
     static func load(bars: [LoadBar], totals: LoadTotals, window: StatsWindow) -> PulseChartDescriptor {
-        let top = bars.flatMap { [$0.strength, $0.run, $0.ride] }.max() ?? 0
+        let top = bars.flatMap { [$0.strength, $0.run, $0.ride, $0.activity] }.max() ?? 0
         func series(_ name: String, _ value: KeyPath<LoadBar, Double>) -> PulseChartDescriptor.Series {
             .init(name: name, points: bars.map { .init(date: $0.start, y: $0[keyPath: value]) })
         }
@@ -34,7 +34,7 @@ enum StatsChartDescriptors {
             yAxis: .init(title: String(localized: "Charge", bundle: .module), unit: "", range: 0...max(top, 1),
                          valueText: { StatsText.number($0) }),
             series: [series(StatsText.strengthName, \.strength), series(StatsText.runName, \.run),
-                     series(StatsText.rideName, \.ride)],
+                     series(StatsText.rideName, \.ride), series(StatsText.activityName, \.activity)],
             calendar: window.calendar)
     }
 

@@ -107,13 +107,7 @@ public final class MonthModel {
     public func accessibilityText(of day: MonthDay) -> String {
         var parts = [environment.text(of: day.date) { $0.weekday(.wide).day().month(.wide) }]
         if day.isToday { parts.append(String(localized: "aujourd'hui", bundle: .module)) }
-        for kind in day.done {
-            switch kind {
-            case .strength: parts.append(String(localized: "musculation faite", bundle: .module))
-            case .run: parts.append(String(localized: "course faite", bundle: .module))
-            case .ride: parts.append(String(localized: "vélo fait", bundle: .module))
-            }
-        }
+        parts += day.done.map(Self.doneText)
         if day.hasActivity { parts.append(String(localized: "autre entraînement", bundle: .module)) }
         switch day.planned {
         case .strength: parts.append(String(localized: "musculation prévue", bundle: .module))
@@ -128,5 +122,17 @@ public final class MonthModel {
     public var currentWeekText: String {
         guard let week = streak?.currentWeek else { return "" }
         return String(localized: "\(week.count) sur \(week.target) cette semaine", bundle: .module)
+    }
+}
+
+extension MonthModel {
+    /// « musculation faite », « activité faite »: a discipline done that day, for VoiceOver.
+    nonisolated static func doneText(_ kind: SessionKind) -> String {
+        switch kind {
+        case .strength: String(localized: "musculation faite", bundle: .module)
+        case .run: String(localized: "course faite", bundle: .module)
+        case .ride: String(localized: "vélo fait", bundle: .module)
+        case .activity: String(localized: "activité faite", bundle: .module)
+        }
     }
 }

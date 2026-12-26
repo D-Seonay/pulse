@@ -1,9 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Writes finished Pulse sessions to Apple Health, live or entered afterward, and deletes the workout of a deleted
-/// session (spec M4 §19.5). Sessions imported from Hevy and abandoned sessions are never written **(builder
-/// choice)**. A failed write never holds back the session: it stays in Pulse without an Apple Health workout.
+/// Writes finished Pulse sessions to Apple Health, live or entered afterward, and logged activities with their own workout
+/// type, and deletes the workout of a deleted session (spec M4 §19.5). Sessions imported from Hevy and abandoned sessions
+/// are never written **(builder choice)**. A failed write never holds back the session: it stays in Pulse without an Apple
+/// Health workout.
 public final class HealthWorkoutExporter: Sendable {
     /// The metabolic equivalent used for strength training.
     static let strengthMET = 5.0
@@ -42,7 +43,9 @@ public final class HealthWorkoutExporter: Sendable {
         let weightKg = await ProfileWeightSync.currentWeight(measurements: measurements, profiles: profiles, now: endedAt,
                                                              calendar: calendar)
         let entry = StrengthWorkoutEntry(sessionID: session.id, start: session.startedAt, end: endedAt,
-                                         energyKcal: Self.energyKcal(weightKg: weightKg, from: session.startedAt, to: endedAt))
+                                         energyKcal: Self.energyKcal(weightKg: weightKg, met: Self.met(of: session),
+                                                                     from: session.startedAt, to: endedAt),
+                                         activityType: session.kind == .activity ? session.activityType ?? .other : nil)
         let id: UUID
         do {
             id = try await writer.save(entry)
@@ -106,15 +109,20 @@ public final class HealthWorkoutExporter: Sendable {
         }
     }
 
-    /// A finished Pulse session, with an end, not yet written.
+    /// A finished Pulse strength session or logged activity, with an end, not yet written.
     static func isExportable(_ session: WorkoutSession) -> Bool {
-        session.source == .pulse && session.status == .completed && session.kind == .strength && session.endedAt != nil
-            && session.healthKitUUID == nil
+        session.source == .pulse && session.status == .completed && (session.kind == .strength || session.kind == .activity)
+            && session.endedAt != nil && session.healthKitUUID == nil
     }
 
-    /// 5 MET × weight × duration in hours; `nil` without weight.
-    static func energyKcal(weightKg: Double?, from start: Date, to end: Date) -> Double? {
+    /// The metabolic equivalent of the session: the activity's, otherwise strength training's.
+    static func met(of session: WorkoutSession) -> Double {
+        session.kind == .activity ? (session.activityType ?? .other).met : strengthMET
+    }
+
+    /// MET × weight × duration in hours; `nil` without weight.
+    static func energyKcal(weightKg: Double?, met: Double = strengthMET, from start: Date, to end: Date) -> Double? {
         guard let weightKg, weightKg > 0 else { return nil }
-        return strengthMET * weightKg * max(0, end.timeIntervalSince(start)) / 3_600
+        return met * weightKg * max(0, end.timeIntervalSince(start)) / 3_600
     }
 }

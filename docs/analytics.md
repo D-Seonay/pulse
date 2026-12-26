@@ -66,6 +66,7 @@ is filed under the last screen viewed.
 | `workout-abandoned` | `mode` | A strength session is abandoned. |
 | `run-started` | `type` (`easy`, `intervals`, `long`, `free`) | A run starts. |
 | `run-completed` | — | A run is saved (finished or saved after an interruption). |
+| `activity-logged` | `type` (`pilates`, `golf`, `swimming`… or `other`; never the name typed for "Other activity") | An activity is logged by hand from the Train tab. |
 | `hevy-import-completed` | `sessions` (`0`, `1`, `2-9`, `10-49`, `50+`) | A Hevy import ends. |
 
 Pulse has no paywall, subscription or in-app purchase: there is no purchase funnel to report.

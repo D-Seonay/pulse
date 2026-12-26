@@ -24,6 +24,8 @@ public final class StoredWorkoutSession {
     public var estimatedRPE: Double?
     public var healthKitUUID: String?
     public var exerciseNotes: Data?
+    /// The sport of an activity (`ActivityType` raw value, V22); `nil` for every other kind and for earlier sessions.
+    public var activityType: String?
     @Relationship(deleteRule: .cascade, inverse: \StoredWorkoutSet.session) public var sets: [StoredWorkoutSet]? = []
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
@@ -55,6 +57,7 @@ public final class StoredWorkoutSession {
         estimatedRPE = session.estimatedRPE
         healthKitUUID = session.healthKitUUID
         exerciseNotes = CodableColumn.encode(session.exerciseNotes)
+        activityType = session.activityType?.rawValue
         updatedAt = session.updatedAt
         applySets(session.sets)
     }
@@ -87,6 +90,6 @@ public final class StoredWorkoutSession {
                        healthKitUUID: healthKitUUID,
                        exerciseNotes: CodableColumn.decode([ExerciseNote].self, from: exerciseNotes, default: []),
                        sets: (sets ?? []).filter { $0.deletedAt == nil }.sorted { $0.order < $1.order }.map { $0.toDomain() },
-                       createdAt: createdAt, updatedAt: updatedAt)
+                       activityType: activityType.map(ActivityType.init(storedValue:)), createdAt: createdAt, updatedAt: updatedAt)
     }
 }

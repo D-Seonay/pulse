@@ -274,8 +274,7 @@ public final class SessionDetailModel {
             let text = PulseFormat.integer(bpm, unit: "bpm")
             metrics.append(ShareCardMetric(value: text, label: String(localized: "FC moyenne", bundle: .module), caption: text))
         }
-        let isRide = session.kind == .ride
-        let kind = isRide ? String(localized: "Vélo", bundle: .module) : String(localized: "Course", bundle: .module)
+        let kind = enduranceName(of: session.kind)
         return ShareCardContent(eyebrow: kind, title: session.title.isEmpty ? kind : session.title, subtitle: day, metrics: metrics)
     }
 

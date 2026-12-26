@@ -8,10 +8,12 @@ import SwiftData
 public enum PulseSchemaV20: VersionedSchema {
     public static let versionIdentifier = Schema.Version(20, 0, 0)
 
-    /// The 19 synced models, frozen in V21: `StoredProfile`, which gains the training breaks in V21, by its frozen copy.
+    /// The 19 synced models, frozen in V21: `StoredProfile`, which gains the training breaks in V21, by its frozen copy; the
+    /// session and its sets, unchanged since V20, by their copies frozen in V21.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV20.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
-        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
+        StoredUserExercise.self, PulseSchemaV21.StoredWorkoutSession.self, PulseSchemaV21.StoredWorkoutSet.self,
+        StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self, StoredPainEpisode.self

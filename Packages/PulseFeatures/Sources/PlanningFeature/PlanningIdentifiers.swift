@@ -18,4 +18,5 @@ public enum PlanningIdentifiers {
     public static let breakResume = "planning.break.resume"
     public static let breakEdit = "planning.break.edit"
     public static let breakSave = "planning.break.save"
+    public static let activityDelete = "planning.activity.delete"
 }

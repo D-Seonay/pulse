@@ -74,7 +74,8 @@ enum StatsChartReadings {
     static func load(_ bars: [LoadBar], at date: Date, bucket: StatsBucket, calendar: Calendar) -> StatsChartReading? {
         let unit = unit(of: bucket)
         guard let bar = nearest(bars, to: date, unit: unit, calendar: calendar, at: \.start) else { return nil }
-        let parts = [(StatsText.strengthName, bar.strength), (StatsText.runName, bar.run), (StatsText.rideName, bar.ride)]
+        let parts = [(StatsText.strengthName, bar.strength), (StatsText.runName, bar.run), (StatsText.rideName, bar.ride),
+                     (StatsText.activityName, bar.activity)]
             .filter { $0.1 > 0 }
         let none = String(localized: "Aucune charge", bundle: .module)
         let lines = parts.isEmpty ? [none] : parts.map { "\($0.0) \(StatsText.number($0.1))" }

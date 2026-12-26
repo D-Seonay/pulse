@@ -238,3 +238,13 @@ private func session(_ offset: Int, hour: Int, minutes: Double = 60, kind: Sessi
     #expect(TagImpactAnalyzer.notable(impacts, on: day(57), entries: entries, sessions: [], calendar: calendar).isEmpty)
 }
 // swiftlint:enable force_unwrapping
+
+/// An activity is a hard session for its effort only: a long golf round or hike at an easy effort is not.
+@Test func activitiesAreHardForTheirEffortOnly() {
+    let tags = DetectedTag.evenings(of: [
+        session(0, hour: 9, minutes: 240, kind: .activity, rpe: 3),
+        session(1, hour: 10, minutes: 60, kind: .activity, rpe: 9)
+    ], calendar: calendar)
+    #expect(tags[day(0)] == nil)
+    #expect(tags[day(1)] == [.hardSession])
+}

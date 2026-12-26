@@ -8,14 +8,17 @@ public struct LoadBar: Sendable, Equatable, Identifiable {
     public var strength: Double
     public var run: Double
     public var ride: Double
+    /// The activities logged by hand (Pilates, golf...).
+    public var activity: Double
 
     public var id: Date { start }
 
-    public init(start: Date, strength: Double, run: Double, ride: Double) {
+    public init(start: Date, strength: Double, run: Double, ride: Double, activity: Double = 0) {
         self.start = start
         self.strength = strength
         self.run = run
         self.ride = ride
+        self.activity = activity
     }
 }
 
@@ -31,11 +34,12 @@ public struct LoadTotals: Sendable, Equatable {
     public var strengthLoad: Double
     public var runLoad: Double
     public var rideLoad: Double
+    public var activityLoad: Double
 
-    public var totalLoad: Double { strengthLoad + runLoad + rideLoad }
+    public var totalLoad: Double { strengthLoad + runLoad + rideLoad + activityLoad }
 
     public init(tonnageKg: Double, runMeters: Double, rideMeters: Double, minutes: Double, sessions: Int, strengthShare: Double?,
-                strengthLoad: Double = 0, runLoad: Double = 0, rideLoad: Double = 0) {
+                strengthLoad: Double = 0, runLoad: Double = 0, rideLoad: Double = 0, activityLoad: Double = 0) {
         self.tonnageKg = tonnageKg
         self.runMeters = runMeters
         self.rideMeters = rideMeters
@@ -45,6 +49,7 @@ public struct LoadTotals: Sendable, Equatable {
         self.strengthLoad = strengthLoad
         self.runLoad = runLoad
         self.rideLoad = rideLoad
+        self.activityLoad = activityLoad
     }
 }
 
@@ -175,6 +180,7 @@ public struct LoadStats: Sendable, Equatable {
             case .strength: bars[key]?.strength += load
             case .run: bars[key]?.run += load
             case .ride: bars[key]?.ride += load
+            case .activity: bars[key]?.activity += load
             }
         }
         return bars.values.sorted { $0.start < $1.start }
@@ -197,7 +203,7 @@ public struct LoadStats: Sendable, Equatable {
             minutes: loads.reduce(0) { $0 + $1.load.minutes },
             sessions: sessions.count,
             strengthShare: totalLoad > 0 ? strengthLoad / totalLoad : nil,
-            strengthLoad: strengthLoad, runLoad: load(.run), rideLoad: load(.ride))
+            strengthLoad: strengthLoad, runLoad: load(.run), rideLoad: load(.ride), activityLoad: load(.activity))
     }
 
     private static func days(in interval: DateInterval, calendar: Calendar) -> [Date] {

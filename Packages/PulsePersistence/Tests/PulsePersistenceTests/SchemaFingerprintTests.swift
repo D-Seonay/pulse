@@ -333,6 +333,22 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v22SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV22.self), against: "schema-v22")
+}
+
+/// V22 only adds the activity type of a session, synced: an optional string, without a uniqueness constraint (CloudKit refuses
+/// them). A session from before reads back without any activity type.
+@Test func v22OnlyAddsTheActivityType() {
+    let v21 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV21.self)))
+    let v22 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV22.self)))
+    #expect(v21.subtracting(v22).isEmpty)
+    let added = v22.subtracting(v21)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredWorkoutSession.activityType"])
+    #expect(added.allSatisfy { $0.contains("Optional<String>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

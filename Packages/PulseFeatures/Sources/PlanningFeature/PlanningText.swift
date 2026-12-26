@@ -99,7 +99,7 @@ enum PlanningText {
         return parts.joined(separator: ", ")
     }
 
-    /// What a session done gave: tonnage of a strength session, distance or duration of a run or a ride.
+    /// What a session done gave: tonnage of a strength session, distance or duration of a run or a ride, duration of an activity.
     /// `spoken` writes the units in full (« 11 240 kilos », « 8,2 kilomètres », « 45 minutes »).
     static func result(of session: WorkoutSession, spoken: Bool = false) -> String {
         switch session.kind {
@@ -110,6 +110,9 @@ enum PlanningText {
                                      plural: String(localized: "séries", bundle: .module))
         case .run, .ride:
             if let meters = session.distanceMeters, meters > 0 { return spoken ? distanceSpoken(meters: meters) : distance(meters: meters) }
+            let minutes = Int((session.durationMinutes ?? 0).rounded())
+            return spoken ? PulseSpoken.duration(seconds: minutes * 60) : PulseFormat.duration(minutes: minutes)
+        case .activity:
             let minutes = Int((session.durationMinutes ?? 0).rounded())
             return spoken ? PulseSpoken.duration(seconds: minutes * 60) : PulseFormat.duration(minutes: minutes)
         }
@@ -139,6 +142,7 @@ enum PlanningText {
         case .strength: "dumbbell.fill"
         case .run: "figure.run"
         case .ride: "figure.outdoor.cycle"
+        case .activity: ActivityType.other.systemImage
         }
     }
 

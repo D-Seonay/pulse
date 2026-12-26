@@ -100,7 +100,7 @@ enum CSVColumns {
         .init(name: "duration_minutes") { $1.num($0.durationMinutes) }, .init(name: "distance_meters") { $1.num($0.distanceMeters) },
         .init(name: "average_heart_rate") { $1.num($0.averageHeartRate) }, .init(name: "estimated_rpe") { $1.num($0.estimatedRPE) },
         .init(name: "health_kit_uuid") { item, _ in item.healthKitUUID },
-        .init(name: "exercise_notes") { $1.json($0.exerciseNotes) },
+        .init(name: "exercise_notes") { $1.json($0.exerciseNotes) }, .init(name: "activity_type") { $1.raw($0.activityType) },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 

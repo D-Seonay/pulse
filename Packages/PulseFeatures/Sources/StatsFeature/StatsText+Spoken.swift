@@ -195,6 +195,7 @@ extension StatsText {
     static var strengthName: String { String(localized: "Musculation", bundle: .module) }
     static var runName: String { String(localized: "Course", bundle: .module) }
     static var rideName: String { String(localized: "Vélo", bundle: .module) }
+    static var activityName: String { String(localized: "Activités", bundle: .module) }
 
     /// « Charge par jour » over 7 days, « Charge par semaine » beyond.
     static func loadTitle(_ bucket: StatsBucket) -> String {
@@ -252,8 +253,14 @@ extension StatsText {
         let title = period.title
         let all = number(totals.totalLoad)
         let (strength, run, ride) = (number(totals.strengthLoad), number(totals.runLoad), number(totals.rideLoad))
+        guard totals.activityLoad > 0 else {
+            return String(localized: """
+                Charge, \(title) : \(all) en tout, dont musculation \(strength), course \(run), vélo \(ride).
+                """, bundle: .module)
+        }
+        let activity = number(totals.activityLoad)
         return String(localized: """
-            Charge, \(title) : \(all) en tout, dont musculation \(strength), course \(run), vélo \(ride).
+            Charge, \(title) : \(all) en tout, dont musculation \(strength), course \(run), vélo \(ride), activités \(activity).
             """, bundle: .module)
     }
 

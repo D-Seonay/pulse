@@ -1,4 +1,5 @@
 import Foundation
+import PulseDomain
 
 /// Every screen and event the app sends, in one place. Keep docs/analytics.md in step with this file: a name, once shipped,
 /// never changes meaning.
@@ -119,6 +120,11 @@ public extension AnalyticsEvent {
     }
 
     static let runCompleted = AnalyticsEvent(name: "run-completed")
+
+    /// `type`: the sport's raw value ("pilates", "golf"...), never the name typed for « Autre activité ».
+    static func activityLogged(type: ActivityType) -> AnalyticsEvent {
+        AnalyticsEvent(name: "activity-logged", data: ["type": .string(type.rawValue)])
+    }
 
     static func hevyImportCompleted(sessions: Int) -> AnalyticsEvent {
         AnalyticsEvent(name: "hevy-import-completed", data: ["sessions": .string(AnalyticsBucket.sessions(sessions))])
