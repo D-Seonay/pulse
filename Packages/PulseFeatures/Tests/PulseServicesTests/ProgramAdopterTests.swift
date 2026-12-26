@@ -116,3 +116,26 @@ extension ProgramAdopterTests {
         #expect(plank.repsMin == 30 && plank.repsMax == 60)
     }
 }
+
+/// A mixed day keeps its circuit as is; its exercises are only the fallback for older app versions.
+extension ProgramAdopterTests {
+    @Test func adoptedMixedDayCarriesFallbackStations() throws {
+        let hyrox = try template("hyrox")
+        let program = adopter.adopt(hyrox, equipment: .fullGym, painAreas: [], restWeekdays: [], now: now)
+        let index = try #require(hyrox.days.firstIndex { $0.id == "course-stations" })
+        let day = program.days[index]
+        #expect(contentIDs(day) == ["ski-erg", "sled-push", "rowing-machine", "wall-ball"])
+        #expect(day.exercises.allSatisfy { $0.sets == 1 && $0.targetRPE == 8 && $0.restSeconds == 60 && $0.supersetGroup == nil })
+        let wallBall = try #require(day.exercises.last)
+        #expect(wallBall.repsMin == 30 && wallBall.repsMax == 30)
+        #expect(day.exercises.dropLast().allSatisfy { $0.repsMin == 60 && $0.repsMax == 60 })
+    }
+
+    @Test func circuitIsNeverSubstituted() throws {
+        let hyrox = try template("hyrox")
+        let program = adopter.adopt(hyrox, equipment: .bodyweight, painAreas: [], restWeekdays: [], now: now)
+        let templateCircuits = hyrox.days.compactMap(\.mixedCircuit)
+        #expect(!templateCircuits.isEmpty)
+        #expect(program.days.compactMap(\.mixedCircuit) == templateCircuits)
+    }
+}
