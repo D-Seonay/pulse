@@ -9,9 +9,11 @@ public enum PulseSchemaV20: VersionedSchema {
     public static let versionIdentifier = Schema.Version(20, 0, 0)
 
     /// The 19 synced models, frozen in V21: `StoredProfile`, which gains the training breaks in V21, by its frozen copy.
+    /// `StoredProgram`, `StoredRoutineDay` and `StoredRoutineExercise`, which change in V22, by their frozen copies in V21.
     static let syncedModels: [any PersistentModel.Type] = [
-        PulseSchemaV20.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
-        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
+        PulseSchemaV20.StoredProfile.self, PulseSchemaV21.StoredProgram.self, PulseSchemaV21.StoredRoutineDay.self,
+        PulseSchemaV21.StoredRoutineExercise.self, StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self,
+        StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self, StoredPainEpisode.self

@@ -9,9 +9,11 @@ public enum PulseSchemaV19: VersionedSchema {
     public static let versionIdentifier = Schema.Version(19, 0, 0)
 
     /// The 19 synced models, frozen in V20: `StoredWorkoutSet`, which gains the distance in V20, by its frozen copy;
-    /// `StoredWorkoutSession`, tied to the sets by its relationship, with it.
+    /// `StoredWorkoutSession`, tied to the sets by its relationship, with it. `StoredProgram`, `StoredRoutineDay` and
+    /// `StoredRoutineExercise`, which change in V22, by their frozen copies in V21.
     static let syncedModels: [any PersistentModel.Type] = [
-        PulseSchemaV20.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
+        PulseSchemaV20.StoredProfile.self, PulseSchemaV21.StoredProgram.self, PulseSchemaV21.StoredRoutineDay.self,
+        PulseSchemaV21.StoredRoutineExercise.self, StoredUserExercise.self,
         PulseSchemaV19.StoredWorkoutSession.self, PulseSchemaV19.StoredWorkoutSet.self, StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,

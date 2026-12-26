@@ -333,6 +333,23 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v22SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV22.self), against: "schema-v22")
+}
+
+/// V22 only adds the mixed circuit of the routine day, synced: optional JSON data, without a uniqueness constraint (CloudKit
+/// refuses them), and the local draft of the mixed day in progress. A day from before reads back without a circuit.
+@Test func v22OnlyAddsTheMixedCircuitAndTheDraft() {
+    let v21 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV21.self)))
+    let v22 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV22.self)))
+    #expect(v21.subtracting(v22).isEmpty)
+    let added = v22.subtracting(v21)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredMixedDraft.id", "StoredMixedDraft.payload", "StoredMixedDraft.updatedAt", "StoredRoutineDay.mixedCircuit"])
+    let circuit = added.filter { $0.hasPrefix("StoredRoutineDay.") }
+    #expect(circuit.allSatisfy { $0.contains("Optional<Data>") && !$0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })
