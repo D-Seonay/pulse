@@ -103,7 +103,7 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
     #expect(running.alternatives == ["treadmill", "air-bike", "rowing-machine"])
     #expect(running.cues.fr.count == 3 && running.cues.en?.count == 3)
     #expect((2...3).contains(running.mistakes.fr.count) && (2...3).contains(running.mistakes.en?.count ?? 0))
-    #expect(running.illustration == nil)
+    #expect(running.illustration == "treadmill-run")
 }
 
 @Test func hyroxStationsReplaceOnlyByStations() throws {
