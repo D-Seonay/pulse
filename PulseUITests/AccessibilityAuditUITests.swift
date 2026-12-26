@@ -8,11 +8,11 @@ final class AccessibilityAuditUITests: XCTestCase {
     private static let maxSwipes = 6
 
     /// The findings still to fix (#356), counted per screen and per kind: one more fails the test. Lower a count with its fix.
+    /// « Text clipped » means a text that may be cut at a larger Dynamic Type size, accessibility sizes included: the one on
+    /// Profile is « Poids et corps », which wraps there; only keeping it on one line silences the audit, and it would then
+    /// overflow the card. The hit areas are SwiftUI accessibility nodes, not buttons: every control of the screen is 44 pt.
     private static let knownFindings = [
-        "Today: Dynamic Type font sizes are unsupported": 1,
-        "Today: Potentially inaccessible text": 1,
         "Train: Text clipped": 3,
-        "Stats: Text clipped": 2,
         "Profile: Text clipped": 1,
         "Live session: Hit area is too small": 4
     ]
@@ -130,12 +130,29 @@ final class AccessibilityAuditUITests: XCTestCase {
     // MARK: Audit
 
     /// Runs every audit type on the displayed screen and keeps the findings: the test reports the whole list at the end, since
-    /// stopping at the first one would cost a full run per finding.
+    /// stopping at the first one would cost a full run per finding. An audit that runs out of time is tried once more: on a
+    /// CI runner, the live session (its duration ticks every second) once took longer than the audit allows.
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
+        do {
+            try auditOnce(app, screen: screen)
+        } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+            print("Accessibility audit: \(screen): out of time, once more")
+            try auditOnce(app, screen: screen)
+        }
+    }
+
+    @MainActor
+    private func auditOnce(_ app: XCUIApplication, screen: String) throws {
         try XCTContext.runActivity(named: "Accessibility audit: \(screen)") { _ in
+            var unnamedKinds: XCUIAccessibilityAuditType = []
+            // Kept apart until the audit completes: an attempt that runs out of time does not count its findings twice.
+            var screenFindings: [String: [String]] = [:]
             try app.performAccessibilityAudit { issue in
-                let name = issue.element.map { "\"\($0.label)\" [\($0.identifier)] \($0.frame)" } ?? "no element"
+                // Without an element (one the audit cannot hand over, often inside a combined container), the detailed
+                // description is all there is.
+                let name = issue.element.map { "\"\($0.label)\" [\($0.identifier)] \($0.frame)" }
+                    ?? "no element (\(issue.detailedDescription))"
                 let kind = "\(screen): \(issue.compactDescription)"
                 // Printed at once: a later step that fails does not lose them.
                 print("Accessibility finding: \(kind): \(name)")
@@ -143,10 +160,26 @@ final class AccessibilityAuditUITests: XCTestCase {
                 // black button (`PaletteTests` computes the real ratios), and « partially unsupported » text sizes, flagged
                 // on labels that use a text style.
                 if issue.auditType != .contrast, !issue.compactDescription.contains("partially unsupported") {
-                    self.findings[kind, default: []].append(name)
+                    screenFindings[kind, default: []].append(name)
+                    if issue.element == nil { unnamedKinds.insert(issue.auditType) }
                 }
                 return true
             }
+            findings.merge(screenFindings) { $0 + $1 }
+            if unnamedKinds.contains(.hitRegion) { printSmallControls(in: app, screen: screen) }
+        }
+    }
+
+    /// Helps find what an unnamed hit area finding is about: the hittable controls under 44 pt (43.5, for the rounding of
+    /// frames: a 44 pt circle can measure 43.99999).
+    @MainActor
+    private func printSmallControls(in app: XCUIApplication, screen: String) {
+        let controls = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [
+            XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.menuButton.rawValue,
+            XCUIElement.ElementType.link.rawValue, XCUIElement.ElementType.textField.rawValue
+        ])).allElementsBoundByIndex
+        for control in controls where control.isHittable && (control.frame.width < 43.5 || control.frame.height < 43.5) {
+            print("Accessibility small control: \(screen): \"\(control.label)\" [\(control.identifier)] \(control.frame)")
         }
     }
 
