@@ -30,6 +30,7 @@ public enum ContentRule: String, Sendable, CaseIterable {
     case dayID
     case hevyNames
     case illustration
+    case mixedCircuit
 }
 
 /// A content issue, with the identifier concerned and a readable message.
@@ -49,7 +50,7 @@ public struct ContentIssue: Sendable, Equatable, CustomStringConvertible {
 
 /// Validates a whole library and returns all the issues at once.
 public enum ContentValidator {
-    static let expectedExerciseCount = 107
+    static let expectedExerciseCount = 108
     static let minimumPerPattern = 4
     static let allowedIncrements: Set<Double> = [1.25, 2.5, 5]
     static let allowedRests: Set<Int> = [60, 90, 120, 180]

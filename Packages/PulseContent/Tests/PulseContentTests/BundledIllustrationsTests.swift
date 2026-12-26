@@ -34,8 +34,9 @@ struct BundledIllustrationsTests {
 
     @Test("the whole catalog is illustrated")
     func wholeCatalogIsIllustrated() {
+        // Running has no figure: the interface falls back to a symbol.
         let missing = library.activeExercises.filter { library.illustration(for: $0) == nil }.map(\.id)
-        #expect(missing.isEmpty, Comment(rawValue: missing.joined(separator: ", ")))
+        #expect(missing == [MixedCircuit.runExerciseID], Comment(rawValue: missing.joined(separator: ", ")))
     }
 
     @Test("every illustration is plausible and free of NaN throughout the movement, not only at the start and the end")

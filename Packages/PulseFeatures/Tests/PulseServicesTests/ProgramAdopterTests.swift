@@ -98,14 +98,14 @@ extension ProgramAdopterTests {
             #expect(RoutineRules.issues(in: exercise, tracksDuration: timed).isEmpty,
                     Comment(rawValue: exercise.exercise.contentID ?? ""))
         }
-        // Functional strength, easy run, stations, intervals, long outing.
-        try #require(program.days.count == 5)
+        // Functional strength, easy run, stations, long outing, run + stations and the simulation (mixed days).
+        try #require(program.days.count == 6)
         // The farmer's carry of functional strength (3 × 40–60 s) becomes burpees: 8 to 12 reps.
         let burpees = try #require(program.days[0].exercises.first { $0.exercise.contentID == "burpee-broad-jump" })
         #expect(burpees.sets == 3 && burpees.repsMin == 8 && burpees.repsMax == 12)
-        // The stations keep their seconds.
-        let skiErg = try #require(program.days[2].exercises.first { $0.exercise.contentID == "ski-erg" })
-        #expect(skiErg.repsMin == 60 && skiErg.repsMax == 60)
+        // Without a machine the SkiErg becomes running, the only bodyweight cardio exercise; both are timed: it keeps its seconds.
+        let running = try #require(program.days[2].exercises.first { $0.exercise.contentID == "running" })
+        #expect(running.repsMin == 60 && running.repsMax == 60)
     }
 
     @Test func repsReplacedByATimedExerciseStartFromTheAddedSeconds() throws {
