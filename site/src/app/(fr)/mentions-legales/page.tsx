@@ -71,7 +71,11 @@ export default function MentionsLegales() {
               Les pages Confidentialité et Assistance sont servies par GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr
               St, San Francisco, CA 94107, États-Unis).
             </p>
-            <p>L&apos;application Pulse n&apos;a aucun serveur : elle ne dépend d&apos;aucun hébergeur pour fonctionner.</p>
+            <p>
+              L&apos;application Pulse fonctionne sans serveur : elle ne dépend d&apos;aucun hébergeur. Ses statistiques
+              d&apos;usage anonymes arrivent sur le serveur de mesure d&apos;audience que l&apos;éditeur gère lui-même, en
+              France.
+            </p>
           </Rubrique>
 
           <Rubrique id="propriete" number={3} title="Propriété intellectuelle">
@@ -113,7 +117,8 @@ export default function MentionsLegales() {
             <AnalyticsOptOut />
             <p>
               Comme tout hébergeur, Vercel peut conserver des journaux techniques de connexion, nécessaires au
-              fonctionnement du serveur. Ce que l&apos;application fait des données de santé est décrit dans la{" "}
+              fonctionnement du serveur. Ce que l&apos;application fait des données de santé, et ses statistiques d&apos;usage
+              anonymes, sont décrits dans la{" "}
               <ExternalLink href={PRIVACY_URL}>politique de confidentialité de Pulse</ExternalLink>.
             </p>
           </Rubrique>
