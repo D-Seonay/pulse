@@ -1,6 +1,6 @@
 import PulseDomain
 
-/// The 30 regions of the MuscleMap figures, named like the `--mm-<nom>` variables of `maquette.html`.
+/// The 30 regions of the MuscleMap figures, named like the `--mm-<nom>` variables of `design/maquette.html`.
 public enum MuscleMapRegion: String, CaseIterable, Sendable {
     case abs
     case adductors

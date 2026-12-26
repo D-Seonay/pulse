@@ -66,11 +66,9 @@ jobs:
               Packages/PulseRecoveryEngine/Sources/PulseRecoveryEngine/Recovery/RecoveryCalculator.swift)
                 site=true ;;
             esac
-            # The app: everything else, except the site, the documentation, the images and the HTML mockups at the root.
+            # The app: everything else, except the site, the documentation, the images, the mockups and the licence.
             case "$file" in
-              site/* | docs/* | assets/* | *.md) ;;
-              */*) app=true ;;
-              *.html) ;;
+              site/* | docs/* | assets/* | design/* | *.md | LICENSE) ;;
               *) app=true ;;
             esac
           done <<EOF
