@@ -75,4 +75,17 @@ struct SessionLaunchTests {
         let launch = SessionLaunch.routine(day, programID: programID, recovery: nil, originalChosen: false, profile: nil)
         #expect(launch.programID == programID)
     }
+
+    @Test func aMixedDayLaunchCarriesNoDeloadNorFineTuning() {
+        var mixed = day
+        mixed.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                              MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        let deload = DeloadStatus.active(since: .distantPast, until: .distantFuture)
+        for status in [deload, .declined(until: .distantFuture), .none] {
+            let launch = SessionLaunch.routine(mixed, programID: nil, recovery: Fix.recovery(.moderateFatigue), originalChosen: false,
+                                               profile: UserProfile(createdAt: .t0, updatedAt: .t0), deload: status)
+            #expect(launch.day == mixed && launch.applied.isEmpty && launch.refused.isEmpty)
+            #expect(launch.loadFactor == 1 && launch.policy.allowsIncrease == false && launch.historyLimit == nil)
+        }
+    }
 }

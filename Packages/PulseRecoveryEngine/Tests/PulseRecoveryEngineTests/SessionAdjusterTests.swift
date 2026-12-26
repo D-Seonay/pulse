@@ -287,3 +287,29 @@ struct SessionAdjusterTests {
         #expect(reason(.us) == "Shorter long run: 50 min instead of 60, 7.5 mi instead of 9.3 mi")
     }
 }
+
+// MARK: - Mixed day
+
+extension SessionAdjusterTests {
+    /// A mixed day: its exercises are only a fallback for older app versions, so they carry the plain-strength adjustments' targets.
+    fileprivate func mixedDay() -> RoutineDay {
+        var day = strengthDay([(sets: 4, group: nil), (sets: 3, group: nil)], rpe: 9)
+        day.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                              MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        return day
+    }
+
+    @Test func mixedDayIsNotFineTuned() {
+        let day = mixedDay()
+        for category in [RecoveryCategory.optimal, .normal, .moderateFatigue] {
+            #expect(SessionAdjuster.adjust(day, category: category) == AdjustedSession(day: day), "\(category)")
+        }
+    }
+
+    @Test func mixedDayGetsTheRedDayAdvice() {
+        let day = mixedDay()
+        let adjusted = SessionAdjuster.adjust(day, category: .overreached)
+        #expect(adjusted.day == day)
+        #expect(adjusted.adjustments.map(\.kind) == [.replaceWithMobility])
+    }
+}

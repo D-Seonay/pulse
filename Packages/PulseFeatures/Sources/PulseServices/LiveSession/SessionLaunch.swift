@@ -44,6 +44,9 @@ public struct SessionLaunch: Sendable, Equatable {
     public static func routine(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
                                profile: UserProfile?, checkIn: CheckIn? = nil, deload: DeloadStatus = .none,
                                block: BlockToday? = nil) -> SessionLaunch {
+        // A mixed day carries no deload nor intensification, applied or refused: its flow ignores them.
+        let deload = day.isMixed ? DeloadStatus.none : deload
+        let block = day.isMixed ? nil : block
         let intensified = !deload.isActive && block?.isIntensification == true ? BlockAdjuster.intensify(day) : nil
         let base = deload.isActive ? DeloadAdjuster.apply(day).day : intensified?.day ?? day
         var launch = adapted(day, programID: programID, recovery: recovery, originalChosen: originalChosen, profile: profile,
