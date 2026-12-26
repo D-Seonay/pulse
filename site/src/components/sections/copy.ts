@@ -92,7 +92,7 @@ const FR = {
   privacy: {
     eyebrow: "Confidentialité",
     title: "Ta nuit reste sur ton iPhone.",
-    intro: "Pas de compte à créer, aucun serveur Pulse où envoyer tes données, pas de publicité, et l'app n'a aucune mesure d'audience.",
+    intro: "Pas de compte à créer, pas de publicité, et aucun serveur ne reçoit tes données de santé.",
     policyLink: "Lire la politique de confidentialité ↗",
     route: [
       {
@@ -110,8 +110,8 @@ const FR = {
       {
         id: "serveur",
         where: "Chez nous",
-        title: "Un serveur Pulse",
-        body: "Il n'y en a pas. Rien ne part vers le développeur, ni vers un tiers.",
+        title: "Un serveur pour tes données",
+        body: "Il n'y en a pas. Le seul envoi au développeur est une mesure d'audience anonyme (les écrans ouverts et les fonctions utilisées, jamais tes données de santé ni aucun identifiant), que tu peux couper dans les Paramètres. Rien ne part vers un tiers.",
         none: true,
       },
       {
@@ -238,7 +238,7 @@ const EN: SiteCopy = {
   privacy: {
     eyebrow: "Privacy",
     title: "Your night stays on your iPhone.",
-    intro: "No account to create, no Pulse server to send your data to, no ads, and the app has no analytics.",
+    intro: "No account to create, no ads, and no server ever receives your health data.",
     policyLink: "Read the privacy policy ↗",
     route: [
       {
@@ -256,8 +256,8 @@ const EN: SiteCopy = {
       {
         id: "serveur",
         where: "With us",
-        title: "A Pulse server",
-        body: "There isn't one. Nothing goes to the developer, or to anyone else.",
+        title: "A server for your data",
+        body: "There isn't one. The only thing the app sends to the developer is anonymous audience measurement (the screens opened and the features used, never your health data or any identifier), which you can turn off in Settings. Nothing goes to anyone else.",
         none: true,
       },
       {

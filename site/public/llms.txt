@@ -15,7 +15,7 @@
 - Raccourcis Siri : score, 1RM, records, séances de la semaine, démarrer une séance ou une course.
 
 ## Données et confidentialité
-- Aucun serveur Pulse, aucune analytics, aucun SDK tiers.
+- Aucun serveur ne reçoit les données de santé, aucun SDK tiers. Seul envoi au développeur : une mesure d'audience anonyme (écrans ouverts et fonctions utilisées, sans identifiant), que l'utilisateur peut couper dans les Paramètres.
 - Les valeurs lues dans Apple Santé restent sur l'iPhone et ne sont jamais écrites dans iCloud.
 - Ce que l'utilisateur saisit et ce que Pulse calcule se synchronise dans son iCloud privé.
 - Les photos de corps ne quittent jamais l'iPhone (ni iCloud, ni sauvegarde).
@@ -53,7 +53,7 @@
 - Contact : contact@seonay.com
 
 ## In English
-Pulse (App Store name: Pulse - Recovery & Gym Log) is a free iPhone app, in English and French, that works out a recovery score every morning from the sleep, heart rate variability (HRV) and resting heart rate read from Apple Health, then adjusts the day's strength workout or run. With an Apple Watch, it also shows a fitness age: the VO2 max read from Apple Health compared with the average of people of each age and sex, as a training benchmark. No account, no subscription, no ads, no Pulse server. It needs an iPhone with iOS 26 or later; there is no Android or iPad version. Pulse is not a medical device. English page: https://pulserecovery.app/en
+Pulse (App Store name: Pulse - Recovery & Gym Log) is a free iPhone app, in English and French, that works out a recovery score every morning from the sleep, heart rate variability (HRV) and resting heart rate read from Apple Health, then adjusts the day's strength workout or run. With an Apple Watch, it also shows a fitness age: the VO2 max read from Apple Health compared with the average of people of each age and sex, as a training benchmark. No account, no subscription, no ads, and no server receives health data: the only thing the app sends to its developer is anonymous usage statistics, which can be turned off in Settings. It needs an iPhone with iOS 26 or later; there is no Android or iPad version. Pulse is not a medical device. English page: https://pulserecovery.app/en
 
 English guides:
 - [Recovery score on Apple Watch without a subscription](https://pulserecovery.app/en/guides/recovery-score-apple-watch)

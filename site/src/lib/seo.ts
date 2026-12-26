@@ -30,7 +30,7 @@ const FEATURE_LIST = [
   "Photos de séance et photos de corps privées",
   "Suivi des compléments, sans conseil de dose",
   "Widgets et Live Activity",
-  "Sans compte, sans serveur, sans publicité",
+  "Sans compte ni publicité, et aucun serveur ne reçoit les données de santé",
   "En français et en anglais",
 ];
 
@@ -45,7 +45,7 @@ const FEATURE_LIST_EN = [
   "Private workout photos and body photos",
   "Supplement tracking, with no dose advice",
   "Widgets and Live Activity",
-  "No account, no server, no ads",
+  "No account, no ads, and no server receives health data",
   "In English and French",
 ];
 

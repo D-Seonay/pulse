@@ -57,14 +57,14 @@ describe("Privacy", () => {
     const { container } = render(<Privacy locale="en" />);
     expect(screen.getByRole("heading", { level: 2, name: "Your night stays on your iPhone." })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /privacy policy/i })).toHaveAttribute("href", "/en/privacy");
-    expect(container.querySelector(".privacy-strike")).toHaveTextContent("A Pulse server");
+    expect(container.querySelector(".privacy-strike")).toHaveTextContent("A server for your data");
     expect(container).not.toHaveTextContent(/Ta nuit|iCloud privé/);
   });
 
   it("does not claim that Pulse asks for nothing: it asks for Health access and a profile", () => {
     const { container } = render(<Privacy />);
     expect(container).not.toHaveTextContent("rien à te demander");
-    expect(container).toHaveTextContent("Pas de compte à créer, aucun serveur Pulse où envoyer tes données");
+    expect(container).toHaveTextContent("Pas de compte à créer, pas de publicité, et aucun serveur ne reçoit tes données de santé.");
   });
 });
 

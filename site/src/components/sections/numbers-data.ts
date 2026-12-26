@@ -16,7 +16,7 @@ export type NumberFigure = {
 
 export const NUMBERS: NumberFigure[] = [
   { value: "0", label: "publicité", labelEn: "ads", source: "docs/app-store/fiche.md" },
-  { value: "0", label: "serveur Pulse", labelEn: "Pulse servers", source: "docs/app-store/fiche.md" },
+  { value: "0", label: "serveur pour tes données de santé", labelEn: "servers for your health data", source: "docs/app-store/fiche.md" },
   {
     value: "14",
     label: "nuits pour ta ligne de base",
