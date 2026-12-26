@@ -82,6 +82,9 @@ struct SessionLaunchTests {
                                               MixedStep(exerciseID: "sled-push", target: .meters(50))])
         let deload = DeloadStatus.active(since: .distantPast, until: .distantFuture)
         for status in [deload, .declined(until: .distantFuture), .none] {
+            let unscored = SessionLaunch.routine(mixed, programID: nil, recovery: nil, originalChosen: false, profile: nil, deload: status)
+            #expect(unscored.day == mixed && unscored.applied.isEmpty && unscored.refused.isEmpty && unscored.policy.allowsIncrease)
+            #expect(unscored.loadFactor == 1 && unscored.historyLimit == nil)
             let launch = SessionLaunch.routine(mixed, programID: nil, recovery: Fix.recovery(.moderateFatigue), originalChosen: false,
                                                profile: UserProfile(createdAt: .t0, updatedAt: .t0), deload: status)
             #expect(launch.day == mixed && launch.applied.isEmpty && launch.refused.isEmpty)
