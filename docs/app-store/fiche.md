@@ -1,6 +1,6 @@
 # Pulse — fiche App Store Connect
 
-Document à recopier dans App Store Connect. Version de l'app : 1.0.7 (le numéro de build est attribué à l'envoi ; build à soumettre : 1.0.7 (27), voir §5 quinquies). Historique : 1.0.6 (10) soumise à la revue le 3 décembre 2026 ; 1.0.3 (3) et 1.0.4 (3) soumises le 24 novembre 2026. Textes promotionnels et descriptions (§5, §5 bis) relus contre le code le 10 décembre 2026, `master` à `81d595c5` ; relecture complète précédente : 28 novembre 2026, `master` à `98ce71c` (jusqu'à la PR #114).
+Text to copy into App Store Connect. App version: 1.0.8 (App Store Connect assigns the build number at upload; build submitted: 1.0.8 (20), see §5 septies). History: 1.0.7 (38) submitted for review on 16 December 2026; 1.0.6 (10) on 3 December 2026; 1.0.3 (3) and 1.0.4 (3) on 24 November 2026. Promotional texts and descriptions (§5, §5 bis) were read against the code on 10 December 2026, `master` at `81d595c5`, and their data paragraphs were updated on 22 December 2026 for the usage statistics; previous full read-through: 28 November 2026, `master` at `98ce71c` (up to pull request #114).
 
 Si le code change (nouveau service, nouvelle donnée envoyée hors de l'iPhone, nouvelle analytics), reprends ce document et la politique de confidentialité avant de soumettre : chaque phrase doit rester vraie pour le build envoyé.
 
@@ -545,6 +545,8 @@ What's new in 1.0.7
 
 ## 5 sexies. Prochaine soumission : statistiques d'usage anonymes
 
+Done with 1.0.8 on 26 December 2026: see §5 septies.
+
 Note du 22 décembre 2026, à reprendre avec la première version qui embarque les statistiques d'usage (`docs/analytics.md`). Jusque-là, les builds publiés n'envoient rien.
 
 **À changer à la main dans App Store Connect** (l'app › Confidentialité de l'app / App Privacy), juste avant de soumettre cette version :
@@ -560,6 +562,65 @@ Note du 22 décembre 2026, à reprendre avec la première version qui embarque l
 
 - **Nouveautés, proposition** : « Statistiques d'usage anonymes, pour savoir quoi améliorer : jamais tes données de santé, et tu peux les couper dans Paramètres › À propos. » / "Anonymous usage statistics, to know what to improve: never your health data, and you can turn them off in Settings › About."
 - **Ce qui ne change pas** : aucune nouvelle permission iOS, aucun nouveau type lu dans Apple Santé, chiffrement toujours exempt (HTTPS du système, §3).
+
+## 5 septies. 1.0.8 submission
+
+Submitted to App Review on 26 December 2026: **1.0.8 (20)**, built from `master` at `1360ddde` (pull requests up to #359). Release is automatic once Apple approves it, for all users at once (no phased release). This is the first version with anonymous usage statistics, so the steps of §5 sexies were done with it.
+
+What was set in App Store Connect that day:
+
+- **App Privacy** (§1): answers published. The product page now shows "Data Not Linked to You" with Usage Data (Product Interaction) and Location (Coarse Location), both for Analytics only, not linked to the user and not used for tracking.
+- **Privacy Policy URL of the French listing**: it still pointed to `https://d-seonay.github.io/kairos/confidentialite/`, a 404 page, and the live 1.0.7 French listing links to it. It is now `https://pulserecovery.app/confidentialite`, like the English listings. App Store Connect releases this change with 1.0.8.
+- **Review notes** (§4) and **descriptions** (§5, §5 bis): pasted again from this document for French, English (U.S.) and English (U.K.). Promotional texts, keywords and screenshots were left as they were.
+- **Localizations**: French (primary), English (U.S.) and English (U.K.), the same three as the live listing. Arabic and Bangla were listed on the 1.0.8 version with outdated French text (the description from before the analytics change and, for Bangla, the What's New of 1.0.7): both were removed before submitting. In the language menu, a click that lands on "Add <language>" creates such a localization, so look at the menu before each submission.
+- **CloudKit**: the production schema was still not deployed (the Development environment only had the `Users` record type that day), so iCloud sync stays off for App Store users, as in 1.0.7. The steps are in §6 and need no new build.
+
+### What's New, French listing (2,678 characters)
+
+```
+Nouveautés de la 1.0.8
+
+• Faire une pause : vacances, maladie ou raison perso, mets ton planning en pause depuis Planning. Tes séances prévues ne comptent plus comme manquées, tes semaines d'affilée ne sont pas cassées, et après une maladie la première séance de chaque exercice reprend 10 % plus léger.
+• Horaires d'une séance passée : corrige le début et la fin dans Historique › Modifier. La durée, les stats et Apple Santé suivent.
+• Séance en direct plus lisible : détails sur toute la largeur, « 2/3 » dans l'anneau, bouton « Disques à charger », repos en grand et effort ressenti (RPE) traduit en répétitions en réserve.
+• Course : le temps ou la distance qu'il reste avant l'objectif, « Pause » en bouton principal et les annonces vocales dans la barre du haut.
+• Widgets : bien affichés en mode teinté, transparent et en StandBy, vrai bouton « Démarrer », jours de la semaine sous le widget Régularité et repères de charge à leur vraie place.
+• Journal du soir : « Rien de particulier » en premier, tags rangés en Habitudes et État, et la carte se replie une fois la soirée notée.
+• Photos : cadres en portrait, carte avant / après en tête, poids entre deux dates, et tu passes d'une date à l'autre d'un glissement.
+• Écrans de détail plus clairs : séries numérotées dans l'historique, consignes en premier sur la fiche d'exercice, 1RM de chaque séance, page muscle en liste, courbe de VO2 max et durée du stock de chaque complément.
+• Moins de suppressions par erreur : une série validée, une pesée, un bloc de fractionné, un bloc d'entraînement ou un objectif demandent une confirmation, et un bouton « Retirer » visible pour corriger une séance.
+• Accès à Apple Santé coupé : Pulse te le dit et t'aide à vérifier l'accès. Moins de jargon : « effort ressenti » au lieu de RPE, et la charge expliquée.
+• « D'affilée » au lieu de « série » pour ta régularité, partout dans l'app.
+• Meilleurs contrastes, calendrier du mois plus facile à toucher, grands textes mieux gérés, et le rouge réservé à ce qui demande d'agir.
+• Premier lancement plus fluide : les écrans s'enchaînent en glissant, et la lecture de tes nuits se coche étape par étape.
+• Effort ressenti : une seule façon de le noter, en grandes cases, après une séance, après une course et pour chaque série.
+• Accueil : le bouton du jour (séance, course, mobilité ou reprise) reste en bas de l'écran. Bibliothèque, historique et import Hevy en cartes, et des stats qui disent pourquoi une tuile est vide.
+• Statistiques d'usage anonymes, pour savoir quoi améliorer : jamais tes données de santé, et tu peux les couper dans Paramètres › À propos.
+• Nouvelle animation du squat barre et de nombreuses corrections.
+```
+
+### What's New, English (U.S.) and English (U.K.) listings (2,312 characters)
+
+```
+What's new in 1.0.8
+
+• Take a break: holidays, illness or personal reasons, pause your plan from Planning. Your planned workouts no longer count as missed, your streak is not broken, and after an illness the first session of each exercise restarts 10% lighter.
+• Session times: fix the start and end of a past workout in History › Edit. Duration, stats and Apple Health follow.
+• Clearer live workout: details across the full width, "2/3" in the ring, a "Plates to load" button, rest in large type, and perceived effort (RPE) explained in reps in reserve.
+• Runs: the time or distance left to your goal, Pause as the main button, and voice announcements in the top bar.
+• Widgets: they look right in tinted, clear and StandBy modes, with a real Start button, the days of the week under the streak widget and load markers in their true place.
+• Evening journal: "Nothing special" comes first, tags are grouped, and the card folds once the evening is logged.
+• Photos: portrait frames, a before / after card at the top, your weight between two dates, and a swipe to go from one date to the next.
+• Clearer detail screens: numbered sets in History, cues first on the exercise sheet, the 1RM of each session, the muscle page as a list, a VO2 max curve and how long each supplement's stock lasts.
+• Fewer accidental deletions: a completed set, a weigh-in, an interval block, a training block or a goal now ask for confirmation, and a visible Remove button when you edit a workout.
+• Apple Health access turned off: Pulse tells you and helps you check it. Less jargon: "perceived effort" instead of RPE, and training load explained.
+• Better contrast, an easier-to-tap month calendar, better support for large text, and red kept for what needs action.
+• Smoother first launch: screens slide into one another, and the reading of your nights ticks off step by step.
+• Perceived effort: one way to rate it, with large buttons, after a workout, after a run and for each set.
+• Today: the day's button (workout, run, mobility or resume) stays at the bottom of the screen. Library, History and Hevy import as cards, and stats that say why a tile is empty.
+• Anonymous usage statistics, to know what to improve: never your health data, and you can turn them off in Settings › About.
+• New back squat animation and many fixes.
+```
 
 ## 6. Avant de soumettre
 
