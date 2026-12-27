@@ -8,6 +8,35 @@ import Testing
 enum SharedProgramSamples {
     static let templateIDs = ["full-body", "hyrox", "ppl-3", "ppl-6", "runner-strength", "upper-lower"]
 
+    /// Thrown by a test helper when a link that should carry a program reads as anything else.
+    struct NotAProgram: Error {}
+
+    /// A link of `site/src/lib/shared-program/fixtures.json`, the reference of the site's reader and of the app's.
+    struct Fixture: Decodable {
+        let name: String
+        let fragment: String
+        let outcome: String
+    }
+
+    static func fixtures() throws -> [Fixture] {
+        // The path of this file, wherever the caller is.
+        var root = URL(fileURLWithPath: #filePath)
+        // The file, then Support, PulseServicesTests, Tests, PulseFeatures and Packages: what is left is the repository.
+        for _ in 0..<6 { root.deleteLastPathComponent() }
+        let file = root.appendingPathComponent("site/src/lib/shared-program/fixtures.json")
+        return try JSONDecoder().decode([Fixture].self, from: Data(contentsOf: file))
+    }
+
+    /// The fragment of the fixture named `name`.
+    static func fixture(named name: String) throws -> String {
+        try #require(try fixtures().first { $0.name == name }, "No fixture is named « \(name) »").fragment
+    }
+
+    /// The link the app writes for `program`, without its address.
+    static func fragment(of program: Program, userExercises: [UserExercise]) throws -> String {
+        try #require(SharedProgramLink.fragment(for: ProgramLinkWriter.content(of: program, userExercises: userExercises)))
+    }
+
     static func template(_ id: String, now: Date) throws -> Program {
         Program(template: try #require(ContentLibrary.bundled.programTemplate(id: id), "No template is named « \(id) »"), now: now)
     }
