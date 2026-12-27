@@ -33,6 +33,7 @@ final class SharedProgramLinkUITests: XCTestCase {
         XCTAssertTrue(add.exists, "« Ajouter sans l'activer » is not in the sheet")
         XCTAssertTrue(activate.isHittable, "« En faire mon programme » is out of reach before any scrolling")
         XCTAssertTrue(add.isHittable, "« Ajouter sans l'activer » is out of reach before any scrolling")
+        keepPicture(named: "Received program: the sheet as it opens")
     }
 
     @MainActor
@@ -45,6 +46,7 @@ final class SharedProgramLinkUITests: XCTestCase {
         let confirmation = element(whoseLabelBeginsWith: "Programme ajouté", in: app)
         XCTAssertTrue(confirmation.waitForExistence(timeout: 10), "No confirmation after « Ajouter sans l'activer »")
         XCTAssertTrue(confirmation.isHittable, "The confirmation is out of sight")
+        keepPicture(named: "Received program: added without activating")
         app.buttons["Fermer"].firstMatch.tap()
         XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5), "The sheet stays open after « Fermer »")
     }
@@ -107,5 +109,15 @@ final class SharedProgramLinkUITests: XCTestCase {
         }
         XCTAssertTrue(element.isHittable, "Element not hittable after \(swipes) swipes: \(element)")
         element.tap()
+    }
+
+    /// Keeps a picture of the screen in the result bundle, which a run of this class alone uploads (`tests-app.yml` with
+    /// `-f ui-test=PulseUITests/SharedProgramLinkUITests`): the only look at this sheet that needs no device.
+    @MainActor
+    private func keepPicture(named name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 }
