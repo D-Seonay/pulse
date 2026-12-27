@@ -25,6 +25,7 @@
 		7C1E2D3F4A5B6C7D8E9F0A11 /* PlanningFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1E2D3F4A5B6C7D8E9F0A12 /* PlanningFeature */; };
 		8D2F3E4A5B6C7D8E9FA0B1C2 /* StatsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 8D2F3E4A5B6C7D8E9FA0B1C3 /* StatsFeature */; };
 		AF4B5C6D7E8F9A0B1C2D3E4F /* RunFeature in Frameworks */ = {isa = PBXBuildFile; productRef = AF4B5C6D7E8F9A0B1C2D3E50 /* RunFeature */; };
+		C16D7E8F9A0B1C2D3E4F5061 /* MixedSessionFeature in Frameworks */ = {isa = PBXBuildFile; productRef = C16D7E8F9A0B1C2D3E4F5062 /* MixedSessionFeature */; };
 		B05C6D7E8F9A0B1C2D3E4F50 /* PhotosFeature in Frameworks */ = {isa = PBXBuildFile; productRef = B05C6D7E8F9A0B1C2D3E4F51 /* PhotosFeature */; };
 		9E3A4F5B6C7D8E9FA0B1C2D3 /* ProfileFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 9E3A4F5B6C7D8E9FA0B1C2D4 /* ProfileFeature */; };
 		B8172B2AEC365494E49651D8 /* PulseDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 0304F45AA4EED5FE2D4D284C /* PulseDesignSystem */; };
@@ -164,6 +165,7 @@
 				8D2F3E4A5B6C7D8E9FA0B1C2 /* StatsFeature in Frameworks */,
 				9E3A4F5B6C7D8E9FA0B1C2D3 /* ProfileFeature in Frameworks */,
 				AF4B5C6D7E8F9A0B1C2D3E4F /* RunFeature in Frameworks */,
+				C16D7E8F9A0B1C2D3E4F5061 /* MixedSessionFeature in Frameworks */,
 				B05C6D7E8F9A0B1C2D3E4F50 /* PhotosFeature in Frameworks */,
 				6BD6F7154BFC6A570DFAD9A4 /* TrainFeature in Frameworks */,
 				EFF3DE79CAEEE2351E8EB80C /* WidgetFeature in Frameworks */,
@@ -294,6 +296,7 @@
 				8D2F3E4A5B6C7D8E9FA0B1C3 /* StatsFeature */,
 				9E3A4F5B6C7D8E9FA0B1C2D4 /* ProfileFeature */,
 				AF4B5C6D7E8F9A0B1C2D3E50 /* RunFeature */,
+				C16D7E8F9A0B1C2D3E4F5062 /* MixedSessionFeature */,
 				B05C6D7E8F9A0B1C2D3E4F51 /* PhotosFeature */,
 				46B53139D9C2719CD05324D4 /* TrainFeature */,
 				7CBDB83896B464F56F24DBCD /* WidgetFeature */,
@@ -866,6 +869,10 @@
 		AF4B5C6D7E8F9A0B1C2D3E50 /* RunFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RunFeature;
+		};
+		C16D7E8F9A0B1C2D3E4F5062 /* MixedSessionFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MixedSessionFeature;
 		};
 		B05C6D7E8F9A0B1C2D3E4F51 /* PhotosFeature */ = {
 			isa = XCSwiftPackageProductDependency;

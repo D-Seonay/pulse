@@ -44,6 +44,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             UserNotificationScheduler.supplementCategories.union(UserNotificationScheduler.checkInCategories))
         self.notificationRouter = notificationRouter
         sessionIntents.install()
+        MixedIntentWiring.install(service: dependencies.mixed.service)
         PulseTips.configure(hidesAll: Self.hidesTips)
         metricKitReports.start()
         installShortcuts()
@@ -64,13 +65,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
-    /// After a crash during a run, the system relaunches the app so it resumes the HealthKit workout still active: the
-    /// run session takes it back, by the same path as the root's resume offer, which then attaches it to the draft
-    /// (spec V2a §5.4). The scene stays SwiftUI's.
+    /// After a crash during a run or a mixed day, the system relaunches the app so it resumes the HealthKit workout still
+    /// active: the run session takes it back, by the same path as the root's resume offer, which then attaches it to the
+    /// draft (spec V2a §5.4). The run recorder leaves a workout of another kind alone: the mixed day's recorder then takes
+    /// it, one after the other, never both at once. The scene stays SwiftUI's.
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        if options.shouldHandleActiveWorkoutRecovery, let runHealthSession = dependencies.run.healthSession {
-            Task { _ = await runHealthSession.recoverActiveSession() }
+        if options.shouldHandleActiveWorkoutRecovery {
+            let runHealthSession = dependencies.run.healthSession
+            let mixedHealthSession = dependencies.mixed.healthSession
+            Task {
+                if await runHealthSession?.recoverActiveSession() == true { return }
+                _ = await mixedHealthSession?.recoverActiveSession()
+            }
         }
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
