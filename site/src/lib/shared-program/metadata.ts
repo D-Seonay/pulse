@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_LOCALE, SHARED_PROGRAM_PATH, type Locale } from "@/lib/i18n";
+import { OG_LOCALE, type Locale } from "@/lib/i18n";
 
 /**
  * What the pages of a shared program say about themselves. The server never sees the program, which follows `#` in
@@ -24,7 +24,13 @@ export const SHARED_PROGRAM_META: Record<Locale, { title: string; description: s
   },
 };
 
-/** The metadata of /p and /en/p: generic, and kept out of search engines (the pages are not in the sitemap either). */
+/**
+ * The metadata of /p and /en/p: generic, and kept out of search engines (the pages are not in the sitemap either).
+ * It names no address for the page, neither a canonical one, nor the other language, nor `og:url`: the server can
+ * only write the address without its fragment, which is the page without its program. Safari shares the canonical
+ * address of a page in place of the one in the address bar: the person it is sent to would read « Ce lien est
+ * incomplet ».
+ */
 export function sharedProgramMetadata(locale: Locale): Metadata {
   const { title, description } = SHARED_PROGRAM_META[locale];
   const other: Locale = locale === "fr" ? "en" : "fr";
@@ -33,14 +39,12 @@ export function sharedProgramMetadata(locale: Locale): Metadata {
     title,
     description,
     robots: { index: false, follow: true },
-    alternates: { canonical: SHARED_PROGRAM_PATH[locale], languages: { fr: SHARED_PROGRAM_PATH.fr, en: SHARED_PROGRAM_PATH.en } },
-    // Sharing the page carries its own title and URL, not the home page's inherited from the layout.
+    // Sharing the page carries its own title, not the home page's inherited from the layout.
     openGraph: {
       type: "website",
       siteName: "Pulse",
       locale: OG_LOCALE[locale],
       alternateLocale: [OG_LOCALE[other]],
-      url: SHARED_PROGRAM_PATH[locale],
       ...shared,
     },
     twitter: { card: "summary_large_image", ...shared },

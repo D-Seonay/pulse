@@ -39,15 +39,24 @@ describe("the metadata of the pages of a shared program", () => {
     expect(sharedProgramMetadata("en").robots).toMatchObject({ index: false });
   });
 
-  it("gives each page its own address and title when it is shared", () => {
-    expect(sharedProgramMetadata("fr").openGraph).toMatchObject({ url: "/p", title: "Un programme partagé | Pulse", locale: "fr_FR" });
-    expect(sharedProgramMetadata("en").openGraph).toMatchObject({ url: "/en/p", title: "A shared program | Pulse", locale: "en_GB" });
+  it("gives each page its own title when it is shared", () => {
+    expect(sharedProgramMetadata("fr").openGraph).toMatchObject({ title: "Un programme partagé | Pulse", locale: "fr_FR" });
+    expect(sharedProgramMetadata("en").openGraph).toMatchObject({ title: "A shared program | Pulse", locale: "en_GB" });
     expect(said(sharedProgramMetadata("fr"))).not.toContain("#");
   });
 
-  it("names each page in the language of the other, so a visitor can switch", () => {
-    expect(sharedProgramMetadata("fr").alternates).toMatchObject({ canonical: "/p", languages: { fr: "/p", en: "/en/p" } });
-    expect(sharedProgramMetadata("en").alternates).toMatchObject({ canonical: "/en/p", languages: { fr: "/p", en: "/en/p" } });
+  it("names no address for the page: any address the server can write is the page without its program", () => {
+    // Safari shares the canonical address of a page in place of the one in the bar, and a preview may open `og:url`:
+    // both would lead to « Ce lien est incomplet ». Nothing is inherited either: the layouts name no address.
+    for (const metadata of [sharedProgramMetadata("fr"), sharedProgramMetadata("en"), frenchLayoutMetadata, englishLayoutMetadata]) {
+      expect(metadata.alternates).toBeUndefined();
+      expect(metadata.openGraph).not.toHaveProperty("url");
+      expect(said(metadata)).not.toMatch(/canonical|"url"/);
+    }
+    for (const path of Object.values(SHARED_PROGRAM_PATH)) {
+      expect(said(sharedProgramMetadata("fr"))).not.toContain(`"${path}"`);
+      expect(said(sharedProgramMetadata("en"))).not.toContain(`"${path}"`);
+    }
   });
 });
 
