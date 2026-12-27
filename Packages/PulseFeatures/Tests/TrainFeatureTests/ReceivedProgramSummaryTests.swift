@@ -109,11 +109,16 @@ struct ReceivedProgramSummaryTests {
         #expect(summary.week.first?.detail == "Séance")
     }
 
-    @Test("the days come in the order of the program, whatever the order they are stored in")
-    func theDaysAreInOrder() throws {
+    @Test("the days and their exercises come in the order of the program, whatever the order they are stored in")
+    func theDaysAndTheirRowsAreInOrder() throws {
         var received = try ReceivedProgramSamples.received()
         received.program.days.reverse()
-        #expect(summary(received).days.map(\.name) == ["Haut", "Bas", "Footing"])
+        for index in received.program.days.indices {
+            received.program.days[index].exercises.reverse()
+        }
+        let summary = summary(received)
+        #expect(summary.days.map(\.name) == ["Haut", "Bas", "Footing"])
+        #expect(summary.days.first?.rows.map(\.title) == ["Développé couché à la barre", "Tirage maison"])
     }
 
     // MARK: - The rows
