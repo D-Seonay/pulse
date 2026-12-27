@@ -2,7 +2,7 @@
 
 - Date: 2026-12-26
 - Issue: #368
-- Status: approach chosen by the maintainer on 2026-12-26; this document awaits his approval.
+- Status: approved by the maintainer on 2026-12-26.
 - Measured on `master` at `1360ddde`.
 
 ## 1. Intent
