@@ -1,0 +1,79 @@
+[
+  {
+    "name": "The bundled program full-body",
+    "fragment": "v1.lZFNbsMgEIWvUrFmJNtpqza7plIvEXmBgRoUAi4_SqMod-_YOJYTN6q6AenxZobvzYkIst6eiCVr8pGMedg4cXx4I5R8o74lRrbQeRkC7BlX2kpCV_SFltVwFDXdEq5kiHdNr4MnSBalAO8OFwvo4MCg6plZ2M1R2xb62Tx5M-9aFnNfZ5jd9fKqoI9PKD_n8twWPNNBXlVXtBxt9ZneUm8masX4DsJXYvE-dlAuGSH9H-T4F-hwhHAHe9fk3Z5ZzSwIyYTRnxFE2jeNNMtoOGuMBO6T5WpEqoqJfHzF0OZh_Y77PuG2DqtiBl6GrC03_cL-sef8Ddz2spvSHUTlE7ZqmL9BHKPtU4AmtbOXjBe95rILGGhQQ6DDoMuQabM1vUZF0AOCFtSiQst8Vfnqj_r8Aw",
+    "outcome": "program",
+    "program": {
+      "name": "Full Body",
+      "days": 3,
+      "sessionsPerWeek": 3,
+      "exercises": 18
+    }
+  },
+  {
+    "name": "The bundled program hyrox",
+    "fragment": "v1.hZLRaoMwFIZfpeQ6gWqrdN4Oyi4HuyxeRE1t1pi4E9NWSh-oz9EX24nRVdhgCCL8nyfn__RKKpLtrkSTjGwNlGKxN7rspNFaKCUIJRfMd6Tg5ZHZL8c7VnAoMCN0TRO6wSvaLHO6I2AariXXrBK8UnI_I1c0pdHSo_GAnrk6Sl0z5XQtWOWaYuKQimIEXwZuHMDAnH24CUNCZk4CDngSa0FY-8dZAdtzaARYVnKA3qfrJU3HOL_R0PzVOLBYnZdy6Awku5KGZMiSHnPBbU9uE_3RcS_I_sixR8kE1N5IOk7HWzQ2Vbhb0BUlNJ6HVglc39mDDzFZjYpCiqW9o4aXB6nFUOw5PB70OGiFYAUY1PDpmnYmaWL-Vz2Rv0zhOutk3Ch-ytoCDz_I4z5TtUqCKqk7ASeu7MyXgU6KhTK6dnO76WjXB0jndKDf4XFvOQyKF289mAu-ckbPuC6NqXZK-a84POS3bw",
+    "outcome": "program",
+    "program": {
+      "name": "Préparation Hyrox",
+      "days": 5,
+      "sessionsPerWeek": 5,
+      "exercises": 13
+    }
+  },
+  {
+    "name": "The bundled program ppl-3",
+    "fragment": "v1.hZHBjoMgEIZfpeE8JGq7zW6foYfejQeEWWUX0YDGNo3vvoNa17pp9gIJfDDz_XNnip3SO7PsxC6dLxmwKx2kLEcrS9449J7nwuVoDIMDHCGO4B3iJMogZbJE385QJWSpLTLYj_e0fIxMg5IrlN9rgP6I34g4jkTrtMTG84bqq7q3XIrcbDiIA9k7TfVk58yKSSCJVox0Xeh8XW0hsmyAh2vwmV2NIAk6GIsvDw_PHh5Fi4q7un8gXPua01t0wvzRns-5E9rjppuVO2VHV-gmqU1EyYKVoqoekOqqfBrHE7WonbHwv2pYbOezeM1DNDdtCx7AVz1MRqVuuMhVJ1td29dGI6b-xeY4pTCf24wOGzS0htcWrX_9YzZkMA32ct7td19150IIPYUQgaXZQjxtybSFJRt-AA",
+    "outcome": "program",
+    "program": {
+      "name": "PPL 3 jours",
+      "days": 3,
+      "sessionsPerWeek": 3,
+      "exercises": 17
+    }
+  },
+  {
+    "name": "The bundled program ppl-6",
+    "fragment": "v1.rZTPcuMgDMZfJcMZZhK3zez2GXroPeMDBiWwS8ALpmm303df4X_Bdt30sBcf4IekT_rkdyLJ4-GdWPJInmNQhJJXPDiQCqxQrPYQAqu4r8AYQu_onu629AfdFduSHohQEJoeOnOhtIUEpXv8_GyZGgSTIH7nAMbYPSCxb4nGawF1YDXml-5imeCVmXF0l8iL15hPRG8ypqDFNmOEj6nyPNtIlOUHHbQmPb1Ww1EEHrTJ13QE4A1I5t1lQJgOjuFb8Nws8P6cea4DzKrJtGPv8Ap8J2rWomLEFD-fB0jGczWMI6NGaU9wCldpcFqdTz9E86btiSVwrYZOkdI145WMotHOritqMXkT69spuDne6lEqDV4bsGE9YjbYoDbFqF9bYdKocjvnDZzMbIC_Y-vWf0x4F4J7Af-JQOWikTi0r-Okxwq4ZMMWXJV-sgZ55mTzr-yddWFi8DHsVE-rOcS6dn7m8wV75ALaeJMtXJaIdlpa2QMqDt0tg7_p5zLTOHFypkJx_IuEPxHFrJq5t9VtN1fRnLjX3LJQG910cZdL33Ar03r8P5-WtJvQ89Nmv_nlok_LekGBWB4tkL6nD9Ric8uPfw",
+    "outcome": "program",
+    "program": {
+      "name": "PPL 6 jours",
+      "days": 6,
+      "sessionsPerWeek": 6,
+      "exercises": 33
+    }
+  },
+  {
+    "name": "The bundled program runner-strength",
+    "fragment": "v1.dZJNTsMwEEavEnltS2laKsgOkDgALKssJsk0tTpxgn8oVdUDcQ4uxjgNbWjFxoo0b2b8vfggapGvDsKIXDx3wTpM1lBpQiGFFflBtCJfpFLsuY7g9uJ4lCf6pbMVJo_MffKElSBsVG_ROdVCtdGGJ8zlvZxlw5EWciWcNg2hiqTtWjAajKoRatJrP9IpHw8DXAZqwEbE9aS9cu8BbinnwdQ8VlVAa2VBO5zu5-2zO4aX4_4aVU9gtrGWpXKenmtV16PZQIPmQnBrNhLFObaFyuvOmO-viaL5qEgbj_YDyF17ejp72uhe-Y0NzqsSbIlEt6JoHyNFT1Ww9CdQegJ_02OvQq_q0JaTSRc9cRmUdRiu_L-Y-BNUGZrJTU6Fku0qAg4FpHZA26ves5a3znqNCXWmCdO3sxzFxAI7KeRAv6JZRy0tGp9U_OwwWG7asSDOJ00gkhlvGj4WxfEH",
+    "outcome": "program",
+    "program": {
+      "name": "Renforcement coureur",
+      "days": 5,
+      "sessionsPerWeek": 5,
+      "exercises": 12
+    }
+  },
+  {
+    "name": "The bundled program upper-lower",
+    "fragment": "v1.hZLLbsIwEEV_BXltqxCgatmVVf8BsZjYA7HqOMgPQYX4947DKza03ViRczwz9849MsUWqyOzbME-IYbRB-PsQFcrJhv0Qewcei9akI22yPiMv_FJRcf7eM1XzAAR0RjV7e0dmuaQb7poFLqyVokhBFRCQm1QuG6fgMl4SASnJe48dfRN37Fnr9ycuNeeO5eQ0ZlhDfq3PvGz1CX4gVKD2191TqqzUELwENB63WVKCRp0Nt_abkWCU_eMy5TswXz1ZLRbFCq2dY3GPHI3T8xGONAehxPmraWLVjbFaNW4EN7veHlTfqlPbl8fCu07QWtFB-Zh3dpKk5in0SjWmUUjW1TGpD6ltNLVDUjsaw3qZEADbUv56j1_Zma5-rsBrmvBarBCISijN2HwvsxAo3ciNC6S9BrctUfOXAz9PwGpGNQqyvBnoHwAq1JSnkWghHcG7Fe6no75bH7Vveb3zb-MSD6J35N4GodbMpVX9KL_SMf69AM",
+    "outcome": "program",
+    "program": {
+      "name": "Haut / Bas",
+      "days": 4,
+      "sessionsPerWeek": 4,
+      "exercises": 24
+    }
+  },
+  {
+    "name": "The program « Maison » of the tests",
+    "fragment": "v1.XZFBbtswEEWvYsx6GpCKrcraFmhXBYokO0ELiiYcwgylUGQcw9CBeo5erJ-S1RQBBJH6nxy9-XMlTXVzJfNKNXX94XI29vgcicl6OJLJnT47HsIPZb06ms2YwqZTzvUexqDg6D6Yx6g662y8ZPEFoupGbMPx5uf9SPV2xzTCbqjvnH1NZqSWKR6ojiEZpuSX3cRXXFvVGVWrzpmVsrjbLVRPNmSoF2XHD6A3E6LVyv1Kzq08TsV_QGkYTLgR7cVK1FltBvBMIDrMEeUffLNBJ5tDeIfWCL7ne8Gl4K8sWLbc0OCUP9F_erkYElLJsuAKsLIQ7IHDTSNhF_ArlgJLyVXbznXS-PwlDcRbruZrvM8-TjNiw1OyaNucTOb6HpSOtvf-z-_cCdVXsvmlgY5sDFraCjGHVMI3emn1nDBiMTFdUMP6aMKbciNNa9nHHtGZDaZ7TGYtfEIxAM13svNx_EEhSreGgxacm1vYofcd71lWGbldZvVzHdIZh29xyGW5fRXt9Bc",
+    "outcome": "program",
+    "program": {
+      "name": "Maison",
+      "days": 4,
+      "sessionsPerWeek": 4,
+      "exercises": 6
+    }
+  }
+]

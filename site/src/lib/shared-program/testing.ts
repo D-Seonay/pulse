@@ -1,5 +1,7 @@
 // Test helpers for shared program links. Nothing here ships in a page: the reader of the site only inflates.
 import { deflateRawSync, inflateRawSync } from "node:zlib";
+import type { SharedProgram } from "./program";
+import { sessionsPerWeek } from "./text";
 
 const jsonBytesOf = (payload: unknown) => new TextEncoder().encode(JSON.stringify(payload));
 
@@ -24,6 +26,19 @@ export function storedFragmentFor(payload: unknown): string {
 /** What a version 1 fragment carries, inflated here and not by the reader of the site. */
 export function payloadOf(fragment: string): unknown {
   return JSON.parse(inflateRawSync(Buffer.from(fragment.slice("v1.".length), "base64url")).toString("utf8"));
+}
+
+/** What `fixtures.json` and `app-links.json` say of the program a link carries. */
+export type Facts = { name: string; days: number; sessionsPerWeek: number; exercises: number };
+
+/** The same facts, counted on what a reader found. */
+export function factsOf(program: SharedProgram): Facts {
+  return {
+    name: program.name,
+    days: program.days.length,
+    sessionsPerWeek: sessionsPerWeek(program),
+    exercises: program.days.reduce((sum, day) => sum + (day.kind === "strength" ? day.exercises.length : 0), 0),
+  };
 }
 
 /** A small program whose JSON is exactly `bytes` long: `later`, a key no version reads, pads it. */

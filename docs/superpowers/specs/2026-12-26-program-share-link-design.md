@@ -456,6 +456,33 @@ Settled while building the site page (lot 1), after an independent read of its c
 20. The two pages name no canonical address and leave out Safari's Smart App Banner (§8).
 21. The privacy section says how the page that shows a program is measured (§9).
 
+Settled while building the app (lot 2), on 2026-12-27:
+
+22. A program without a day has no link: the share row is off and says « Ajoute une routine ou une course pour
+    partager ce programme. » One too large for a link says so, and what to remove (§6).
+23. The app reads the three addresses of §5.1 whatever the case of the scheme and of the host, with a query before the
+    `#` and with one slash at the end of the path. `fr.seonay.pulse://program` takes no path.
+24. On links only a hand can write, the app's reader and the site's differ in five ways (§5.4): of two identical keys
+    the app keeps the first and the site the last; the app accepts a comma before a closing bracket and bytes after the
+    DEFLATE stream; it refuses a JSON nested deeper than 512 levels or holding a number too large for a `Double`.
+    Matching them needs a JSON parser of our own, and no app writes such a link.
+25. In a custom exercise, a rest that is not a whole number and an increment that is not a number read as left out,
+    and `un` and `co` are true only for a JSON `true`. The site reads none of these keys: a wrong type must not make a
+    link readable on one side only.
+26. What the sender's app leaves out: the rows of a custom exercise that no longer exists, or whose name is empty once
+    cleaned. A custom exercise that is archived but still in a routine travels.
+27. What the receiver's app repairs beyond §5.4: ranges per set are kept only when the number of sets written is one
+    the editor allows and equals their count; a run day without a name is called « Séance »; the increment of a custom
+    exercise stays between 0.25 and 20 kg and is not rounded, so one chosen in pounds comes back as it left.
+28. The sheet also waits behind the week recap. Each link is a new request: one opened while a sheet is shown replaces
+    that sheet, and the same link tapped twice shows a fresh sheet (§7.1).
+29. « Ajouter sans l'activer » is confirmed in the sheet by « Programme ajouté. Tu le retrouves dans Séance › Mon
+    programme. » and a « Fermer » button. While a save runs, the sheet cannot be closed (§7.3).
+30. `make lint` fails when the app's entitlements no longer claim `applinks:pulserecovery.app` (§10).
+31. The links the site's tests read from the Swift encoder are in `site/src/lib/shared-program/app-links.json`, written
+    by the package tests: the six bundled programs and the program of the tests, « Maison », which the site's test
+    compares with a description written by hand (§12).
+
 ## 14. Left to the builder
 
 - Type and file names, and how the code is split between `PulseDomain`, `PulseServices` and `TrainFeature`.

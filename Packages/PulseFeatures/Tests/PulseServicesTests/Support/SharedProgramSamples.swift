@@ -18,13 +18,17 @@ enum SharedProgramSamples {
         let outcome: String
     }
 
-    static func fixtures() throws -> [Fixture] {
+    /// A file of `site/src/lib/shared-program/`, which the tests of the site and of the packages both read.
+    static func siteFile(_ name: String) -> URL {
         // The path of this file, wherever the caller is.
         var root = URL(fileURLWithPath: #filePath)
         // The file, then Support, PulseServicesTests, Tests, PulseFeatures and Packages: what is left is the repository.
         for _ in 0..<6 { root.deleteLastPathComponent() }
-        let file = root.appendingPathComponent("site/src/lib/shared-program/fixtures.json")
-        return try JSONDecoder().decode([Fixture].self, from: Data(contentsOf: file))
+        return root.appendingPathComponent("site/src/lib/shared-program/\(name)")
+    }
+
+    static func fixtures() throws -> [Fixture] {
+        try JSONDecoder().decode([Fixture].self, from: Data(contentsOf: siteFile("fixtures.json")))
     }
 
     /// The fragment of the fixture named `name`.
