@@ -5,7 +5,7 @@ import PulseServices
 
 /// The texts of the mixed-day screens. The spoken announcements and the Live Activity detail are `MixedText`
 /// (PulseServices); targets stay metric, like the Hyrox race.
-enum MixedScreenText {
+public enum MixedScreenText {
     static let minus = "\u{2212}"
 
     // MARK: Times
@@ -30,7 +30,8 @@ enum MixedScreenText {
         PulseSpoken.duration(seconds: Int(max(0, seconds).rounded()))
     }
 
-    private static func clock(wholeSeconds total: Int) -> String {
+    /// 754 → « 12:34 », 3_723 → « 1:02:03 »; the app's resume bar uses it too.
+    public static func clock(wholeSeconds total: Int) -> String {
         let hours = total / 3600
         let minutes = (total % 3600) / 60
         let seconds = total % 60

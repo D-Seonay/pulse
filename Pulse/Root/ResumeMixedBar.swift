@@ -1,3 +1,4 @@
+import MixedSessionFeature
 import PulseContent
 import PulseDesignSystem
 import PulseDomain
@@ -72,7 +73,7 @@ struct ResumeMixedBar: View {
 
     /// « SkiErg · 3/16 · 24:13 », or the time alone once every step is done.
     private func detail(seconds: Int) -> String {
-        let time = Self.clock(seconds: seconds)
+        let time = MixedScreenText.clock(wholeSeconds: seconds)
         guard let index = stepIndex else { return time }
         return "\(stepName(at: index)) · \(index + 1)/\(snapshot.draft.circuit.sequence.count) · \(time)"
     }
@@ -87,17 +88,6 @@ struct ResumeMixedBar: View {
         }
         parts.append(PulseSpoken.duration(seconds: seconds))
         return parts.joined(separator: ", ")
-    }
-
-    /// 754 → « 12:34 », 3_723 → « 1:02:03 ».
-    static func clock(seconds: Int) -> String {
-        let total = max(0, seconds)
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let rest = total % 60
-        let paddedRest = rest < 10 ? "0\(rest)" : "\(rest)"
-        guard hours > 0 else { return "\(minutes):\(paddedRest)" }
-        return "\(hours):\(minutes < 10 ? "0" : "")\(minutes):\(paddedRest)"
     }
 }
 

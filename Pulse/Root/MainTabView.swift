@@ -76,6 +76,7 @@ struct MainTabView: View {
         }
         .modifier(AnalyticsScreens(analytics: dependencies.analytics.tracker, tab: router.selectedTab,
                                    isLiveSessionPresented: liveSession.isPresented, isRunPresented: run.isPresented,
+                                   isMixedPresented: mixed.isPresented,
                                    isWeekReviewPresented: router.weekReview != nil))
     }
 

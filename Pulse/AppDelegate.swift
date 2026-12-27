@@ -66,17 +66,21 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     /// After a crash during a run or a mixed day, the system relaunches the app so it resumes the HealthKit workout still
-    /// active: the run session takes it back, by the same path as the root's resume offer, which then attaches it to the
-    /// draft (spec V2a §5.4). The run recorder leaves a workout of another kind alone: the mixed day's recorder then takes
-    /// it, one after the other, never both at once. The scene stays SwiftUI's.
+    /// active: the session whose draft exists takes it back, by the same path as the root's resume offer, which then attaches
+    /// it to the draft (spec V2a §5.4). Only that session's recorder asks HealthKit: a single recovery call, which the root's
+    /// offer then shares inside the same recorder. A mixed day's draft is read first (no HealthKit call); without one, the
+    /// run's recorder recovers, as before. The scene stays SwiftUI's.
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         if options.shouldHandleActiveWorkoutRecovery {
+            let mixed = dependencies.mixed
             let runHealthSession = dependencies.run.healthSession
-            let mixedHealthSession = dependencies.mixed.healthSession
             Task {
-                if await runHealthSession?.recoverActiveSession() == true { return }
-                _ = await mixedHealthSession?.recoverActiveSession()
+                if await mixed.service.recoveryOffer() != nil {
+                    _ = await mixed.healthSession?.recoverActiveSession()
+                } else {
+                    _ = await runHealthSession?.recoverActiveSession()
+                }
             }
         }
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)

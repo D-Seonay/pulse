@@ -74,12 +74,13 @@ extension MainTabView {
         }
     }
 
-    /// Like the run's: it waits for the coordinator's answer, and a failed save shows its error first. Never over the mixed
-    /// screen, nor over a recap still owed and reopened: it comes once the flow is closed.
+    /// Like the run's: it waits for the coordinator's answer, and a failed save shows its error first. Never over a full
+    /// screen (the mixed day's, the run's, the live session's), nor over a recap still owed and reopened: it comes once the
+    /// flow is closed.
     private var isShowingMixedRecovery: Binding<Bool> {
         Binding(get: {
-            mixed.recovery != nil && !mixed.isPresented && mixed.model?.recap == nil && !isAnsweringMixedRecovery
-                && mixed.errorMessage == nil
+            mixed.recovery != nil && !mixed.isPresented && !run.isPresented && !liveSession.isPresented
+                && mixed.model?.recap == nil && !isAnsweringMixedRecovery && mixed.errorMessage == nil
         }, set: { _ in })
     }
 

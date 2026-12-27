@@ -19,6 +19,7 @@ public extension AnalyticsEvent {
     static let profileScreen = screen("/profile", title: "Profile")
     static let settingsScreen = screen("/profile/settings", title: "Settings")
     static let runScreen = screen("/run", title: "Run")
+    static let mixedScreen = screen("/mixed", title: "Mixed day")
     static let weekReviewScreen = screen("/week-review", title: "Week review")
 
     /// "/profile/settings/notifications".

@@ -44,6 +44,7 @@ is filed under the last screen viewed.
 | `/profile/settings` | Settings appears. |
 | `/profile/settings/<page>` | A Settings page appears: `profile`, `health`, `adaptation`, `session`, `equipment`, `run`, `sleep`, `notifications`, `display`, `about`. |
 | `/run` | The run screen is presented. |
+| `/mixed` | The mixed day screen (Hyrox: runs and stations on one stopwatch) is presented: start, running or recap. |
 | `/week-review` | The weekly review sheet opens. |
 | `/onboarding/<step>` | An onboarding step is shown: `welcome`, `health`, `profile`, `goals`, `constraints`, `program`, `calibration`. |
 
