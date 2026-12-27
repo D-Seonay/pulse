@@ -113,6 +113,22 @@
         }
       }
     },
+    "Ajoute une routine ou une course pour partager ce programme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a routine or a run to share this program."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une routine ou une course pour partager ce programme."
+          }
+        }
+      }
+    },
     "Au-dessus de 20 séries par semaine : surveille la récupération." : {
       "localizations" : {
         "en" : {
@@ -159,6 +175,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Block"
+          }
+        }
+      }
+    },
+    "Ce programme est trop grand pour tenir dans un lien. Retire des routines ou des exercices pour le partager." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program is too large to fit in a link. Remove routines or exercises to share it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce programme est trop grand pour tenir dans un lien. Retire des routines ou des exercices pour le partager."
           }
         }
       }
@@ -439,6 +471,22 @@
         }
       }
     },
+    "Le lien contient ton programme : jours, exercices, séries et repos. Toute personne qui a le lien peut le lire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link contains your program: days, exercises, sets and rest. Anyone who has the link can read it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien contient ton programme : jours, exercices, séries et repos. Toute personne qui a le lien peut le lire."
+          }
+        }
+      }
+    },
     "Les deux côtés ensemble" : {
       "localizations" : {
         "en" : {
@@ -481,6 +529,22 @@
         }
       }
     },
+    "Mon programme « %@ » sur Pulse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My program “%@” on Pulse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon programme « %@ » sur Pulse"
+          }
+        }
+      }
+    },
     "Ouvre la progression de l'exercice" : {
       "localizations" : {
         "en" : {
@@ -493,6 +557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la progression de l'exercice"
+          }
+        }
+      }
+    },
+    "Partager le programme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share program"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager le programme"
           }
         }
       }

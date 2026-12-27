@@ -44,6 +44,8 @@ struct TrainFixture {
     let recovery = InMemoryRecoveryRepository(calendar: TrainClock.calendar)
     /// The pain episodes over the year (#245): the environment reads them through its `PainService`.
     let painEpisodes = InMemoryPainEpisodeRepository()
+    /// What the environment counts for the anonymous usage statistics, kept in memory.
+    let analytics = RecordingAnalytics()
     let environment: TrainEnvironment
     let activeSession: ActiveSessionService
     /// The photo service, on an in-memory repository; the environment only receives it with `withPhotos`.
@@ -80,7 +82,7 @@ struct TrainFixture {
             exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
             importer: importer, library: library, activeSession: activeSession, scheduledDays: scheduled, calendar: calendar,
             now: clock, sessionPhotos: withPhotos ? photos : nil,
-            pains: PainService(repository: painEpisodes, library: library, calendar: calendar, now: clock))
+            pains: PainService(repository: painEpisodes, library: library, calendar: calendar, now: clock), analytics: analytics)
     }
 
     /// Saves `program` and makes it active.
