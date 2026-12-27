@@ -1,7 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APP_STORE_LIVE } from "@/lib/config";
-import { EXAMPLE_FRAGMENT, fragmentFor } from "@/lib/shared-program/testing";
+import { EXAMPLE_FRAGMENT, fragmentFor, programOfJsonBytes, storedFragmentFor } from "@/lib/shared-program/testing";
 import { SharedProgramPage } from "./SharedProgramPage";
 
 const TITLE = "Un programme partagé | Pulse";
@@ -22,7 +22,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  open("");
+  window.history.replaceState(null, "", "/");
 });
 
 describe("the page of a shared program", () => {
@@ -117,6 +117,34 @@ describe("the page of a shared program", () => {
     expect(await screen.findByText("Jambes seules")).toBeInTheDocument();
     expect(screen.queryByText(/version plus récente de Pulse/)).toBeNull();
     expect(screen.getByText("1 séance par semaine")).toBeInTheDocument();
+  });
+
+  it("reads a link the same way whatever the rest of the address: the other page, what an app adds to it", async () => {
+    // The longest fragment a reader accepts: 7,999 characters, whatever precedes it.
+    const longest = storedFragmentFor(programOfJsonBytes(5992, "Au plus long"));
+    expect(longest).toHaveLength(7999);
+    window.history.replaceState(null, "", `/en/p?utm_source=newsletter&utm_medium=email#${longest}`);
+    render(<SharedProgramPage locale="en" />);
+    expect(await screen.findByText("Au plus long")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "I already have Pulse: open the program" })).toHaveAttribute(
+      "href",
+      `fr.seonay.pulse://program#${longest}`,
+    );
+  });
+
+  it("keeps the program when the visitor skips to the content: the jump must not replace the link in the address", async () => {
+    open(EXAMPLE_FRAGMENT);
+    render(<SharedProgramPage locale="fr" />);
+    await screen.findByText("Haut / Bas");
+
+    fireEvent.click(screen.getByRole("link", { name: "Aller au contenu" }));
+    // jsdom follows a link one task after the click, and the page reads the new fragment after that.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(window.location.hash).toBe(`#${EXAMPLE_FRAGMENT}`);
+    // The keyboard goes on from the content, as it would after the jump.
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(screen.getByText("Haut / Bas")).toBeInTheDocument();
+    for (const href of languageLinks("English")) expect(href).toBe(`/en/p#${EXAMPLE_FRAGMENT}`);
   });
 
   it("says a link cut short is incomplete", async () => {

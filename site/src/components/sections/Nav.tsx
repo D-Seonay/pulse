@@ -24,6 +24,7 @@ export function Nav({
   locale = "fr",
   otherLanguageHref,
   campaign,
+  onSkip,
 }: {
   anchorBase?: string;
   locale?: Locale;
@@ -31,6 +32,11 @@ export function Nav({
   otherLanguageHref?: string;
   /** The App Store campaign of the page's badges, when the page has its own (a shared program). */
   campaign?: AppStoreCampaign;
+  /**
+   * Takes over the skip link, on a page whose address must keep its fragment (a shared program): the handler cancels
+   * the jump to `#contenu`, which would replace the fragment, and moves the focus to the content itself.
+   */
+  onSkip?: React.MouseEventHandler<HTMLAnchorElement>;
 } = {}) {
   const copy = COPY[locale].nav;
   const other = COPY[locale].otherLanguage;
@@ -81,6 +87,7 @@ export function Nav({
     >
       <a
         href="#contenu"
+        onClick={onSkip}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-paper"
       >
         {copy.skip}
