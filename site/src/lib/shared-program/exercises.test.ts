@@ -61,7 +61,7 @@ describe("the exercise names of the site", () => {
     const unnamed: string[] = [];
     let timed = 0;
     for (const fixture of bundled) {
-      const outcome = await readShareLink(fixture.fragment, fixture.fragment.length);
+      const outcome = await readShareLink(fixture.fragment);
       if (outcome.kind !== "program") throw new Error(`${fixture.name} is ${outcome.kind}.`);
       for (const day of outcome.program.days) {
         if (day.kind !== "strength") continue;

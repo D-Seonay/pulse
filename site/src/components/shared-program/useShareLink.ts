@@ -30,7 +30,7 @@ export function useShareLink(): { fragment: string; outcome: ShareLinkState } {
     if (fragment === null) return;
     let current = true;
     // readShareLink never rejects: every failure is an outcome.
-    void readShareLink(fragment, window.location.href.length).then((outcome) => {
+    void readShareLink(fragment).then((outcome) => {
       if (current) setRead({ fragment, outcome });
     });
     return () => {

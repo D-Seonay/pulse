@@ -482,7 +482,7 @@ describe("cleanName", () => {
     expect(cleanName("a".repeat(SHARE_LIMITS.nameLength + 1))).toBe("a".repeat(SHARE_LIMITS.nameLength));
   });
 
-  it("cuts between two emoji, never inside one", () => {
+  it("counts an emoji of one code point as one character, and never cuts a code point in two", () => {
     const cut = cleanName("💪".repeat(SHARE_LIMITS.nameLength + 1));
     expect(cut).toBe("💪".repeat(SHARE_LIMITS.nameLength));
     expect(Array.from(cut)).toHaveLength(SHARE_LIMITS.nameLength);

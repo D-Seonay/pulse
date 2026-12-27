@@ -8,8 +8,11 @@
 
 /** The limits both sides apply (§5.3). The app holds the same values. */
 export const SHARE_LIMITS = {
-  /** The whole address, in characters. */
-  addressLength: 8000,
+  /**
+   * What follows `#` in the address, `v1.` included, in characters. A reader measures the fragment and not the whole
+   * address, which changes with the page, its language and what an app adds to it.
+   */
+  fragmentLength: 8000,
   /** The JSON once inflated, in bytes. */
   jsonBytes: 100_000,
   days: 20,
@@ -117,7 +120,9 @@ const CHARACTERS_KEPT_OUT_OF_NAMES = /[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2
 
 /**
  * A name as the page may print it: on one line, without direction overrides, trimmed and cut at
- * `SHARE_LIMITS.nameLength` characters (code points, so never inside an emoji).
+ * `SHARE_LIMITS.nameLength` code points, then trimmed again at its end. A code point is never cut in two, but an emoji
+ * made of several joined code points can be: the app must cut at the same place (§5.4), and the fixtures hold such
+ * names. `trim` also removes no-break spaces and byte order marks.
  */
 export function cleanName(value: string): string {
   const onOneLine = value.replace(CHARACTERS_KEPT_OUT_OF_NAMES, " ").trim();

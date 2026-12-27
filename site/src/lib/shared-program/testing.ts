@@ -1,5 +1,7 @@
 // Test helpers for shared program links. Nothing here ships in a page: the reader of the site only inflates.
-import { deflateRawSync } from "node:zlib";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
+
+const jsonBytesOf = (payload: unknown) => new TextEncoder().encode(JSON.stringify(payload));
 
 /** A version 1 fragment around `bytes`: deflated, then written in base64url without padding. */
 export function fragmentForBytes(bytes: Uint8Array): string {
@@ -8,7 +10,31 @@ export function fragmentForBytes(bytes: Uint8Array): string {
 
 /** The fragment of a link that carries `payload`. Two encoders may write different characters for the same content. */
 export function fragmentFor(payload: unknown): string {
-  return fragmentForBytes(new TextEncoder().encode(JSON.stringify(payload)));
+  return fragmentForBytes(jsonBytesOf(payload));
+}
+
+/**
+ * The fragment of a link that carries `payload` stored without compression: DEFLATE then adds five bytes to the JSON,
+ * so the length of the fragment follows the length of the content, to the character.
+ */
+export function storedFragmentFor(payload: unknown): string {
+  return `v1.${deflateRawSync(jsonBytesOf(payload), { level: 0 }).toString("base64url")}`;
+}
+
+/** What a version 1 fragment carries, inflated here and not by the reader of the site. */
+export function payloadOf(fragment: string): unknown {
+  return JSON.parse(inflateRawSync(Buffer.from(fragment.slice("v1.".length), "base64url")).toString("utf8"));
+}
+
+/** A small program whose JSON is exactly `bytes` long: `later`, a key no version reads, pads it. */
+export function programOfJsonBytes(bytes: number, name = "Programme") {
+  const content = (padding: number) => ({
+    n: name,
+    w: [0, null, null, null, null, null, null],
+    d: [{ n: "Jour", x: [] }],
+    later: "a".repeat(padding),
+  });
+  return content(bytes - jsonBytesOf(content(0)).byteLength);
 }
 
 /** The link of the example below, as the design document gives it (§5.2): the first fixture of both sides. */

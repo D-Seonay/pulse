@@ -75,17 +75,18 @@ async function inflate(inflater: DecompressionStream, data: Uint8Array<ArrayBuff
 }
 
 /**
- * Reads the link of a shared program. `fragment` is what follows `#` in the address, `addressLength` the length of
- * the whole address. Everything happens in the browser: nothing is fetched. Never rejects.
+ * Reads the link of a shared program: `fragment` is what follows `#` in the address. Nothing else of the address
+ * counts, so the same link reads the same way on both pages and whatever an app adds before the `#`.
+ * Everything happens in the browser: nothing is fetched. Never rejects.
  */
-export async function readShareLink(fragment: string, addressLength: number): Promise<ShareLinkOutcome> {
+export async function readShareLink(fragment: string): Promise<ShareLinkOutcome> {
   try {
     const prefix = VERSION_PREFIX.exec(fragment);
     if (!prefix) return UNREADABLE;
     const version = Number(prefix[1]);
     if (version > FORMAT_VERSION) return { kind: "newer" };
     // The length is checked before anything is decoded or inflated.
-    if (version < FORMAT_VERSION || addressLength > SHARE_LIMITS.addressLength) return UNREADABLE;
+    if (version < FORMAT_VERSION || fragment.length > SHARE_LIMITS.fragmentLength) return UNREADABLE;
     const data = bytesOfBase64url(fragment.slice(prefix[0].length));
     if (!data) return UNREADABLE;
     const inflater = rawInflater();

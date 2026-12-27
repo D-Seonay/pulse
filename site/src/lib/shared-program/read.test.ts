@@ -1,12 +1,18 @@
 // @vitest-environment node
 import { deflateRawSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SITE_URL } from "@/lib/config";
-import { SHARED_PROGRAM_PATH } from "@/lib/i18n";
 import fixtures from "./fixtures.json";
 import { parseSharedProgram, SHARE_LIMITS, type SharedProgram } from "./program";
 import { appLinkFor, readShareLink } from "./read";
-import { EXAMPLE_FRAGMENT, EXAMPLE_PAYLOAD, fragmentFor, fragmentForBytes } from "./testing";
+import {
+  EXAMPLE_FRAGMENT,
+  EXAMPLE_PAYLOAD,
+  fragmentFor,
+  fragmentForBytes,
+  payloadOf,
+  programOfJsonBytes,
+  storedFragmentFor,
+} from "./testing";
 import { sessionsPerWeek } from "./text";
 
 type Facts = { name: string; days: number; sessionsPerWeek: number; exercises: number };
@@ -14,16 +20,24 @@ type Fixture = { name: string; fragment: string; outcome: string; program?: Fact
 
 const FIXTURES: Fixture[] = fixtures;
 
-/** The longest address a link can have: the English page. */
-const ADDRESS_START = `${SITE_URL}${SHARED_PROGRAM_PATH.en}#`;
-const addressLengthOf = (fragment: string) => ADDRESS_START.length + fragment.length;
-const read = (fragment: string) => readShareLink(fragment, addressLengthOf(fragment));
-
-async function programOf(fragment: string, addressLength = addressLengthOf(fragment)): Promise<SharedProgram> {
-  const outcome = await readShareLink(fragment, addressLength);
+async function programOf(fragment: string): Promise<SharedProgram> {
+  const outcome = await readShareLink(fragment);
   if (outcome.kind !== "program") throw new Error(`A program was expected, the link is ${outcome.kind}.`);
   return outcome.program;
 }
+
+/** The program a fragment carries, inflated apart from the reader: what the link would be without its length. */
+function contentOf(fragment: string): SharedProgram {
+  const program = parseSharedProgram(payloadOf(fragment));
+  if (!program) throw new Error("The content of the link is not a program.");
+  return program;
+}
+
+const fixtureNamed = (words: string) => {
+  const found = FIXTURES.filter((fixture) => fixture.name.includes(words));
+  if (found.length !== 1) throw new Error(`${found.length} fixtures are named « ${words} ».`);
+  return found[0];
+};
 
 function factsOf(program: SharedProgram): Facts {
   return {
@@ -47,6 +61,7 @@ function withAByteThatIsNotUtf8(content: typeof MINIMAL_CONTENT): Uint8Array {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("the links both sides read (fixtures.json)", () => {
@@ -61,26 +76,28 @@ describe("the links both sides read (fixtures.json)", () => {
   });
 
   it.each(FIXTURES)("$name", async ({ fragment, outcome, program }) => {
-    const result = await read(fragment);
+    const result = await readShareLink(fragment);
     expect(result.kind).toBe(outcome);
     if (program) expect(result.kind === "program" && factsOf(result.program)).toEqual(program);
   });
 
-  it("keep every program within the longest address", () => {
-    for (const fixture of FIXTURES.filter((fixture) => fixture.outcome === "program")) {
-      expect(addressLengthOf(fixture.fragment), fixture.name).toBeLessThanOrEqual(SHARE_LIMITS.addressLength);
-    }
-  });
-
-  it("refuse the long program for the length of its address alone", async () => {
-    const long = FIXTURES.find((fixture) => fixture.name.includes("longer than 8,000 characters"));
-    if (!long) throw new Error("The fixture of the long address is missing.");
-    expect((await read(long.fragment)).kind).toBe("unreadable");
-    // The same link, read as if its address were short enough, is a program at every other limit.
-    expect(factsOf(await programOf(long.fragment, SHARE_LIMITS.addressLength))).toMatchObject({
+  it("refuse the long program for the length of its fragment alone", async () => {
+    const long = fixtureNamed("longer than 8,000 characters");
+    expect(long.fragment.length).toBeGreaterThan(SHARE_LIMITS.fragmentLength);
+    expect((await readShareLink(long.fragment)).kind).toBe("unreadable");
+    // What the link carries is a program at every other limit.
+    expect(factsOf(contentOf(long.fragment))).toMatchObject({
       days: SHARE_LIMITS.days,
       exercises: SHARE_LIMITS.days * SHARE_LIMITS.exercisesPerDay,
     });
+  });
+
+  it("hold the longest fragment a reader accepts and the shortest it refuses, around the same program", () => {
+    const longest = fixtureNamed("7,999 characters");
+    const refused = fixtureNamed("8,001 characters");
+    expect([longest.fragment.length, longest.outcome]).toEqual([SHARE_LIMITS.fragmentLength - 1, "program"]);
+    expect([refused.fragment.length, refused.outcome]).toEqual([SHARE_LIMITS.fragmentLength + 1, "unreadable"]);
+    expect(factsOf(contentOf(refused.fragment))).toEqual(longest.program);
   });
 });
 
@@ -133,50 +150,60 @@ describe("readShareLink", () => {
     ["DEFLATE of nothing", fragmentForBytes(new Uint8Array())],
     ["a valid JSON that is not a program", fragmentFor({ n: "Programme" })],
   ])("finds %s unreadable", async (_, fragment) => {
-    expect(await read(fragment)).toEqual({ kind: "unreadable" });
+    expect(await readShareLink(fragment)).toEqual({ kind: "unreadable" });
   });
 
   it.each(["v2.x", "v10.x", `v2.${EXAMPLE_FRAGMENT.slice(3)}`, "v2.", `v${"9".repeat(400)}.x`])(
     "says %s comes from a newer version",
     async (fragment) => {
-      expect(await read(fragment)).toEqual({ kind: "newer" });
+      expect(await readShareLink(fragment)).toEqual({ kind: "newer" });
     },
   );
 
-  it("says a newer version is newer even when the address is long", async () => {
-    expect(await readShareLink(`v2.${"A".repeat(9000)}`, 9100)).toEqual({ kind: "newer" });
+  it("says a newer version is newer even when its fragment is too long", async () => {
+    const fragment = `v2.${"A".repeat(SHARE_LIMITS.fragmentLength)}`;
+    expect(await readShareLink(fragment)).toEqual({ kind: "newer" });
   });
 
-  it(`reads an address of ${SHARE_LIMITS.addressLength} characters and refuses one more`, async () => {
-    expect((await readShareLink(EXAMPLE_FRAGMENT, SHARE_LIMITS.addressLength)).kind).toBe("program");
-    expect(await readShareLink(EXAMPLE_FRAGMENT, SHARE_LIMITS.addressLength + 1)).toEqual({ kind: "unreadable" });
+  it("reads a fragment of 7,999 characters and refuses one of 8,001, whatever the rest of the address", async () => {
+    // Stored, a JSON of 5,992 bytes is 5,997 bytes of DEFLATE: 7,996 characters of base64url after `v1.`. No valid
+    // link has a fragment of exactly 8,000 characters: base64 never leaves a single character over.
+    const longest = storedFragmentFor(programOfJsonBytes(5992));
+    const refused = storedFragmentFor(programOfJsonBytes(5993));
+    expect(longest).toHaveLength(SHARE_LIMITS.fragmentLength - 1);
+    expect(refused).toHaveLength(SHARE_LIMITS.fragmentLength + 1);
+    expect((await readShareLink(longest)).kind).toBe("program");
+    expect(await readShareLink(refused)).toEqual({ kind: "unreadable" });
+    // The length alone refuses it: what it carries is a program.
+    expect(contentOf(refused).name).toBe("Programme");
+  });
+
+  it("measures the fragment before it decodes anything", async () => {
+    const decoded = vi.spyOn(globalThis, "atob");
+    expect(await readShareLink(storedFragmentFor(programOfJsonBytes(5993)))).toEqual({ kind: "unreadable" });
+    expect(decoded).not.toHaveBeenCalled();
+    expect((await readShareLink(EXAMPLE_FRAGMENT)).kind).toBe("program");
+    expect(decoded).toHaveBeenCalledTimes(1);
   });
 
   it("finds a link cut short unreadable, wherever it is cut", async () => {
     const cuts = Array.from({ length: EXAMPLE_FRAGMENT.length }, (_, length) => EXAMPLE_FRAGMENT.slice(0, length));
-    const kinds = await Promise.all(cuts.map(async (cut) => (await read(cut)).kind));
+    const kinds = await Promise.all(cuts.map(async (cut) => (await readShareLink(cut)).kind));
     expect(kinds.filter((kind) => kind !== "unreadable")).toEqual([]);
     expect(kinds).toHaveLength(EXAMPLE_FRAGMENT.length);
   });
 
   it(`reads a JSON of ${SHARE_LIMITS.jsonBytes} bytes and refuses one byte more`, async () => {
-    const content = (padding: number) => ({
-      n: "Programme",
-      w: [0, null, null, null, null, null, null],
-      d: [{ n: "Jour", x: [] }],
-      later: "a".repeat(padding),
-    });
-    const empty = encoded(JSON.stringify(content(0))).byteLength;
-    const atTheLimit = content(SHARE_LIMITS.jsonBytes - empty);
+    const atTheLimit = programOfJsonBytes(SHARE_LIMITS.jsonBytes);
     expect(encoded(JSON.stringify(atTheLimit)).byteLength).toBe(SHARE_LIMITS.jsonBytes);
-    expect((await read(fragmentFor(atTheLimit))).kind).toBe("program");
-    expect(await read(fragmentFor(content(SHARE_LIMITS.jsonBytes - empty + 1)))).toEqual({ kind: "unreadable" });
+    expect((await readShareLink(fragmentFor(atTheLimit))).kind).toBe("program");
+    expect(await readShareLink(fragmentFor(programOfJsonBytes(SHARE_LIMITS.jsonBytes + 1)))).toEqual({ kind: "unreadable" });
   });
 
   it("stops inflating a link that would fill the memory", async () => {
     const bomb = fragmentForBytes(new Uint8Array(2_000_000));
-    expect(addressLengthOf(bomb)).toBeLessThan(SHARE_LIMITS.addressLength);
-    expect(await read(bomb)).toEqual({ kind: "unreadable" });
+    expect(bomb.length).toBeLessThan(SHARE_LIMITS.fragmentLength);
+    expect(await readShareLink(bomb)).toEqual({ kind: "unreadable" });
   });
 
   it("stops reading as soon as the limit is passed", async () => {
@@ -204,14 +231,14 @@ describe("readShareLink", () => {
         );
       },
     );
-    expect(await read(EXAMPLE_FRAGMENT)).toEqual({ kind: "unreadable" });
+    expect(await readShareLink(EXAMPLE_FRAGMENT)).toEqual({ kind: "unreadable" });
     expect(pulled).toBe(Math.floor(SHARE_LIMITS.jsonBytes / chunkBytes) + 1);
     expect(cancelled).toBe(true);
   });
 
   it("says the browser cannot read links when it has no DecompressionStream", async () => {
     vi.stubGlobal("DecompressionStream", undefined);
-    expect(await read(EXAMPLE_FRAGMENT)).toEqual({ kind: "unsupported" });
+    expect(await readShareLink(EXAMPLE_FRAGMENT)).toEqual({ kind: "unsupported" });
   });
 
   it("says the browser cannot read links when it inflates other formats only", async () => {
@@ -223,13 +250,13 @@ describe("readShareLink", () => {
         }
       },
     );
-    expect(await read(EXAMPLE_FRAGMENT)).toEqual({ kind: "unsupported" });
+    expect(await readShareLink(EXAMPLE_FRAGMENT)).toEqual({ kind: "unsupported" });
   });
 
   it("still tells a broken link from a browser that cannot read links", async () => {
     vi.stubGlobal("DecompressionStream", undefined);
-    expect(await read("v1.@@")).toEqual({ kind: "unreadable" });
-    expect(await read("v2.x")).toEqual({ kind: "newer" });
+    expect(await readShareLink("v1.@@")).toEqual({ kind: "unreadable" });
+    expect(await readShareLink("v2.x")).toEqual({ kind: "newer" });
   });
 
   it("finds the link unreadable when the browser fails while inflating", async () => {
@@ -244,7 +271,7 @@ describe("readShareLink", () => {
         });
       },
     );
-    expect(await read(EXAMPLE_FRAGMENT)).toEqual({ kind: "unreadable" });
+    expect(await readShareLink(EXAMPLE_FRAGMENT)).toEqual({ kind: "unreadable" });
   });
 });
 
