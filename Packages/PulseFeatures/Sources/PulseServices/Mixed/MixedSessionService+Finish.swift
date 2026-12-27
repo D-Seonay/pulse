@@ -80,7 +80,9 @@ extension MixedSessionService {
         guard let session = try? await workouts.session(id: sessionID) else { return nil }
         var previous: WorkoutSession?
         if let routineDayID = session.routineDayID {
-            previous = await previousSession(routineDayID: routineDayID, before: session.startedAt, excluding: sessionID)
+            previous = await previousSession(routineDayID: routineDayID, before: session.startedAt, excluding: sessionID) {
+                MixedSessionShape.matches($0, circuit: circuit)
+            }
         }
         return MixedRecap.make(session: session, circuit: circuit, previous: previous)
     }
@@ -102,7 +104,9 @@ extension MixedSessionService {
         }
         var previous: WorkoutSession?
         if let routineDayID = session.routineDayID {
-            previous = await previousSession(routineDayID: routineDayID, before: session.startedAt, excluding: sessionID)
+            // Without the circuit, the reference is the last session of the day that looks saved by the mixed flow.
+            previous = await previousSession(routineDayID: routineDayID, before: session.startedAt, excluding: sessionID,
+                                             where: MixedSessionShape.looksMixed)
         }
         return MixedSessionRecap(session: session, recap: MixedRecap.make(session: session, previous: previous))
     }
@@ -114,7 +118,9 @@ extension MixedSessionService {
     /// For each step of `circuit` (index in `circuit.steps`), the load of the last completed session of the day: the first
     /// loaded set found for that step, read by its order in the sequence. A set done with another exercise is left out.
     public func lastLoads(routineDayID: UUID, circuit: MixedCircuit) async -> [Int: Double] {
-        guard let previous = await previousSession(routineDayID: routineDayID, before: now(), excluding: nil) else { return [:] }
+        guard let previous = await previousSession(routineDayID: routineDayID, before: now(), excluding: nil, where: {
+            MixedSessionShape.matches($0, circuit: circuit)
+        }) else { return [:] }
         let sequence = circuit.sequence
         var loads: [Int: Double] = [:]
         for set in previous.sets.sorted(by: { $0.order < $1.order }) {
@@ -128,14 +134,18 @@ extension MixedSessionService {
 
     // MARK: Internals
 
-    /// The most recent completed session of the day started before `date`, with its sets.
-    func previousSession(routineDayID: UUID, before date: Date, excluding excluded: UUID?) async -> WorkoutSession? {
+    /// The most recent completed session of the day started before `date` that `isReference` accepts, with its sets: a
+    /// strength session logged on the same day (past session, older app version) is skipped, never compared.
+    func previousSession(routineDayID: UUID, before date: Date, excluding excluded: UUID?,
+                         where isReference: (WorkoutSession) -> Bool) async -> WorkoutSession? {
         do {
-            let headers = try await workouts.sessionHeaders(from: .distantPast, to: date)
-            guard let header = headers.last(where: {
+            let headers = try await workouts.sessionHeaders(from: .distantPast, to: date).filter {
                 $0.routineDayID == routineDayID && $0.status == .completed && $0.id != excluded
-            }) else { return nil }
-            return try await workouts.session(id: header.id)
+            }
+            for header in headers.reversed() {
+                if let session = try await workouts.session(id: header.id), isReference(session) { return session }
+            }
+            return nil
         } catch {
             logger.failure("Previous mixed session not read", error)
             return nil

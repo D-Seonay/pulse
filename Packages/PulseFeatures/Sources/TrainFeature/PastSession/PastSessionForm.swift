@@ -47,7 +47,7 @@ public struct PastSessionForm: View {
             Section {
                 Picker(String(localized: "Séance", bundle: .module), selection: $draft.routineID) {
                     Text(String(localized: "Séance vide", bundle: .module)).tag(UUID?.none)
-                    ForEach(model.routines.filter { $0.day.kind == .strength }) { routine in
+                    ForEach(model.pastRoutines) { routine in
                         Text(routine.day.name).tag(UUID?.some(routine.day.id))
                     }
                 }

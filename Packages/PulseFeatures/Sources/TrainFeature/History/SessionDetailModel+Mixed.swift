@@ -24,21 +24,34 @@ struct MixedRecapLine: Identifiable, Equatable {
 }
 
 extension SessionDetailModel {
-    /// The recap of a mixed session (a `.strength` session of a routine day that has a circuit), compared with the last completed
-    /// session of the same day started before it; `nil` for any other session.
+    /// The recap of a mixed session, compared with the last mixed session of the same day started before it; `nil` for any
+    /// other session. A session is mixed when the mixed flow saved it: every set is the step of its day's circuit at its order
+    /// (`MixedSessionShape.matches`). A strength session of the same day (past session, older app version) shows its sets.
+    /// When the day no longer resolves (its program was deleted), the session keeps a recap rebuilt from its sets only if it
+    /// looks saved by the mixed flow (`MixedSessionShape.looksMixed`).
     func makeMixedRecap(of session: WorkoutSession?) async -> MixedRecap? {
         guard let session, let dayID = session.routineDayID, session.kind == .strength,
-              let programs = try? await environment.programs.programs(includeArchived: true),
-              let circuit = programs.lazy.flatMap(\.days).first(where: { $0.id == dayID })?.mixedCircuit else { return nil }
-        return MixedRecap.make(session: session, circuit: circuit, previous: await previousSession(of: session, dayID: dayID))
+              let programs = try? await environment.programs.programs(includeArchived: true) else { return nil }
+        if let day = programs.lazy.flatMap(\.days).first(where: { $0.id == dayID }) {
+            guard let circuit = day.mixedCircuit, MixedSessionShape.matches(session, circuit: circuit) else { return nil }
+            let previous = await previousSession(of: session, dayID: dayID) { MixedSessionShape.matches($0, circuit: circuit) }
+            return MixedRecap.make(session: session, circuit: circuit, previous: previous)
+        }
+        guard MixedSessionShape.looksMixed(session) else { return nil }
+        let previous = await previousSession(of: session, dayID: dayID, where: MixedSessionShape.looksMixed)
+        return MixedRecap.make(session: session, previous: previous)
     }
 
-    /// The most recent completed session of the day started before `session`, with its sets.
-    private func previousSession(of session: WorkoutSession, dayID: UUID) async -> WorkoutSession? {
-        guard let headers = try? await environment.workouts.sessionHeaders(from: .distantPast, to: session.startedAt),
-              let header = headers.last(where: { $0.routineDayID == dayID && $0.status == .completed && $0.id != session.id })
-        else { return nil }
-        return try? await environment.workouts.session(id: header.id)
+    /// The most recent completed session of the day started before `session` that `isReference` accepts, with its sets.
+    private func previousSession(of session: WorkoutSession, dayID: UUID,
+                                 where isReference: (WorkoutSession) -> Bool) async -> WorkoutSession? {
+        guard let headers = try? await environment.workouts.sessionHeaders(from: .distantPast, to: session.startedAt) else {
+            return nil
+        }
+        for header in headers.reversed() where header.routineDayID == dayID && header.status == .completed && header.id != session.id {
+            if let candidate = try? await environment.workouts.session(id: header.id), isReference(candidate) { return candidate }
+        }
+        return nil
     }
 
     /// The rows of the recap, with the names of the exercises and the times written and said.
