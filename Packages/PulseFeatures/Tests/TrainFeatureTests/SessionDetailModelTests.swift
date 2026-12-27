@@ -371,3 +371,21 @@ private func mixedSession(_ fixture: TrainFixture, day: RoutineDay, start: Date,
     #expect(model.blocks.count == 2)
     #expect(model.canSaveAsRoutine)
 }
+
+/// Two identical stations in a round, done in the same time, must still give distinct rows.
+@MainActor @Test func mixedLinesHaveUniqueIds() async throws {
+    let fixture = TrainFixture()
+    let station = MixedStep(exerciseID: "ski-erg", target: .meters(500))
+    let circuit = MixedCircuit(rounds: 2, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1_000)),
+                                                  station, station])
+    let day = RoutineDay(order: 0, name: "Custom", kind: .strength, mixedCircuit: circuit)
+    let created = TrainClock.date(day: 1, hour: 9)
+    try await fixture.activate(Program(name: "Custom", sessionsPerWeek: 1, weekLayout: [day.id, nil, nil, nil, nil, nil, nil],
+                                       days: [day], createdAt: created, updatedAt: created))
+    let session = try await mixedSession(fixture, day: day, start: TrainClock.date(day: 3, hour: 9), seconds: 60)
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: session.id)
+    await model.load()
+    let ids = model.mixedLines.map(\.id)
+    #expect(ids.count == 6)
+    #expect(Set(ids).count == ids.count)
+}

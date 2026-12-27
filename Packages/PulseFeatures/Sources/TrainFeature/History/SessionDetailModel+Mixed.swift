@@ -6,6 +6,8 @@ import PulseServices
 /// of the same day.
 struct MixedRecapLine: Identifiable, Equatable {
     var round: Int
+    /// The index of the step in its round (`MixedStepPosition.index`).
+    var index: Int
     /// The step is the first of its round: the screen writes the round title above it.
     var isFirstOfRound: Bool
     var name: String
@@ -18,7 +20,7 @@ struct MixedRecapLine: Identifiable, Equatable {
     var deltaSpoken: String?
     /// Negative when faster.
     var deltaSeconds: Double?
-    var id: String { "\(round)-\(name)-\(time)-\(isFirstOfRound)" }
+    var id: String { "\(round)-\(index)" }
 }
 
 extension SessionDetailModel {
@@ -45,7 +47,8 @@ extension SessionDetailModel {
             let step = row.position.step
             let name = directory.name(of: .content(id: step.exerciseID), fallback: step.exerciseID)
             return MixedRecapLine(
-                round: row.position.round, isFirstOfRound: row.position.index == 0, name: name, target: MixedText.detail(step),
+                round: row.position.round, index: row.position.index, isFirstOfRound: row.position.index == 0, name: name,
+                target: MixedText.detail(step),
                 time: MixedDetailText.clock(seconds: row.seconds), spokenTime: MixedDetailText.spokenClock(seconds: row.seconds),
                 deltaText: MixedDetailText.delta(row.deltaSeconds), deltaSpoken: MixedDetailText.deltaSpoken(row.deltaSeconds),
                 deltaSeconds: row.deltaSeconds)
