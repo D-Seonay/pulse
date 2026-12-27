@@ -9,10 +9,16 @@ type Fixture = { name: string; fragment: string; outcome: string };
 const FIXTURES: Fixture[] = JSON.parse(
   readFileSync(new URL("../src/lib/shared-program/fixtures.json", import.meta.url), "utf8"),
 );
+const fixtureNamed = (words: string) => {
+  const found = FIXTURES.filter((fixture) => fixture.name.includes(words));
+  if (found.length !== 1) throw new Error(`${found.length} fixtures are named « ${words} ».`);
+  return found[0];
+};
 /** The largest program of the fixtures: every limit at its value, 20 days of 30 exercises. */
-const LARGEST = FIXTURES.filter((fixture) => fixture.outcome === "program").reduce((largest, fixture) =>
-  fixture.fragment.length > largest.fragment.length ? fixture : largest,
-);
+const LARGEST = fixtureNamed("Every limit at its value");
+/** The longest fragment a reader accepts, and the shortest it refuses: the same small program, padded. */
+const LONGEST = fixtureNamed("7,999 characters");
+const TOO_LONG = fixtureNamed("8,001 characters");
 
 const REST = null;
 /** Names of 80 characters without a space, the longest the reader keeps. */
@@ -103,6 +109,38 @@ test.describe("a shared program", () => {
     await expect(page.getByText("Jambes seules")).toHaveCount(0);
   });
 
+  test("the longest link is read on both pages, whatever an app adds to the address; a longer one is not", async ({ page }) => {
+    expect([LONGEST.fragment.length, TOO_LONG.fragment.length]).toEqual([7999, 8001]);
+    for (const address of [`/p?utm_source=newsletter&utm_medium=email#${LONGEST.fragment}`, `/en/p#${LONGEST.fragment}`]) {
+      await page.goto(address);
+      await expect(page.getByText("Programme long", { exact: true }), address.slice(0, 40)).toBeVisible();
+    }
+    await page.goto(`/p#${TOO_LONG.fragment}`);
+    await expect(page.getByRole("status")).toContainText("Ce lien est incomplet");
+  });
+
+  test("the skip link leads to the content and leaves the program in the address", async ({ page }) => {
+    await page.goto(`/p#${EXAMPLE_FRAGMENT}`);
+    await expect(page.getByText("Haut / Bas", { exact: true })).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Aller au contenu" })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    // A plain jump to #contenu would replace the link: the page would say it is incomplete.
+    await expect(page).toHaveURL(`${ORIGIN}/p#${EXAMPLE_FRAGMENT}`);
+    await expect(page.getByRole("main")).toBeFocused();
+    // The focus is on the whole content: no ring is drawn around it.
+    expect(await page.getByRole("main").evaluate((main) => getComputedStyle(main).outlineStyle)).toBe("none");
+    await expect(page.getByText("Haut / Bas", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: OPEN_IN_APP })).toHaveAttribute(
+      "href",
+      `fr.seonay.pulse://program#${EXAMPLE_FRAGMENT}`,
+    );
+    // The keyboard goes on from the content: its first link, not the nav again.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("main").getByRole("link", { name: "Télécharger Pulse dans l'App Store" })).toBeFocused();
+  });
+
   for (const [what, address] of [
     ["without a link", "/p"],
     ["with a link cut short", `/p#${EXAMPLE_FRAGMENT.slice(0, 120)}`],
@@ -163,6 +201,11 @@ test.describe("what a shared program page sends", () => {
       expect(html, path).toMatch(/<meta name="robots" content="noindex[^"]*"/);
       // Safari's own banner would open the app without the program.
       expect(html, path).not.toContain("apple-itunes-app");
+      // No address of the page is named: Safari shares the canonical one in place of the address bar's, and any
+      // address the server can write is the page without its program.
+      expect(html, path).not.toMatch(/rel="canonical"/i);
+      expect(html, path).not.toMatch(/property="og:url"/i);
+      expect(html, path).not.toMatch(/<link[^>]*rel="alternate"[^>]*hreflang/i);
       expect(html, path).toContain("ct=shared-program");
       const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
       expect(image, path).toBeTruthy();
