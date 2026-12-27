@@ -107,6 +107,16 @@ jobs:
       - name: Package tests
         # -k: a failing package does not stop the next ones from being tested.
         run: make -k test-packages
+        env:
+          # Where the engine tests write the reference cases that no longer match (shared/engine-cases/README.md).
+          PULSE_ENGINE_CASES_OUT: ${{ runner.temp }}/engine-cases-out
+      # actions/upload-artifact v7.0.2, pinned by SHA: the expected reference cases, to download and commit.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: engine-cases
+          path: ${{ runner.temp }}/engine-cases-out
+          if-no-files-found: ignore
 
   app:
     name: Compilation Release de l'app
