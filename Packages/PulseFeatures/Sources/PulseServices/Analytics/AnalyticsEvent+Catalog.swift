@@ -123,4 +123,27 @@ public extension AnalyticsEvent {
     static func hevyImportCompleted(sessions: Int) -> AnalyticsEvent {
         AnalyticsEvent(name: "hevy-import-completed", data: ["sessions": .string(AnalyticsBucket.sessions(sessions))])
     }
+
+    // MARK: Shared programs
+
+    /// « Partager le programme » was tapped. Nothing of the program is sent: no name, no count.
+    static let programShared = AnalyticsEvent(name: "program-shared")
+
+    /// What the app made of the link of a shared program: read, incomplete or damaged ("invalid"), or written by a later
+    /// version of Pulse.
+    enum ProgramLinkResult: String, Sendable {
+        case ok
+        case invalid
+        case newer
+    }
+
+    /// The app read the link of a shared program. The link itself is never sent.
+    static func programLinkOpened(_ result: ProgramLinkResult) -> AnalyticsEvent {
+        AnalyticsEvent(name: "program-link-opened", data: ["result": .string(result.rawValue)])
+    }
+
+    /// A program received by link was saved; `activated`: as the active program.
+    static func programImported(activated: Bool) -> AnalyticsEvent {
+        AnalyticsEvent(name: "program-imported", data: ["activated": .bool(activated)])
+    }
 }
