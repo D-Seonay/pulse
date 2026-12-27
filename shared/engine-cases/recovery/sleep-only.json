@@ -1,0 +1,114 @@
+{
+  "name": "sleep-only",
+  "input": {
+    "sleepGoalMinutes": 480,
+    "day": "2026-11-20",
+    "today": {
+      "day": "2026-11-20",
+      "sleep": {
+        "asleepMinutes": 420,
+        "deepMinutes": 84
+      }
+    },
+    "history": [
+      {
+        "day": "2026-11-06",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-07",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-08",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-09",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-10",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-11",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-12",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-13",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-14",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-15",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-16",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-17",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-18",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-19",
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      }
+    ]
+  }
+}

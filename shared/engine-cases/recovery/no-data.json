@@ -1,0 +1,14 @@
+{
+  "name": "no-data",
+  "input": {
+    "sleepGoalMinutes": 480,
+    "day": "2026-11-20",
+    "today": {
+      "day": "2026-11-20",
+      "sdnnMs": null,
+      "restingHeartRate": null,
+      "sleep": null
+    },
+    "history": []
+  }
+}

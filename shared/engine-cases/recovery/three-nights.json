@@ -1,0 +1,45 @@
+{
+  "name": "three-nights",
+  "input": {
+    "sleepGoalMinutes": 480,
+    "day": "2026-11-20",
+    "today": {
+      "day": "2026-11-20",
+      "sdnnMs": 50,
+      "restingHeartRate": 50,
+      "sleep": {
+        "asleepMinutes": 450,
+        "deepMinutes": 90
+      }
+    },
+    "history": [
+      {
+        "day": "2026-11-17",
+        "sdnnMs": 50,
+        "restingHeartRate": 50,
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-18",
+        "sdnnMs": 50,
+        "restingHeartRate": 50,
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      },
+      {
+        "day": "2026-11-19",
+        "sdnnMs": 50,
+        "restingHeartRate": 50,
+        "sleep": {
+          "asleepMinutes": 450,
+          "deepMinutes": 90
+        }
+      }
+    ]
+  }
+}
