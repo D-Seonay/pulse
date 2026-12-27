@@ -2,7 +2,10 @@ import Foundation
 
 /// The limits of a shared program link (design of 2026-12-26, §5.3). The site holds the same values in `SHARE_LIMITS`.
 public enum SharedProgramLimits {
-    /// What follows `#` in the address, `v1.` included, in characters.
+    /// The whole address the app shares, in characters: the app refuses to share a larger program.
+    public static let addressLength = 8_000
+    /// What follows `#` in the address, `v1.` included, in characters: what a reader measures, since the address it was
+    /// opened with changes with the page, its language and what an app adds before the `#`.
     public static let fragmentLength = 8_000
     /// The JSON once inflated, in bytes.
     public static let jsonBytes = 100_000
