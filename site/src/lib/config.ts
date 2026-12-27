@@ -61,13 +61,22 @@ export const UMAMI_COLLECT_ORIGIN = "https://stats.seonay.eu";
 /**
  * The attributes of the Umami script tag: the website, the only host it counts, and two opt-in reports sent to the
  * same instance, the page speed (Core Web Vitals) and uncaught JavaScript errors. The legal notice mentions both.
+ *
+ * `data-exclude-hash` keeps what follows `#` out of every address the script sends: a shared program is written
+ * there (/p, /en/p) and must never reach the server. An error report carries the message and the stack of the
+ * error, which can quote what a page was reading: the pages of a shared program load the script with
+ * `errorReports: false`, so the script does not listen for errors at all there.
  */
-export function umamiScriptAttributes(siteUrl: string): Record<string, string> {
+export function umamiScriptAttributes(
+  siteUrl: string,
+  { errorReports = true }: { errorReports?: boolean } = {},
+): Record<string, string> {
   return {
     "data-website-id": UMAMI_WEBSITE_ID,
     "data-domains": new URL(siteUrl).hostname,
+    "data-exclude-hash": "true",
     "data-performance": "true",
-    "data-errors": "true",
+    ...(errorReports ? { "data-errors": "true" } : {}),
   };
 }
 

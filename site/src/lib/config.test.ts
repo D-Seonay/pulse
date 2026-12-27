@@ -89,13 +89,20 @@ describe("assertPublishable", () => {
 });
 
 describe("umamiScriptAttributes", () => {
-  it("counts the site's own host only and turns on page speed and error reports", () => {
+  it("counts the site's own host only, leaves the fragment out, and turns on page speed and error reports", () => {
     expect(umamiScriptAttributes("https://pulserecovery.app")).toEqual({
       "data-website-id": UMAMI_WEBSITE_ID,
       "data-domains": "pulserecovery.app",
+      "data-exclude-hash": "true",
       "data-performance": "true",
       "data-errors": "true",
     });
+  });
+
+  it("can load without error reports, and still leaves the fragment out", () => {
+    const attributes = umamiScriptAttributes("https://pulserecovery.app", { errorReports: false });
+    expect(attributes).not.toHaveProperty("data-errors");
+    expect(attributes).toMatchObject({ "data-exclude-hash": "true", "data-performance": "true" });
   });
 });
 
