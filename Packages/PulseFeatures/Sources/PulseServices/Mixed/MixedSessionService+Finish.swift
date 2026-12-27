@@ -164,10 +164,10 @@ extension MixedSessionService {
             logger.failure("Mixed session not saved", error)
             return
         }
-        try? await drafts.clear()
         pendingRecaps.save(draft.sessionID)
+        try? await drafts.clear()
         let isDone = progress.currentIndex == nil
-        analytics.track(.mixedSessionFinished(isDone ? .completed : .stopped))
+        analytics.track(.mixedSessionFinished(isDone ? .completed : .stopped, steps: progress.splits.count))
     }
 
     /// The session: one working set per completed step, its time rounded to the second. The duration is the whole moving

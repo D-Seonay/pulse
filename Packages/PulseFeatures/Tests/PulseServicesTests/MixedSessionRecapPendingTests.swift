@@ -55,6 +55,19 @@ struct MixedSessionRecapPendingTests {
         #expect(await relaunched.pendingRecap() == nil)
     }
 
+    /// The pending recap is recorded before the draft is cleared: a process killed between the two writes never loses
+    /// the recap of a saved session.
+    @Test func thePendingRecapIsRecordedBeforeTheDraftIsCleared() async throws {
+        let fixture = Fix()
+        let pendingRecaps = fixture.pendingRecaps
+        await fixture.drafts.probeOnClear { pendingRecaps.load() }
+        try await fixture.startSession()
+        let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
+        await fixture.advance(after: 200)
+        await fixture.service.stop(saving: true)
+        #expect(await fixture.drafts.probedAtClear == [sessionID])
+    }
+
     /// A dropped session owes nothing; a pending recap whose session was deleted is forgotten.
     @Test func nothingIsOwedForADropOrADeletedSession() async throws {
         let fixture = Fix()

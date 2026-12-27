@@ -68,7 +68,7 @@ is filed under the last screen viewed.
 | `run-started` | `type` (`easy`, `intervals`, `long`, `free`) | A run starts. |
 | `run-completed` | — | A run is saved (finished or saved after an interruption). |
 | `mixed-session-started` | `steps` (`0`, `1-9`, `10-19`, `20-29`, `30+`) | A mixed day (Hyrox: runs and stations on one stopwatch) starts. |
-| `mixed-session-finished` | `result` (`completed` when every step was done, `stopped` otherwise) | A mixed day is saved, at its last step, with « Arrêter » or after an interruption. Nothing is sent when it is discarded. |
+| `mixed-session-finished` | `result` (`completed` when every step was done, `stopped` otherwise), `steps` done (`0`, `1-9`, `10-19`, `20-29`, `30+`) | A mixed day is saved, at its last step, with « Arrêter » or after an interruption. Nothing is sent when it is discarded. |
 | `hevy-import-completed` | `sessions` (`0`, `1`, `2-9`, `10-49`, `50+`) | A Hevy import ends. |
 
 Pulse has no paywall, subscription or in-app purchase: there is no purchase funnel to report.

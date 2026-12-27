@@ -187,7 +187,8 @@ struct MixedSessionServiceTests {
         #expect(entry.sessionID == sessionID && entry.distanceMeters == 2_000 && entry.end == tap)
         #expect(await fixture.activity.endCount == 1)
         #expect(fixture.analytics.events.map(\.name) == ["mixed-session-started", "mixed-session-finished"])
-        #expect(fixture.analytics.events.last == .mixedSessionFinished(.completed))
+        #expect(fixture.analytics.events.last == .mixedSessionFinished(.completed, steps: 6))
+        #expect(fixture.analytics.events.last?.data == ["result": .string("completed"), "steps": .string("1-9")])
     }
 
     @Test func stopSavingKeepsOnlyCompletedSteps() async throws {
@@ -208,7 +209,7 @@ struct MixedSessionServiceTests {
         #expect(session.durationMinutes == 610.0 / 60)
         #expect(await fixture.recorder.finished.first?.distanceMeters == 1_000)
         #expect(await fixture.activity.endCount == 1)
-        #expect(fixture.analytics.events.last == .mixedSessionFinished(.stopped))
+        #expect(fixture.analytics.events.last == .mixedSessionFinished(.stopped, steps: 2))
     }
 
     @Test func stopDiscardingSavesNothing() async throws {

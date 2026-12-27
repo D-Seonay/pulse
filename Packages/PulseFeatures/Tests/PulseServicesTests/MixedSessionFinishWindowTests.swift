@@ -47,7 +47,7 @@ struct MixedSessionFinishWindowTests {
         #expect(await fixture.recorder.finished.first?.end == tap)
         #expect(try await fixture.drafts.load() == nil)
         #expect(await fixture.activity.endCount == 1)
-        #expect(fixture.analytics.events.last == .mixedSessionFinished(.completed))
+        #expect(fixture.analytics.events.last == .mixedSessionFinished(.completed, steps: 6))
     }
 
     @Test func undoWithinTheWindowPutsTheLastStepBack() async throws {
@@ -108,7 +108,7 @@ struct MixedSessionFinishWindowTests {
         await stopped.service.stop(saving: true)
         let session = try #require(try await stopped.workouts.session(id: stoppedID))
         #expect(session.endedAt == stoppedTap && session.sets.count == 6)
-        #expect(stopped.analytics.events.last == .mixedSessionFinished(.completed))
+        #expect(stopped.analytics.events.last == .mixedSessionFinished(.completed, steps: 6))
     }
 
     /// The window's expiry while « Terminer » is being saved (suspended on HealthKit): one save only.

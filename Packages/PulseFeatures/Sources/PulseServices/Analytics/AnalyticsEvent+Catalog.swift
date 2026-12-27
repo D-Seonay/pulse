@@ -132,8 +132,10 @@ public extension AnalyticsEvent {
         case stopped
     }
 
-    static func mixedSessionFinished(_ result: MixedSessionResult) -> AnalyticsEvent {
-        AnalyticsEvent(name: "mixed-session-finished", data: ["result": .string(result.rawValue)])
+    /// A mixed day is saved; `steps` is the bucket of steps done.
+    static func mixedSessionFinished(_ result: MixedSessionResult, steps: Int) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-finished",
+                       data: ["result": .string(result.rawValue), "steps": .string(AnalyticsBucket.sets(steps))])
     }
 
     static func hevyImportCompleted(sessions: Int) -> AnalyticsEvent {
