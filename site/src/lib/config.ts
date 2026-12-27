@@ -26,6 +26,14 @@ export const APP_STORE_CAMPAIGN_URLS: Record<Locale, string> = {
 // Apple approved the app on 2026-11-24: the badge is a real link to the listing.
 export const APP_STORE_LIVE = true;
 
+/**
+ * The app as iOS names it in the associated domain file (/.well-known/apple-app-site-association): the developer
+ * team, then the bundle identifier, both from Pulse.xcodeproj.
+ */
+export const APPLE_APP_ID = "UP9NVJDBKA.fr.seonay.pulse";
+/** The address scheme the app registers (Pulse/Info.plist): an address that starts with it opens Pulse. */
+export const APP_URL_SCHEME = "fr.seonay.pulse";
+
 // To fill in before going to production: the Vercel production build fails as long as this is null.
 export const CONTACT_EMAIL: string | null = "contact@seonay.com";
 
