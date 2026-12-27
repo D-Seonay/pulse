@@ -1,14 +1,15 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// The sheet of a program received by link (design of 2026-12-26, §7.2): what the link holds, then « En faire mon
-/// programme » and « Ajouter sans l'activer ». A link written by a later version of Pulse, or a damaged one, says so and
-/// only offers to close.
+/// The sheet of a program received by link (design of 2026-12-26, §7.2): what the link holds, with « En faire mon
+/// programme » and « Ajouter sans l'activer » docked under it, in reach however long the program is (`docksFooter` says
+/// when they are not). A link written by a later version of Pulse, or a damaged one, says so and only offers to close.
 public struct ReceivedProgramSheet: View {
     /// Kept by the sheet: the first model received wins, as `@State` does.
     @State private var model: ReceivedProgramModel
     private let onClose: () -> Void
     private let onActivated: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// `onClose`: « Fermer » was tapped. `onActivated`: the program is now the active one, and the sheet has nothing left
     /// to show.
@@ -26,6 +27,7 @@ public struct ReceivedProgramSheet: View {
                 }
                 .padding(PulseMetrics.spacing)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { dock }
             .pulseScreenBackground(aura: 0.5)
             .navigationTitle(String(localized: "Programme reçu", bundle: .module))
             .pulseInlineTitle()
@@ -55,16 +57,55 @@ public struct ReceivedProgramSheet: View {
             EmptyView()
         case .program(let summary):
             ReceivedProgramSections(summary: summary)
-            if model.completion == .added {
-                ReceivedProgramClosing(message: TrainText.receivedProgramAdded, isConfirmation: true, onClose: onClose)
-            } else {
-                ReceivedProgramActions(model: model, mentionsCurrentProgram: summary.mentionsCurrentProgram)
-            }
+            if !docksFooter { footer(of: summary) }
         case .newer:
             ReceivedProgramClosing(message: TrainText.linkFromNewerVersion, onClose: onClose)
         case .unreadable:
             ReceivedProgramClosing(message: TrainText.linkUnreadable, onClose: onClose)
         }
+    }
+
+    /// The footer of a readable program stays at the bottom of the sheet while the program scrolls behind it. At
+    /// accessibility sizes it goes back to the end of the content, as in onboarding: docked, two buttons and a sentence
+    /// that tall would hide half of the program.
+    private var docksFooter: Bool {
+        !dynamicTypeSize.isAccessibilitySize
+    }
+
+    @ViewBuilder
+    private var dock: some View {
+        if docksFooter, case .program(let summary) = model.content {
+            footer(of: summary)
+                .padding(.horizontal, PulseMetrics.spacing)
+                .padding(.top, ReceivedProgramDockBackground.fade)
+                .padding(.bottom, PulseSpacing.sm)
+                .background { ReceivedProgramDockBackground() }
+        }
+    }
+
+    /// Under a readable program: its two buttons, then where the program went once it is added.
+    @ViewBuilder
+    private func footer(of summary: ReceivedProgramSummary) -> some View {
+        if model.completion == .added {
+            ReceivedProgramClosing(message: TrainText.receivedProgramAdded, isConfirmation: true, onClose: onClose)
+        } else {
+            ReceivedProgramActions(model: model, mentionsCurrentProgram: summary.mentionsCurrentProgram)
+        }
+    }
+}
+
+/// Behind the docked footer: the rows of the program fade out over its top margin instead of being cut by an edge, and
+/// the paper goes down to the bottom of the sheet.
+private struct ReceivedProgramDockBackground: View {
+    static let fade: CGFloat = PulseSpacing.lg
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [PulsePalette.background.opacity(0), PulsePalette.background], startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.fade)
+            PulsePalette.background
+        }
+        .ignoresSafeArea(edges: .bottom)
     }
 }
 

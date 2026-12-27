@@ -482,6 +482,10 @@ Settled while building the app (lot 2), on 2026-12-27:
 31. The links the site's tests read from the Swift encoder are in `site/src/lib/shared-program/app-links.json`, written
     by the package tests: the six bundled programs and the program of the tests, « Maison », which the site's test
     compares with a description written by hand (§12).
+32. The two buttons of the sheet, and its confirmation, stay docked at the bottom while the program scrolls behind
+    them; the sketch of §7.2 has them after the list, three screens down for a six-day program. At accessibility text
+    sizes they go back to the end of the content, as the footer of onboarding does: docked, they would hide half of the
+    sheet. Three UI tests open a link in the app on the CI simulator (§12).
 
 ## 14. Left to the builder
 
