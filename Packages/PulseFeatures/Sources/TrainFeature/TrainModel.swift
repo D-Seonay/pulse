@@ -46,8 +46,14 @@ public final class TrainModel {
     /// False as long as no session is saved (outside Apple Health): the tab offers the Hevy import at the top. True by default,
     /// so it is not shown during the first read; a read that fails keeps the previous value.
     public private(set) var hasHistory = true
+    /// Raised each time a program received by link is saved: the program editor, when it is on screen, reads the programs
+    /// again instead of showing those from before.
+    public private(set) var programsVersion = 0
 
     @ObservationIgnored let environment: TrainEnvironment
+    /// The sheet model of the last link received, kept for its request: the sheet can be built again without the link being
+    /// read, or counted, twice.
+    @ObservationIgnored private var receivedProgram: (request: UUID, model: ReceivedProgramModel)?
     /// The profile and the day's score from the last read: they set what a started session applies.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
@@ -152,6 +158,17 @@ public final class TrainModel {
     /// The editor model of run `dayID` of program `programID`.
     public func runDayEditorModel(programID: UUID, dayID: UUID) -> RunDayEditorModel {
         RunDayEditorModel(environment: environment, programID: programID, dayID: dayID)
+    }
+
+    /// The model of the sheet of a program received by link: `fragment` is what follows `#` in the link, `id` the request
+    /// that opened it. The same request always gets the same model.
+    public func receivedProgramModel(id: UUID, fragment: String) -> ReceivedProgramModel {
+        if let receivedProgram, receivedProgram.request == id { return receivedProgram.model }
+        let model = ReceivedProgramModel(environment: environment, fragment: fragment) { [weak self] in
+            self?.programsVersion += 1
+        }
+        receivedProgram = (id, model)
+        return model
     }
 
     /// The session history model, on the same environment as the tab.

@@ -262,7 +262,9 @@ public struct TrainView: View {
         case .run(let program, let day):
             RunDayEditorView(model: model.runDayEditorModel(programID: program, dayID: day))
         case .programEditor:
+            // A program received by link while the editor is on screen: a new editor reads the programs again.
             ProgramEditorView(model: model.programEditorModel())
+                .id(model.programsVersion)
         case .library:
             LibraryView(model: model.libraryModel(mode: .browse))
         case .history:
