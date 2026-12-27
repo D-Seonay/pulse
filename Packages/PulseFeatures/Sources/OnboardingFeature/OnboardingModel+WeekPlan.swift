@@ -31,12 +31,19 @@ extension OnboardingModel {
                       split: WeekSplit(focus: profile.focus, daysPerWeek: profile.trainingDaysPerWeek), now: environment.now())
     }
 
-    /// What the card of `template` shows: the week of `plannedProgram(for:)` and the routines it leaves out.
+    /// What the card of `template` shows: the week of `plannedProgram(for:)` and the routines it leaves out. A mixed day the
+    /// template itself leaves off its week (the Hyrox race simulation, started from Train when wanted) is not left out.
     func weekPlan(for template: ProgramTemplate) -> TemplateWeekPlan {
         let program = plannedProgram(for: template)
         let placed = Set(program.weekLayout.compactMap { $0 })
+        // The program's first days are the template's, in its order; the runs the slider adds come after them.
+        let optional = Set(zip(template.days, program.days).compactMap { templateDay, day in
+            templateDay.mixedCircuit != nil && !template.suggestedWeek.contains(templateDay.id) ? day.id : nil
+        })
         return TemplateWeekPlan(week: ProgramWeekPreview.days(of: program),
-                                unplacedRoutines: program.days.filter { $0.kind == .strength && !placed.contains($0.id) }.count)
+                                unplacedRoutines: program.days.filter {
+                                    $0.kind == .strength && !placed.contains($0.id) && !optional.contains($0.id)
+                                }.count)
     }
 
     /// The M to S preview of the card of `template`.

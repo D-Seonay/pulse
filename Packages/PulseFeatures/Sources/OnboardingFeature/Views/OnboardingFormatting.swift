@@ -34,13 +34,14 @@ struct WeekPreviewDay: Equatable {
 
 enum ProgramWeekPreview {
     /// Seven days, Monday to Sunday, read from the program as adoption gives it: sessions moved off the imposed rests, outings
-    /// from the slider added. A day without a session or with an unknown identifier is a rest.
+    /// from the slider added. A day without a session or with an unknown identifier is a rest. A mixed day (runs and stations,
+    /// in place of a run of the week) counts with the runs, not with strength.
     static func days(of program: Program) -> [WeekPreviewDay] {
-        let kindsByID = Dictionary(program.days.map { ($0.id, $0.kind) }, uniquingKeysWith: { first, _ in first })
+        let daysByID = Dictionary(program.days.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return Weekday.allCases.map { weekday in
             guard program.weekLayout.indices.contains(weekday.index), let dayID = program.weekLayout[weekday.index],
-                  let kind = kindsByID[dayID] else { return WeekPreviewDay(weekday: weekday, kind: .rest) }
-            return WeekPreviewDay(weekday: weekday, kind: kind == .strength ? .strength : .run)
+                  let day = daysByID[dayID] else { return WeekPreviewDay(weekday: weekday, kind: .rest) }
+            return WeekPreviewDay(weekday: weekday, kind: day.kind == .strength && !day.isMixed ? .strength : .run)
         }
     }
 

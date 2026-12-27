@@ -68,6 +68,13 @@ extension SessionDetailModel {
         }
     }
 
+    /// « Temps total »; « Temps des étapes faites » when the session was stopped, or its circuit is no longer known: the
+    /// total then only counts the completed steps, while the header's duration includes the unfinished one.
+    var mixedTotalTitle: String {
+        mixedRecap?.isStopped == false ? String(localized: "Temps total", bundle: .module)
+            : String(localized: "Temps des étapes faites", bundle: .module)
+    }
+
     /// True when the recap spans several rounds: the rows are grouped by round.
     var mixedShowsRounds: Bool {
         mixedRecap?.rows.contains { $0.position.round > 1 } ?? false

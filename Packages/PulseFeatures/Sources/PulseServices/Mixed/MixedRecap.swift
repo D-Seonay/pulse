@@ -24,14 +24,22 @@ public struct MixedRecap: Sendable, Equatable {
     public var rows: [MixedRecapRow]
     /// The difference of the totals, only when both sessions did exactly the same steps; `nil` otherwise.
     public var totalDeltaSeconds: Double?
+    /// The number of steps of the circuit; `nil` for a recap rebuilt without its circuit.
+    public var plannedSteps: Int?
 
     public init(totalSeconds: Double, runSeconds: Double, stationSeconds: Double, rows: [MixedRecapRow],
-                totalDeltaSeconds: Double? = nil) {
+                totalDeltaSeconds: Double? = nil, plannedSteps: Int? = nil) {
         self.totalSeconds = totalSeconds
         self.runSeconds = runSeconds
         self.stationSeconds = stationSeconds
         self.rows = rows
         self.totalDeltaSeconds = totalDeltaSeconds
+        self.plannedSteps = plannedSteps
+    }
+
+    /// True when fewer steps than the circuit's were done (« Arrêter »); `nil` without the circuit.
+    public var isStopped: Bool? {
+        plannedSteps.map { rows.count < $0 }
     }
 
     /// One row per set of `session`, placed in `circuit` by its `order` (sequence index); a set outside the circuit is left
@@ -50,7 +58,7 @@ public struct MixedRecap: Sendable, Equatable {
         let deltas = rows.compactMap(\.deltaSeconds)
         let isSameSteps = !rows.isEmpty && deltas.count == rows.count && references.count == rows.count
         return MixedRecap(totalSeconds: runSeconds + stationSeconds, runSeconds: runSeconds, stationSeconds: stationSeconds,
-                          rows: rows, totalDeltaSeconds: isSameSteps ? deltas.reduce(0, +) : nil)
+                          rows: rows, totalDeltaSeconds: isSameSteps ? deltas.reduce(0, +) : nil, plannedSteps: sequence.count)
     }
 
     /// The recap of `session` without its circuit (a recap reopened after a relaunch): each set is one step of a single round,
@@ -65,6 +73,7 @@ public struct MixedRecap: Sendable, Equatable {
         }
         var recap = make(session: session, circuit: MixedCircuit(rounds: 1, steps: steps), previous: previous)
         if previous?.sets.count != session.sets.count { recap.totalDeltaSeconds = nil }
+        recap.plannedSteps = nil
         return recap
     }
 

@@ -139,3 +139,39 @@ private func fallbackSession(_ fixture: TrainFixture, day: RoutineDay, start: Da
     await other.load()
     #expect(other.mixedRecap == nil)
 }
+
+/// A stopped mixed session counts only its completed steps: the tile says so. A weighted station gives no tonnage either.
+@MainActor @Test func aStoppedMixedSessionSaysItsTimeIsTheStepsDone() async throws {
+    let fixture = TrainFixture()
+    let circuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1_000)),
+                                                  MixedStep(exerciseID: "wall-ball", target: .reps(100), loadKg: 6),
+                                                  MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1_000))])
+    let day = RoutineDay(order: 0, name: "Course + stations", kind: .strength, mixedCircuit: circuit)
+    let created = TrainClock.date(day: 1, hour: 9)
+    try await fixture.activate(Program(name: "Hyrox", sessionsPerWeek: 1, weekLayout: [day.id, nil, nil, nil, nil, nil, nil],
+                                       days: [day], createdAt: created, updatedAt: created))
+    func save(steps: Int, on date: Date) async throws -> WorkoutSession {
+        let sets = circuit.sequence.prefix(steps).enumerated().map { order, position in
+            WorkoutSet(order: order, exercise: .content(id: position.step.exerciseID), exerciseName: position.step.exerciseID,
+                       setType: .working, actualWeightKg: position.step.loadKg, actualReps: position.step.isRun ? nil : 100,
+                       durationSeconds: 300, completedAt: date)
+        }
+        let session = WorkoutSession(startedAt: date, endedAt: date.addingTimeInterval(1_200), kind: .strength, source: .pulse,
+                                     status: .completed, routineDayID: day.id, title: day.name, durationMinutes: 20, sets: sets,
+                                     createdAt: date, updatedAt: date)
+        try await fixture.environment.workouts.save(session)
+        return session
+    }
+    let stopped = try await save(steps: 2, on: TrainClock.date(day: 3, hour: 9))
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: stopped.id)
+    await model.load()
+    #expect(model.mixedTotalTitle == "Temps des étapes faites")
+    #expect(model.summaryText == "20 min · 2 étapes")
+    #expect(!model.summarySpokenText.contains("kilo"))
+
+    let done = try await save(steps: 3, on: TrainClock.date(day: 4, hour: 9))
+    let full = SessionDetailModel(environment: fixture.environment, sessionID: done.id)
+    await full.load()
+    #expect(full.mixedTotalTitle == "Temps total")
+    #expect(full.summaryText == "20 min · 3 étapes")
+}

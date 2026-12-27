@@ -81,6 +81,22 @@
         }
       }
     },
+    "Temps des étapes faites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time of completed steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps des étapes faites"
+          }
+        }
+      }
+    },
     "Temps total" : {
       "localizations" : {
         "en" : {

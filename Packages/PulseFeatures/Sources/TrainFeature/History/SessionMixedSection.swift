@@ -18,7 +18,7 @@ struct SessionMixedSection: View {
     private func totals(_ recap: MixedRecap) -> some View {
         Section {
             HStack(alignment: .top, spacing: PulseSpacing.md) {
-                tile(MixedDetailText.clock(seconds: recap.totalSeconds), String(localized: "Temps total", bundle: .module),
+                tile(MixedDetailText.clock(seconds: recap.totalSeconds), model.mixedTotalTitle,
                      seconds: recap.totalSeconds, delta: recap.totalDeltaSeconds)
                 tile(MixedDetailText.clock(seconds: recap.runSeconds), String(localized: "Course", bundle: .module),
                      seconds: recap.runSeconds, delta: nil)

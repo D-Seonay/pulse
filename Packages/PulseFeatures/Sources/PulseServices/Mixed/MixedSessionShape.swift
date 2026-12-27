@@ -23,4 +23,13 @@ public enum MixedSessionShape {
         return session.sets.allSatisfy { $0.durationSeconds != nil }
             && session.sets.contains { $0.exercise == .content(id: MixedCircuit.runExerciseID) }
     }
+
+    /// True when `session` was saved by the mixed flow, given the routine days known (`days`, by id): matched against its
+    /// day's circuit when the day is known (`matches`), by `looksMixed` when it is not (a deleted day or program). A session
+    /// without a routine day, or of a day without a circuit, is ordinary.
+    public static func isMixed(_ session: WorkoutSession, days: [UUID: RoutineDay]) -> Bool {
+        guard let dayID = session.routineDayID else { return false }
+        guard let day = days[dayID] else { return looksMixed(session) }
+        return day.mixedCircuit.map { matches(session, circuit: $0) } ?? false
+    }
 }

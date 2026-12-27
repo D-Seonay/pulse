@@ -181,7 +181,7 @@ public final class SessionDetailModel {
         return String(localized: "\(day) à \(time)", bundle: .module)
     }
 
-    /// « 1 h 05 · 12 séries · 4 250 kg · 2 records » (unknown or zero items are omitted).
+    /// « 1 h 05 · 12 séries · 4 250 kg · 2 records » (unknown or zero items are omitted; no tonnage for a mixed session).
     public var summaryText: String {
         summary(spoken: false)
     }
@@ -211,7 +211,7 @@ public final class SessionDetailModel {
             parts.append(spoken ? PulseSpoken.duration(seconds: minutes * 60) : PulseFormat.duration(minutes: minutes))
         }
         parts.append(mixedRecap == nil ? TrainText.sets(working.count) : TrainText.steps(working.count))
-        let tonnage = SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:))
+        let tonnage = mixedRecap == nil ? SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:)) : 0
         if tonnage > 0 { parts.append(spoken ? TrainText.tonnage(tonnage) : HistoryRow.tonnage(tonnage)) }
         let records = working.filter(\.isPersonalRecord).count
         if records > 0 { parts.append(TrainText.records(records)) }
@@ -234,7 +234,7 @@ public final class SessionDetailModel {
             let text = PulseFormat.duration(minutes: minutes)
             metrics.append(ShareCardMetric(value: text, label: String(localized: "Durée", bundle: .module), caption: text))
         }
-        let tonnage = SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:))
+        let tonnage = mixedRecap == nil ? SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:)) : 0
         if tonnage > 0 {
             let units = PulseUnits.current
             metrics.append(ShareCardMetric(value: units.weightNumber(tonnage, maxFractionDigits: 0, grouped: true),
