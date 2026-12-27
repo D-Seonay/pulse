@@ -6,6 +6,7 @@ extension MixedSessionService {
 
     /// « Arrêter »: `saving` keeps the completed steps as a session, like a finish; otherwise nothing is saved and the
     /// HealthKit workout is dropped. With no completed step, there is nothing to save: the session is dropped either way.
+    /// After the last step, the session ends at that tap, where the clock stopped.
     public func stop(saving: Bool) async {
         guard let session = active, !isTransitioning else { return }
         active = nil
@@ -13,7 +14,7 @@ extension MixedSessionService {
             await drop(session)
             return
         }
-        await finish(session, at: now())
+        await finish(session, at: session.finishedAt ?? now())
     }
 
     /// Writes the workout to Health (if allowed), saves the session with its completed steps and clears the draft. A failed

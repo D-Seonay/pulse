@@ -150,23 +150,27 @@ public actor MixedSessionService {
     // MARK: Steps
 
     /// « Étape suivante »: ends the current step now and announces the next. Ignored less than 2 s after the previous step end
-    /// (a double tap), while paused, or without a session. The last step ends the session and saves it.
+    /// (a double tap), while paused, or without a session. The last step stops the clock at the tap: the session is saved
+    /// once « Annuler » expires (`undoWindow`). « Terminer » during that window, 2 s or more after the last tap, saves it at once.
     public func advance() async {
         let date = now()
-        guard var session = active, !isTransitioning, let advanced = MixedTimeline.advancing(session.draft, at: date) else { return }
-        session.draft = advanced
-        if advanced.stepEnds.count >= advanced.circuit.sequence.count {
+        guard var session = active, !isTransitioning else { return }
+        if let finishedAt = session.finishedAt {
+            guard date.timeIntervalSince(finishedAt) >= MixedTimeline.minimumStepSeconds else { return }
             active = nil
-            await finish(session, at: date)
+            await finish(session, at: finishedAt)
             return
         }
+        guard let advanced = MixedTimeline.advancing(session.draft, at: date) else { return }
+        session.draft = advanced
         session.lastAdvanceAt = date
+        if advanced.stepEnds.count >= advanced.circuit.sequence.count { session.finishedAt = date }
         session.generation += 1
         session.markDraftWritten(at: date)
         session.lastActivityUpdate = date
         active = session
         var effects = MixedEffects(generation: session.generation, savesDraft: true, updatesActivity: true)
-        if preferences.announcesKilometres {
+        if preferences.announcesKilometres, !session.isFinishing {
             let next = advanced.circuit.sequence[advanced.stepEnds.count].step
             effects.texts = [MixedText.spoken(name: stepName(next.exerciseID), step: next)]
         }
@@ -181,6 +185,7 @@ public actor MixedSessionService {
         guard var session = active, session.canUndo(at: date), let undone = MixedTimeline.undoing(session.draft) else { return }
         session.draft = undone
         session.lastAdvanceAt = nil
+        session.finishedAt = nil
         session.generation += 1
         session.markDraftWritten(at: date)
         session.lastActivityUpdate = date
@@ -191,8 +196,9 @@ public actor MixedSessionService {
 
     // MARK: Pause
 
+    /// Ignored once every step is done: the clock already stopped at the last tap.
     public func pause() async {
-        guard var session = active, !session.isPaused else { return }
+        guard var session = active, !session.isPaused, !session.isFinishing else { return }
         let date = now()
         session.draft.pauses.append(RunPause(start: date))
         session.generation += 1
@@ -217,8 +223,22 @@ public actor MixedSessionService {
         publish()
     }
 
-    /// A gesture from the Live Activity: the same rules as on the screen (2 s guard, no advance while paused).
+    /// Every step is done and « Annuler » has not expired yet: the session is saved now, ending at the last tap. Called when the
+    /// running screen is left during that window. No effect otherwise.
+    public func finishPending() async {
+        guard let session = active, let finishedAt = session.finishedAt, !isTransitioning else { return }
+        active = nil
+        await finish(session, at: finishedAt)
+    }
+
+    /// A gesture from the Live Activity: the same rules as on the screen (2 s guard, no advance while paused). After the
+    /// process died, the button first resumes the draft's session if it can (`reattach()`); if not, the Live Activity ends,
+    /// shown as interrupted, and the draft waits for the recovery when the app opens.
     public func handle(_ control: MixedControl) async {
+        if active == nil, !isTransitioning, await !reattach() {
+            if active == nil, !isTransitioning { await activity.endInterrupted() }
+            return
+        }
         switch control {
         case .advance: await advance()
         case .pause: await pause()

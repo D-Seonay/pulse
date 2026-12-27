@@ -10,15 +10,15 @@ import Testing
 struct MixedSessionRecapPendingTests {
     typealias Fix = MixedSessionFixture
 
-    /// After the last step, `current()` is `nil` at once while the session is still being saved; `settled()` returns only
-    /// once it is saved.
+    /// After « Terminer » in the last step's window, `current()` is `nil` at once while the session is still being saved;
+    /// `settled()` returns only once it is saved.
     @Test func settledWaitsForTheFinishInProgress() async throws {
         let gate = Gate()
         let fixture = Fix(finishGate: gate)
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
-        for _ in 0..<5 { await fixture.advance(after: 200) }
-        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(200))
+        for _ in 0..<6 { await fixture.advance(after: 200) }
+        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(2))
         let finishing = Task { await fixture.service.handle(.advance) }
         await gate.waitForArrival()
         #expect(await fixture.service.current() == nil)

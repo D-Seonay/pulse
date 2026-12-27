@@ -60,6 +60,11 @@ extension PulseMixedAttributes.ContentState {
              totalTimerStart: .now.addingTimeInterval(-4_100), stepTimerStart: .now.addingTimeInterval(-40))
     }
 
+    fileprivate static var finished: Self {
+        Self(title: "Hyrox", stepTitle: "Wall Balls", stepDetail: "100 reps", stepNumber: 16, stepCount: 16,
+             frozenTotalSeconds: 4_140, frozenStepSeconds: 240, isFinished: true)
+    }
+
     fileprivate static var paused: Self {
         Self(title: "Hyrox", stepTitle: "Course", stepDetail: "1 km", stepNumber: 3, stepCount: 16, nextTitle: "SkiErg",
              frozenTotalSeconds: 1_260, frozenStepSeconds: 95, isPaused: true)
@@ -71,6 +76,7 @@ extension PulseMixedAttributes.ContentState {
 } contentStates: {
     PulseMixedAttributes.ContentState.running
     PulseMixedAttributes.ContentState.lastStep
+    PulseMixedAttributes.ContentState.finished
     PulseMixedAttributes.ContentState.paused
 }
 

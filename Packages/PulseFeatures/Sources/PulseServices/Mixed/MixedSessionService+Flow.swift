@@ -10,6 +10,9 @@ struct ActiveMixed {
     var lastActivityUpdate: Date
     /// The wall date of the last « Étape suivante », while « Annuler » may still take it back; `nil` otherwise.
     var lastAdvanceAt: Date?
+    /// The wall date of the tap that ended the last step: the clock stopped there and the session is saved, ending at that
+    /// date, once « Annuler » expires (or at once on « Terminer » or when the screen is left). `nil` while a step is under way.
+    var finishedAt: Date?
     /// Advances at each change (step, undo, pause, resume): effects computed before no longer apply.
     var generation = 0
 
@@ -23,6 +26,9 @@ struct ActiveMixed {
     var sessionID: UUID { draft.sessionID }
 
     var isPaused: Bool { draft.pauses.last.map { $0.end == nil } ?? false }
+
+    /// Every step is done: the session waits out the « Annuler » window before it is saved.
+    var isFinishing: Bool { finishedAt != nil }
 
     func canUndo(at date: Date) -> Bool {
         guard let lastAdvanceAt else { return false }
@@ -77,8 +83,14 @@ extension MixedSessionService {
             handledTickCount += 1
             resumeTickWaiters()
         }
-        guard var session = active else { return }
+        guard var session = active, !isTransitioning else { return }
         let date = now()
+        if let finishedAt = session.finishedAt, !session.canUndo(at: date) {
+            // « Annuler » expired after the last step: the session is saved, ending at the tap.
+            active = nil
+            await finish(session, at: finishedAt)
+            return
+        }
         var undoExpired = false
         if session.lastAdvanceAt != nil, !session.canUndo(at: date) {
             session.lastAdvanceAt = nil
@@ -134,23 +146,26 @@ extension MixedSessionService {
     /// While running, the system timers start at `date − time`; during a pause, the times are frozen and nothing goes stale.
     /// Staleness slides by `activityStaleAfter` with a HealthKit workout, which keeps the app awake; without it, the app can be
     /// suspended while the session goes on, so it is pushed back to `unrecordedActivityStaleAfter`.
+    /// Once every step is done, the last step shows with both times stopped and `isFinished`, until the session is saved.
     func activityState(of session: ActiveMixed, at date: Date) -> MixedActivityState {
         let sequence = session.draft.circuit.sequence
         let progress = MixedTimeline.progress(of: session.draft, at: date)
         let index = min(progress.currentIndex ?? sequence.count - 1, sequence.count - 1)
         let step = sequence[index].step
         let next = sequence.indices.contains(index + 1) ? sequence[index + 1].step : nil
-        let paused = session.isPaused
-        let staleAfter: TimeInterval? = paused ? nil
+        let stopped = session.isPaused || session.isFinishing
+        let stepSeconds = session.isFinishing ? progress.splits.last?.seconds ?? 0 : progress.currentStepSeconds
+        let staleAfter: TimeInterval? = session.isPaused ? nil
             : session.recordsHealth ? Self.activityStaleAfter : Self.unrecordedActivityStaleAfter
         return MixedActivityState(
             sessionID: session.sessionID, title: session.draft.title, stepTitle: stepName(step.exerciseID),
             stepDetail: MixedText.detail(step), stepNumber: index + 1, stepCount: sequence.count,
             nextTitle: next.map { stepName($0.exerciseID) },
-            totalTimerStart: paused ? nil : date.addingTimeInterval(-progress.totalSeconds),
-            stepTimerStart: paused ? nil : date.addingTimeInterval(-progress.currentStepSeconds),
-            frozenTotalSeconds: Int(progress.totalSeconds), frozenStepSeconds: Int(progress.currentStepSeconds),
-            isPaused: paused, staleDate: staleAfter.map { date.addingTimeInterval($0) })
+            totalTimerStart: stopped ? nil : date.addingTimeInterval(-progress.totalSeconds),
+            stepTimerStart: stopped ? nil : date.addingTimeInterval(-stepSeconds),
+            frozenTotalSeconds: Int(progress.totalSeconds), frozenStepSeconds: Int(stepSeconds),
+            isPaused: session.isPaused, isFinished: session.isFinishing,
+            staleDate: staleAfter.map { date.addingTimeInterval($0) })
     }
 
     // MARK: Tests

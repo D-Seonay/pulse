@@ -34,6 +34,14 @@ struct MixedActivityController: MixedActivityControlling {
         }
     }
 
+    /// The last state stays on the Lock Screen, already stale: the widget shows it as interrupted, with its frozen times,
+    /// until the system or the user removes it.
+    func endInterrupted() async {
+        for activity in Activity<PulseMixedAttributes>.activities {
+            await activity.end(ActivityContent(state: activity.content.state, staleDate: .now), dismissalPolicy: .default)
+        }
+    }
+
     static func attributes(for state: MixedActivityState) -> PulseMixedAttributes {
         PulseMixedAttributes(sessionID: state.sessionID)
     }
@@ -43,7 +51,7 @@ struct MixedActivityController: MixedActivityControlling {
             title: state.title, stepTitle: state.stepTitle, stepDetail: state.stepDetail, stepNumber: state.stepNumber,
             stepCount: state.stepCount, nextTitle: state.nextTitle, totalTimerStart: state.totalTimerStart,
             stepTimerStart: state.stepTimerStart, frozenTotalSeconds: state.frozenTotalSeconds,
-            frozenStepSeconds: state.frozenStepSeconds, isPaused: state.isPaused)
+            frozenStepSeconds: state.frozenStepSeconds, isPaused: state.isPaused, isFinished: state.isFinished)
     }
 
     /// The staleness comes from the state: each update pushes it back, and with no update (app force-quit) the widget shows the

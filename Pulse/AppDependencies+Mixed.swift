@@ -68,4 +68,5 @@ private struct NoMixedActivity: MixedActivityControlling {
     func update(_ state: MixedActivityState) async {}
     func end() async {}
     func endAll() async {}
+    func endInterrupted() async {}
 }

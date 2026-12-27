@@ -6,7 +6,8 @@ import SwiftUI
 /// The mixed day in progress, read out of breath and at a glance: the total time in large type, the round, the current step
 /// (name, target, load, its own time) and « Ensuite : … ». Under the thumb, the full-width « Étape suivante » (« Terminer » on
 /// the last step), the « Annuler » chip above it while a tap can be taken back, and a small pause button. « Arrêter » sits
-/// in the top bar, behind a confirmation.
+/// in the top bar, behind a confirmation. After the last step, the total stops and reads « Terminé » until the session is
+/// saved, a few seconds later.
 struct MixedRunningView: View {
     let model: MixedModel
     @State private var confirmsStop = false
@@ -40,7 +41,7 @@ struct MixedRunningView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button {
-                model.minimize()
+                Task { await model.minimize() }
             } label: {
                 Image(systemName: "chevron.down")
             }
@@ -92,6 +93,9 @@ private struct MixedTotalBlock: View {
                 .accessibilityValue(MixedScreenText.spokenClock(seconds: totalSeconds))
             if model.isPaused {
                 Text(String(localized: "En pause", bundle: .module))
+                    .pulseEyebrow(PulsePalette.text)
+            } else if model.isFinishing {
+                Text(String(localized: "Terminé", bundle: .module))
                     .pulseEyebrow(PulsePalette.text)
             }
         }

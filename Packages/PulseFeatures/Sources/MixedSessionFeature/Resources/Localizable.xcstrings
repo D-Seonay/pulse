@@ -785,6 +785,22 @@
         }
       }
     },
+    "Terminé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        }
+      }
+    },
     "Touche une charge pour la changer : elle ne se modifie plus pendant la séance.": {
       "localizations": {
         "en": {

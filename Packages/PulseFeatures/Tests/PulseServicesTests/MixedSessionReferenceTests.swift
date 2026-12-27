@@ -21,7 +21,7 @@ struct MixedSessionReferenceTests {
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
         for _ in 0..<6 { await fixture.advance(after: 190) }
-        await fixture.service.settled()
+        await fixture.tick(after: MixedSessionService.undoWindow)
         let recap = try #require(await fixture.service.recap(sessionID: sessionID, circuit: Fix.circuit))
         #expect(recap.rows.map(\.deltaSeconds) == Array(repeating: -10, count: 6))
         let pending = try #require(await fixture.service.pendingRecap())

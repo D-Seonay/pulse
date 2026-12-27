@@ -28,9 +28,14 @@ extension MixedModel {
         currentPosition != nil && nextPosition == nil
     }
 
-    /// « Étape suivante », « Terminer » on the last step.
+    /// Every step is done: the clock stopped at the last tap and the session is saved once « Annuler » expires.
+    var isFinishing: Bool {
+        snapshot.map { $0.progress.currentIndex == nil } ?? false
+    }
+
+    /// « Étape suivante », « Terminer » on the last step and while the session waits to be saved.
     var advanceTitle: String {
-        MixedScreenText.advanceTitle(isLast: isLastStep)
+        MixedScreenText.advanceTitle(isLast: isLastStep || isFinishing)
     }
 
     /// « Annuler » stays a few seconds after each step change.
@@ -61,7 +66,8 @@ extension MixedModel {
     // MARK: Gestures
 
     /// « Étape suivante »: a double vibration when the step changed (a tap within 2 s of the previous one is ignored, and
-    /// vibrates nothing). The last step ends and saves the session, and its recap opens.
+    /// vibrates nothing). The last step stops the clock; the session is saved once « Annuler » expires, or at once on
+    /// « Terminer » 2 s or more later, and its recap opens.
     /// The button stays disabled until the step change, and a finish with its recap, are done.
     public func advance() async {
         guard phase == .running, !isBusy else { return }
@@ -110,8 +116,17 @@ extension MixedModel {
         await coordinator?.sessionEnded()
     }
 
-    /// Minimizes the running screen: the session goes on, the resume bar reopens it.
-    public func minimize() {
-        coordinator?.isPresented = false
+    /// Minimizes the running screen: the session goes on, the resume bar reopens it. Once every step is done, leaving the
+    /// screen saves the session at once, ending at the last tap, and its recap opens.
+    public func minimize() async {
+        guard isFinishing else {
+            coordinator?.isPresented = false
+            return
+        }
+        guard phase == .running, !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        await environment.service.finishPending()
+        await coordinator?.sessionEnded()
     }
 }

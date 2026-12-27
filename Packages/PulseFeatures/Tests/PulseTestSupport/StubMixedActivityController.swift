@@ -7,6 +7,7 @@ public actor StubMixedActivityController: MixedActivityControlling {
     public private(set) var startCount = 0
     public private(set) var endCount = 0
     public private(set) var endAllCount = 0
+    public private(set) var endInterruptedCount = 0
 
     public init() {}
 
@@ -25,5 +26,9 @@ public actor StubMixedActivityController: MixedActivityControlling {
 
     public func endAll() async {
         endAllCount += 1
+    }
+
+    public func endInterrupted() async {
+        endInterruptedCount += 1
     }
 }

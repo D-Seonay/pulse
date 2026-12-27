@@ -159,13 +159,15 @@ struct MixedSessionServiceTests {
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
         for split in [270, 240, 300.4, 280, 250, 310.6] { await fixture.advance(after: split) }
+        let tap = fixture.clock.now
+        await fixture.tick(after: MixedSessionService.undoWindow)
         #expect(await fixture.service.current() == nil)
         #expect(try await fixture.drafts.load() == nil)
 
         let session = try #require(try await fixture.workouts.session(id: sessionID))
         #expect(session.kind == .strength && session.source == .pulse && session.status == .completed)
         #expect(session.programID == Fix.programID && session.routineDayID == Fix.day.id && session.title == "Course + stations")
-        #expect(session.startedAt == fixture.start && session.endedAt == fixture.clock.now)
+        #expect(session.startedAt == fixture.start && session.endedAt == tap)
         #expect(abs((session.durationMinutes ?? 0) - 1_651.0 / 60) < 0.000_1)
         #expect(session.healthKitUUID != nil)
         let sets = session.sets.sorted { $0.order < $1.order }
@@ -179,10 +181,10 @@ struct MixedSessionServiceTests {
         #expect(sets.map(\.actualReps) == [nil, nil, 100, nil, nil, 100])
         #expect(sets.map(\.actualWeightKg) == [nil, nil, 6, nil, nil, 6])
         #expect(sets[0].completedAt == fixture.start.addingTimeInterval(270))
-        #expect(abs(sets[5].completedAt?.timeIntervalSince(fixture.clock.now) ?? 99) < 0.001)
+        #expect(abs(sets[5].completedAt?.timeIntervalSince(tap) ?? 99) < 0.001)
 
         let entry = try #require(await fixture.recorder.finished.first)
-        #expect(entry.sessionID == sessionID && entry.distanceMeters == 2_000 && entry.end == fixture.clock.now)
+        #expect(entry.sessionID == sessionID && entry.distanceMeters == 2_000 && entry.end == tap)
         #expect(await fixture.activity.endCount == 1)
         #expect(fixture.analytics.events.map(\.name) == ["mixed-session-started", "mixed-session-finished"])
         #expect(fixture.analytics.events.last == .mixedSessionFinished(.completed))
@@ -209,18 +211,6 @@ struct MixedSessionServiceTests {
         #expect(fixture.analytics.events.last == .mixedSessionFinished(.stopped))
     }
 
-    @Test func undoAfterTheLastStepDoesNothing() async throws {
-        let fixture = Fix()
-        try await fixture.startSession()
-        let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
-        for _ in 0..<6 { await fixture.advance(after: 200) }
-        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(1))
-        await fixture.service.undo()
-        #expect(await fixture.service.current() == nil)
-        #expect(try await fixture.drafts.load() == nil)
-        #expect(try await fixture.workouts.session(id: sessionID)?.sets.count == 6)
-    }
-
     @Test func stopDiscardingSavesNothing() async throws {
         let fixture = Fix()
         try await fixture.startSession()
@@ -241,6 +231,7 @@ struct MixedSessionServiceTests {
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
         for _ in 0..<6 { await fixture.advance(after: 200) }
+        await fixture.tick(after: MixedSessionService.undoWindow)
         let session = try #require(try await fixture.workouts.session(id: sessionID))
         #expect(session.healthKitUUID == nil && session.sets.count == 6)
         #expect(try await fixture.drafts.load() == nil)
@@ -252,6 +243,7 @@ struct MixedSessionServiceTests {
         let state = try #require(await denied.activity.states.first)
         #expect(state.staleDate == denied.start.addingTimeInterval(MixedSessionService.unrecordedActivityStaleAfter))
         for _ in 0..<6 { await denied.advance(after: 200) }
+        await denied.tick(after: MixedSessionService.undoWindow)
         #expect(try await denied.workouts.sessions(from: .distantPast, to: .distantFuture).count == 1)
     }
 
@@ -291,8 +283,9 @@ extension MixedSessionServiceTests {
         let fixture = Fix(finishGate: gate)
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
-        for _ in 0..<5 { await fixture.advance(after: 200) }
-        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(200))
+        for _ in 0..<6 { await fixture.advance(after: 200) }
+        // « Terminer » again from the Live Activity, once the 2 s guard has passed: the session is saved at once.
+        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(2))
         let finishing = Task { await fixture.service.handle(.advance) }
         await gate.waitForArrival()
 
@@ -322,6 +315,8 @@ extension MixedSessionServiceTests {
         await fixture.advance(after: 270)
         await fixture.advance(after: 240)
 
+        // The next launch comes hours later, with no HealthKit workout left: the draft is too old to resume.
+        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(5 * 3_600))
         let recorder = StubRunWorkoutRecorder()
         let activity = StubMixedActivityController()
         let relaunched = fixture.relaunched(recorder: recorder, activity: activity)
@@ -346,6 +341,7 @@ extension MixedSessionServiceTests {
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
         for _ in 0..<6 { await fixture.advance(after: 200) }
+        await fixture.tick(after: MixedSessionService.undoWindow)
         await fixture.service.completeRecap(sessionID: sessionID, rpe: 8, note: "  Sled lourd  ")
         let session = try #require(try await fixture.workouts.session(id: sessionID))
         #expect(session.overallRPE == 8 && session.note == "Sled lourd")
@@ -358,6 +354,7 @@ extension MixedSessionServiceTests {
         try await fixture.startSession()
         let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
         for split in [190, 210, 200, 200, 195, 205] { await fixture.advance(after: TimeInterval(split)) }
+        await fixture.tick(after: MixedSessionService.undoWindow)
         let recap = try #require(await fixture.service.recap(sessionID: sessionID, circuit: Fix.circuit))
         #expect(recap.rows.map(\.deltaSeconds) == [-10, 10, 0, 0, -5, 5])
         #expect(recap.totalSeconds == 1_200 && recap.totalDeltaSeconds == 0)

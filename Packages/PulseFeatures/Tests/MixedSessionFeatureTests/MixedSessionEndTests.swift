@@ -9,13 +9,15 @@ import Testing
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct MixedSessionEndTests {
-    /// A started session on its last step: five steps done, 30 s each, and the clock 30 s into the last one.
+    /// A started session in the « Annuler » window of its last step: six steps done, 30 s each, and the clock 2 s after the
+    /// last tap, so a new « Terminer » saves it at once.
     private func modelOnTheLastStep(_ fixture: MixedFeatureFixture, _ coordinator: MixedCoordinator) async throws -> MixedModel {
         let model = try await fixture.preparedModel(coordinator)
         await model.start()
-        for _ in 0..<5 { await fixture.advance(model, after: 30) }
-        fixture.clock.advance(seconds: 30)
-        #expect(model.isLastStep)
+        for _ in 0..<6 { await fixture.advance(model, after: 30) }
+        fixture.clock.advance(seconds: 2)
+        #expect(model.isFinishing)
+        #expect(model.recap == nil)
         return model
     }
 
@@ -101,6 +103,8 @@ struct MixedSessionEndTests {
             fixture.clock.advance(seconds: 30)
             await fixture.service.handle(.advance)
         }
+        fixture.clock.advance(seconds: 2)
+        await fixture.service.handle(.advance)
         #expect(await fixture.service.current() == nil)
 
         let relaunched = fixture.relaunchedCoordinator()

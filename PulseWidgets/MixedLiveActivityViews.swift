@@ -11,10 +11,12 @@ struct MixedActivityModel {
     var isStale = false
 
     var isPaused: Bool { content.isPaused }
+    /// Every step is done: both times are stopped until the app saves the session, a few seconds later.
+    var isFinished: Bool { content.isFinished && !isInterrupted }
     var isInterrupted: Bool { isStale && !isPaused }
     var isLastStep: Bool { content.stepNumber >= content.stepCount }
-    /// The buttons act on the app: nothing to press once it is gone.
-    var showsControls: Bool { !isInterrupted }
+    /// The buttons act on the app: nothing to press once it is gone, nor once every step is done.
+    var showsControls: Bool { !isInterrupted && !content.isFinished }
     var showsAdvance: Bool { !isPaused && !isInterrupted }
 
     /// The system timers start from these dates; `nil` when paused or interrupted: the frozen times are shown then.
@@ -27,12 +29,17 @@ struct MixedActivityModel {
 
     var statusSymbol: String? {
         if isPaused { return "pause.fill" }
+        if isFinished { return "checkmark" }
         return isInterrupted ? "exclamationmark.triangle.fill" : nil
     }
+
+    /// « Terminé », from the widget's catalog.
+    static var finishedTitle: String { String(localized: "Terminé") }
 
     var spokenLabel: String {
         var parts = [content.title, stepLine, progressText]
         if isPaused { parts.append(RunActivityText.pausedTitle) }
+        if isFinished { parts.append(Self.finishedTitle) }
         if isInterrupted { parts.append(RunActivityText.interruptedTitle) }
         return parts.joined(separator: ", ")
     }
@@ -113,6 +120,8 @@ struct MixedClockBlock: View {
             .accessibilityElement(children: .combine)
             if state.isPaused {
                 Text(RunActivityText.pausedTitle).font(.caption.weight(.semibold)).foregroundStyle(RunActivityStyle.accent)
+            } else if state.isFinished {
+                Text(MixedActivityModel.finishedTitle).font(.caption.weight(.semibold)).foregroundStyle(RunActivityStyle.accent)
             } else if state.isInterrupted {
                 Text(RunActivityText.interruptedTitle).font(.caption.weight(.semibold)).foregroundStyle(RunActivityStyle.accent)
             }
@@ -141,7 +150,7 @@ struct MixedActionButton<Intent: AppIntent>: View {
 }
 
 /// The buttons: « Étape suivante » (« Terminer » on the last step) hidden while paused, and Pause or Resume. The advance button is
-/// the filled one while running; Resume is when paused.
+/// the filled one while running; Resume is when paused. Once every step is done, « Terminé » replaces them.
 struct MixedActivityActions: View {
     let state: MixedActivityModel
 
@@ -158,6 +167,11 @@ struct MixedActivityActions: View {
                     MixedActionButton(intent: MixedPauseIntent(), title: "Pause", isPrimary: false)
                 }
             }
+        } else if state.isFinished {
+            Text(MixedActivityModel.finishedTitle)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.75))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         } else {
             Text(RunActivityText.interruptedHint)
                 .font(.subheadline.weight(.semibold))
@@ -240,7 +254,8 @@ struct MixedCompactTime: View {
         Group {
             if let symbol = state.statusSymbol {
                 Image(systemName: symbol)
-                    .accessibilityLabel(state.isPaused ? RunActivityText.pausedTitle : RunActivityText.interruptedTitle)
+                    .accessibilityLabel(state.isPaused ? RunActivityText.pausedTitle
+                                        : state.isFinished ? MixedActivityModel.finishedTitle : RunActivityText.interruptedTitle)
             } else {
                 MixedClockText(start: state.stepTimerStart, frozenSeconds: state.content.frozenStepSeconds)
                     .font(.caption.weight(.bold))

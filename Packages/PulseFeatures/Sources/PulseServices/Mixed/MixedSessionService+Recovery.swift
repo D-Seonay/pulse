@@ -10,17 +10,24 @@ extension MixedSessionService {
         return draft
     }
 
-    /// Resumes the draft's session when its HealthKit workout is still running: same step, same times, the keep-alive task
-    /// and the Live Activity (found again by the system) restart. False without a draft or a live workout: the session can
-    /// then only be saved or discarded.
+    /// Resumes the draft's session: same step, same times, the keep-alive task and the Live Activity (found again by the
+    /// system) restart. With its HealthKit workout still running, the session goes on with Health. Without one (Health denied
+    /// or unavailable, a failed workout, or a workout lost with the process), a draft written less than
+    /// `unrecordedActivityStaleAfter` ago resumes without Health: its finish writes the workout from the draft, once. False
+    /// otherwise: the session can then only be saved or discarded. Never resumed either: a draft whose steps are all done (the
+    /// process died during the « Annuler » window of the last step), whose Health workout was already written (a finish whose
+    /// save failed), or whose session is already saved.
     public func reattach() async -> Bool {
         if active != nil { return true }
         guard !isTransitioning else { return false }
         isTransitioning = true
         defer { isTransitioning = false }
-        guard let draft = try? await drafts.load(), await recorder.recoverActiveSession() else { return false }
+        guard let draft = try? await drafts.load(), draft.stepEnds.count < draft.circuit.sequence.count,
+              draft.healthWrite == .none, await !clearIfAlreadySaved(draft) else { return false }
         let date = now()
-        let session = ActiveMixed(draft: draft, recordsHealth: true, at: date)
+        let recordsHealth = await recorder.recoverActiveSession()
+        guard recordsHealth || date.timeIntervalSince(draft.updatedAt) < Self.unrecordedActivityStaleAfter else { return false }
+        let session = ActiveMixed(draft: draft, recordsHealth: recordsHealth, at: date)
         active = session
         consume(heartRates: nil)
         await activity.update(activityState(of: session, at: date))

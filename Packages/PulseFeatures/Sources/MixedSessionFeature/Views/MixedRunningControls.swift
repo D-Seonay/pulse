@@ -55,6 +55,7 @@ struct MixedRunningControls: View {
                   systemImage: model.isPaused ? "play.fill" : "pause.fill")
         }
         .buttonStyle(PillButtonStyle())
+        .disabled(model.isFinishing)
         .accessibilityLabel(model.isPaused ? String(localized: "Reprendre la séance", bundle: .module)
                             : String(localized: "Mettre la séance en pause", bundle: .module))
         .accessibilityIdentifier(MixedIdentifiers.pauseButton)

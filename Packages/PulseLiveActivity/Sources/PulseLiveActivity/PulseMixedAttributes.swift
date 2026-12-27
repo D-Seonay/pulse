@@ -23,10 +23,13 @@ public struct PulseMixedAttributes: ActivityAttributes, Sendable {
         public var frozenTotalSeconds: Int
         public var frozenStepSeconds: Int
         public var isPaused: Bool
+        /// Every step is done and both times are stopped: the app saves the session a few seconds later. Read as `false`
+        /// from a state written before the field existed.
+        public var isFinished: Bool
 
         public init(title: String, stepTitle: String, stepDetail: String, stepNumber: Int, stepCount: Int, nextTitle: String? = nil,
                     totalTimerStart: Date? = nil, stepTimerStart: Date? = nil, frozenTotalSeconds: Int = 0,
-                    frozenStepSeconds: Int = 0, isPaused: Bool = false) {
+                    frozenStepSeconds: Int = 0, isPaused: Bool = false, isFinished: Bool = false) {
             self.title = title
             self.stepTitle = stepTitle
             self.stepDetail = stepDetail
@@ -38,6 +41,7 @@ public struct PulseMixedAttributes: ActivityAttributes, Sendable {
             self.frozenTotalSeconds = frozenTotalSeconds
             self.frozenStepSeconds = frozenStepSeconds
             self.isPaused = isPaused
+            self.isFinished = isFinished
         }
     }
 
@@ -46,5 +50,29 @@ public struct PulseMixedAttributes: ActivityAttributes, Sendable {
 
     public init(sessionID: UUID) {
         self.sessionID = sessionID
+    }
+}
+
+/// A state written before `isFinished` existed (an activity started by the previous version of the app) still decodes.
+extension PulseMixedAttributes.ContentState {
+    fileprivate enum CodingKeys: String, CodingKey {
+        case title, stepTitle, stepDetail, stepNumber, stepCount, nextTitle, totalTimerStart, stepTimerStart
+        case frozenTotalSeconds, frozenStepSeconds, isPaused, isFinished
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        title = try container.decode(String.self, forKey: .title)
+        stepTitle = try container.decode(String.self, forKey: .stepTitle)
+        stepDetail = try container.decode(String.self, forKey: .stepDetail)
+        stepNumber = try container.decode(Int.self, forKey: .stepNumber)
+        stepCount = try container.decode(Int.self, forKey: .stepCount)
+        nextTitle = try container.decodeIfPresent(String.self, forKey: .nextTitle)
+        totalTimerStart = try container.decodeIfPresent(Date.self, forKey: .totalTimerStart)
+        stepTimerStart = try container.decodeIfPresent(Date.self, forKey: .stepTimerStart)
+        frozenTotalSeconds = try container.decode(Int.self, forKey: .frozenTotalSeconds)
+        frozenStepSeconds = try container.decode(Int.self, forKey: .frozenStepSeconds)
+        isPaused = try container.decode(Bool.self, forKey: .isPaused)
+        isFinished = try container.decodeIfPresent(Bool.self, forKey: .isFinished) ?? false
     }
 }

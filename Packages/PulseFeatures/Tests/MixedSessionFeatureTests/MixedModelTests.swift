@@ -67,8 +67,14 @@ struct MixedModelTests {
         #expect(model.advanceTitle == "Terminer")
         #expect(model.progressText == "Tour 2/2")
 
-        // The last tap saves the session and opens its recap.
+        // The last tap stops the clock; « Annuler » stays and « Terminer » saves the session at once.
         await fixture.advance(model, after: 30)
+        #expect(model.isFinishing && model.showsUndo && model.recap == nil)
+        #expect(model.advanceTitle == "Terminer")
+        #expect(model.currentPosition == nil && model.progressText == nil)
+        await fixture.advance(model, after: 1)
+        #expect(model.recap == nil)
+        await fixture.advance(model, after: 1)
         let recap = try #require(model.recap)
         #expect(coordinator.current == nil)
         #expect(recap.rows.count == 6)
@@ -165,5 +171,25 @@ struct MixedModelTests {
              MixedScreenText.roundProgress(round: 2, of: 4)]
         }
         #expect(english == ["Next step", "Finish", "Round 2/4"])
+    }
+
+    /// « Annuler » after the last step puts it back as current; leaving the screen in that window saves the session.
+    @Test func theLastStepCanBeUndoneOrSavedByLeaving() async throws {
+        let fixture = MixedFeatureFixture()
+        let coordinator = fixture.coordinator()
+        let model = try await fixture.preparedModel(coordinator)
+        await model.start()
+        for _ in 0..<6 { await fixture.advance(model, after: 30) }
+        fixture.clock.advance(seconds: 1)
+        await model.undo()
+        #expect(!model.isFinishing && model.isLastStep)
+        #expect(model.snapshot?.progress.currentStepSeconds == 31)
+
+        await fixture.advance(model, after: 4)
+        #expect(model.isFinishing)
+        await model.minimize()
+        let recap = try #require(model.recap)
+        #expect(recap.rows.count == 6)
+        #expect(coordinator.isPresented)
     }
 }
