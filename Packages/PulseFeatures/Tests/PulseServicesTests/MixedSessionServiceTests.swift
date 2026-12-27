@@ -209,6 +209,18 @@ struct MixedSessionServiceTests {
         #expect(fixture.analytics.events.last == .mixedSessionFinished(.stopped))
     }
 
+    @Test func undoAfterTheLastStepDoesNothing() async throws {
+        let fixture = Fix()
+        try await fixture.startSession()
+        let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
+        for _ in 0..<6 { await fixture.advance(after: 200) }
+        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(1))
+        await fixture.service.undo()
+        #expect(await fixture.service.current() == nil)
+        #expect(try await fixture.drafts.load() == nil)
+        #expect(try await fixture.workouts.session(id: sessionID)?.sets.count == 6)
+    }
+
     @Test func stopDiscardingSavesNothing() async throws {
         let fixture = Fix()
         try await fixture.startSession()
@@ -270,6 +282,37 @@ extension MixedSessionServiceTests {
         fixture.clock.set(date: fixture.clock.now.addingTimeInterval(270))
         await relaunched.advance()
         #expect(await relaunched.current()?.draft.stepEnds == [270, 510, 810])
+    }
+
+    /// « Terminer » from the Live Activity, suspended on HealthKit while the app opens: the recovery waits for the finish and
+    /// neither offers, reattaches, saves nor drops the session being saved.
+    @Test func recoveryWaitsForAFinishInProgress() async throws {
+        let gate = Gate()
+        let fixture = Fix(finishGate: gate)
+        try await fixture.startSession()
+        let sessionID = try #require(await fixture.service.current()?.draft.sessionID)
+        for _ in 0..<5 { await fixture.advance(after: 200) }
+        fixture.clock.set(date: fixture.clock.now.addingTimeInterval(200))
+        let finishing = Task { await fixture.service.handle(.advance) }
+        await gate.waitForArrival()
+
+        #expect(await fixture.service.recoveryOffer() == nil)
+        #expect(await !fixture.service.reattach())
+        await fixture.service.saveInterrupted()
+        await fixture.service.discardInterrupted()
+        #expect(await fixture.recorder.discardCount == 0)
+        #expect(try await fixture.drafts.load() != nil)
+
+        await gate.open()
+        await finishing.value
+        #expect(try await fixture.workouts.session(id: sessionID)?.sets.count == 6)
+        #expect(try await fixture.drafts.load() == nil)
+        #expect(await fixture.recorder.finished.count == 1)
+        #expect(await fixture.recorder.saved.isEmpty)
+        #expect(await fixture.recorder.discardCount == 0)
+        #expect(await fixture.activity.endAllCount == 0)
+        #expect(fixture.analytics.events.map(\.name) == ["mixed-session-started", "mixed-session-finished"])
+        #expect(await fixture.service.recoveryOffer() == nil)
     }
 
     @Test func anInterruptedSessionIsSavedWithItsCompletedSteps() async throws {

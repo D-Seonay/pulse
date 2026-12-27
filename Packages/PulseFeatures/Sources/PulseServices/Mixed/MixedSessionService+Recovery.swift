@@ -32,6 +32,8 @@ extension MixedSessionService {
     /// last write. The workout is written to Health, unless a finish whose save failed already did.
     public func saveInterrupted() async {
         guard !isTransitioning else { return }
+        isTransitioning = true
+        defer { isTransitioning = false }
         let stored: MixedDraft
         if let session = active {
             active = nil
@@ -75,6 +77,8 @@ extension MixedSessionService {
             await drop(session)
             return
         }
+        isTransitioning = true
+        defer { isTransitioning = false }
         await recorder.discard()
         await activity.endAll()
         try? await drafts.clear()

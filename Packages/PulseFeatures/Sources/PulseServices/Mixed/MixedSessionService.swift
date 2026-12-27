@@ -43,7 +43,8 @@ public actor MixedSessionService {
 
     /// The session in progress in this process.
     var active: ActiveMixed?
-    /// True during a start or a reattachment, which other calls do not interrupt.
+    /// True during a start, a reattachment, a finish, a drop or an interrupted save, which other calls do not interrupt: the
+    /// recovery never sees the draft of a session being saved or dropped.
     var isTransitioning = false
     var keepAliveTask: Task<Void, Never>?
     /// Drains the heart rate of the HealthKit workout, which the mixed day does not use.
@@ -108,9 +109,10 @@ public actor MixedSessionService {
         active = session
         consume(heartRates: heartRates)
         await activity.start(activityState(of: session, at: startedAt))
-        // A first draft that was not written does not hold back the start: the next write rewrites it in full.
+        // A first draft that was not written does not hold back the start: the next write rewrites it in full. A pause from
+        // the Live Activity during the activity start is already in the session's draft.
         do {
-            try await drafts.save(draft)
+            try await drafts.save(active?.draft ?? draft)
         } catch {
             logger.failure("First mixed draft not saved", error)
         }

@@ -32,19 +32,21 @@ struct MixedSessionFixture {
     let ticks = RunTickSource()
     let service: MixedSessionService
 
+    /// `finishGate`: the HealthKit finish waits at this gate before finishing.
     init(recorder: StubRunWorkoutRecorder = StubRunWorkoutRecorder(), draft: MixedDraft? = nil, announces: Bool = true,
-         workouts: InMemoryWorkoutRepository = InMemoryWorkoutRepository()) {
+         workouts: InMemoryWorkoutRepository = InMemoryWorkoutRepository(), finishGate: Gate? = nil) {
         self.recorder = recorder
         self.workouts = workouts
         drafts = InMemoryMixedDraftStore(draft)
         preferences = InMemoryRunPreferencesStore(announcesKilometres: announces)
-        service = Self.makeService(recorder: recorder, announcer: announcer, activity: activity, drafts: drafts,
+        let recording: any RunWorkoutRecording = finishGate.map { GatedFinishRecorder(inner: recorder, gate: $0) } ?? recorder
+        service = Self.makeService(recorder: recording, announcer: announcer, activity: activity, drafts: drafts,
                                    workouts: workouts, preferences: preferences, analytics: analytics, clock: clock,
                                    ticks: ticks)
     }
 
     // swiftlint:disable:next function_parameter_count
-    private static func makeService(recorder: StubRunWorkoutRecorder, announcer: StubRunAnnouncer,
+    private static func makeService(recorder: any RunWorkoutRecording, announcer: StubRunAnnouncer,
                                     activity: StubMixedActivityController, drafts: InMemoryMixedDraftStore,
                                     workouts: InMemoryWorkoutRepository, preferences: InMemoryRunPreferencesStore,
                                     analytics: RecordingAnalytics, clock: MutableClock, ticks: RunTickSource) -> MixedSessionService {
@@ -87,4 +89,32 @@ struct MixedSessionFixture {
         MixedDraft(sessionID: UUID(), programID: programID, routineDayID: day.id, title: day.name, circuit: circuit,
                    startedAt: start, pauses: pauses, stepEnds: stepEnds, updatedAt: updatedAt)
     }
+}
+
+/// A recorder whose `finish` waits at a gate, then finishes on the stub: a finish suspended on HealthKit.
+actor GatedFinishRecorder: RunWorkoutRecording {
+    let inner: StubRunWorkoutRecorder
+    let gate: Gate
+
+    init(inner: StubRunWorkoutRecorder, gate: Gate) {
+        self.inner = inner
+        self.gate = gate
+    }
+
+    func writeAccess() async -> HealthWriteAccess { await inner.writeAccess() }
+    func requestWriteAccess() async -> HealthWriteAccess { await inner.requestWriteAccess() }
+    func start(sessionID: UUID, at date: Date) async throws -> AsyncStream<Double> {
+        try await inner.start(sessionID: sessionID, at: date)
+    }
+    func pause(at date: Date) async { await inner.pause(at: date) }
+    func resume(at date: Date) async { await inner.resume(at: date) }
+    func finish(_ entry: RunWorkoutEntry) async throws -> UUID? {
+        await gate.pass()
+        return try await inner.finish(entry)
+    }
+    func save(_ entry: RunWorkoutEntry) async throws -> UUID { try await inner.save(entry) }
+    func deleteWorkout(id: UUID) async throws { try await inner.deleteWorkout(id: id) }
+    func deleteWorkout(forRun sessionID: UUID) async throws { try await inner.deleteWorkout(forRun: sessionID) }
+    func discard() async { await inner.discard() }
+    func recoverActiveSession() async -> Bool { await inner.recoverActiveSession() }
 }

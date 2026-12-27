@@ -17,8 +17,10 @@ extension MixedSessionService {
     }
 
     /// Writes the workout to Health (if allowed), saves the session with its completed steps and clears the draft. A failed
-    /// Health write does not prevent saving the session. `session` is no longer the one in progress.
+    /// Health write does not prevent saving the session. `session` is no longer the one in progress; the recovery waits.
     func finish(_ session: ActiveMixed, at end: Date) async {
+        isTransitioning = true
+        defer { isTransitioning = false }
         stopConsuming()
         var draft = session.draft
         draft.pauses = RunSessionService.pauses(draft.pauses, closedAt: end)
@@ -40,8 +42,10 @@ extension MixedSessionService {
         await persist(draft, end: end)
     }
 
-    /// Drops `session`, no longer the one in progress: nothing is saved.
+    /// Drops `session`, no longer the one in progress: nothing is saved. The recovery waits.
     func drop(_ session: ActiveMixed) async {
+        isTransitioning = true
+        defer { isTransitioning = false }
         stopConsuming()
         if session.recordsHealth { await recorder.discard() }
         await activity.end()
