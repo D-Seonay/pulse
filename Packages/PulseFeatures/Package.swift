@@ -127,7 +127,7 @@ let package = Package(
         // Code shared by several test targets; outside the products, the app cannot link it.
         .target(
             name: "PulseTestSupport",
-            dependencies: [domain],
+            dependencies: [domain, "PulseServices"],
             path: "Tests/PulseTestSupport",
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),

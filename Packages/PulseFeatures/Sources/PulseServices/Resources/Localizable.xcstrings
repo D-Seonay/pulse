@@ -241,6 +241,22 @@
         }
       }
     },
+    "%@ mètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ meters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mètres"
+          }
+        }
+      }
+    },
     "%@ mile" : {
       "localizations" : {
         "en" : {
@@ -1613,6 +1629,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 dose"
+          }
+        }
+      }
+    },
+    "1 kilomètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 kilometer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 kilomètre"
           }
         }
       }

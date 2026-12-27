@@ -120,6 +120,21 @@ public extension AnalyticsEvent {
 
     static let runCompleted = AnalyticsEvent(name: "run-completed")
 
+    /// A mixed day (Hyrox style) starts; `steps` is the bucket of steps over every round.
+    static func mixedSessionStarted(steps: Int) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-started", data: ["steps": .string(AnalyticsBucket.sets(steps))])
+    }
+
+    /// How a saved mixed day ended: every step done, or stopped (« Arrêter » or an interrupted session) with the steps done.
+    enum MixedSessionResult: String, Sendable {
+        case completed
+        case stopped
+    }
+
+    static func mixedSessionFinished(_ result: MixedSessionResult) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-finished", data: ["result": .string(result.rawValue)])
+    }
+
     static func hevyImportCompleted(sessions: Int) -> AnalyticsEvent {
         AnalyticsEvent(name: "hevy-import-completed", data: ["sessions": .string(AnalyticsBucket.sessions(sessions))])
     }
