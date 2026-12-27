@@ -33,6 +33,22 @@
         }
       }
     },
+    "Les étapes viennent du programme. Les charges se changent sur l'écran de démarrage de la séance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The steps come from the program. Loads are changed on the start screen of the session."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les étapes viennent du programme. Les charges se changent sur l'écran de démarrage de la séance."
+          }
+        }
+      }
+    },
     "Même temps" : {
       "localizations" : {
         "en" : {

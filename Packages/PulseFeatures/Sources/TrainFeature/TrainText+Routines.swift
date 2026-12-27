@@ -97,6 +97,16 @@ extension TrainText {
         [exercises(exerciseCount), approximateMinutes(estimatedMinutes)].joined(separator: ", ")
     }
 
+    /// « 16 étapes · ~ 80 min »: a mixed day in the routine editor.
+    static func mixedEditorSummary(stepCount: Int, estimatedMinutes: Int) -> String {
+        [steps(stepCount), String(localized: "~ \(estimatedMinutes) min", bundle: .module)].joined(separator: " · ")
+    }
+
+    /// « 16 étapes, environ 1 heure 20 minutes ».
+    static func mixedEditorSummarySpoken(stepCount: Int, estimatedMinutes: Int) -> String {
+        [steps(stepCount), approximateMinutes(estimatedMinutes)].joined(separator: ", ")
+    }
+
     /// « 4 routines · 3 séances par semaine »: a program's summary.
     static func programSummary(routineCount: Int, sessionsPerWeek: Int) -> String {
         [routines(routineCount), String(localized: "\(sessions(sessionsPerWeek)) par semaine", bundle: .module)]
