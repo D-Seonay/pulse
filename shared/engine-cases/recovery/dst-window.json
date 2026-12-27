@@ -1,144 +1,180 @@
 {
-  "name": "dst-window",
-  "input": {
-    "sleepGoalMinutes": 480,
-    "day": "2026-10-29",
-    "today": {
-      "day": "2026-10-29",
-      "sdnnMs": 50,
-      "restingHeartRate": 50,
-      "sleep": {
-        "asleepMinutes": 450,
-        "deepMinutes": 90
+  "expected" : {
+    "calibration" : "ready",
+    "category" : "optimal",
+    "factors" : [
+      {
+        "baselineValue" : 49.989998999799944,
+        "factor" : "hrv",
+        "score" : 90.08001600426795,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 50,
+        "factor" : "restingHeartRate",
+        "score" : 100,
+        "todayValue" : 50,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 89.4375,
+        "todayValue" : 450,
+        "weight" : 0.25
       }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 14,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 120
     },
-    "history": [
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 92
+  },
+  "input" : {
+    "day" : "2026-10-29",
+    "history" : [
       {
-        "day": "2026-10-15",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-15",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-16",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-16",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-17",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-18",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-19",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-20",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-20",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-21",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-21",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-22",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-22",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-23",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-23",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-24",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-24",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-25",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-25",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-26",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-26",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-27",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-27",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-10-28",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-10-28",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       }
-    ]
-  }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-10-29",
+      "restingHeartRate" : 50,
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 450,
+        "deepMinutes" : 90
+      }
+    }
+  },
+  "name" : "dst-window"
 }

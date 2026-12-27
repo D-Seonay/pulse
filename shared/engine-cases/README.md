@@ -27,10 +27,12 @@ Then regenerate the files:
 - **On a Mac:** `PULSE_WRITE_ENGINE_CASES=1 swift test --package-path Packages/PulseRecoveryEngine` rewrites the files in
   place.
 - **Without Swift (Windows):** push the branch. The `Lint et tests des packages` job fails and uploads the expected files
-  as the `engine-cases` artifact. Download it into this folder, read the diff, commit and push:
+  as the `engine-cases` artifact. Download it to an empty folder (`gh` does not overwrite files), copy it over this one,
+  read the diff, commit and push:
 
   ```sh
-  gh run download <run-id> -n engine-cases -D shared/engine-cases
+  gh run download <run-id> -n engine-cases -D <empty folder>
+  cp -r <empty folder>/. shared/engine-cases/
   ```
 
 Never edit an `expected` block by hand: it would only move the disagreement into the Swift tests.

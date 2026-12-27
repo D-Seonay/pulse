@@ -1,81 +1,117 @@
 {
-  "name": "calibrating-seven-nights",
-  "input": {
-    "sleepGoalMinutes": 480,
-    "day": "2026-11-20",
-    "today": {
-      "day": "2026-11-20",
-      "sdnnMs": 50,
-      "restingHeartRate": 50,
-      "sleep": {
-        "asleepMinutes": 450,
-        "deepMinutes": 90
+  "expected" : {
+    "calibration" : "calibrating:7",
+    "category" : "optimal",
+    "factors" : [
+      {
+        "baselineValue" : 49.99999999999999,
+        "factor" : "hrv",
+        "score" : 90,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 50,
+        "factor" : "restingHeartRate",
+        "score" : 100,
+        "todayValue" : 50,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 89.4375,
+        "todayValue" : 450,
+        "weight" : 0.25
       }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 7,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 120
     },
-    "history": [
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 92
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
       {
-        "day": "2026-11-13",
-        "sdnnMs": 48,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-13",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 48,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-11-14",
-        "sdnnMs": 52,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-14",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 52,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-11-15",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-15",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-11-16",
-        "sdnnMs": 49,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-16",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-11-17",
-        "sdnnMs": 51,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-11-18",
-        "sdnnMs": 53,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 53,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       },
       {
-        "day": "2026-11-19",
-        "sdnnMs": 47,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 450,
-          "deepMinutes": 90
+        "day" : "2026-11-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 47,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
         }
       }
-    ]
-  }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20",
+      "restingHeartRate" : 50,
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 450,
+        "deepMinutes" : 90
+      }
+    }
+  },
+  "name" : "calibrating-seven-nights"
 }

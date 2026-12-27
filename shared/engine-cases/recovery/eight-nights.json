@@ -1,90 +1,126 @@
 {
-  "name": "eight-nights",
-  "input": {
-    "sleepGoalMinutes": 480,
-    "day": "2026-11-20",
-    "today": {
-      "day": "2026-11-20",
-      "sdnnMs": 50,
-      "restingHeartRate": 50,
-      "sleep": {
-        "asleepMinutes": 480,
-        "deepMinutes": 96
+  "expected" : {
+    "calibration" : "calibrating:8",
+    "category" : "optimal",
+    "factors" : [
+      {
+        "baselineValue" : 49.99999999999999,
+        "factor" : "hrv",
+        "score" : 90,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 50,
+        "factor" : "restingHeartRate",
+        "score" : 100,
+        "todayValue" : 50,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 100,
+        "todayValue" : 480,
+        "weight" : 0.25
       }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 8,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 0
     },
-    "history": [
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 95
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
       {
-        "day": "2026-11-12",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-12",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-13",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-13",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-14",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-14",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-15",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-15",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-16",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-16",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-17",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-18",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       },
       {
-        "day": "2026-11-19",
-        "sdnnMs": 50,
-        "restingHeartRate": 50,
-        "sleep": {
-          "asleepMinutes": 480,
-          "deepMinutes": 96
+        "day" : "2026-11-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 480,
+          "deepMinutes" : 96
         }
       }
-    ]
-  }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20",
+      "restingHeartRate" : 50,
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 480,
+        "deepMinutes" : 96
+      }
+    }
+  },
+  "name" : "eight-nights"
 }
