@@ -1,11 +1,13 @@
 package fr.seonay.pulse.engine.recovery
 
+import fr.seonay.pulse.engine.domain.CalibrationState
 import fr.seonay.pulse.engine.domain.Factor
 import fr.seonay.pulse.engine.domain.HrvMetric
 import fr.seonay.pulse.engine.domain.NightSample
 import fr.seonay.pulse.engine.domain.SleepSummary
 import java.time.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -32,6 +34,16 @@ class HrvMetricTest {
         val outcome = RecoveryCalculator().compute(day, today, history(HrvMetric.SDNN))
         val result = assertIs<RecoveryOutcome.Measured>(outcome).result
         assertTrue(Factor.HRV in result.missing)
+    }
+
+    /** A night without HRV has no metric of its own: calibration follows the history's metric, not the default. */
+    @Test
+    fun aNightWithoutHrvKeepsTheCalibrationOfTheHistoryMetric() {
+        val withoutHrv = NightSample(day = day, restingHeartRate = 50.0, sleep = SleepSummary(450, 90))
+        val outcome = RecoveryCalculator().compute(day, withoutHrv, history(HrvMetric.RMSSD))
+        val result = assertIs<RecoveryOutcome.Measured>(outcome).result
+        assertEquals(CalibrationState.Ready, result.calibration)
+        assertEquals(14, result.insight.hrvBaselineNights)
     }
 
     @Test

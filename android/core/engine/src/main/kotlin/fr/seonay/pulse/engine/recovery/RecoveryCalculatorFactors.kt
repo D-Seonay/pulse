@@ -46,14 +46,21 @@ internal class SleepFactor(
 /**
  * The HRV factor (absent without a baseline or without a valid value today), the calibration state and the baseline
  * nights. The baseline comes from the valid nights of the 14 days before; calibration from those of the 28 days before,
- * ready from 14. Only nights measured with today's metric count: a baseline never mixes SDNN and RMSSD (spec §6.3).
+ * ready from 14. Only nights measured with today's metric count: a baseline never mixes SDNN and RMSSD (spec §6.3). A
+ * night without HRV has no metric of its own: it follows the latest night of the history that has one.
  */
 internal fun RecoveryCalculator.hrvFactor(
     day: LocalDate,
     today: NightSample,
     history: List<NightSample>,
 ): HrvFactor {
-    val sameMetric = history.filter { it.hrvMetric == today.hrvMetric }
+    val metric =
+        if (today.hrvMs != null) {
+            today.hrvMetric
+        } else {
+            history.filter { it.hrvMs != null && it.day < day }.maxByOrNull { it.day }?.hrvMetric ?: today.hrvMetric
+        }
+    val sameMetric = history.filter { it.hrvMetric == metric }
     val selection = hrvNights(day, sameMetric)
     val calibrationNights = validHrv(nights(sameMetric, day, RecoveryCalculator.CALIBRATION_WINDOW_DAYS)).size
     val calibration =
@@ -62,7 +69,7 @@ internal fun RecoveryCalculator.hrvFactor(
         } else {
             CalibrationState.Ready
         }
-    val baseline = HrvBaseline.from(selection.values, today.hrvMetric)
+    val baseline = HrvBaseline.from(selection.values, metric)
     val value = today.hrvMs
     if (baseline == null || value == null || !HrvBaseline.isValid(value, today.hrvMetric)) {
         return HrvFactor(null, calibration, selection)
