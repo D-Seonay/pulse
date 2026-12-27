@@ -145,13 +145,16 @@ anything read from Apple Health, anything about the sender.
 
 The same constants on both sides (the app and the site):
 
-- The whole address is at most 8,000 characters. The app refuses to share a larger program and says so; a reader
-  rejects a longer address before decompressing it.
+- The whole address the app shares is at most 8,000 characters: the app refuses to share a larger program and says
+  so. A reader cannot rely on the address it was opened with, which changes with the page, its language and what an
+  app adds before the `#`: it measures the fragment alone (what follows `#`, `v1.` included) and rejects one longer
+  than 8,000 characters before decoding it.
 - The decompressed JSON is at most 100,000 bytes.
 - 1 to 20 days, at most 30 exercises a day, at most 40 custom exercises, at most 10 set targets per exercise.
 - A name (program, day, custom exercise) is cut at 80 characters when read; line breaks and control characters become
-  spaces. An empty program or day name gets a default (« Programme reçu », « Séance »); a custom exercise without a
-  name is dropped like an unreadable exercise.
+  spaces. A character is a Unicode code point here, and the exact steps are in §5.4. An empty program or day name
+  gets a default (« Programme reçu », « Séance »); a custom exercise without a name is dropped like an unreadable
+  exercise.
 
 ### 5.4 Reading a link
 
@@ -178,6 +181,29 @@ The app applies all of it. The site page only displays: it applies the limits an
 numbers as written, and labels an identifier it does not know « Autre exercice ».
 
 Reading never throws: on both sides every failure ends in one of the three outcomes.
+
+**What the two readers do the same way.** The links of `site/src/lib/shared-program/fixtures.json` are the
+reference: a reader is right when it gives each of them its outcome and, for a program, its name, its number of days,
+its training days in the week and its number of exercises. They were written with the site page (lot 1) and settle
+what the text above leaves open:
+
+- **Names**, in this order. Every control character (Unicode category Cc), line or paragraph separator (U+2028,
+  U+2029) and direction embedding, override or isolate (U+202A to U+202E, U+2066 to U+2069) becomes a space. The name
+  is trimmed. It is cut at 80 code points (Unicode scalars: not grapheme clusters and not UTF-16 units, so an emoji
+  made of several code points can be cut). Its end is trimmed again. Trimming removes what JavaScript's `trim`
+  removes: the space separators (category Zs, the no-break space among them) and U+FEFF, which Swift's
+  `.whitespacesAndNewlines` leaves in place. Every other format character stays: the zero-width joiner of an emoji is
+  one, and Swift's `CharacterSet.controlCharacters` would remove it.
+- **Length.** The limit is on the fragment as the address writes it, without percent-decoding. No valid link has a
+  fragment of exactly 8,000 characters, since base64 never leaves a single character over: the longest is 7,999.
+- **`null`** reads as a key left out, wherever a key may be left out.
+
+A link written by hand shows a few more choices of the site reader, which no fixture pins. The version is the digits
+between `v` and the first dot, read as a number: `v01.` is version 1. A whole number is a JSON number with a whole
+value, however it is written (`3`, `3.0`, `3e0`), up to 2^53 − 1. When an object has the same key twice, the last one
+counts. A byte order mark before the JSON, or white space around it, is accepted. The `r` of a day is checked even
+when the day has `x`. Bytes after the end of the DEFLATE stream make the link unreadable in a browser (Chromium and
+WebKit, checked on 2026-12-27); Node, where the tests of the site run, ignores them.
 
 ## 6. Sending (app)
 
@@ -300,6 +326,13 @@ Ce programme est écrit dans le lien lui-même. Pulse ne le reçoit pas et ne le
 - The pages are `noindex`, absent from the sitemap, and carry generic metadata and a generic Open Graph image: a link
   preview never shows the program, since the server never sees it.
 - The page title stays generic and never takes the program name: the audience script sends it.
+- The pages name no address for themselves: no canonical link, no `hreflang` alternate, no `og:url`. The server can
+  only write the address without its fragment, and Safari shares the canonical address of a page in place of the one
+  in the address bar: the person it is sent to would open the page without the program.
+- Nothing on the page writes another fragment in the address: the skip link of the nav moves the focus to the content
+  without its jump to `#contenu`, which would replace the program.
+- Safari's Smart App Banner is left out of the two pages: its « Ouvrir » button would open the app without the
+  program, and its installs would not count in `ct=shared-program`.
 - Names from the link are rendered as text only.
 
 ## 9. Site plumbing
@@ -318,8 +351,9 @@ Ce programme est écrit dans le lien lui-même. Pulse ne le reçoit pas et ne le
 - **Error reports**: on `/p` and `/en/p`, the audience script sends no error report at all. This is guaranteed by how
   the script is loaded or filtered there, and covered by a test; the reader catching its own failures (§5.4) is a second
   line, not the guarantee. Error reports stay on for the rest of the site.
-- **Privacy pages** (`docs/confidentialite/`, French and English): one paragraph. A shared link contains the
-  program; it is not sent to Pulse or stored by Pulse; whoever has the link can read it.
+- **Privacy pages** (`docs/confidentialite/`, French and English): one section. A shared link contains the
+  program; it is not sent to Pulse or stored by Pulse; whoever has the link can read it. The page that shows it
+  measures its audience like the rest of the site, without error reports and with nothing from the program.
 
 ## 10. App plumbing
 
@@ -358,6 +392,13 @@ nobody links to yet is harmless.
 **Manual steps for the maintainer**
 
 - Merge lot 1 before testing lot 2 on the iPhone.
+- Once lot 1 is deployed, `curl -sI https://pulserecovery.app/.well-known/apple-app-site-association` answers 200
+  with `content-type: application/json` and no `location`.
+- After each upgrade of the Umami server, open `https://pulserecovery.app/p#<a link>` with the network inspector of
+  a browser and check that no request to `stats.seonay.eu` holds anything that follows the `#`: the whole design
+  rests on `data-exclude-hash`.
+- Publish no `/p#…` link before the App Store version that reads them is out: until then the page shows the program,
+  and « J'ai déjà Pulse » opens an app that does nothing with it.
 - If the archive fails on signing, turn on « Associated Domains » for the app identifier in the developer account.
   The archive runs with automatic signing and `-allowProvisioningUpdates`, which normally does it.
 
@@ -369,6 +410,11 @@ nobody links to yet is harmless.
 - « J'ai déjà Pulse » on the site page, in Safari, opens the sheet.
 - Both buttons of the sheet; custom exercises created once and reused on a second import.
 - The share sheet shows the link and the message.
+- On the site page in Safari, the share sheet (« Copier », Messages) gives the whole address, program included, and
+  the copy opens the program.
+- The site page in the browser of another app (Instagram, WhatsApp): the program shows and « J'ai déjà Pulse » opens
+  the app.
+- With VoiceOver or a keyboard on the site page, « Aller au contenu » leads to the program and leaves it in place.
 
 ## 12. Tests
 
@@ -402,6 +448,13 @@ Settled after an independent read of this document on 2026-12-26:
 15. The exercise names file also says which exercises are counted in time, so the page prints seconds as the app does.
 16. A received custom exercise is reused by name only when it is counted the same way.
 17. Unknown keys in a version 1 link are ignored.
+
+Settled while building the site page (lot 1), after an independent read of its code on 2026-12-27:
+
+18. A reader measures the fragment, not the whole address, against the 8,000 characters (§5.3).
+19. A name is cut at 80 code points; what is turned into a space and what is trimmed is listed in §5.4.
+20. The two pages name no canonical address and leave out Safari's Smart App Banner (§8).
+21. The privacy section says how the page that shows a program is measured (§9).
 
 ## 14. Left to the builder
 
