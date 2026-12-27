@@ -94,6 +94,6 @@ Everything below runs without a simulator.
 
 - `xcodebuild` needs to run outside a sandboxed shell. With Xcode 27, `-quiet` prints nothing on success: trust the exit code.
 - `StatsServiceTests.aYearOfSessionsIsFast` is a timing guard. It fails when the machine is under load: run it again on an idle machine before investigating.
-- Adding an exercise means raising `ContentValidator.expectedExerciseCount`, `contentVersion`, the counts hard-coded in the content and directory tests, the README and `site/src/components/sections/numbers-data.ts`.
+- Adding an exercise means raising `ContentValidator.expectedExerciseCount`, `contentVersion`, the counts hard-coded in the content and directory tests, the README and `site/src/components/sections/numbers-data.ts`, then regenerating the exercise names of the site (`cd site && npm run exercise-names`). Renaming an exercise needs the regeneration too: the page of a shared program names the exercises with that file.
 - In Swift Charts, category names on the Y axis overlap the marks: draw the row names outside the chart.
 - Specs and plans are in `docs/superpowers/`. They record decisions at the time they were written; the code is the reference.

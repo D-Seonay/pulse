@@ -7,6 +7,7 @@ import fixtures from "./fixtures.json";
 import { parseSharedProgram, SHARE_LIMITS, type SharedProgram } from "./program";
 import { appLinkFor, readShareLink } from "./read";
 import { EXAMPLE_FRAGMENT, EXAMPLE_PAYLOAD, fragmentFor, fragmentForBytes } from "./testing";
+import { sessionsPerWeek } from "./text";
 
 type Facts = { name: string; days: number; sessionsPerWeek: number; exercises: number };
 type Fixture = { name: string; fragment: string; outcome: string; program?: Facts };
@@ -28,7 +29,7 @@ function factsOf(program: SharedProgram): Facts {
   return {
     name: program.name,
     days: program.days.length,
-    sessionsPerWeek: program.week.filter((entry) => entry !== null).length,
+    sessionsPerWeek: sessionsPerWeek(program),
     exercises: program.days.reduce((sum, day) => sum + (day.kind === "strength" ? day.exercises.length : 0), 0),
   };
 }
