@@ -6,14 +6,19 @@ export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%
 // App Store Connect campaign link (Analytics › Acquisition › Campaigns): downloads coming from the site are counted
 // there under « site ». Only the badges use it; the structured data keeps the listing's canonical URL.
 export const APP_STORE_PROVIDER_TOKEN = "129703446";
-const CAMPAIGN_PARAMETERS = `pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
-export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${CAMPAIGN_PARAMETERS}`;
+/**
+ * The campaigns App Store Connect counts apart: « site » for the badges of the site, « shared-program » for those
+ * of the page a shared program link leads to (/p, /en/p), so the downloads a shared link brings can be told apart.
+ */
+export type AppStoreCampaign = "site" | "shared-program";
+const campaignParameters = (campaign: AppStoreCampaign) => `pt=${APP_STORE_PROVIDER_TOKEN}&ct=${campaign}&mt=8`;
+export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${campaignParameters("site")}`;
 
 // The English page names no country: the App Store opens the visitor's own store on an iPhone, and the US listing in a
 // desktop browser. The app is in the US, UK, Irish, Australian and Canadian stores (issue #193, checked on
 // December 23, 2026).
 export const APP_STORE_URL_EN = `https://apps.apple.com/app/id${APP_STORE_ID}`;
-export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}?${CAMPAIGN_PARAMETERS}`;
+export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}?${campaignParameters("site")}`;
 
 /** The listing's canonical URL, for the structured data. */
 export const APP_STORE_URLS: Record<Locale, string> = { fr: APP_STORE_URL, en: APP_STORE_URL_EN };
@@ -22,6 +27,10 @@ export const APP_STORE_CAMPAIGN_URLS: Record<Locale, string> = {
   fr: APP_STORE_CAMPAIGN_URL,
   en: APP_STORE_CAMPAIGN_URL_EN,
 };
+/** A badge's URL for a campaign: the listing of the language, with the parameters of that campaign. */
+export function appStoreCampaignUrl(locale: Locale, campaign: AppStoreCampaign = "site"): string {
+  return `${APP_STORE_URLS[locale]}?${campaignParameters(campaign)}`;
+}
 
 // Apple approved the app on 2026-11-24: the badge is a real link to the listing.
 export const APP_STORE_LIVE = true;

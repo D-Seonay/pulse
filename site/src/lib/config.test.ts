@@ -5,6 +5,7 @@ import {
   analyticsEnabled,
   APP_STORE_CAMPAIGN_URLS,
   APP_STORE_URLS,
+  appStoreCampaignUrl,
   assertPublishable,
   PRIVACY_PATH,
   PRIVACY_URL,
@@ -55,6 +56,14 @@ describe("App Store addresses", () => {
     expect(APP_STORE_URLS.en).toBe("https://apps.apple.com/app/id6829265826");
     expect(APP_STORE_CAMPAIGN_URLS.fr).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=site&mt=8`);
     expect(APP_STORE_CAMPAIGN_URLS.en).toBe(`${APP_STORE_URLS.en}?pt=129703446&ct=site&mt=8`);
+  });
+  it("counts the visits that come from a shared program in a campaign of their own", () => {
+    expect(appStoreCampaignUrl("fr", "shared-program")).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=shared-program&mt=8`);
+    expect(appStoreCampaignUrl("en", "shared-program")).toBe(`${APP_STORE_URLS.en}?pt=129703446&ct=shared-program&mt=8`);
+  });
+  it("keeps the site campaign for every other badge", () => {
+    expect(appStoreCampaignUrl("fr")).toBe(APP_STORE_CAMPAIGN_URLS.fr);
+    expect(appStoreCampaignUrl("en", "site")).toBe(APP_STORE_CAMPAIGN_URLS.en);
   });
   it("names no country in the English addresses: Apple opens the visitor's store (#193)", () => {
     for (const url of [APP_STORE_URLS.en, APP_STORE_CAMPAIGN_URLS.en]) {

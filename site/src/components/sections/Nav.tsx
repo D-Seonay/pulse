@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { AppStoreBadge } from "@/components/AppStoreBadge";
+import type { AppStoreCampaign } from "@/lib/config";
 import { HOME_PATH, type Locale } from "@/lib/i18n";
 import { COPY, linkHref } from "./copy";
 
@@ -22,11 +23,14 @@ export function Nav({
   anchorBase = "",
   locale = "fr",
   otherLanguageHref,
+  campaign,
 }: {
   anchorBase?: string;
   locale?: Locale;
   /** The page in the other language, when it exists (a guide and its translation); the other home page otherwise. */
   otherLanguageHref?: string;
+  /** The App Store campaign of the page's badges, when the page has its own (a shared program). */
+  campaign?: AppStoreCampaign;
 } = {}) {
   const copy = COPY[locale].nav;
   const other = COPY[locale].otherLanguage;
@@ -125,7 +129,13 @@ export function Nav({
         </ul>
 
         <div className="hidden md:block">
-          <AppStoreBadge locale={locale} height={40} captionClassName="max-xl:sr-only" placement="nav" />
+          <AppStoreBadge
+            locale={locale}
+            height={40}
+            captionClassName="max-xl:sr-only"
+            placement="nav"
+            campaign={campaign}
+          />
         </div>
 
         <button
@@ -180,7 +190,7 @@ export function Nav({
           </li>
         </ul>
         <div className="mt-6">
-          <AppStoreBadge locale={locale} height={48} placement="menu" />
+          <AppStoreBadge locale={locale} height={48} placement="menu" campaign={campaign} />
         </div>
       </div>
     </header>
