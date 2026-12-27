@@ -29,6 +29,7 @@ struct MixedSessionFixture {
     let workouts: InMemoryWorkoutRepository
     let preferences: InMemoryRunPreferencesStore
     let analytics = RecordingAnalytics()
+    let pendingRecaps = InMemoryMixedRecapPendingStore()
     let ticks = RunTickSource()
     let service: MixedSessionService
 
@@ -41,18 +42,19 @@ struct MixedSessionFixture {
         preferences = InMemoryRunPreferencesStore(announcesKilometres: announces)
         let recording: any RunWorkoutRecording = finishGate.map { GatedFinishRecorder(inner: recorder, gate: $0) } ?? recorder
         service = Self.makeService(recorder: recording, announcer: announcer, activity: activity, drafts: drafts,
-                                   workouts: workouts, preferences: preferences, analytics: analytics, clock: clock,
-                                   ticks: ticks)
+                                   workouts: workouts, preferences: preferences, analytics: analytics,
+                                   pendingRecaps: pendingRecaps, clock: clock, ticks: ticks)
     }
 
     // swiftlint:disable:next function_parameter_count
     private static func makeService(recorder: any RunWorkoutRecording, announcer: StubRunAnnouncer,
                                     activity: StubMixedActivityController, drafts: InMemoryMixedDraftStore,
                                     workouts: InMemoryWorkoutRepository, preferences: InMemoryRunPreferencesStore,
-                                    analytics: RecordingAnalytics, clock: MutableClock, ticks: RunTickSource) -> MixedSessionService {
+                                    analytics: RecordingAnalytics, pendingRecaps: InMemoryMixedRecapPendingStore, clock: MutableClock,
+                                    ticks: RunTickSource) -> MixedSessionService {
         MixedSessionService(
             recorder: recorder, announcer: announcer, activity: activity, drafts: drafts, workouts: workouts,
-            preferences: preferences, stepName: Self.stepName, analytics: analytics, now: { clock.now },
+            preferences: preferences, stepName: Self.stepName, analytics: analytics, pendingRecaps: pendingRecaps, now: { clock.now },
             keepAliveTicks: { ticks.stream(every: $0) })
     }
 
@@ -60,8 +62,8 @@ struct MixedSessionFixture {
     func relaunched(recorder: StubRunWorkoutRecorder, activity: StubMixedActivityController = StubMixedActivityController())
         -> MixedSessionService {
         Self.makeService(recorder: recorder, announcer: StubRunAnnouncer(), activity: activity, drafts: drafts,
-                         workouts: workouts, preferences: preferences, analytics: RecordingAnalytics(), clock: clock,
-                         ticks: RunTickSource())
+                         workouts: workouts, preferences: preferences, analytics: RecordingAnalytics(),
+                         pendingRecaps: pendingRecaps, clock: clock, ticks: RunTickSource())
     }
 
     var start: Date { Self.start }

@@ -47,7 +47,7 @@ struct MixedCoordinatorTests {
         #expect(coordinator.recovery == nil)
         let recap = try #require(coordinator.model?.recap)
         #expect(recap.rows.map(\.time) == ["0:50", "0:50"])
-        #expect(recap.isStopped)
+        #expect(recap.isStopped == true)
         #expect(coordinator.isPresented)
     }
 }

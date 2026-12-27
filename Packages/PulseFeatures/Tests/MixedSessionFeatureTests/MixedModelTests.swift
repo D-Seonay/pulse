@@ -111,7 +111,7 @@ struct MixedModelTests {
 
         let recap = try #require(model.recap)
         #expect(recap.rows.count == 1)
-        #expect(recap.isStopped)
+        #expect(recap.isStopped == true)
         #expect(recap.totalTitle == "Temps des étapes faites")
         #expect(recap.totalText == "0:40")
         #expect(coordinator.isPresented)

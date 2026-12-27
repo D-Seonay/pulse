@@ -63,8 +63,9 @@ public final class MixedCoordinator {
     }
 
     /// At launch and on return to the foreground. A session of this process resumes its state; one that ended while the
-    /// screen was away opens its recap. Otherwise, the draft of a previous session is attached if its HealthKit workout still
-    /// runs (the running screen reopens), or offered for saving.
+    /// screen was away opens its recap. With no flow open, a recap still owed (the process died after a finish from the Live
+    /// Activity) opens. Otherwise, the draft of a previous session is attached if its HealthKit workout still runs (the running
+    /// screen reopens), or offered for saving.
     public func refresh() async {
         guard !isRefreshing else { return }
         isRefreshing = true
@@ -76,6 +77,13 @@ public final class MixedCoordinator {
         }
         if followed != nil {
             await sessionEnded()
+            return
+        }
+        if model == nil, let pending = await service.pendingRecap() {
+            showRecap(pending.recap, sessionID: pending.sessionID, title: pending.title, startedAt: pending.startedAt,
+                      circuit: nil)
+            // A draft waiting as well is offered once the recap is done; no reattachment over the open recap.
+            recovery = await service.recoveryOffer()
             return
         }
         guard let draft = await service.recoveryOffer() else {
@@ -134,28 +142,40 @@ public final class MixedCoordinator {
         if let snapshot { followed = snapshot.draft }
     }
 
-    /// The session followed is over: its recap opens if it was saved; otherwise the flow closes, and a draft left by a failed
-    /// save is offered for saving or deleting. Called by the screen and by the end of the state stream: only the first call acts.
+    /// The session followed may be over: called by the screen after its last step or « Arrêter », by the end of the state
+    /// stream and by `refresh()`. Only the first call acts; the others wait for it.
     func sessionEnded() async {
         if let ending {
             await ending.value
             return
         }
-        guard let draft = followed else { return }
-        followed = nil
-        endRunning()
+        guard followed != nil else { return }
         // Its own task: the subscription that calls this is cancelled by `endRunning`, and a second caller waits for it.
-        let task = Task {
-            if let recap = await environment.service.recap(sessionID: draft.sessionID, circuit: draft.circuit) {
-                showRecap(recap, of: draft)
-            } else {
-                close()
-                recovery = await environment.service.recoveryOffer()
-            }
-        }
+        let task = Task { await handleEnd() }
         ending = task
         await task.value
         ending = nil
+    }
+
+    /// The service first finishes saving: after the last step or « Arrêter », `current()` is `nil` while the session is still
+    /// being saved, and its recap is not readable yet. A session still going (a tap the 2 s guard ignored) is followed again.
+    /// Otherwise its recap opens if it was saved; if not, the flow closes and a draft left by a failed save is offered.
+    private func handleEnd() async {
+        let service = environment.service
+        await service.settled()
+        if let snapshot = await service.current() {
+            showRunning(snapshot)
+            return
+        }
+        guard let draft = followed else { return }
+        followed = nil
+        endRunning()
+        if let recap = await service.recap(sessionID: draft.sessionID, circuit: draft.circuit) {
+            showRecap(recap, of: draft)
+        } else {
+            close()
+            recovery = await service.recoveryOffer()
+        }
     }
 
     /// Recap done or start canceled: no more screen or model.
@@ -167,9 +187,17 @@ public final class MixedCoordinator {
     }
 
     private func showRecap(_ recap: MixedRecap, of draft: MixedDraft) {
-        let model = model ?? MixedModel(circuit: draft.circuit, coordinator: self)
+        showRecap(recap, sessionID: draft.sessionID, title: draft.title, startedAt: draft.startedAt, circuit: draft.circuit)
+    }
+
+    /// `circuit`: the circuit done, which tells a stopped session; `nil` for a recap rebuilt from the saved session alone.
+    private func showRecap(_ recap: MixedRecap, sessionID: UUID, title: String, startedAt: Date, circuit: MixedCircuit?) {
+        let model = model ?? MixedModel(circuit: circuit ?? MixedCircuit(rounds: 1, steps: []), coordinator: self)
         self.model = model
-        model.showRecap(MixedRecapModel(recap: recap, draft: draft, environment: environment) { [weak self] in self?.close() })
+        model.showRecap(MixedRecapModel(recap: recap, sessionID: sessionID, title: title, startedAt: startedAt,
+                                        plannedSteps: circuit?.sequence.count, environment: environment) { [weak self] in
+            self?.close()
+        })
         isPresented = true
     }
 
@@ -190,6 +218,8 @@ public final class MixedCoordinator {
                 self.update(snapshot)
             }
             guard !Task.isCancelled, let self else { return }
+            // Ended on its own: a session still going after all is subscribed to again.
+            self.subscription = nil
             await self.sessionEnded()
         }
     }

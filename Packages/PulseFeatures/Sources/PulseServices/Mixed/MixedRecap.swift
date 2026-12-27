@@ -53,8 +53,38 @@ public struct MixedRecap: Sendable, Equatable {
                           rows: rows, totalDeltaSeconds: isSameSteps ? deltas.reduce(0, +) : nil)
     }
 
+    /// The recap of `session` without its circuit (a recap reopened after a relaunch): each set is one step of a single round,
+    /// rebuilt from its exercise, distance, reps or duration and load. The totals are compared only when both sessions saved
+    /// the same number of steps.
+    public static func make(session: WorkoutSession, previous: WorkoutSession?) -> MixedRecap {
+        let steps = session.sets.sorted { $0.order < $1.order }.map { set in
+            var target = MixedTarget.seconds(set.durationSeconds ?? 0)
+            if let reps = set.actualReps { target = .reps(reps) }
+            if let meters = set.distanceMeters { target = .meters(meters) }
+            return MixedStep(exerciseID: set.exercise.contentID ?? set.exerciseName, target: target, loadKg: set.actualWeightKg)
+        }
+        var recap = make(session: session, circuit: MixedCircuit(rounds: 1, steps: steps), previous: previous)
+        if previous?.sets.count != session.sets.count { recap.totalDeltaSeconds = nil }
+        return recap
+    }
+
     /// The sets of `session` that fall in the sequence, by order.
     private static func steps(of session: WorkoutSession?, in sequence: [MixedStepPosition]) -> [WorkoutSet] {
         (session?.sets ?? []).filter { sequence.indices.contains($0.order) }.sorted { $0.order < $1.order }
+    }
+}
+
+/// A saved mixed session's recap with what the recap screen shows about the session.
+public struct MixedSessionRecap: Sendable, Equatable {
+    public var sessionID: UUID
+    public var title: String
+    public var startedAt: Date
+    public var recap: MixedRecap
+
+    public init(session: WorkoutSession, recap: MixedRecap) {
+        sessionID = session.id
+        title = session.title
+        startedAt = session.startedAt
+        self.recap = recap
     }
 }

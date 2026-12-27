@@ -40,23 +40,42 @@ struct MixedFeatureFixture {
     let clock = MixedTestClock(Self.start)
     let workouts = InMemoryWorkoutRepository()
     let drafts: InMemoryMixedDraftStore
+    let pendingRecaps = InMemoryMixedRecapPendingStore()
     let service: MixedSessionService
     let strengthActive: Bool
 
-    /// `draft`: a session left by a previous process.
-    init(draft: MixedDraft? = nil, strengthActive: Bool = false) {
+    /// `draft`: a session left by a previous process. `finishGate`: the HealthKit finish waits at this gate.
+    init(draft: MixedDraft? = nil, strengthActive: Bool = false, finishGate: Gate? = nil) {
         drafts = InMemoryMixedDraftStore(draft)
         self.strengthActive = strengthActive
-        let clock = clock
+        let recorder = StubRunWorkoutRecorder()
+        let recording: any RunWorkoutRecording = finishGate.map { GatedFinishRecorder(inner: recorder, gate: $0) } ?? recorder
+        service = Self.makeService(recorder: recording, drafts: drafts, workouts: workouts, pendingRecaps: pendingRecaps,
+                                   clock: clock)
+    }
+
+    private static func makeService(recorder: any RunWorkoutRecording, drafts: InMemoryMixedDraftStore,
+                                    workouts: InMemoryWorkoutRepository, pendingRecaps: InMemoryMixedRecapPendingStore,
+                                    clock: MixedTestClock) -> MixedSessionService {
         let content = ContentLibrary.bundled
-        service = MixedSessionService(
-            recorder: StubRunWorkoutRecorder(), announcer: StubRunAnnouncer(), activity: StubMixedActivityController(),
-            drafts: drafts, workouts: workouts, preferences: InMemoryRunPreferencesStore(announcesKilometres: false),
-            stepName: { content.exercise(id: $0)?.name.localized ?? $0 }, now: { clock.now },
+        return MixedSessionService(
+            recorder: recorder, announcer: StubRunAnnouncer(), activity: StubMixedActivityController(), drafts: drafts,
+            workouts: workouts, preferences: InMemoryRunPreferencesStore(announcesKilometres: false),
+            stepName: { content.exercise(id: $0)?.name.localized ?? $0 }, pendingRecaps: pendingRecaps, now: { clock.now },
             keepAliveTicks: { _ in AsyncStream { $0.finish() } })
     }
 
     func coordinator() -> MixedCoordinator {
+        coordinator(on: service)
+    }
+
+    /// The coordinator of a new app launch: a new service on the same stores, after the process died.
+    func relaunchedCoordinator() -> MixedCoordinator {
+        coordinator(on: Self.makeService(recorder: StubRunWorkoutRecorder(), drafts: drafts, workouts: workouts,
+                                         pendingRecaps: pendingRecaps, clock: clock))
+    }
+
+    private func coordinator(on service: MixedSessionService) -> MixedCoordinator {
         let strengthActive = strengthActive
         return MixedCoordinator(environment: MixedEnvironment(service: service, isStrengthSessionActive: { strengthActive }))
     }

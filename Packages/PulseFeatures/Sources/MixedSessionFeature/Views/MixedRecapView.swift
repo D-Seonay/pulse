@@ -37,8 +37,7 @@ struct MixedRecapView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: PulseSpacing.xs) {
-            Text(model.isStopped ? String(localized: "Séance arrêtée", bundle: .module)
-                 : String(localized: "Séance terminée", bundle: .module))
+            Text(model.headerTitle)
                 .font(PulseFont.title(.title2))
                 .accessibilityAddTraits(.isHeader)
             Text("\(model.title) · \(model.startedAt.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PulseLocale.current)))")
@@ -107,7 +106,7 @@ private struct MixedRecapSteps: View {
             VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 PulseSectionHeader(String(localized: "Étapes", bundle: .module))
                 ForEach(model.rows) { row in
-                    if model.rounds > 1, row.position.index == 0 {
+                    if model.showsRounds, row.position.index == 0 {
                         Text(String(localized: "Tour \(row.position.round)", bundle: .module))
                             .pulseEyebrow()
                             .padding(.top, PulseSpacing.xs)

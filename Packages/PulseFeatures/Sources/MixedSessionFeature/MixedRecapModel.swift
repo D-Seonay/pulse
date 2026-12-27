@@ -29,26 +29,30 @@ public final class MixedRecapModel {
     public let recap: MixedRecap
     public let title: String
     public let startedAt: Date
-    /// Stopped before the last step: the total only counts the completed steps.
-    public let isStopped: Bool
+    /// Stopped before the last step: the total only counts the completed steps. `nil` when the circuit is not known (a recap
+    /// reopened after a relaunch, rebuilt from the saved session).
+    public let isStopped: Bool?
     /// `nil`: « Pas évalué ».
     public var rpe: Int?
     public var note = ""
     public private(set) var isSaving = false
     let rows: [Row]
-    let rounds: Int
+    /// Several rounds were done: the rows are grouped by round.
+    let showsRounds: Bool
 
     @ObservationIgnored private let sessionID: UUID
     @ObservationIgnored private let service: MixedSessionService
     @ObservationIgnored private let onClose: @MainActor () -> Void
 
-    init(recap: MixedRecap, draft: MixedDraft, environment: MixedEnvironment, onClose: @escaping @MainActor () -> Void) {
+    /// `plannedSteps`: the number of steps of the circuit done; `nil` when it is not known.
+    init(recap: MixedRecap, sessionID: UUID, title: String, startedAt: Date, plannedSteps: Int?, environment: MixedEnvironment,
+         onClose: @escaping @MainActor () -> Void) {
         self.recap = recap
-        title = draft.title
-        startedAt = draft.startedAt
-        isStopped = recap.rows.count < draft.circuit.sequence.count
-        rounds = draft.circuit.rounds
-        sessionID = draft.sessionID
+        self.title = title
+        self.startedAt = startedAt
+        isStopped = plannedSteps.map { recap.rows.count < $0 }
+        showsRounds = recap.rows.contains { $0.position.round > 1 }
+        self.sessionID = sessionID
         service = environment.service
         self.onClose = onClose
         rows = recap.rows.map { row in
@@ -60,8 +64,11 @@ public final class MixedRecapModel {
         }
     }
 
-    /// « Temps total », or « Temps des étapes faites » for a stopped session.
-    var totalTitle: String { MixedScreenText.totalTitle(isStopped: isStopped) }
+    /// « Temps total »; « Temps des étapes faites » for a stopped session, and when it is not known whether it was stopped.
+    var totalTitle: String { MixedScreenText.totalTitle(isStopped: isStopped != false) }
+
+    /// « Séance terminée », « Séance arrêtée », or « Séance enregistrée » when it is not known whether it was stopped.
+    var headerTitle: String { MixedScreenText.recapHeader(isStopped: isStopped) }
 
     var totalText: String { MixedScreenText.roundedClock(seconds: recap.totalSeconds) }
 

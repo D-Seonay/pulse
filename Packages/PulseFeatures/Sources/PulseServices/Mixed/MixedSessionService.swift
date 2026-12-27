@@ -34,6 +34,8 @@ public actor MixedSessionService {
     let drafts: any MixedDraftStore
     let workouts: any WorkoutRepository
     let preferences: any RunPreferencesStore
+    /// The saved session whose recap is still owed, kept across launches.
+    let pendingRecaps: any MixedRecapPendingStore
     /// The localized name of an exercise, from its content identifier.
     let stepName: @Sendable (String) -> String
     /// Anonymous usage statistics: a mixed day started or saved (docs/analytics.md).
@@ -45,7 +47,13 @@ public actor MixedSessionService {
     var active: ActiveMixed?
     /// True during a start, a reattachment, a finish, a drop or an interrupted save, which other calls do not interrupt: the
     /// recovery never sees the draft of a session being saved or dropped.
-    var isTransitioning = false
+    var isTransitioning = false {
+        didSet {
+            if !isTransitioning { resumeSettleWaiters() }
+        }
+    }
+    /// The callers of `settled()`, resumed when the transition in progress is over.
+    var settleWaiters: [CheckedContinuation<Void, Never>] = []
     var keepAliveTask: Task<Void, Never>?
     /// Drains the heart rate of the HealthKit workout, which the mixed day does not use.
     var heartRateTask: Task<Void, Never>?
@@ -58,6 +66,7 @@ public actor MixedSessionService {
     public init(recorder: any RunWorkoutRecording, announcer: any RunAnnouncing, activity: any MixedActivityControlling,
                 drafts: any MixedDraftStore, workouts: any WorkoutRepository, preferences: any RunPreferencesStore,
                 stepName: @escaping @Sendable (String) -> String, analytics: any AnalyticsTracking = NoAnalytics(),
+                pendingRecaps: any MixedRecapPendingStore = UserDefaultsMixedRecapPendingStore(),
                 now: @escaping @Sendable () -> Date,
                 keepAliveTicks: @escaping @Sendable (TimeInterval) -> AsyncStream<Void> = RunSessionService.periodicTicks(every:)) {
         self.recorder = recorder
@@ -68,6 +77,7 @@ public actor MixedSessionService {
         self.preferences = preferences
         self.stepName = stepName
         self.analytics = analytics
+        self.pendingRecaps = pendingRecaps
         self.now = now
         self.keepAliveTicks = keepAliveTicks
     }
@@ -86,6 +96,19 @@ public actor MixedSessionService {
 
     public func current() -> MixedSnapshot? {
         active.map { snapshot(of: $0, at: now()) }
+    }
+
+    /// Returns once no start, reattachment, finish, drop or interrupted save is in progress. After the last « Étape suivante »
+    /// or « Arrêter », `current()` is `nil` at once while the session is still being saved: wait here before reading its recap.
+    public func settled() async {
+        guard isTransitioning else { return }
+        await withCheckedContinuation { settleWaiters.append($0) }
+    }
+
+    private func resumeSettleWaiters() {
+        let waiters = settleWaiters
+        settleWaiters = []
+        waiters.forEach { $0.resume() }
     }
 
     // MARK: Start

@@ -55,15 +55,20 @@ extension MixedSessionService {
 
     // MARK: Recap
 
-    /// Writes the recap's RPE and note. `rpe: nil` leaves the session with no RPE noted.
+    /// Writes the recap's RPE and note. `rpe: nil` leaves the session with no RPE noted. The recap is no longer owed, unless
+    /// the write failed: it is offered again.
     public func completeRecap(sessionID: UUID, rpe: Double?, note: String?) async {
         do {
-            guard var session = try await workouts.session(id: sessionID) else { return }
+            guard var session = try await workouts.session(id: sessionID) else {
+                clearPendingRecap(sessionID)
+                return
+            }
             let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
             session.overallRPE = rpe
             session.note = trimmed?.isEmpty == false ? trimmed : nil
             session.updatedAt = now()
             try await workouts.save(session)
+            clearPendingRecap(sessionID)
         } catch {
             logger.failure("Mixed recap not saved", error)
         }
@@ -78,6 +83,32 @@ extension MixedSessionService {
             previous = await previousSession(routineDayID: routineDayID, before: session.startedAt, excluding: sessionID)
         }
         return MixedRecap.make(session: session, circuit: circuit, previous: previous)
+    }
+
+    /// The saved session whose recap is still owed (a finish from the Live Activity, then the process died), its recap built
+    /// from its sets alone; `nil` when none. A session that no longer exists is no longer owed.
+    public func pendingRecap() async -> MixedSessionRecap? {
+        guard let sessionID = pendingRecaps.load() else { return nil }
+        let session: WorkoutSession?
+        do {
+            session = try await workouts.session(id: sessionID)
+        } catch {
+            logger.failure("Pending mixed recap not read", error)
+            return nil
+        }
+        guard let session else {
+            clearPendingRecap(sessionID)
+            return nil
+        }
+        var previous: WorkoutSession?
+        if let routineDayID = session.routineDayID {
+            previous = await previousSession(routineDayID: routineDayID, before: session.startedAt, excluding: sessionID)
+        }
+        return MixedSessionRecap(session: session, recap: MixedRecap.make(session: session, previous: previous))
+    }
+
+    private func clearPendingRecap(_ sessionID: UUID) {
+        if pendingRecaps.load() == sessionID { pendingRecaps.save(nil) }
     }
 
     /// For each step of `circuit` (index in `circuit.steps`), the load of the last completed session of the day: the first
@@ -123,6 +154,7 @@ extension MixedSessionService {
             return
         }
         try? await drafts.clear()
+        pendingRecaps.save(draft.sessionID)
         let isDone = progress.currentIndex == nil
         analytics.track(.mixedSessionFinished(isDone ? .completed : .stopped))
     }

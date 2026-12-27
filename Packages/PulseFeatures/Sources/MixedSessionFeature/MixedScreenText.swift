@@ -100,6 +100,14 @@ enum MixedScreenText {
         isStopped ? String(localized: "Temps des étapes faites", bundle: .module) : String(localized: "Temps total", bundle: .module)
     }
 
+    static func recapHeader(isStopped: Bool?) -> String {
+        switch isStopped {
+        case true?: String(localized: "Séance arrêtée", bundle: .module)
+        case false?: String(localized: "Séance terminée", bundle: .module)
+        case nil: String(localized: "Séance enregistrée", bundle: .module)
+        }
+    }
+
     // MARK: Errors
 
     static var strengthSessionActive: String {

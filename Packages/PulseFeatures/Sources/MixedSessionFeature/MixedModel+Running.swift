@@ -60,12 +60,21 @@ extension MixedModel {
 
     // MARK: Gestures
 
-    /// « Étape suivante »: a double vibration when the step changed (a tap within 2 s of the previous one is ignored). The
-    /// last step ends and saves the session, and its recap opens.
+    /// « Étape suivante »: a double vibration when the step changed (a tap within 2 s of the previous one is ignored, and
+    /// vibrates nothing). The last step ends and saves the session, and its recap opens.
+    /// The button stays disabled until the step change, and a finish with its recap, are done.
     public func advance() async {
-        guard phase == .running, !isBusy, let before = snapshot?.draft.stepEnds.count else { return }
-        await environment.service.advance()
-        let after = await environment.service.current()
+        guard phase == .running, !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        let service = environment.service
+        guard let before = await service.current()?.draft.stepEnds.count else {
+            // Already over (from the Live Activity): its recap opens.
+            await coordinator?.sessionEnded()
+            return
+        }
+        await service.advance()
+        let after = await service.current()
         if after.map({ $0.draft.stepEnds.count > before }) ?? true { PulseHaptics.validation() }
         coordinator?.update(after)
         if after == nil { await coordinator?.sessionEnded() }

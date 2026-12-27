@@ -689,6 +689,22 @@
         }
       }
     },
+    "Séance enregistrée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout saved"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séance enregistrée"
+          }
+        }
+      }
+    },
     "Séance terminée": {
       "localizations": {
         "en": {
