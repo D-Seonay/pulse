@@ -318,3 +318,56 @@ func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async
     #expect(missing.isMissing)
     #expect(missing.photos == nil)
 }
+
+// MARK: - Mixed day
+
+/// A mixed session of `day` started at `start`: one set per step, `seconds` long each, `order` = sequence index.
+@MainActor
+private func mixedSession(_ fixture: TrainFixture, day: RoutineDay, start: Date, seconds: Int) async throws -> WorkoutSession {
+    let circuit = try #require(day.mixedCircuit)
+    let sets = circuit.sequence.enumerated().map { index, position in
+        WorkoutSet(order: index, exercise: .content(id: position.step.exerciseID), exerciseName: position.step.exerciseID,
+                   setType: .working, durationSeconds: seconds, completedAt: start)
+    }
+    let session = WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(3_600), kind: .strength, source: .pulse,
+                                 status: .completed, routineDayID: day.id, title: day.name, sets: sets, createdAt: start,
+                                 updatedAt: start)
+    try await fixture.environment.workouts.save(session)
+    return session
+}
+
+@MainActor @Test func detailOfAMixedSessionShowsItsRecap() async throws {
+    let fixture = TrainFixture()
+    let day = hyroxSimulationDay()
+    let created = TrainClock.date(day: 1, hour: 9)
+    try await fixture.activate(Program(name: "Hyrox", sessionsPerWeek: 1, weekLayout: [day.id, nil, nil, nil, nil, nil, nil],
+                                       days: [day], createdAt: created, updatedAt: created))
+    _ = try await mixedSession(fixture, day: day, start: TrainClock.date(day: 3, hour: 9), seconds: 100)
+    let latest = try await mixedSession(fixture, day: day, start: TrainClock.date(day: 10, hour: 9), seconds: 90)
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: latest.id)
+    await model.load()
+    let recap = try #require(model.mixedRecap)
+    #expect(recap.rows.count == 16)
+    #expect(recap.totalSeconds == 16 * 90)
+    #expect(recap.runSeconds == 8 * 90)
+    #expect(recap.rows.allSatisfy { $0.deltaSeconds == -10 })
+    #expect(recap.totalDeltaSeconds == -160)
+    #expect(model.summaryText.contains("16 étapes"))
+    #expect(!model.canSaveAsRoutine)
+    // The first session of the day has nothing to compare with.
+    let first = SessionDetailModel(environment: fixture.environment, sessionID: try #require(
+        try await fixture.environment.workouts.sessionHeaders(from: .distantPast, to: .distantFuture).first?.id))
+    await first.load()
+    #expect(first.mixedRecap?.rows.allSatisfy { $0.deltaSeconds == nil } == true)
+}
+
+@MainActor @Test func detailOfAStrengthSessionIsUnchanged() async throws {
+    let fixture = TrainFixture()
+    try await fixture.activate(pplProgram())
+    let session = try await hevyPush(fixture)
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: session.id)
+    await model.load()
+    #expect(model.mixedRecap == nil)
+    #expect(model.blocks.count == 2)
+    #expect(model.canSaveAsRoutine)
+}

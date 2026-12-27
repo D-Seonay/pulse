@@ -88,6 +88,8 @@ public final class SessionDetailModel {
     /// The Photos section; `nil` without a photos service, or for a session that does not accept any (Apple Health). Created once the
     /// session is read, and kept: reading the session again (after a correction) does not empty the section.
     public private(set) var photos: SessionPhotosModel?
+    /// The recap of a mixed session, `nil` for any other session.
+    public internal(set) var mixedRecap: MixedRecap?
 
     @ObservationIgnored let environment: TrainEnvironment
     @ObservationIgnored let sessionID: UUID
@@ -112,6 +114,7 @@ public final class SessionDetailModel {
             isMissing = session == nil
             photos = makePhotos(for: session)
             blocks = session.map(makeBlocks(of:)) ?? []
+            mixedRecap = await makeMixedRecap(of: session)
             muscleLevels = session.map { MuscleIntensity.levels(weights: muscleWeights(of: $0)) } ?? [:]
             musclesSpokenText = session.map { Self.musclesSpokenText(weights: muscleWeights(of: $0)) } ?? ""
             errorMessage = nil
@@ -129,7 +132,7 @@ public final class SessionDetailModel {
 
     /// True if the session has at least one set besides warm-ups.
     public var canSaveAsRoutine: Bool {
-        session?.sets.contains { $0.setType != .warmup } ?? false
+        mixedRecap == nil && (session?.sets.contains { $0.setType != .warmup } ?? false)
     }
 
     /// Adds the session, taken as a routine, to the active program; without an active program, to a new program « Mon
@@ -207,7 +210,7 @@ public final class SessionDetailModel {
         if let minutes = HistoryModel.durationMinutes(of: session), minutes > 0 {
             parts.append(spoken ? PulseSpoken.duration(seconds: minutes * 60) : PulseFormat.duration(minutes: minutes))
         }
-        parts.append(TrainText.sets(working.count))
+        parts.append(mixedRecap == nil ? TrainText.sets(working.count) : TrainText.steps(working.count))
         let tonnage = SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:))
         if tonnage > 0 { parts.append(spoken ? TrainText.tonnage(tonnage) : HistoryRow.tonnage(tonnage)) }
         let records = working.filter(\.isPersonalRecord).count

@@ -14,7 +14,7 @@ extension TrainText {
         if routine.day.kind == .run {
             parts.append(runSummary(routine.day))
         } else {
-            parts.append(exercises(routine.exerciseCount))
+            parts.append(routine.day.isMixed ? steps(routine.exerciseCount) : exercises(routine.exerciseCount))
             parts.append(String(localized: "~ \(routine.estimatedMinutes) min", bundle: .module))
         }
         parts.append(days(of: routine))
@@ -27,7 +27,7 @@ extension TrainText {
         if routine.day.kind == .run {
             parts.append(runSummarySpoken(routine.day))
         } else {
-            parts.append(exercises(routine.exerciseCount))
+            parts.append(routine.day.isMixed ? steps(routine.exerciseCount) : exercises(routine.exerciseCount))
             parts.append(approximateMinutes(routine.estimatedMinutes))
         }
         parts.append(days(of: routine))

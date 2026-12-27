@@ -54,10 +54,15 @@ public struct SessionDetailView: View {
                     ShareCardButton(content: model.shareContent, photos: model.photos?.shareCardPhotos ?? [])
                         .disabled(isWorking)
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button(String(localized: "Modifier", bundle: .module)) { correction = model.correction().map(CorrectionDraft.init) }
+                // The time of each step of a mixed session cannot be corrected yet.
+                if model.mixedRecap == nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(String(localized: "Modifier", bundle: .module)) {
+                            correction = model.correction().map(CorrectionDraft.init)
+                        }
                         .disabled(isWorking)
                         .accessibilityIdentifier(TrainIdentifiers.sessionEdit)
+                    }
                 }
             }
         }
@@ -109,8 +114,12 @@ public struct SessionDetailView: View {
             if let photos = model.photos {
                 photosSection(photos)
             }
-            ForEach(model.blocks) { block in
-                SessionBlockSection(block: block) { openedExercise = $0 }
+            if model.mixedRecap == nil {
+                ForEach(model.blocks) { block in
+                    SessionBlockSection(block: block) { openedExercise = $0 }
+                }
+            } else {
+                SessionMixedSection(model: model)
             }
             actions
         }

@@ -100,6 +100,12 @@ public struct MixedCircuit: Sendable, Equatable, Hashable, Codable {
         return perRound * Double(max(rounds, 0))
     }
 
+    /// A rough duration (min): 6 per run kilometre and 4 per station, over all rounds.
+    public var estimatedMinutes: Int {
+        let stations = sequence.filter { !$0.step.isRun }.count
+        return Int((runMeters / 1_000 * 6 + Double(stations * 4)).rounded())
+    }
+
     /// A copy with the load of one step changed; an index out of range leaves the circuit as it is.
     public func withLoad(_ kg: Double?, forStepAt index: Int) -> MixedCircuit {
         guard steps.indices.contains(index) else { return self }

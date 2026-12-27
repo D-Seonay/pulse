@@ -21,6 +21,18 @@ struct MixedCircuitTests {
         #expect(Self.circuit.runMeters == 2_000)
     }
 
+    @Test("the estimate is 6 minutes per run kilometre and 4 per station")
+    func estimatedMinutesForTheSimulation() {
+        let run = MixedStep(exerciseID: "running", target: .meters(1_000))
+        let station = MixedStep(exerciseID: "skierg", target: .meters(1_000))
+        let simulation = MixedCircuit(rounds: 8, steps: [run, station])
+        #expect(simulation.runMeters == 8_000)
+        #expect(simulation.estimatedMinutes == 80)
+        // 1.5 km × 6 = 9, plus 1 station × 4 = 13.
+        #expect(MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: "running", target: .meters(1_500)), station])
+            .estimatedMinutes == 13)
+    }
+
     @Test("a target decodes from a single key")
     func targetDecodesFromOneKey() throws {
         let json = Data(#"{"exercise":"wall-ball","target":{"reps":100},"loadKg":6}"#.utf8)

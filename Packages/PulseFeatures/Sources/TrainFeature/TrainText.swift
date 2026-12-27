@@ -16,6 +16,12 @@ enum TrainText {
                           plural: String(localized: "exercices", bundle: .module))
     }
 
+    /// « 1 étape », « 16 étapes »: the steps of a mixed day.
+    static func steps(_ count: Int) -> String {
+        PulseSpoken.count(count, singular: String(localized: "étape", bundle: .module),
+                          plural: String(localized: "étapes", bundle: .module))
+    }
+
     /// « 1 série », « 12 séries ».
     static func sets(_ count: Int) -> String {
         PulseSpoken.count(count, singular: String(localized: "série", bundle: .module),
