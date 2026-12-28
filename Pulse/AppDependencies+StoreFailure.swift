@@ -7,11 +7,14 @@ import PulseServices
 import SwiftData
 
 extension AppDependencies {
-    /// The preferred store does not open: the error is logged (nothing else would show it, the app restarts in memory), then the
-    /// message shown to the user.
-    static func storeFailureMessage(logging error: any Error) -> String {
+    /// The preferred store does not open: the error is logged (nothing else would show it, the app restarts in memory), then
+    /// kept with its message and whether a newer build wrote the store.
+    static func storeFailure(logging error: any Error) -> StoreFailure {
         logger.failure("SwiftData store not opened, falling back to memory", error)
-        return String(localized: "Le stockage n'a pas pu être ouvert ; les données ne seront pas conservées.")
+        let fromNewerBuild = StoreVersionProbe.appStoreHasUnknownVersion()
+        if fromNewerBuild { logger.error("The store has a schema version this build does not know") }
+        return StoreFailure(message: String(localized: "Le stockage n'a pas pu être ouvert ; les données ne seront pas conservées."),
+                            isFromNewerBuild: fromNewerBuild)
     }
 
     static func crash(_ error: (any Error)?) -> Never {
@@ -42,6 +45,9 @@ extension AppDependencies {
     /// replaces. Nothing must write to it in the background and let the user think it is saved (#216).
     var isStorageUnavailable: Bool { storeError != nil }
 
+    /// True when the store did not open because a newer build wrote it: only reinstalling that build reads it again.
+    var storeIsFromNewerBuild: Bool { storeError?.isFromNewerBuild ?? false }
+
     /// What a Siri shortcut answers then, instead of reading or writing in the fallback store; `nil` when the store is open.
     var storageRefusal: String? {
         isStorageUnavailable ? StorageUnavailableText.shortcutReply : nil
@@ -52,6 +58,15 @@ extension AppDependencies {
     func requireStorage() throws {
         if isStorageUnavailable { throw StorageUnavailableError() }
     }
+}
+
+/// Why the preferred store did not open, for the debug screen and the storage unavailable screen.
+struct StoreFailure: Sendable, Equatable {
+    /// The message of the debug screen.
+    let message: String
+    /// The store was written by a schema version this build does not list (a newer build, or another schema under the same
+    /// number): SwiftData refuses it, and freeing space or restarting the iPhone would not help.
+    let isFromNewerBuild: Bool
 }
 
 /// The error of a shortcut when the store did not open, spoken by Siri and the Shortcuts app in the app's language.

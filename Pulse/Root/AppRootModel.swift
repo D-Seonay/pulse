@@ -128,6 +128,11 @@ final class AppRootModel {
         dependencies.storeError == nil
     }
 
+    /// True when a newer build wrote the store: the screen says to reinstall it, not to free space.
+    var storageIsFromNewerBuild: Bool {
+        dependencies.storeIsFromNewerBuild
+    }
+
     /// « Réessayer » of the storage unavailable screen.
     func retryStorage() async {
         await start()

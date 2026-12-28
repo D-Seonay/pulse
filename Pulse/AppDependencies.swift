@@ -41,7 +41,7 @@ struct AppDependencies: Sendable {
     let content: ContentLibrary
     let container: ModelContainer
     let storeMode: StoreMode
-    let storeError: String?
+    let storeError: StoreFailure?
     let profiles: any ProfileRepository
     let programs: any ProgramRepository
     let userExercises: any UserExerciseRepository
@@ -205,8 +205,8 @@ struct AppDependencies: Sendable {
         do {
             return try make(wiring, mode: preferred, error: nil)
         } catch {
-            let message = storeFailureMessage(logging: error)
-            guard let fallback = try? make(wiring, mode: .inMemory, error: message) else { crash(error) }
+            let failure = storeFailure(logging: error)
+            guard let fallback = try? make(wiring, mode: .inMemory, error: failure) else { crash(error) }
             return fallback
         }
     }
@@ -214,7 +214,7 @@ struct AppDependencies: Sendable {
     /// In-memory container, fakes and a dedicated preferences suite, for tests and previews.
     static func testing(health: any HealthReading = StubHealthReader(), healthSource: (any HealthSampleSource)? = nil,
                         healthEraser: any HealthErasing = StubHealthEraser(), calendar: Calendar = .current,
-                        inspector: (any StoreInspector)? = nil, storeError: String? = nil) -> AppDependencies {
+                        inspector: (any StoreInspector)? = nil, storeError: StoreFailure? = nil) -> AppDependencies {
         let now: @Sendable () -> Date = { Date.now }
         let wiring = Wiring(
             health: health,
@@ -232,7 +232,7 @@ struct AppDependencies: Sendable {
     }
 
     /// The iCloud sync tracking starts before the store opens, to see its setup.
-    private static func make(_ wiring: Wiring, mode: StoreMode, error: String?) throws -> AppDependencies {
+    private static func make(_ wiring: Wiring, mode: StoreMode, error: StoreFailure?) throws -> AppDependencies {
         var wiring = wiring
         if mode == .cloud { wiring.cloudSync = CloudKitSyncMonitor(suiteName: wiring.defaultsSuite) }
         return try make(wiring, container: PersistenceStack.makeContainer(mode: mode), mode: mode, error: error)
@@ -240,7 +240,7 @@ struct AppDependencies: Sendable {
 
     // swiftlint:disable:next function_body_length
     private static func make(_ wiring: Wiring, container: ModelContainer, mode: StoreMode,
-                             error: String?) throws -> AppDependencies {
+                             error: StoreFailure?) throws -> AppDependencies {
         let content = ContentLibrary.bundled
         let calendar = wiring.calendar
         let recovery = SwiftDataRecoveryRepository(modelContainer: container, calendar: calendar)
