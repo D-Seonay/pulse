@@ -1,0 +1,444 @@
+{
+  "bench-press-barbell": {
+    "fr": "Développé couché à la barre",
+    "en": "Barbell Bench Press"
+  },
+  "bench-press-dumbbell": {
+    "fr": "Développé couché aux haltères",
+    "en": "Dumbbell Bench Press"
+  },
+  "incline-bench-press-dumbbell": {
+    "fr": "Développé incliné aux haltères",
+    "en": "Incline Dumbbell Bench Press"
+  },
+  "chest-press-machine": {
+    "fr": "Chest press convergent",
+    "en": "Converging Chest Press Machine"
+  },
+  "incline-chest-press-machine": {
+    "fr": "Chest press incliné",
+    "en": "Incline Chest Press Machine"
+  },
+  "push-up": {
+    "fr": "Pompes",
+    "en": "Push-up"
+  },
+  "pec-deck-machine": {
+    "fr": "Écarté à la machine",
+    "en": "Pec Deck Machine"
+  },
+  "cable-crossover": {
+    "fr": "Écarté à la poulie vis-à-vis",
+    "en": "Cable Crossover"
+  },
+  "dumbbell-fly": {
+    "fr": "Écarté aux haltères",
+    "en": "Dumbbell Fly"
+  },
+  "low-to-high-cable-fly": {
+    "fr": "Écarté poulie basse",
+    "en": "Low-to-High Cable Fly"
+  },
+  "overhead-press-barbell": {
+    "fr": "Développé militaire à la barre",
+    "en": "Barbell Overhead Press"
+  },
+  "seated-dumbbell-shoulder-press": {
+    "fr": "Développé épaules assis aux haltères",
+    "en": "Seated Dumbbell Shoulder Press"
+  },
+  "shoulder-press-machine": {
+    "fr": "Développé épaules à la machine",
+    "en": "Shoulder Press Machine"
+  },
+  "arnold-press": {
+    "fr": "Développé Arnold",
+    "en": "Arnold Press"
+  },
+  "lateral-raise-machine": {
+    "fr": "Élévation latérale à la machine",
+    "en": "Lateral Raise Machine"
+  },
+  "lateral-raise-dumbbell": {
+    "fr": "Élévation latérale aux haltères",
+    "en": "Dumbbell Lateral Raise"
+  },
+  "lateral-raise-cable": {
+    "fr": "Élévation latérale à la poulie",
+    "en": "Cable Lateral Raise"
+  },
+  "reverse-pec-deck-machine": {
+    "fr": "Oiseau à la machine",
+    "en": "Reverse Pec Deck"
+  },
+  "face-pull-cable": {
+    "fr": "Face pull à la poulie",
+    "en": "Cable Face Pull"
+  },
+  "lat-pulldown-machine": {
+    "fr": "Tirage vertical machine convergente",
+    "en": "Converging Lat Pulldown Machine"
+  },
+  "lat-pulldown-cable": {
+    "fr": "Tirage vertical à la poulie",
+    "en": "Cable Lat Pulldown"
+  },
+  "pull-up": {
+    "fr": "Tractions",
+    "en": "Pull-up"
+  },
+  "assisted-pull-up-machine": {
+    "fr": "Tractions assistées",
+    "en": "Assisted Pull-up Machine"
+  },
+  "seated-row-machine-iso-lateral": {
+    "fr": "Tirage bas iso-latéral",
+    "en": "Iso-Lateral Seated Row Machine"
+  },
+  "seated-cable-row": {
+    "fr": "Tirage horizontal à la poulie",
+    "en": "Seated Cable Row"
+  },
+  "barbell-row": {
+    "fr": "Rowing à la barre",
+    "en": "Barbell Row"
+  },
+  "one-arm-dumbbell-row": {
+    "fr": "Rowing haltère un bras",
+    "en": "One-Arm Dumbbell Row"
+  },
+  "chest-supported-row-machine": {
+    "fr": "Rowing buste appuyé à la machine",
+    "en": "Chest-Supported Row Machine"
+  },
+  "preacher-curl-machine": {
+    "fr": "Curl pupitre à la machine",
+    "en": "Preacher Curl Machine"
+  },
+  "hammer-curl-dumbbell": {
+    "fr": "Curl marteau aux haltères",
+    "en": "Dumbbell Hammer Curl"
+  },
+  "barbell-curl": {
+    "fr": "Curl à la barre",
+    "en": "Barbell Curl"
+  },
+  "ez-bar-preacher-curl": {
+    "fr": "Curl pupitre barre EZ",
+    "en": "EZ-Bar Preacher Curl"
+  },
+  "cable-curl": {
+    "fr": "Curl à la poulie",
+    "en": "Cable Curl"
+  },
+  "triceps-pushdown-cable": {
+    "fr": "Extension triceps poulie haute",
+    "en": "Cable Triceps Pushdown"
+  },
+  "overhead-triceps-extension-cable": {
+    "fr": "Extension triceps au-dessus de la tête à la poulie",
+    "en": "Cable Overhead Triceps Extension"
+  },
+  "skull-crusher-ez-bar": {
+    "fr": "Barre au front",
+    "en": "EZ-Bar Skull Crusher"
+  },
+  "close-grip-bench-press": {
+    "fr": "Développé couché prise serrée",
+    "en": "Close-Grip Bench Press"
+  },
+  "dips": {
+    "fr": "Dips",
+    "en": "Dips"
+  },
+  "wrist-curl-cable": {
+    "fr": "Flexion des poignets à la poulie, barre droite",
+    "en": "Cable Wrist Curl"
+  },
+  "wrist-curl-barbell": {
+    "fr": "Flexion des poignets à la barre",
+    "en": "Barbell Wrist Curl"
+  },
+  "reverse-wrist-curl-barbell": {
+    "fr": "Extension des poignets à la barre",
+    "en": "Barbell Reverse Wrist Curl"
+  },
+  "reverse-curl-ez-bar": {
+    "fr": "Curl inversé barre EZ",
+    "en": "EZ-Bar Reverse Curl"
+  },
+  "back-squat-barbell": {
+    "fr": "Squat barre",
+    "en": "Barbell Back Squat"
+  },
+  "front-squat-barbell": {
+    "fr": "Squat avant",
+    "en": "Barbell Front Squat"
+  },
+  "goblet-squat": {
+    "fr": "Goblet squat",
+    "en": "Goblet Squat"
+  },
+  "hack-squat-machine": {
+    "fr": "Hack squat",
+    "en": "Hack Squat Machine"
+  },
+  "leg-press-machine": {
+    "fr": "Presse à cuisses",
+    "en": "Leg Press Machine"
+  },
+  "walking-lunge-dumbbell": {
+    "fr": "Fentes marchées aux haltères",
+    "en": "Dumbbell Walking Lunge"
+  },
+  "bulgarian-split-squat": {
+    "fr": "Fente bulgare",
+    "en": "Bulgarian Split Squat"
+  },
+  "reverse-lunge-dumbbell": {
+    "fr": "Fente arrière aux haltères",
+    "en": "Dumbbell Reverse Lunge"
+  },
+  "step-up-dumbbell": {
+    "fr": "Montée sur banc aux haltères",
+    "en": "Dumbbell Step-up"
+  },
+  "deadlift-barbell": {
+    "fr": "Soulevé de terre",
+    "en": "Barbell Deadlift"
+  },
+  "romanian-deadlift-barbell": {
+    "fr": "Soulevé de terre roumain à la barre",
+    "en": "Barbell Romanian Deadlift"
+  },
+  "romanian-deadlift-dumbbell": {
+    "fr": "Soulevé de terre roumain aux haltères",
+    "en": "Dumbbell Romanian Deadlift"
+  },
+  "single-leg-romanian-deadlift": {
+    "fr": "Soulevé de terre roumain unijambiste",
+    "en": "Single-Leg Romanian Deadlift"
+  },
+  "hip-thrust-barbell": {
+    "fr": "Hip thrust à la barre",
+    "en": "Barbell Hip Thrust"
+  },
+  "lying-leg-curl-machine": {
+    "fr": "Leg curl allongé",
+    "en": "Lying Leg Curl Machine"
+  },
+  "seated-leg-curl-machine": {
+    "fr": "Leg curl assis",
+    "en": "Seated Leg Curl Machine"
+  },
+  "nordic-hamstring-curl": {
+    "fr": "Nordic curl",
+    "en": "Nordic Hamstring Curl"
+  },
+  "stability-ball-leg-curl": {
+    "fr": "Leg curl au ballon",
+    "en": "Stability Ball Leg Curl"
+  },
+  "leg-extension-machine": {
+    "fr": "Extension des jambes",
+    "en": "Leg Extension Machine"
+  },
+  "single-leg-extension-machine": {
+    "fr": "Extension des jambes unilatérale",
+    "en": "Single-Leg Extension Machine"
+  },
+  "sissy-squat": {
+    "fr": "Sissy squat",
+    "en": "Sissy Squat"
+  },
+  "spanish-squat-band": {
+    "fr": "Squat espagnol à l'élastique",
+    "en": "Spanish Squat"
+  },
+  "hip-abduction-machine": {
+    "fr": "Abduction de hanche à la machine",
+    "en": "Hip Abduction Machine"
+  },
+  "cable-hip-abduction": {
+    "fr": "Abduction de hanche à la poulie",
+    "en": "Cable Hip Abduction"
+  },
+  "band-lateral-walk": {
+    "fr": "Marche latérale à l'élastique",
+    "en": "Band Lateral Walk"
+  },
+  "side-lying-hip-abduction": {
+    "fr": "Abduction de hanche allongé",
+    "en": "Side-Lying Hip Abduction"
+  },
+  "hip-adduction-machine": {
+    "fr": "Adduction de hanche à la machine",
+    "en": "Hip Adduction Machine"
+  },
+  "cable-hip-adduction": {
+    "fr": "Adduction de hanche à la poulie",
+    "en": "Cable Hip Adduction"
+  },
+  "copenhagen-plank": {
+    "fr": "Planche de Copenhague",
+    "en": "Copenhagen Plank",
+    "timed": true
+  },
+  "side-lying-hip-adduction": {
+    "fr": "Adduction de hanche allongé",
+    "en": "Side-Lying Hip Adduction"
+  },
+  "seated-calf-raise-machine": {
+    "fr": "Extension des mollets assis",
+    "en": "Seated Calf Raise Machine"
+  },
+  "standing-calf-raise-machine": {
+    "fr": "Extension des mollets debout à la machine",
+    "en": "Standing Calf Raise Machine"
+  },
+  "leg-press-calf-raise": {
+    "fr": "Mollets à la presse",
+    "en": "Leg Press Calf Raise"
+  },
+  "single-leg-calf-raise-dumbbell": {
+    "fr": "Mollets unijambiste avec haltère",
+    "en": "Single-Leg Dumbbell Calf Raise"
+  },
+  "crunch-machine": {
+    "fr": "Crunch à la machine",
+    "en": "Crunch Machine"
+  },
+  "cable-crunch": {
+    "fr": "Crunch à la poulie",
+    "en": "Cable Crunch"
+  },
+  "hanging-leg-raise": {
+    "fr": "Relevé de jambes suspendu",
+    "en": "Hanging Leg Raise"
+  },
+  "reverse-crunch": {
+    "fr": "Crunch inversé",
+    "en": "Reverse Crunch"
+  },
+  "plank": {
+    "fr": "Planche",
+    "en": "Plank",
+    "timed": true
+  },
+  "side-plank": {
+    "fr": "Planche latérale",
+    "en": "Side Plank",
+    "timed": true
+  },
+  "dead-bug": {
+    "fr": "Dead bug",
+    "en": "Dead Bug"
+  },
+  "pallof-press-cable": {
+    "fr": "Pallof press à la poulie",
+    "en": "Cable Pallof Press"
+  },
+  "assisted-dips-machine": {
+    "fr": "Dips assistés à la machine",
+    "en": "Assisted Dip Machine"
+  },
+  "close-grip-lat-pulldown-cable": {
+    "fr": "Tirage vertical prise serrée à la poulie",
+    "en": "Close-Grip Lat Pulldown"
+  },
+  "dumbbell-curl": {
+    "fr": "Curl aux haltères",
+    "en": "Dumbbell Curl"
+  },
+  "rope-pushdown-cable": {
+    "fr": "Extension triceps à la corde",
+    "en": "Rope Triceps Pushdown"
+  },
+  "triceps-extension-machine": {
+    "fr": "Extension triceps à la machine",
+    "en": "Machine Triceps Extension"
+  },
+  "decline-chest-press-machine": {
+    "fr": "Développé décliné à la machine",
+    "en": "Decline Chest Press Machine"
+  },
+  "decline-press-machine-iso-lateral": {
+    "fr": "Développé décliné iso-latéral",
+    "en": "Iso-Lateral Decline Press Machine"
+  },
+  "back-extension-machine": {
+    "fr": "Extension du dos à la machine",
+    "en": "Back Extension Machine"
+  },
+  "hyperextension": {
+    "fr": "Hyperextension lestée",
+    "en": "Weighted Back Extension"
+  },
+  "seated-wrist-curl-dumbbell": {
+    "fr": "Flexion des poignets assis aux haltères",
+    "en": "Seated Dumbbell Wrist Curl"
+  },
+  "ski-erg": {
+    "fr": "SkiErg",
+    "en": "SkiErg",
+    "timed": true
+  },
+  "rowing-machine": {
+    "fr": "Rameur",
+    "en": "Rowing Machine",
+    "timed": true
+  },
+  "sled-push": {
+    "fr": "Poussée de traîneau",
+    "en": "Sled Push",
+    "timed": true
+  },
+  "sled-pull": {
+    "fr": "Tirage de traîneau",
+    "en": "Sled Pull",
+    "timed": true
+  },
+  "farmers-carry": {
+    "fr": "Farmer's carry",
+    "en": "Farmer's Carry",
+    "timed": true
+  },
+  "burpee-broad-jump": {
+    "fr": "Burpee saut en longueur",
+    "en": "Burpee Broad Jump"
+  },
+  "wall-ball": {
+    "fr": "Wall ball",
+    "en": "Wall Ball"
+  },
+  "treadmill": {
+    "fr": "Tapis de course",
+    "en": "Treadmill",
+    "timed": true
+  },
+  "stair-climber": {
+    "fr": "Simulateur d'escalier",
+    "en": "Stair Climber",
+    "timed": true
+  },
+  "elliptical-trainer": {
+    "fr": "Vélo elliptique",
+    "en": "Elliptical Trainer",
+    "timed": true
+  },
+  "stationary-bike": {
+    "fr": "Vélo d'appartement",
+    "en": "Stationary Bike",
+    "timed": true
+  },
+  "recumbent-bike": {
+    "fr": "Vélo semi-allongé",
+    "en": "Recumbent Bike",
+    "timed": true
+  },
+  "air-bike": {
+    "fr": "Vélo à air",
+    "en": "Air Bike",
+    "timed": true
+  }
+}

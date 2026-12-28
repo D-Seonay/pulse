@@ -7,8 +7,10 @@ import { appleItunesMeta, PAGE_META } from "./seo";
  * The metadata of a root layout, in its language. No canonical URL and no `hreflang` here: a page that
  * defines its own `alternates` replaces the layout's, and the others (legal notice) would wrongly inherit
  * them. Each home page sets them with `homeAlternates`.
+ * `smartAppBanner: false` leaves out Safari's own banner: on the pages of a shared program its « Ouvrir » button
+ * would open the app without the program, where the link of the page opens it with it.
  */
-export function rootMetadata(locale: Locale): Metadata {
+export function rootMetadata(locale: Locale, { smartAppBanner = true }: { smartAppBanner?: boolean } = {}): Metadata {
   const { title, description } = PAGE_META[locale];
   const other: Locale = locale === "fr" ? "en" : "fr";
   return {
@@ -24,7 +26,7 @@ export function rootMetadata(locale: Locale): Metadata {
       description,
     },
     twitter: { card: "summary_large_image", title, description },
-    other: appleItunesMeta(APP_STORE_LIVE),
+    other: appleItunesMeta(APP_STORE_LIVE && smartAppBanner),
   };
 }
 

@@ -70,6 +70,9 @@ is filed under the last screen viewed.
 | `mixed-session-started` | `steps` (`0`, `1-9`, `10-19`, `20-29`, `30+`) | A mixed day (Hyrox: runs and stations on one stopwatch) starts. |
 | `mixed-session-finished` | `result` (`completed` when every step was done, `stopped` otherwise), `steps` done (`0`, `1-9`, `10-19`, `20-29`, `30+`) | A mixed day is saved, at its last step, with « Arrêter » or after an interruption. Nothing is sent when it is discarded. |
 | `hevy-import-completed` | `sessions` (`0`, `1`, `2-9`, `10-49`, `50+`) | A Hevy import ends. |
+| `program-shared` | — | "Partager le programme" ("Share program") is tapped in the program editor. Nothing of the program is sent: no name, no count. |
+| `program-link-opened` | `result` (`ok`, `invalid`, `newer`) | The app reads the link of a shared program: read, incomplete or damaged, or written by a later version of Pulse. The link itself is never sent. |
+| `program-imported` | `activated` (bool) | A program received by link is saved, as the active program or not. |
 
 Pulse has no paywall, subscription or in-app purchase: there is no purchase funnel to report.
 

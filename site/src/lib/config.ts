@@ -6,14 +6,19 @@ export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%
 // App Store Connect campaign link (Analytics › Acquisition › Campaigns): downloads coming from the site are counted
 // there under « site ». Only the badges use it; the structured data keeps the listing's canonical URL.
 export const APP_STORE_PROVIDER_TOKEN = "129703446";
-const CAMPAIGN_PARAMETERS = `pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
-export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${CAMPAIGN_PARAMETERS}`;
+/**
+ * The campaigns App Store Connect counts apart: « site » for the badges of the site, « shared-program » for those
+ * of the page a shared program link leads to (/p, /en/p), so the downloads a shared link brings can be told apart.
+ */
+export type AppStoreCampaign = "site" | "shared-program";
+const campaignParameters = (campaign: AppStoreCampaign) => `pt=${APP_STORE_PROVIDER_TOKEN}&ct=${campaign}&mt=8`;
+export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${campaignParameters("site")}`;
 
 // The English page names no country: the App Store opens the visitor's own store on an iPhone, and the US listing in a
 // desktop browser. The app is in the US, UK, Irish, Australian and Canadian stores (issue #193, checked on
 // December 23, 2026).
 export const APP_STORE_URL_EN = `https://apps.apple.com/app/id${APP_STORE_ID}`;
-export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}?${CAMPAIGN_PARAMETERS}`;
+export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}?${campaignParameters("site")}`;
 
 /** The listing's canonical URL, for the structured data. */
 export const APP_STORE_URLS: Record<Locale, string> = { fr: APP_STORE_URL, en: APP_STORE_URL_EN };
@@ -22,9 +27,21 @@ export const APP_STORE_CAMPAIGN_URLS: Record<Locale, string> = {
   fr: APP_STORE_CAMPAIGN_URL,
   en: APP_STORE_CAMPAIGN_URL_EN,
 };
+/** A badge's URL for a campaign: the listing of the language, with the parameters of that campaign. */
+export function appStoreCampaignUrl(locale: Locale, campaign: AppStoreCampaign = "site"): string {
+  return `${APP_STORE_URLS[locale]}?${campaignParameters(campaign)}`;
+}
 
 // Apple approved the app on 2026-11-24: the badge is a real link to the listing.
 export const APP_STORE_LIVE = true;
+
+/**
+ * The app as iOS names it in the associated domain file (/.well-known/apple-app-site-association): the developer
+ * team, then the bundle identifier, both from Pulse.xcodeproj.
+ */
+export const APPLE_APP_ID = "UP9NVJDBKA.fr.seonay.pulse";
+/** The address scheme the app registers (Pulse/Info.plist): an address that starts with it opens Pulse. */
+export const APP_URL_SCHEME = "fr.seonay.pulse";
 
 // To fill in before going to production: the Vercel production build fails as long as this is null.
 export const CONTACT_EMAIL: string | null = "contact@seonay.com";
@@ -61,13 +78,22 @@ export const UMAMI_COLLECT_ORIGIN = "https://stats.seonay.eu";
 /**
  * The attributes of the Umami script tag: the website, the only host it counts, and two opt-in reports sent to the
  * same instance, the page speed (Core Web Vitals) and uncaught JavaScript errors. The legal notice mentions both.
+ *
+ * `data-exclude-hash` keeps what follows `#` out of every address the script sends: a shared program is written
+ * there (/p, /en/p) and must never reach the server. An error report carries the message and the stack of the
+ * error, which can quote what a page was reading: the pages of a shared program load the script with
+ * `errorReports: false`, so the script does not listen for errors at all there.
  */
-export function umamiScriptAttributes(siteUrl: string): Record<string, string> {
+export function umamiScriptAttributes(
+  siteUrl: string,
+  { errorReports = true }: { errorReports?: boolean } = {},
+): Record<string, string> {
   return {
     "data-website-id": UMAMI_WEBSITE_ID,
     "data-domains": new URL(siteUrl).hostname,
+    "data-exclude-hash": "true",
     "data-performance": "true",
-    "data-errors": "true",
+    ...(errorReports ? { "data-errors": "true" } : {}),
   };
 }
 

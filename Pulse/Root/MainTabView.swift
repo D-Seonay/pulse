@@ -84,8 +84,7 @@ struct MainTabView: View {
     private var tabsLayer: some View {
         VStack(spacing: 0) {
             if !Self.usesResumeAccessory, let session = liveSession.bannerSession, !liveSession.isPresented {
-                ResumeSessionBar(session: session, onResume: resume,
-                                 onAbandon: { Task { await liveSession.abandonFromBanner() } })
+                ResumeSessionBar(session: session, onResume: resume, onAbandon: { Task { await liveSession.abandonFromBanner() } })
                     .padding(.horizontal, PulseMetrics.spacing)
                     .padding(.bottom, 8)
             }
@@ -119,6 +118,8 @@ struct MainTabView: View {
         .task(id: router.nightRequests) { await openPendingNight() }
         // The tapped Sunday reminder, or the Today entry, opens the week recap as a sheet.
         .sheet(item: $router.weekReview) { weekReviewSheet($0) }
+        // A program link opens the received program as a sheet, once nothing covers the tabs.
+        .sheet(item: shownSharedProgram) { sharedProgramSheet($0) }
         .alert(liveSession.errorMessage ?? "", isPresented: isShowingError) {
             Button(String(localized: "OK")) { liveSession.dismissError() }
         }

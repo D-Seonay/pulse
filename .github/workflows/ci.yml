@@ -59,15 +59,19 @@ jobs:
           while IFS= read -r file; do
             [ -n "$file" ] || continue
             # The site, and what its tests read outside site/: the pages of docs/, the App Store listing, the exercise
-            # catalog, the baseline window and the app's privacy URL.
+            # catalog, the baseline window, the app's privacy URL and address scheme, and its team and bundle
+            # identifier (the associated domain file).
             case "$file" in
-              site/* | docs/* | .github/workflows/ci.yml | Pulse/Info.plist | \
+              site/* | docs/* | .github/workflows/ci.yml | Pulse/Info.plist | Pulse.xcodeproj/project.pbxproj | \
               Packages/PulseContent/Sources/PulseContent/Resources/exercises.json | \
               Packages/PulseRecoveryEngine/Sources/PulseRecoveryEngine/Recovery/RecoveryCalculator.swift)
                 site=true ;;
             esac
             # The app: everything else, except the site, the documentation, the images, the mockups and the licence.
+            # Two files of the site are also read by the package tests: the links both readers must read alike, and
+            # the links written by the app.
             case "$file" in
+              site/src/lib/shared-program/fixtures.json | site/src/lib/shared-program/app-links.json) app=true ;;
               site/* | docs/* | assets/* | design/* | *.md | LICENSE) ;;
               *) app=true ;;
             esac

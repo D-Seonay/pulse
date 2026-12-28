@@ -106,8 +106,15 @@ public struct ProgramEditorView: View {
             }
             .accessibilityLabel(TrainText.rowSpoken(title: program.name, detail: spokenSummary(of: program)))
             .accessibilityHint(String(localized: "Renomme le programme", bundle: .module))
+            if let link = model.shareLink {
+                ProgramShareRow(name: program.name, link: link) { model.shareTapped() }
+            }
         } header: {
             Text(String(localized: "Programme actif", bundle: .module))
+        } footer: {
+            if let link = model.shareLink {
+                Text(TrainText.shareNote(link))
+            }
         }
         .listRowBackground(PulsePalette.surface)
         Section {

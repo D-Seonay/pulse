@@ -50,4 +50,8 @@ public enum TrainIdentifiers {
     public static let runDayGoal = "run.goal"
     public static let runDayGuided = "run.guided"
     public static let runDaySave = "run.save"
+    /// The sheet of a program received by link, and its two buttons.
+    public static let receivedProgram = "program.received"
+    public static let receivedProgramActivate = "program.received.activate"
+    public static let receivedProgramAdd = "program.received.add"
 }
