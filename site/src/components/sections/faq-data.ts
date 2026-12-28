@@ -63,7 +63,7 @@ export const FAQ: FaqEntry[] = [
     id: "donnees",
     question: "Où vont mes données ?",
     answer:
-      "Pulse n'a aucun serveur. Les valeurs lues dans Apple Santé restent sur ton iPhone, et dans sa sauvegarde si tu l'as activée. Ce que tu saisis et ce que Pulse calcule se synchronise dans ton iCloud privé. Tu peux tout exporter en JSON ou CSV, ou tout supprimer, depuis Profil, Mes données.",
+      "Aucun serveur ne reçoit tes données de santé. Les valeurs lues dans Apple Santé restent sur ton iPhone, et dans sa sauvegarde si tu l'as activée. Ce que tu saisis et ce que Pulse calcule se synchronise dans ton iCloud privé. Le seul envoi au développeur est une mesure d'audience anonyme (les écrans ouverts et les fonctions utilisées), que tu peux couper dans les Paramètres. Tu peux tout exporter en JSON ou CSV, ou tout supprimer, depuis Profil, Mes données.",
   },
 ];
 
@@ -123,7 +123,7 @@ export const FAQ_EN: FaqEntry[] = [
     id: "donnees",
     question: "Where does my data go?",
     answer:
-      "Pulse has no server. The values read from Apple Health stay on your iPhone, and in its backup if you turned it on. What you enter and what Pulse calculates syncs to your private iCloud. You can export everything as JSON or CSV, or delete everything, from Profile, My data.",
+      "No server receives your health data. The values read from Apple Health stay on your iPhone, and in its backup if you turned it on. What you enter and what Pulse calculates syncs to your private iCloud. The only thing the app sends to the developer is anonymous audience measurement (the screens opened and the features used), which you can turn off in Settings. You can export everything as JSON or CSV, or delete everything, from Profile, My data.",
   },
 ];
 
