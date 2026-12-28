@@ -1,7 +1,7 @@
 DEST = platform=iOS Simulator,name=iPhone 17
 # Test plan of the Pulse scheme: Pulse (all the tests) or PulseUnit (without the UI tests).
 PLAN ?= Pulse
-.PHONY: test test-packages test-app build-app check-versions build-release lint
+.PHONY: test test-packages test-app build-app check-versions check-testflight-schema record-testflight-schema build-release lint
 test: lint test-packages test-app
 test-packages:
 	swift test --package-path Packages/PulseDomain
@@ -22,6 +22,12 @@ check-versions:
 			exit 1; \
 		fi; \
 	done
+# Before archiving for TestFlight: no build that may be on the maintainer's iPhone has a schema this checkout lacks.
+check-testflight-schema:
+	scripts/testflight-schema.sh check
+# Right after a TestFlight upload: tags the uploaded commit, so the check keeps knowing its schema.
+record-testflight-schema:
+	scripts/testflight-schema.sh record
 build-release: check-versions
 	swift build -c release --package-path Packages/PulseDesignSystem
 	swift build -c release --package-path Packages/PulseFeatures

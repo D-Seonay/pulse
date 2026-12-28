@@ -38,7 +38,7 @@ final class DataDebugModel {
         }
         templates = content.programTemplates
         storeModeText = Self.text(for: dependencies.storeMode)
-        lastError = showsStoreError ? dependencies.storeError : nil
+        lastError = showsStoreError ? dependencies.storeError?.message : nil
     }
 
     func exerciseName(for id: String) -> String? {

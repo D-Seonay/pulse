@@ -91,8 +91,13 @@ public enum PersistenceStack {
         }
     }
 
+    /// The folder of the app's `synced.store` and `local.store`, iCloud or local only.
+    static var storeFolder: URL {
+        URL.applicationSupportDirectory.appending(path: "Pulse", directoryHint: .isDirectory)
+    }
+
     private static func storeDirectory() throws -> URL {
-        let directory = URL.applicationSupportDirectory.appending(path: "Pulse", directoryHint: .isDirectory)
+        let directory = storeFolder
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory
     }

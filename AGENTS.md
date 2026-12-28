@@ -70,6 +70,7 @@ Everything below runs without a simulator.
 
 - Synced models are listed in `PersistenceStack.syncedModels`; local-only models (Apple Health caches, the session in progress, drafts) in `localModels`. Values read from Apple Health never go to iCloud.
 - A change to a model needs a new `PulseSchemaV<n>` and a migration stage in `PulseMigrationPlan`. Synced models must follow the CloudKit rules (optional or defaulted properties, optional relationships with an inverse, no unique constraint).
+- A schema version number belongs to one lot only, and is frozen once a build with it went to TestFlight. Before adding a version, look at the open branches (`git grep -l PulseSchemaV origin/<branch>`, or `make check-testflight-schema`) and take the next number after the highest one in flight. Two branches that each claim the same number, or a build that knows fewer versions than one already on the maintainer's iPhone, lock his store: SwiftData refuses to open a store whose version the installed build does not list, and the app shows « Pulse n'arrive pas à ouvrir tes données » until he reinstalls the newer build from TestFlight (28 December 2026). The CloudKit production schema is not deployed, so that local store is his only copy: never suggest deleting the app.
 - The CloudKit production schema is deployed by hand by the maintainer, from a Debug build on his iPhone and the CloudKit Console. The steps are in the release checklist at the end of `docs/app-store/fiche.md`. Production is additive only: a deployed record type or field can never be removed.
 - A pull request that changes a synced model lists the new record types and fields (`CD_<Model>`, `CD_<property>`) under "Manual steps for the maintainer".
 - Before submitting a build to App Review, check that the production schema matches the schema version of that build. If it does not, say so first and let him decide: without it iCloud sync does not work for App Store users.
@@ -85,6 +86,7 @@ Everything below runs without a simulator.
 - `CFBundleShortVersionString` must be the same in `Pulse/Info.plist` and `PulseWidgets/Info.plist` (`make check-versions`). App Store Connect assigns the build number.
 - Once Apple approves a version, its TestFlight train is closed: raise the version in both files before the next upload.
 - TestFlight builds are archived and uploaded from the maintainer's Mac with the Xcode account signed in there (`xcodebuild archive`, then `xcodebuild -exportArchive` with an `app-store-connect` export options plist set to upload). Xcode Cloud only runs SwiftLint (`ci_scripts/ci_post_clone.sh`).
+- Run `make check-testflight-schema` before archiving: it fails when a `testflight/*` tag or a branch of origin has a schema version this checkout lacks, or the same number with another fingerprint. Merge that branch first (or renumber this lot); do not upload around it. Right after the upload, run `make record-testflight-schema` to tag the uploaded commit.
 - The App Store listing, the review notes and the release checklist are in `docs/app-store/fiche.md`. Keep the listing true to what the build does.
 
 ## Things that must not move

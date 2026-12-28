@@ -121,7 +121,8 @@ import UserNotifications
 
     /// Siri shortcuts answer with the refusal instead of reading the fallback store.
     @Test func shortcutsRefuseWhenTheStoreDidNotOpen() {
-        let failed = AppDependencies.testing(storeError: "Le stockage n'a pas pu être ouvert")
+        let failure = StoreFailure(message: "Le stockage n'a pas pu être ouvert", isFromNewerBuild: false)
+        let failed = AppDependencies.testing(storeError: failure)
         #expect(failed.isStorageUnavailable && failed.storageRefusal == StorageUnavailableText.shortcutReply)
         #expect(throws: StorageUnavailableError.self) { try failed.requireStorage() }
         let opened = AppDependencies.testing()

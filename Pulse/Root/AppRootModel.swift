@@ -373,3 +373,10 @@ final class AppRootModel {
         sessionIntents?.runCoordinator = nil
     }
 }
+
+extension AppRootModel {
+    /// True when a newer build wrote the store: the screen says to reinstall it, not to free space.
+    var storageIsFromNewerBuild: Bool {
+        dependencies.storeIsFromNewerBuild
+    }
+}

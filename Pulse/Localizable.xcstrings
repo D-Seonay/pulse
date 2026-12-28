@@ -739,6 +739,22 @@
         }
       }
     },
+    "Tes données ont été enregistrées par une version de Pulse plus récente, que celle-ci ne sait pas lire. Réinstalle cette version (dans TestFlight : « Builds précédents ») et tout reviendra. Ne supprime pas l'app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data was saved by a newer version of Pulse, which this one can't read. Reinstall that version (in TestFlight: “Previous Builds”) and everything will come back. Don't delete the app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données ont été enregistrées par une version de Pulse plus récente, que celle-ci ne sait pas lire. Réinstalle cette version (dans TestFlight : « Builds précédents ») et tout reviendra. Ne supprime pas l'app."
+          }
+        }
+      }
+    },
     "Réessayer" : {
       "localizations" : {
         "en" : {

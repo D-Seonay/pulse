@@ -51,7 +51,7 @@ struct AppRootView: View {
         case .loading:
             LoadingView()
         case .storageUnavailable:
-            StorageUnavailableView(canRetry: model.canRetryStorage) {
+            StorageUnavailableView(canRetry: model.canRetryStorage, fromNewerBuild: model.storageIsFromNewerBuild) {
                 await model.retryStorage()
             }
         case .onboarding:

@@ -131,16 +131,29 @@ import Testing
     // MARK: Storage unavailable
 
     @Test func aStoreThatDidNotOpenShowsItsOwnScreenInsteadOfOnboarding() async throws {
-        let dependencies = AppDependencies.testing(storeError: "Le stockage n'a pas pu être ouvert")
+        let failure = StoreFailure(message: "Le stockage n'a pas pu être ouvert", isFromNewerBuild: false)
+        let dependencies = AppDependencies.testing(storeError: failure)
         let model = AppRootModel(dependencies: dependencies)
         await model.load()
         #expect(model.destination == .storageUnavailable)
         #expect(model.onboarding == nil && model.today == nil)
         // Only a relaunch reopens the store: no « Réessayer ».
         #expect(!model.canRetryStorage)
+        #expect(!model.storageIsFromNewerBuild)
         // The Live Activity of a session the app cannot read is not closed.
         let activity = try #require(dependencies.sessionActivity as? StubSessionActivityController)
         #expect(await activity.endAllCalls.isEmpty)
+    }
+
+    /// A store written by a newer build: the same screen, with the advice to reinstall that build instead of freeing space.
+    @Test func aStoreFromANewerBuildSaysToReinstallIt() async {
+        let failure = StoreFailure(message: "Le stockage n'a pas pu être ouvert", isFromNewerBuild: true)
+        let model = AppRootModel(dependencies: AppDependencies.testing(storeError: failure))
+        await model.load()
+        #expect(model.destination == .storageUnavailable)
+        #expect(model.storageIsFromNewerBuild && !model.canRetryStorage)
+        let advice = StorageUnavailableView.advice(canRetry: false, fromNewerBuild: true)
+        #expect(advice.contains("TestFlight") && !advice.contains("espace"))
     }
 
     // MARK: Run (V2a review: app-side wiring)
