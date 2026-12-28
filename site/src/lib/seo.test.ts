@@ -34,6 +34,13 @@ describe("homeJsonLd", () => {
     expect(byType("MobileApplication").publisher).toEqual({ "@id": publisher["@id"] });
   });
 
+  it("gives the site the same other names in both languages, « Pulse Recovery » first", () => {
+    const english = (homeJsonLd("https://pulse.example", "en") as { "@graph": Record<string, unknown>[] })["@graph"];
+    const site = english.find((node) => node["@type"] === "WebSite")!;
+    expect((byType("WebSite").alternateName as string[])[0]).toBe("Pulse Recovery");
+    expect(site.alternateName).toEqual(byType("WebSite").alternateName);
+  });
+
   it("marks up the FAQ the page shows, question for question", () => {
     const faq = byType("FAQPage").mainEntity as { name: string; acceptedAnswer: { text: string } }[];
     expect(faq.map((entry) => entry.name)).toEqual(FAQ.map((entry) => entry.question));

@@ -149,7 +149,7 @@ const FR = {
     legalNotice: "Mentions légales",
     privacyPolicy: "Politique de confidentialité ↗",
     support: "Assistance ↗",
-    copyright: "© 2026 Pulse par Seonay Studio",
+    copyright: "© 2026 Pulse Recovery par Seonay Studio",
   },
 };
 
@@ -295,7 +295,7 @@ const EN: SiteCopy = {
     legalNotice: "Legal notice",
     privacyPolicy: "Privacy policy ↗",
     support: "Support ↗",
-    copyright: "© 2026 Pulse by Seonay Studio",
+    copyright: "© 2026 Pulse Recovery by Seonay Studio",
   },
 };
 
