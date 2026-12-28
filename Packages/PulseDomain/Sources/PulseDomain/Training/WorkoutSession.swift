@@ -4,6 +4,8 @@ public enum SessionKind: String, Sendable, Codable, CaseIterable {
     case strength
     case run
     case ride
+    /// A sport logged by hand (Pilates, golf, swimming...): its type is in `WorkoutSession.activityType`.
+    case activity
 }
 
 public enum SessionSource: String, Sendable, Codable, CaseIterable {
@@ -73,6 +75,8 @@ public struct WorkoutSession: Sendable, Equatable, Codable, Identifiable {
     public var healthKitUUID: String?
     public var exerciseNotes: [ExerciseNote]
     public var sets: [WorkoutSet]
+    /// The sport of an activity (`SessionKind.activity`); `nil` for every other kind.
+    public var activityType: ActivityType?
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -81,8 +85,8 @@ public struct WorkoutSession: Sendable, Equatable, Codable, Identifiable {
                 appliedAdjustments: [SessionAdjustment] = [], refusedAdjustments: [SessionAdjustment] = [],
                 overallRPE: Double? = nil, note: String? = nil, tonnageKg: Double = 0, durationMinutes: Double? = nil,
                 distanceMeters: Double? = nil, averageHeartRate: Double? = nil, estimatedRPE: Double? = nil,
-                healthKitUUID: String? = nil, exerciseNotes: [ExerciseNote] = [], sets: [WorkoutSet] = [], createdAt: Date,
-                updatedAt: Date) {
+                healthKitUUID: String? = nil, exerciseNotes: [ExerciseNote] = [], sets: [WorkoutSet] = [],
+                activityType: ActivityType? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
         self.startedAt = startedAt
         self.endedAt = endedAt
@@ -104,6 +108,7 @@ public struct WorkoutSession: Sendable, Equatable, Codable, Identifiable {
         self.healthKitUUID = healthKitUUID
         self.exerciseNotes = exerciseNotes
         self.sets = sets
+        self.activityType = activityType
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

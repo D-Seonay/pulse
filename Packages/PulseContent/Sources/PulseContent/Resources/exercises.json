@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "1.7.0",
+  "contentVersion": "1.8.0",
   "exercises": [
     {
       "id": "bench-press-barbell",
@@ -8714,6 +8714,59 @@
           ]
         }
       ]
+    },
+    {
+      "id": "running",
+      "name": {
+        "fr": "Course",
+        "en": "Run"
+      },
+      "primaryMuscles": [
+        "quads",
+        "calves"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "glutes",
+        "hipFlexors"
+      ],
+      "equipment": "bodyweight",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Buste droit, regard devant, épaules relâchées.",
+          "Pied sous le bassin, foulée courte et légère.",
+          "Bras fléchis à 90°, qui balancent sans croiser le corps."
+        ],
+        "en": [
+          "Chest up, eyes forward, shoulders relaxed.",
+          "Feet land under the hips, short and light strides.",
+          "Arms bent at 90°, swinging without crossing the body."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Attaquer par le talon loin devant le corps.",
+          "Partir trop vite et s'effondrer en fin de distance."
+        ],
+        "en": [
+          "Striking heel-first far in front of the body.",
+          "Starting too fast and fading before the end of the distance."
+        ]
+      },
+      "alternatives": [
+        "treadmill",
+        "air-bike",
+        "rowing-machine"
+      ],
+      "tracksDuration": true,
+      "illustration": "treadmill-run"
     }
   ]
 }

@@ -5,7 +5,8 @@ import PulseDomain
 public enum DetectedTag: String, Sendable, CaseIterable, Identifiable {
     /// A session finished at 20:00 or later.
     case lateWorkout
-    /// A strength session with an overall RPE of 9 or more, or longer than 90 minutes.
+    /// A strength session with an overall RPE of 9 or more, or longer than 90 minutes; an activity with an RPE of 9 or more (a
+    /// long golf round or hike is not hard for its length alone).
     case hardSession
     /// A run of 15 km or more, or longer than 90 minutes.
     case longRun
@@ -42,6 +43,8 @@ public enum DetectedTag: String, Sendable, CaseIterable, Identifiable {
             if (session.overallRPE ?? 0) >= hardRPE || minutes > longMinutes { tags.insert(.hardSession) }
         case .run:
             if (session.distanceMeters ?? 0) >= longRunMeters || minutes > longMinutes { tags.insert(.longRun) }
+        case .activity:
+            if (session.overallRPE ?? 0) >= hardRPE { tags.insert(.hardSession) }
         case .ride:
             break
         }

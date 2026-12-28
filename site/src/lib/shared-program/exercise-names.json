@@ -440,5 +440,10 @@
     "fr": "Vélo à air",
     "en": "Air Bike",
     "timed": true
+  },
+  "running": {
+    "fr": "Course",
+    "en": "Run",
+    "timed": true
   }
 }

@@ -46,4 +46,11 @@ struct BlockAdjusterTests {
         #expect(DeloadAdjuster.plannedAdjustment.value == DeloadAdjuster.adjustment.value)
         #expect(WorkoutSession.isDeloaded(applied: [DeloadAdjuster.plannedAdjustment]))
     }
+
+    @Test func leavesAMixedDayUntouched() {
+        var mixed = day(rpes: [7, 8])
+        mixed.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                              MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        #expect(BlockAdjuster.intensify(mixed) == AdjustedSession(day: mixed))
+    }
 }

@@ -12,7 +12,8 @@ enum TemplateRules {
         for day in template.days {
             issues += dayIssues(for: day, template: template, in: library)
         }
-        issues += weekIssues(for: template, dayIDs: Set(dayIDs))
+        let mixedIDs = Set(template.days.filter { $0.mixedCircuit != nil }.map(\.id))
+        issues += weekIssues(for: template, dayIDs: Set(dayIDs), unplacedAllowed: mixedIDs)
         return issues
     }
 
@@ -26,6 +27,11 @@ enum TemplateRules {
                 issues.append(ContentIssue(rule: .runTarget, subject: subject,
                                            message: "run day: a single goal, no exercise"))
             }
+            if day.mixedCircuit != nil {
+                issues.append(ContentIssue(rule: .mixedCircuit, subject: subject, message: "a run day has no mixed circuit"))
+            }
+        case .strength where day.mixedCircuit != nil:
+            issues += mixedDayIssues(for: day, subject: subject, in: library)
         case .strength:
             if !(1...10).contains(day.exercises.count) || day.run != nil {
                 issues.append(ContentIssue(rule: .runTarget, subject: subject,
@@ -90,12 +96,52 @@ enum TemplateRules {
         }
     }
 
-    private static func weekIssues(for template: ProgramTemplate, dayIDs: Set<String>) -> [ContentIssue] {
+    /// The bounds of a mixed step target, by unit.
+    static let mixedMeters = 10.0...5000.0
+    static let mixedReps = 1...150
+    static let mixedSeconds = 10...1800
+
+    /// A mixed day: a circuit and nothing else, 1 to 8 rounds of 2 to 16 steps, at least one run and one station, known
+    /// exercises, bounded targets, a load only on an external-load exercise.
+    private static func mixedDayIssues(for day: TemplateDay, subject: String, in library: ContentLibrary) -> [ContentIssue] {
+        guard let circuit = day.mixedCircuit else { return [] }
+        var messages: [String] = []
+        if !day.exercises.isEmpty || day.run != nil { messages.append("a mixed day has no exercise and no run") }
+        if !MixedCircuit.roundRange.contains(circuit.rounds) { messages.append("1 to 8 rounds") }
+        if !MixedCircuit.stepRange.contains(circuit.steps.count) { messages.append("2 to 16 steps") }
+        if !circuit.steps.contains(where: \.isRun) { messages.append("at least one run step") }
+        if circuit.steps.allSatisfy(\.isRun) { messages.append("at least one station") }
+        for (index, step) in circuit.steps.enumerated() {
+            messages += mixedStepMessages(for: step, in: library).map { "step \(index + 1): \($0)" }
+        }
+        return messages.map { ContentIssue(rule: .mixedCircuit, subject: subject, message: $0) }
+    }
+
+    private static func mixedStepMessages(for step: MixedStep, in library: ContentLibrary) -> [String] {
+        var messages: [String] = []
+        let found = library.exercise(id: step.exerciseID)
+        if let found {
+            if found.retired { messages.append("retired exercise \(step.exerciseID)") }
+            if step.loadKg != nil && found.loadKind != .external { messages.append("a load needs an external-load exercise") }
+        } else {
+            messages.append("unknown exercise \(step.exerciseID)")
+        }
+        switch step.target {
+        case .meters(let meters): if !mixedMeters.contains(meters) { messages.append("10 to 5000 m") }
+        case .reps(let reps): if !mixedReps.contains(reps) { messages.append("1 to 150 repetitions") }
+        case .seconds(let seconds): if !mixedSeconds.contains(seconds) { messages.append("10 to 1800 s") }
+        }
+        return messages
+    }
+
+    /// `unplacedAllowed`: the days that may stay out of the suggested week (the mixed days).
+    private static func weekIssues(for template: ProgramTemplate, dayIDs: Set<String>,
+                                   unplacedAllowed: Set<String>) -> [ContentIssue] {
         var issues: [ContentIssue] = []
         let week = template.suggestedWeek
         let placed = week.compactMap { $0 }
         let unknown = placed.filter { !dayIDs.contains($0) }
-        let missing = dayIDs.subtracting(placed)
+        let missing = dayIDs.subtracting(placed).subtracting(unplacedAllowed)
         if week.count != 7 || !unknown.isEmpty || !missing.isEmpty {
             issues.append(ContentIssue(rule: .suggestedWeek, subject: template.id,
                                        message: "7 entries, known identifiers, each day placed at least once"))

@@ -208,4 +208,12 @@ struct TrainingShortcutTests {
         #expect(TrainingShortcut.weekSessions(sessions, now: now, calendar: TestClock.calendar)
                 == "3 séances cette semaine : 2 courses et 1 sortie vélo.")
     }
+
+    @Test func activitiesAreCountedToo() {
+        let sessions = [session("2026-11-23T18:00"), session("2026-11-24T18:00", .activity), session("2026-11-25T18:00", .activity)]
+        #expect(TrainingShortcut.weekSessions(sessions, now: now, calendar: TestClock.calendar)
+                == "3 séances cette semaine : 1 de musculation et 2 activités.")
+        #expect(TrainingShortcut.weekSessions([session("2026-11-24T18:00", .activity)], now: now, calendar: TestClock.calendar)
+                == "1 activité cette semaine.")
+    }
 }

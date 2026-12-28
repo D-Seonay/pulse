@@ -33,6 +33,22 @@
         }
       }
     },
+    "%@ de course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of running"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de course"
+          }
+        }
+      }
+    },
     "%@ terminées : %@, %lld records battus." : {
       "localizations" : {
         "en" : {
@@ -5664,6 +5680,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charges de la dernière fois : douleurs marquées au check-in"
+          }
+        }
+      }
+    },
+    "étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "step"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "étape"
+          }
+        }
+      }
+    },
+    "étapes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "étapes"
           }
         }
       }

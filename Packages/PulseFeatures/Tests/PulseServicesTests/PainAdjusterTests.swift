@@ -58,4 +58,12 @@ struct PainAdjusterTests {
         run.kind = .run
         #expect(adjust(run, active: [.knees]).day == run)
     }
+
+    @Test func painLeavesAMixedDay() {
+        var day = Fix.day([Fix.exercise(fly, order: 0), Fix.exercise(overheadPress, order: 1)])
+        day.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                              MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        let adjusted = adjust(day, active: [.shoulders])
+        #expect(adjusted.day == day && adjusted.changes.isEmpty)
+    }
 }

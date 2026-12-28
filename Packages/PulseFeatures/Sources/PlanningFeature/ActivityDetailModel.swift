@@ -7,7 +7,8 @@ import PulseServices
 
 /// The detail of a run or a ride read from Apple Health (spec M6 §7): distance, duration, pace, average HR, estimated RPE; the
 /// RPE and the note can be corrected. The workout is deleted in Apple Health, not here. A run made with Pulse adds its
-/// route and its times per kilometer here (spec V2a §4.5).
+/// route and its times per kilometer here (spec V2a §4.5). An activity logged by hand shows its duration and can be deleted
+/// here, with the workout Pulse wrote for it in Apple Health.
 @MainActor
 @Observable
 public final class ActivityDetailModel {
@@ -79,6 +80,43 @@ public final class ActivityDetailModel {
             return nil
         }
         return photos ?? SessionPhotosModel(service: service, sessionID: session.id, calendar: environment.calendar)
+    }
+
+    /// True for an activity logged in Pulse: deleted from this screen, not from the Health app.
+    public var isDeletable: Bool {
+        session?.kind == .activity && session?.source == .pulse
+    }
+
+    /// The title while the session is read, and of a session without one: its sport, otherwise « Course » or « Vélo ».
+    public var title: String {
+        if let title = session?.title, !title.isEmpty { return title }
+        switch session?.kind {
+        case .activity: return (session?.activityType ?? .other).localizedName
+        case .ride: return String(localized: "Vélo", bundle: .module)
+        default: return String(localized: "Course", bundle: .module)
+        }
+    }
+
+    /// Where the session comes from, under the detail.
+    public var originText: String {
+        guard let session, session.source == .pulse else {
+            return String(localized: "Cet entraînement vient d'Apple Santé. Pour le supprimer, supprime-le dans l'app Santé.",
+                          bundle: .module)
+        }
+        return session.kind == .activity
+            ? String(localized: "Cette activité a été notée dans Pulse.", bundle: .module)
+            : String(localized: "Cette course a été enregistrée avec Pulse.", bundle: .module)
+    }
+
+    /// Deletes the activity and the workout Pulse wrote for it in Apple Health; the other tabs reread, the load drops.
+    public func delete() async throws {
+        guard isDeletable else { return }
+        let deleted = session
+        try await environment.train.workouts.delete(id: sessionID)
+        defer { environment.train.onDataChanged() }
+        if let deleted { await environment.train.activeSession.health?.removeWorkout(of: deleted) }
+        session = nil
+        photos = nil
     }
 
     /// True when the RPE or the note differs from what is saved.

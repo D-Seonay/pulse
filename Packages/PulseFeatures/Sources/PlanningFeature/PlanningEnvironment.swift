@@ -34,14 +34,14 @@ public struct PlanningEnvironment: Sendable {
 public enum PlanningDestination: Hashable, Sendable {
     /// The detail of a strength session.
     case session(UUID)
-    /// The detail of a run or a ride read from Apple Health.
+    /// The detail of a run or a ride read from Apple Health, or of an activity logged by hand.
     case activity(UUID)
     /// The month and the streak.
     case month
 }
 
 extension PlanningDestination {
-    /// The detail a day opens: the last strength session, otherwise the last run or the last ride; `nil`
+    /// The detail a day opens: the last strength session, otherwise the last run, ride or activity; `nil`
     /// without a session. `sessions` goes from oldest to newest.
     static func detail(of sessions: [(id: UUID, kind: SessionKind)]) -> PlanningDestination? {
         if let strength = sessions.last(where: { $0.kind == .strength }) { return .session(strength.id) }

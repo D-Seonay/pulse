@@ -231,3 +231,25 @@ func pplProgram(withRun run: Bool = false) -> Program {
     await model.refresh()
     #expect(model.hasHistory)
 }
+
+/// 8 rounds of a 1 km run and a SkiErg station: 16 steps, 8 km of running and 8 stations.
+func hyroxSimulationDay() -> RoutineDay {
+    let circuit = MixedCircuit(rounds: 8, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1_000)),
+                                                  MixedStep(exerciseID: "ski-erg", target: .meters(1_000))])
+    return RoutineDay(order: 0, name: "Hyrox simulation", kind: .strength, mixedCircuit: circuit)
+}
+
+@MainActor @Test func trainSummaryOfAMixedDayCountsSteps() async throws {
+    let fixture = TrainFixture()
+    let day = hyroxSimulationDay()
+    let created = TrainClock.date(day: 1, hour: 9)
+    try await fixture.activate(Program(name: "Hyrox", sessionsPerWeek: 1, weekLayout: [day.id, nil, nil, nil, nil, nil, nil],
+                                       days: [day], createdAt: created, updatedAt: created))
+    let model = TrainModel(environment: fixture.environment)
+    await model.refresh()
+    let routine = try #require(model.routines.first)
+    #expect(routine.exerciseCount == 16)
+    #expect(routine.estimatedMinutes == 80)
+    #expect(TrainText.routineSubtitle(routine).hasPrefix("16 étapes · ~ 80 min"))
+    #expect(TrainText.routineSubtitleSpoken(routine).hasPrefix("16 étapes, environ 1 heure 20 minutes"))
+}

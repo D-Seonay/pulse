@@ -20,5 +20,6 @@ struct PulseWidgetsBundle: WidgetBundle {
         RecoveryScoreControlWidget()
         SessionLiveActivity()
         RunLiveActivity()
+        MixedLiveActivity()
     }
 }

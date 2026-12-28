@@ -245,7 +245,7 @@ public final class PlanningModel {
 
     /// The icon of a day: the discipline done, otherwise the planned one, otherwise a rest. A paused day shows its break's reason.
     public func icon(of day: PlanningDay) -> String {
-        if let session = day.sessions.first { return PlanningText.icon(of: session.kind) }
+        if let session = day.sessions.first { return session.systemImage }
         if day.state == .paused, let reason = day.pause?.reason { return TrainingBreakText.icon(of: reason) }
         if let routine = day.routine { return PlanningText.icon(of: routine.kind) }
         return "moon.zzz"

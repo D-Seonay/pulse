@@ -4,7 +4,7 @@ import SwiftData
 
 /// Signals when screens may have stale data: a SwiftData save (the day rolling over in the background, a notification's
 /// « Pris » action, another screen), a successful iCloud import (another device wrote) or a time zone change
-/// (the civil day may have changed). The session and run drafts, rewritten every few seconds, do not count.
+/// (the civil day may have changed). The session, run and mixed day drafts, rewritten every few seconds, do not count.
 /// `onChange` fires on the queue that publishes the notification, or after the history read for an iCloud import.
 public final class DataChangeObserver: @unchecked Sendable {
     /// Where the change comes from: a save by the app, or the outside (iCloud import, time zone change).
@@ -26,10 +26,11 @@ public final class DataChangeObserver: @unchecked Sendable {
         String(describing: StoredUserExercise.self), String(describing: StoredPersonalRecord.self)
     ]
 
-    /// The models rewritten continuously during a session or a run, which screens do not reread when the app comes back.
+    /// The models rewritten continuously during a session, a run or a mixed day, which screens do not reread when the app comes
+    /// back.
     static let transientEntities: Set<String> = [
         String(describing: StoredRunDraft.self), String(describing: StoredRunDraftChunk.self),
-        String(describing: StoredActiveSessionSnapshot.self)
+        String(describing: StoredActiveSessionSnapshot.self), String(describing: StoredMixedDraft.self)
     ]
     private static let identifierKeys = [ModelContext.NotificationKey.insertedIdentifiers, .updatedIdentifiers,
                                          .deletedIdentifiers].map(\.rawValue)

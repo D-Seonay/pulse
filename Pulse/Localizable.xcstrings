@@ -2491,6 +2491,118 @@
           }
         }
       }
+    },
+    "Une séance Hyrox est en cours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Hyrox session is in progress."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une séance Hyrox est en cours."
+          }
+        }
+      }
+    },
+    "Séance Hyrox interrompue, sans étape terminée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyrox session interrupted, with no step completed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance Hyrox interrompue, sans étape terminée."
+          }
+        }
+      }
+    },
+    "Séance Hyrox interrompue : enregistrer les étapes faites (%lld/%lld) ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyrox session interrupted: save the completed steps (%1$lld/%2$lld)?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance Hyrox interrompue : enregistrer les étapes faites (%1$lld/%2$lld) ?"
+          }
+        }
+      }
+    },
+    "Séance Hyrox en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyrox session in progress"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance Hyrox en cours"
+          }
+        }
+      }
+    },
+    "Séance Hyrox en pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyrox session paused"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance Hyrox en pause"
+          }
+        }
+      }
+    },
+    "Reprendre la séance Hyrox" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume the Hyrox session"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprendre la séance Hyrox"
+          }
+        }
+      }
+    },
+    "étape %lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "step %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "étape %1$lld sur %2$lld"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

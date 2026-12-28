@@ -301,8 +301,10 @@ public final class TrainModel {
         program.days.sorted { $0.order < $1.order }.map { day in
             let minutes = day.kind == .run
                 ? day.runTargetMinutes ?? 0
-                : SessionSummary.make(day: day, directory: directory).estimatedMinutes
-            return RoutineSummary(day: day, exerciseCount: day.exercises.count, estimatedMinutes: minutes,
+                : day.mixedCircuit?.estimatedMinutes ?? SessionSummary.make(day: day, directory: directory).estimatedMinutes
+            // A mixed day counts the steps of all its rounds where a strength day counts its exercises.
+            let count = day.mixedCircuit?.sequence.count ?? day.exercises.count
+            return RoutineSummary(day: day, exerciseCount: count, estimatedMinutes: minutes,
                                   weekdays: weekdays(of: day, in: program))
         }
     }

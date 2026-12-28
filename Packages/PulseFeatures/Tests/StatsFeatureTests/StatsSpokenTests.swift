@@ -355,7 +355,7 @@ struct StatsChartDescriptorTests {
         let totals = LoadTotals(tonnageKg: 0, runMeters: 0, rideMeters: 0, minutes: 0, sessions: 2, strengthShare: nil,
                                 strengthLoad: 220, runLoad: 50, rideLoad: 30)
         let built = StatsChartDescriptors.load(bars: bars, totals: totals, window: window).makeChartDescriptor()
-        #expect(built.series.map(\.name) == ["Musculation", "Course", "Vélo"])
+        #expect(built.series.map(\.name) == ["Musculation", "Course", "Vélo", "Activités"])
         #expect(built.series.allSatisfy { $0.dataPoints.count == 2 })
         #expect(built.yAxis?.range == 0...120)
         #expect(built.summary == StatsText.loadSummary(totals: totals, period: .month))

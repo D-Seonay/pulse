@@ -29,7 +29,8 @@ public struct TodaySession: Sendable, Equatable {
         self.plannedDay = plannedDay
         self.painChanges = painChanges
         self.block = block
-        isDeload = deload && plannedDay.routineDay?.kind == .strength
+        // A mixed day is never lightened by a deload: it runs on its own stopwatch (`DeloadAdjuster`).
+        isDeload = deload && plannedDay.routineDay?.kind == .strength && plannedDay.routineDay?.isMixed != true
         let base = plannedDay.routineDay.map { Self.base(of: $0, deload: deload, block: block) }
         adjusted = recovery.flatMap { recovery in
             base.map { SessionAdjuster.adjust($0, category: recovery.category) }

@@ -9,7 +9,7 @@ import SwiftData
 // MARK: - Run
 
 extension AppDependencies {
-    /// The run adapters, which differ between the real app, the UI test modes and the tests.
+    /// The run adapters, the mixed day's included, which differ between the real app, the UI test modes and the tests.
     struct RunAdapters {
         var recorder: any RunWorkoutRecording
         /// The same object as `recorder` in the real app with Apple Health; `nil` otherwise.
@@ -18,19 +18,23 @@ extension AppDependencies {
         var announcer: any RunAnnouncing
         var activity: any RunActivityControlling
         var reminders: any RunReminderScheduling
+        /// The mixed day's HealthKit workout and Live Activity; it speaks with the run's `announcer`.
+        var mixed: MixedAdapters
 
-        /// Without a HealthKit session (no Apple Health, launch scenario), the run writes nothing to Health.
+        /// Without a HealthKit session (no Apple Health, launch scenario), the run writes nothing to Health, nor does the
+        /// mixed day, which records its own workout (indoor cross training) next to the run's.
         static func live(healthSession: HealthKitRunRecorder?, reminders: any RunReminderScheduling) -> RunAdapters {
             RunAdapters(recorder: healthSession ?? StubRunWorkoutRecorder(access: .unavailable, grantedOnRequest: .unavailable),
                         healthSession: healthSession, location: CoreLocationRunTracker(), announcer: SpeechRunAnnouncer(),
-                        activity: RunActivityController(), reminders: reminders)
+                        activity: RunActivityController(), reminders: reminders,
+                        mixed: .live(healthSession: healthSession != nil ? HealthKitRunRecorder(kind: .indoorCrossTraining) : nil))
         }
 
         /// No real location, voice, Live Activity, notification or Health write.
         static var stubs: RunAdapters {
             RunAdapters(recorder: StubRunWorkoutRecorder(access: .unavailable, grantedOnRequest: .unavailable),
                         healthSession: nil, location: StubRunLocationTracker(), announcer: StubRunAnnouncer(),
-                        activity: StubRunActivityController(), reminders: StubRunReminderScheduler())
+                        activity: StubRunActivityController(), reminders: StubRunReminderScheduler(), mixed: .stubs)
         }
     }
 

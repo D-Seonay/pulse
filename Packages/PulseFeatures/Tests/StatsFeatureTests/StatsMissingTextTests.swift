@@ -85,16 +85,25 @@ struct StatsMissingTextTests {
 
     // MARK: Load bars
 
-    @Test func loadBarsStackStrengthRunThenRideEachWithItsPattern() {
-        let bar = LoadBar(start: Self.date(11, 16), strength: 1_200, run: 300, ride: 0)
+    @Test func loadBarsStackStrengthRunRideThenActivitiesEachWithItsPattern() {
+        let bar = LoadBar(start: Self.date(11, 16), strength: 1_200, run: 300, ride: 0, activity: 120)
         #expect(LoadBarLayers.marks(of: bar) == [LoadBarLayer(discipline: .strength, start: 0, end: 1_200),
                                                 LoadBarLayer(discipline: .run, start: 1_200, end: 1_500),
-                                                LoadBarLayer(discipline: .ride, start: 1_500, end: 1_500)])
+                                                LoadBarLayer(discipline: .ride, start: 1_500, end: 1_500),
+                                                LoadBarLayer(discipline: .activity, start: 1_500, end: 1_620)])
         // A discipline without load is not drawn.
-        #expect(LoadBarLayers.layers(of: bar).map(\.discipline) == [.strength, .run])
+        #expect(LoadBarLayers.layers(of: bar).map(\.discipline) == [.strength, .run, .activity])
         #expect(LoadBarLayers.layers(of: LoadBar(start: bar.start, strength: 0, run: 0, ride: 0)).isEmpty)
-        // Three distinct patterns, no gray level.
-        #expect(LoadDiscipline.allCases.map(\.pattern) == [InkPattern.solid, .dots, .hatch])
+        // Four distinct patterns, no gray level.
+        #expect(LoadDiscipline.allCases.map(\.pattern) == [InkPattern.solid, .dots, .hatch, .outline])
+    }
+
+    /// The spoken load summary names the activities only when there are some.
+    @Test func loadSummaryNamesTheActivities() {
+        let totals = LoadTotals(tonnageKg: 0, runMeters: 0, rideMeters: 0, minutes: 0, sessions: 3, strengthShare: nil,
+                                strengthLoad: 5_200, runLoad: 2_650, rideLoad: 0, activityLoad: 360)
+        #expect(StatsText.loadSummary(totals: totals, period: .month)
+            == "Charge, 30 jours : 8\u{202F}210 en tout, dont musculation 5\u{202F}200, course 2\u{202F}650, vélo 0, activités 360.")
     }
 
     /// The legend names only the disciplines drawn over the period, in slice order.

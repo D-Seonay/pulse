@@ -1,5 +1,6 @@
 import Foundation
 import LiveSessionFeature
+import MixedSessionFeature
 import Observation
 import OnboardingFeature
 import PlanningFeature
@@ -46,6 +47,8 @@ final class AppRootModel {
     /// The run of the tabs: the full-screen run screen, the « Reprendre la course » banner and the resume and forgotten-run
     /// alerts.
     private(set) var run: RunCoordinator?
+    /// The mixed day of the tabs: its full screen, its resume bar and its interrupted-session alert.
+    private(set) var mixed: MixedCoordinator?
     /// Entering a past session, next to the live session.
     private(set) var pastSession: PastSessionCoordinator?
     /// Today's supplements, shared by the Today card and the Supplements screen (Today and Profile).
@@ -137,8 +140,7 @@ final class AppRootModel {
         await resolve()
         // Without storage, no session in progress can be read: closing the « orphelines » Live Activities would cut a real session.
         guard destination != .storageUnavailable else { return }
-        await refreshLiveSession()
-        await run?.refresh()
+        await refreshActivities()
         await refreshSupplementReminders()
         await noteImportsSinceLastLaunch()
         repairRecords()
@@ -160,17 +162,15 @@ final class AppRootModel {
         recordsRepairTask = Task.detached(priority: .utility) { await repair.runIfNeeded() }
     }
 
-    /// On return to the foreground: always the session in progress and the run (the Live Activity buttons may have changed
-    /// them). The tabs are reloaded only if the day changed, if data changed outside the screens, or if the last reload is
-    /// over ten minutes old: two close returns (notification center, widget) reload only once.
+    /// On return to the foreground: always the session in progress, the run and the mixed day (the Live Activity buttons may
+    /// have changed them). The tabs are reloaded only if the day changed, if data changed outside the screens, or if the last
+    /// reload is over ten minutes old: two close returns (notification center, widget) reload only once.
     func becameActive(at date: Date? = nil) async {
         // Apple Health access may have been granted in Settings while the app was in the background.
         dependencies.backgroundDelivery?.restartIfStopped()
         guard destination == .main, let today else { return }
         repairRecords()
-        await refreshLiveSession()
-        // An interrupted run to offer, or an attached run whose screen reopens.
-        await run?.refresh()
+        await refreshActivities()
         let start = date ?? dependencies.now()
         guard reloadGate.beginReload(at: start, calendar: dependencies.calendar) else { return }
         await reloadTabs(today: today)
@@ -270,12 +270,10 @@ final class AppRootModel {
         Task { await reloadProfile() }
     }
 
-    /// After a successful full erase, no profile anymore: back to onboarding, with no session or run, no Live Activity
+    /// After a successful full erase, no profile anymore: back to onboarding, with no session, run or mixed day, no Live Activity
     /// and no rest or forgotten-run notification (spec M4 §16).
     func dataErased() async {
-        await dependencies.liveSession.discardAfterErase()
-        // A run in progress is abandoned the same way: its draft was just erased.
-        await dependencies.run.service.discard()
+        await discardActivitiesAfterErase()
         await resolve()
     }
 
@@ -348,6 +346,7 @@ final class AppRootModel {
                     liveSession?.current != nil
                 })
                 self.run = run
+                mixed = makeMixedCoordinator(liveSession: liveSession, run: run)
                 pastSession = PastSessionCoordinator(environment: dependencies.pastSessionEnvironment())
                 supplements = SupplementsModel(environment: dependencies.supplementsEnvironment())
                 sessionIntents?.coordinator = liveSession
@@ -367,6 +366,7 @@ final class AppRootModel {
         profileModel = nil
         liveSession = nil
         run = nil
+        mixed = nil
         pastSession = nil
         supplements = nil
         sessionIntents?.coordinator = nil

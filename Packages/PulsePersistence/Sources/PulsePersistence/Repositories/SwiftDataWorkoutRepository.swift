@@ -170,9 +170,10 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
             $0.deletedAt == nil && $0.setType != warmup && $0.contentExerciseID == contentID && $0.userExerciseID == userID
                 && $0.session != nil && $0.session?.deletedAt == nil && $0.session?.status != inProgress
         })
+        let mixedDays = try mixedRoutineDayIDs()
         // The date stays out of the predicate, which would compare it to an optional relationship: the sets are already one exercise's.
         let candidates = try modelContext.fetch(descriptor).compactMap { stored in
-            stored.session.flatMap { $0.startedAt < date ? (session: $0, set: stored) : nil }
+            stored.session.flatMap { $0.startedAt < date && !Self.isMixed($0, in: mixedDays) ? (session: $0, set: stored) : nil }
         }
         // From the most recent to the oldest: the adjustments are only decoded up to the first non-deload session.
         let sessions = candidates.map(\.session).sorted { Self.isEarlier($1, $0) }
@@ -193,9 +194,10 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
             $0.deletedAt == nil && $0.setType != warmup && $0.contentExerciseID == contentID && $0.userExerciseID == userID
                 && $0.session != nil && $0.session?.deletedAt == nil && $0.session?.status != inProgress
         })
+        let mixedDays = try mixedRoutineDayIDs()
         var setsBySession: [ObjectIdentifier: (session: StoredWorkoutSession, sets: [StoredWorkoutSet])] = [:]
         for stored in try modelContext.fetch(descriptor) {
-            guard let session = stored.session, session.startedAt < date else { continue }
+            guard let session = stored.session, session.startedAt < date, !Self.isMixed(session, in: mixedDays) else { continue }
             setsBySession[ObjectIdentifier(session), default: (session, [])].sets.append(stored)
         }
         let latest = setsBySession.values.sorted { Self.isEarlier($1.session, $0.session) }.prefix(max(0, limit))
@@ -205,6 +207,17 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
                                          sets: entry.sets.map { $0.toDomain() }.sorted { $0.order < $1.order },
                                          note: ExerciseNote.merged(notes, for: exercise))
         }
+    }
+
+    /// The ids of every routine day with a mixed circuit, soft-deleted days included: the sessions of a deleted program stay
+    /// excluded from the per-exercise history. Only the days with a circuit are fetched.
+    func mixedRoutineDayIDs() throws -> Set<UUID> {
+        Set(try modelContext.fetch(FetchDescriptor<StoredRoutineDay>(predicate: #Predicate { $0.mixedCircuit != nil })).map(\.id))
+    }
+
+    /// A mixed session (wall balls ×100, a timed SkiErg) is no reference for the ordinary strength session.
+    private static func isMixed(_ session: StoredWorkoutSession, in mixedDays: Set<UUID>) -> Bool {
+        session.routineDayID.map(mixedDays.contains) ?? false
     }
 
     /// True for a session done with an applied deload, read on the adjustments column without loading the session.
