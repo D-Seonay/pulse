@@ -14,7 +14,7 @@ export const recoveryScoreEn: Guide = {
     "A recovery score sums up your night, your heart rate variability (HRV) and your resting heart rate every morning, compared with your own normal. It helps you choose how hard to train, it doesn't diagnose anything. If your watch writes these readings to Apple Health, an app can work it out with no extra strap and no subscription.",
   ogTitle: ["Your morning score,", "no subscription."],
   published: "2026-12-12",
-  updated: "2026-12-12",
+  updated: "2026-12-28",
   minutes: 6,
   sections: [
     {
@@ -117,7 +117,9 @@ export const recoveryScoreEn: Guide = {
               <strong>Garmin</strong> offers markers such as Body Battery and Training Readiness on some of its watches.
             </li>
             <li>
-              <strong>Apple Watch</strong> records HRV, resting heart rate and sleep in the iPhone&apos;s Health app. The
+              <strong>Apple Watch</strong> records HRV, resting heart rate and sleep in the iPhone&apos;s Health app. Since
+              watchOS 27, Apple Watch Series 12 and Apple Watch Ultra 4 have a daily score, Readiness, out of 10, based on
+              recent activity, vitals and sleep score; Apple doesn&apos;t publish how it is calculated. On other models, the
               Health app shows these readings one by one: to bring them together into a morning score compared with your
               normal, you need an app that reads them.
             </li>
@@ -189,7 +191,7 @@ export const recoveryScoreEn: Guide = {
     {
       question: "Does Apple Watch give a recovery score?",
       answer:
-        "Apple Watch records HRV, resting heart rate and sleep in the Health app, where you see them one by one. To bring them together into a morning score compared with your normal, you need an app that reads them, such as Pulse.",
+        "On Apple Watch Series 12 and Apple Watch Ultra 4, yes: since watchOS 27, the Readiness app gives a daily score out of 10. Other models record HRV, resting heart rate and sleep in the Health app, where you see them one by one: to bring them together into a morning score compared with your normal, you need an app that reads them, such as Pulse.",
     },
     {
       question: "Can you compare scores from two devices?",
