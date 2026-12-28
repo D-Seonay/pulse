@@ -1,0 +1,74 @@
+{
+  "expected" : {
+    "calibration" : "calibrating:3",
+    "category" : "optimal",
+    "factors" : [
+      {
+        "baselineValue" : 50,
+        "factor" : "restingHeartRate",
+        "score" : 100,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "factor" : "sleep",
+        "score" : 91.0625,
+        "todayValue" : 450,
+        "weight" : 0.5
+      }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 0,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 94
+    },
+    "missing" : [
+      "hrv"
+    ],
+    "outcome" : "measured",
+    "score" : 96
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
+      {
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 50,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20",
+      "restingHeartRate" : 50,
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 450,
+        "deepMinutes" : 90
+      }
+    }
+  },
+  "name" : "three-nights"
+}

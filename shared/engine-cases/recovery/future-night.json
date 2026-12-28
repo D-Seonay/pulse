@@ -1,0 +1,198 @@
+{
+  "expected" : {
+    "calibration" : "ready",
+    "category" : "optimal",
+    "factors" : [
+      {
+        "baselineValue" : 49.989998999799944,
+        "factor" : "hrv",
+        "score" : 90.08001600426795,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 50,
+        "factor" : "restingHeartRate",
+        "score" : 100,
+        "todayValue" : 50,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 89.4375,
+        "todayValue" : 450,
+        "weight" : 0.25
+      }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 14,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 120
+    },
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 92
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
+      {
+        "day" : "2026-11-06",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-07",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-08",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-09",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-10",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-11",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-12",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-13",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-14",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-15",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-16",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-20",
+        "restingHeartRate" : 70,
+        "sdnnMs" : 20,
+        "sleep" : {
+          "asleepMinutes" : 200,
+          "deepMinutes" : 10
+        }
+      },
+      {
+        "day" : "2026-11-21",
+        "restingHeartRate" : 40,
+        "sdnnMs" : 90,
+        "sleep" : {
+          "asleepMinutes" : 600,
+          "deepMinutes" : 150
+        }
+      }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20",
+      "restingHeartRate" : 50,
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 450,
+        "deepMinutes" : 90
+      }
+    }
+  },
+  "name" : "future-night"
+}

@@ -1,0 +1,189 @@
+{
+  "expected" : {
+    "calibration" : "ready",
+    "category" : "overreached",
+    "factors" : [
+      {
+        "baselineValue" : 49.989998999799944,
+        "factor" : "hrv",
+        "score" : 10,
+        "todayValue" : 42,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 50,
+        "factor" : "restingHeartRate",
+        "score" : 57.5,
+        "todayValue" : 55,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 68.20833333333333,
+        "todayValue" : 360,
+        "weight" : 0.25
+      }
+    ],
+    "feeling" : {
+      "measured" : 36,
+      "points" : 3
+    },
+    "insight" : {
+      "hrvBaselineNights" : 14,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 210
+    },
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 39
+  },
+  "input" : {
+    "checkIn" : {
+      "motivation" : 4,
+      "pain" : 4,
+      "sleep" : 4
+    },
+    "day" : "2026-11-20",
+    "history" : [
+      {
+        "day" : "2026-11-06",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-07",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-08",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-09",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-10",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-11",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-12",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-13",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-14",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-15",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-16",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20",
+      "restingHeartRate" : 55,
+      "sdnnMs" : 42,
+      "sleep" : {
+        "asleepMinutes" : 360,
+        "deepMinutes" : 50
+      }
+    }
+  },
+  "name" : "feeling-high-check-in"
+}

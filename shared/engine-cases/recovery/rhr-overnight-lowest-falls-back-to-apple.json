@@ -1,0 +1,199 @@
+{
+  "expected" : {
+    "calibration" : "ready",
+    "category" : "normal",
+    "factors" : [
+      {
+        "baselineValue" : 49.989998999799944,
+        "factor" : "hrv",
+        "score" : 90.08001600426795,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 50.285714285714285,
+        "factor" : "restingHeartRate",
+        "score" : 85.42857142857142,
+        "todayValue" : 52,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 89.4375,
+        "todayValue" : 450,
+        "weight" : 0.25
+      }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 14,
+      "hrvSetAsideNights" : 0,
+      "restingHeartRateSource" : "appleNearWake",
+      "sleepDebtMinutes" : 120
+    },
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 89
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
+      {
+        "day" : "2026-11-06",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-07",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-08",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-09",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-10",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-11",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-12",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-13",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-14",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-15",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-16",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "restingHeartRateSource" : "appleNearWake",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "appleRestingHeartRate" : 51,
+        "day" : "2026-11-18",
+        "restingHeartRate" : 47,
+        "restingHeartRateSource" : "overnightLowest",
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "appleRestingHeartRate" : 51,
+        "day" : "2026-11-19",
+        "restingHeartRate" : 47,
+        "restingHeartRateSource" : "overnightLowest",
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "appleRestingHeartRate" : 52,
+      "day" : "2026-11-20",
+      "restingHeartRate" : 48,
+      "restingHeartRateSource" : "overnightLowest",
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 450,
+        "deepMinutes" : 90
+      }
+    }
+  },
+  "name" : "rhr-overnight-lowest-falls-back-to-apple"
+}

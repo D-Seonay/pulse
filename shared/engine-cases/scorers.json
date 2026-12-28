@@ -1,0 +1,2535 @@
+{
+  "checkInScore" : [
+    {
+      "motivation" : 0,
+      "pain" : 0,
+      "score" : 0,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 1,
+      "pain" : 0,
+      "score" : 6,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 2,
+      "pain" : 0,
+      "score" : 13,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 3,
+      "pain" : 0,
+      "score" : 19,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 4,
+      "pain" : 0,
+      "score" : 25,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 0,
+      "pain" : 1,
+      "score" : 9,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 1,
+      "pain" : 1,
+      "score" : 15,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 2,
+      "pain" : 1,
+      "score" : 21,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 3,
+      "pain" : 1,
+      "score" : 28,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 4,
+      "pain" : 1,
+      "score" : 34,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 0,
+      "pain" : 2,
+      "score" : 18,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 1,
+      "pain" : 2,
+      "score" : 24,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 30,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 3,
+      "pain" : 2,
+      "score" : 36,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 4,
+      "pain" : 2,
+      "score" : 43,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 0,
+      "pain" : 3,
+      "score" : 26,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 1,
+      "pain" : 3,
+      "score" : 33,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 2,
+      "pain" : 3,
+      "score" : 39,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 3,
+      "pain" : 3,
+      "score" : 45,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 4,
+      "pain" : 3,
+      "score" : 51,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 0,
+      "pain" : 4,
+      "score" : 35,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 1,
+      "pain" : 4,
+      "score" : 41,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 2,
+      "pain" : 4,
+      "score" : 48,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 3,
+      "pain" : 4,
+      "score" : 54,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 4,
+      "pain" : 4,
+      "score" : 60,
+      "sleep" : 0
+    },
+    {
+      "motivation" : 0,
+      "pain" : 0,
+      "score" : 10,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 1,
+      "pain" : 0,
+      "score" : 16,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 2,
+      "pain" : 0,
+      "score" : 23,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 3,
+      "pain" : 0,
+      "score" : 29,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 4,
+      "pain" : 0,
+      "score" : 35,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 0,
+      "pain" : 1,
+      "score" : 19,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 1,
+      "pain" : 1,
+      "score" : 25,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 2,
+      "pain" : 1,
+      "score" : 31,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 3,
+      "pain" : 1,
+      "score" : 38,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 4,
+      "pain" : 1,
+      "score" : 44,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 0,
+      "pain" : 2,
+      "score" : 28,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 1,
+      "pain" : 2,
+      "score" : 34,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 40,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 3,
+      "pain" : 2,
+      "score" : 46,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 4,
+      "pain" : 2,
+      "score" : 53,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 0,
+      "pain" : 3,
+      "score" : 36,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 1,
+      "pain" : 3,
+      "score" : 43,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 2,
+      "pain" : 3,
+      "score" : 49,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 3,
+      "pain" : 3,
+      "score" : 55,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 4,
+      "pain" : 3,
+      "score" : 61,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 0,
+      "pain" : 4,
+      "score" : 45,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 1,
+      "pain" : 4,
+      "score" : 51,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 2,
+      "pain" : 4,
+      "score" : 58,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 3,
+      "pain" : 4,
+      "score" : 64,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 4,
+      "pain" : 4,
+      "score" : 70,
+      "sleep" : 1
+    },
+    {
+      "motivation" : 0,
+      "pain" : 0,
+      "score" : 20,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 1,
+      "pain" : 0,
+      "score" : 26,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 2,
+      "pain" : 0,
+      "score" : 33,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 3,
+      "pain" : 0,
+      "score" : 39,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 4,
+      "pain" : 0,
+      "score" : 45,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 0,
+      "pain" : 1,
+      "score" : 29,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 1,
+      "pain" : 1,
+      "score" : 35,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 2,
+      "pain" : 1,
+      "score" : 41,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 3,
+      "pain" : 1,
+      "score" : 48,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 4,
+      "pain" : 1,
+      "score" : 54,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 0,
+      "pain" : 2,
+      "score" : 38,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 1,
+      "pain" : 2,
+      "score" : 44,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 50,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 3,
+      "pain" : 2,
+      "score" : 56,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 4,
+      "pain" : 2,
+      "score" : 63,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 0,
+      "pain" : 3,
+      "score" : 46,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 1,
+      "pain" : 3,
+      "score" : 53,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 2,
+      "pain" : 3,
+      "score" : 59,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 3,
+      "pain" : 3,
+      "score" : 65,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 4,
+      "pain" : 3,
+      "score" : 71,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 0,
+      "pain" : 4,
+      "score" : 55,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 1,
+      "pain" : 4,
+      "score" : 61,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 2,
+      "pain" : 4,
+      "score" : 68,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 3,
+      "pain" : 4,
+      "score" : 74,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 4,
+      "pain" : 4,
+      "score" : 80,
+      "sleep" : 2
+    },
+    {
+      "motivation" : 0,
+      "pain" : 0,
+      "score" : 30,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 1,
+      "pain" : 0,
+      "score" : 36,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 2,
+      "pain" : 0,
+      "score" : 43,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 3,
+      "pain" : 0,
+      "score" : 49,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 4,
+      "pain" : 0,
+      "score" : 55,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 0,
+      "pain" : 1,
+      "score" : 39,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 1,
+      "pain" : 1,
+      "score" : 45,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 2,
+      "pain" : 1,
+      "score" : 51,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 3,
+      "pain" : 1,
+      "score" : 58,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 4,
+      "pain" : 1,
+      "score" : 64,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 0,
+      "pain" : 2,
+      "score" : 48,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 1,
+      "pain" : 2,
+      "score" : 54,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 60,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 3,
+      "pain" : 2,
+      "score" : 66,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 4,
+      "pain" : 2,
+      "score" : 73,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 0,
+      "pain" : 3,
+      "score" : 56,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 1,
+      "pain" : 3,
+      "score" : 63,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 2,
+      "pain" : 3,
+      "score" : 69,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 3,
+      "pain" : 3,
+      "score" : 75,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 4,
+      "pain" : 3,
+      "score" : 81,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 0,
+      "pain" : 4,
+      "score" : 65,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 1,
+      "pain" : 4,
+      "score" : 71,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 2,
+      "pain" : 4,
+      "score" : 78,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 3,
+      "pain" : 4,
+      "score" : 84,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 4,
+      "pain" : 4,
+      "score" : 90,
+      "sleep" : 3
+    },
+    {
+      "motivation" : 0,
+      "pain" : 0,
+      "score" : 40,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 1,
+      "pain" : 0,
+      "score" : 46,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 2,
+      "pain" : 0,
+      "score" : 53,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 3,
+      "pain" : 0,
+      "score" : 59,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 4,
+      "pain" : 0,
+      "score" : 65,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 0,
+      "pain" : 1,
+      "score" : 49,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 1,
+      "pain" : 1,
+      "score" : 55,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 2,
+      "pain" : 1,
+      "score" : 61,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 3,
+      "pain" : 1,
+      "score" : 68,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 4,
+      "pain" : 1,
+      "score" : 74,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 0,
+      "pain" : 2,
+      "score" : 58,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 1,
+      "pain" : 2,
+      "score" : 64,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 70,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 3,
+      "pain" : 2,
+      "score" : 76,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 4,
+      "pain" : 2,
+      "score" : 83,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 0,
+      "pain" : 3,
+      "score" : 66,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 1,
+      "pain" : 3,
+      "score" : 73,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 2,
+      "pain" : 3,
+      "score" : 79,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 3,
+      "pain" : 3,
+      "score" : 85,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 4,
+      "pain" : 3,
+      "score" : 91,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 0,
+      "pain" : 4,
+      "score" : 75,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 1,
+      "pain" : 4,
+      "score" : 81,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 2,
+      "pain" : 4,
+      "score" : 88,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 3,
+      "pain" : 4,
+      "score" : 94,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 4,
+      "pain" : 4,
+      "score" : 100,
+      "sleep" : 4
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 30,
+      "sleep" : -1
+    },
+    {
+      "motivation" : 2,
+      "pain" : 2,
+      "score" : 70,
+      "sleep" : 5
+    }
+  ],
+  "feeling" : [
+    {
+      "checkInScore" : 0,
+      "measured" : 0,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 0,
+      "points" : 3
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 0,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 0,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 0,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 20,
+      "points" : -2
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 20,
+      "points" : 1
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 20,
+      "points" : 3
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 20,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 20,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 39,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 39,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 39,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 39,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 39,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 40,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 40,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 40,
+      "points" : 1
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 40,
+      "points" : 4
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 40,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 50,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 50,
+      "points" : -2
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 50,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 50,
+      "points" : 3
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 50,
+      "points" : 5
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 64,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 64,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 64,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 64,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 64,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 64.6,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 64.6,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 64.6,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 64.6,
+      "points" : 1
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 64.6,
+      "points" : 4
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 65,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 65,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 65,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 65,
+      "points" : 1
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 65,
+      "points" : 4
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 80,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 80,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 80,
+      "points" : -3
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 80,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 80,
+      "points" : 2
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 89,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 89,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 89,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 89,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 89,
+      "points" : 0
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 90,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 90,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 90,
+      "points" : -4
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 90,
+      "points" : -1
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 90,
+      "points" : 1
+    },
+    {
+      "checkInScore" : 0,
+      "measured" : 100,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 25,
+      "measured" : 100,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 50,
+      "measured" : 100,
+      "points" : -5
+    },
+    {
+      "checkInScore" : 75,
+      "measured" : 100,
+      "points" : -2
+    },
+    {
+      "checkInScore" : 100,
+      "measured" : 100,
+      "points" : 0
+    }
+  ],
+  "hrvScore" : [
+    {
+      "score" : 10,
+      "zScore" : -4
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.9
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.8
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.7
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.6
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.5
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.4
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.3
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.2
+    },
+    {
+      "score" : 10,
+      "zScore" : -3.1
+    },
+    {
+      "score" : 12.5,
+      "zScore" : -3
+    },
+    {
+      "score" : 15,
+      "zScore" : -2.9
+    },
+    {
+      "score" : 17.500000000000007,
+      "zScore" : -2.8
+    },
+    {
+      "score" : 19.999999999999996,
+      "zScore" : -2.7
+    },
+    {
+      "score" : 22.499999999999996,
+      "zScore" : -2.6
+    },
+    {
+      "score" : 25,
+      "zScore" : -2.5
+    },
+    {
+      "score" : 27.500000000000004,
+      "zScore" : -2.4
+    },
+    {
+      "score" : 30.000000000000004,
+      "zScore" : -2.3
+    },
+    {
+      "score" : 32.5,
+      "zScore" : -2.2
+    },
+    {
+      "score" : 35,
+      "zScore" : -2.1
+    },
+    {
+      "score" : 37.5,
+      "zScore" : -2
+    },
+    {
+      "score" : 40,
+      "zScore" : -1.9
+    },
+    {
+      "score" : 42.5,
+      "zScore" : -1.8
+    },
+    {
+      "score" : 45,
+      "zScore" : -1.7
+    },
+    {
+      "score" : 47.5,
+      "zScore" : -1.6
+    },
+    {
+      "score" : 50,
+      "zScore" : -1.5
+    },
+    {
+      "score" : 53,
+      "zScore" : -1.4
+    },
+    {
+      "score" : 56,
+      "zScore" : -1.3
+    },
+    {
+      "score" : 59,
+      "zScore" : -1.2
+    },
+    {
+      "score" : 62,
+      "zScore" : -1.1
+    },
+    {
+      "score" : 65,
+      "zScore" : -1
+    },
+    {
+      "score" : 68,
+      "zScore" : -0.9
+    },
+    {
+      "score" : 71,
+      "zScore" : -0.8
+    },
+    {
+      "score" : 74,
+      "zScore" : -0.7
+    },
+    {
+      "score" : 77,
+      "zScore" : -0.6
+    },
+    {
+      "score" : 80,
+      "zScore" : -0.5
+    },
+    {
+      "score" : 82,
+      "zScore" : -0.4
+    },
+    {
+      "score" : 84,
+      "zScore" : -0.3
+    },
+    {
+      "score" : 86,
+      "zScore" : -0.2
+    },
+    {
+      "score" : 88,
+      "zScore" : -0.1
+    },
+    {
+      "score" : 90,
+      "zScore" : 0
+    },
+    {
+      "score" : 92,
+      "zScore" : 0.1
+    },
+    {
+      "score" : 94,
+      "zScore" : 0.2
+    },
+    {
+      "score" : 96,
+      "zScore" : 0.3
+    },
+    {
+      "score" : 98,
+      "zScore" : 0.4
+    },
+    {
+      "score" : 100,
+      "zScore" : 0.5
+    },
+    {
+      "score" : 100,
+      "zScore" : 0.6
+    },
+    {
+      "score" : 100,
+      "zScore" : 0.7
+    },
+    {
+      "score" : 100,
+      "zScore" : 0.8
+    },
+    {
+      "score" : 100,
+      "zScore" : 0.9
+    },
+    {
+      "score" : 100,
+      "zScore" : 1
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.1
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.2
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.3
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.4
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.5
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.6
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.7
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.8
+    },
+    {
+      "score" : 100,
+      "zScore" : 1.9
+    },
+    {
+      "score" : 100,
+      "zScore" : 2
+    }
+  ],
+  "recoveryScoreRounded" : [
+    {
+      "raw" : 0,
+      "rounded" : 0
+    },
+    {
+      "raw" : 0.49,
+      "rounded" : 0
+    },
+    {
+      "raw" : 0.5,
+      "rounded" : 1
+    },
+    {
+      "raw" : 64.4,
+      "rounded" : 64
+    },
+    {
+      "raw" : 64.5,
+      "rounded" : 65
+    },
+    {
+      "raw" : 89.5,
+      "rounded" : 90
+    },
+    {
+      "raw" : 99.6,
+      "rounded" : 100
+    },
+    {
+      "raw" : 100.4,
+      "rounded" : 100
+    },
+    {
+      "raw" : -3,
+      "rounded" : 0
+    },
+    {
+      "raw" : 150,
+      "rounded" : 100
+    }
+  ],
+  "restingHeartRateScore" : [
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 40
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 40.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 41
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 41.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 42
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 42.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 43
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 43.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 44
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 44.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 45
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 45.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 46
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 46.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 47
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 47.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 48
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 48.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 49
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 49.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 100,
+      "todayBpm" : 50
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 95.75,
+      "todayBpm" : 50.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 91.5,
+      "todayBpm" : 51
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 87.25,
+      "todayBpm" : 51.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 83,
+      "todayBpm" : 52
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 78.75,
+      "todayBpm" : 52.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 74.5,
+      "todayBpm" : 53
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 70.25,
+      "todayBpm" : 53.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 66,
+      "todayBpm" : 54
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 61.75,
+      "todayBpm" : 54.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 57.5,
+      "todayBpm" : 55
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 53.25,
+      "todayBpm" : 55.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 49,
+      "todayBpm" : 56
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 44.75,
+      "todayBpm" : 56.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 40.5,
+      "todayBpm" : 57
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 35,
+      "todayBpm" : 57.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 30,
+      "todayBpm" : 58
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 25,
+      "todayBpm" : 58.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 20,
+      "todayBpm" : 59
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 15,
+      "todayBpm" : 59.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 10,
+      "todayBpm" : 60
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 5,
+      "todayBpm" : 60.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 61
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 61.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 62
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 62.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 63
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 63.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 64
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 64.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 65
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 65.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 66
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 66.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 67
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 67.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 68
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 68.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 69
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 69.5
+    },
+    {
+      "baselineMeanBpm" : 50,
+      "score" : 0,
+      "todayBpm" : 70
+    }
+  ],
+  "sleepScore" : [
+    {
+      "asleepMinutes" : 0,
+      "score" : 0,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 0,
+      "score" : 0,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 45,
+      "score" : 0,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 90,
+      "score" : 0,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 150,
+      "score" : 0,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 60,
+      "score" : 14.285714285714285,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 0,
+      "score" : 10,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 45,
+      "score" : 40,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 90,
+      "score" : 40,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 150,
+      "score" : 40,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 179,
+      "score" : 42.61904761904762,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 0,
+      "score" : 29.833333333333332,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 45,
+      "score" : 59.83333333333333,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 90,
+      "score" : 59.83333333333333,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 150,
+      "score" : 59.83333333333333,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 180,
+      "score" : 42.857142857142854,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 0,
+      "score" : 30,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 45,
+      "score" : 60,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 90,
+      "score" : 60,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 150,
+      "score" : 60,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 300,
+      "score" : 71.42857142857143,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 0,
+      "score" : 50,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 45,
+      "score" : 72.5,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 90,
+      "score" : 80,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 150,
+      "score" : 80,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 420,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 45,
+      "score" : 86.07142857142857,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 90,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 450,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 45,
+      "score" : 85,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 90,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 480,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 45,
+      "score" : 84.0625,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 90,
+      "score" : 98.125,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 540,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 45,
+      "score" : 82.5,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 90,
+      "score" : 95,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 600,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 45,
+      "score" : 81.25,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 90,
+      "score" : 92.5,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 420
+    },
+    {
+      "asleepMinutes" : 0,
+      "score" : 0,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 0,
+      "score" : 0,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 45,
+      "score" : 0,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 90,
+      "score" : 0,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 150,
+      "score" : 0,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 60,
+      "score" : 12.5,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 0,
+      "score" : 8.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 45,
+      "score" : 38.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 90,
+      "score" : 38.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 150,
+      "score" : 38.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 179,
+      "score" : 37.291666666666664,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 0,
+      "score" : 26.104166666666668,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 45,
+      "score" : 56.10416666666667,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 90,
+      "score" : 56.10416666666667,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 150,
+      "score" : 56.10416666666667,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 180,
+      "score" : 37.5,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 0,
+      "score" : 26.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 45,
+      "score" : 56.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 90,
+      "score" : 56.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 150,
+      "score" : 56.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 300,
+      "score" : 62.5,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 0,
+      "score" : 43.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 45,
+      "score" : 66.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 90,
+      "score" : 73.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 150,
+      "score" : 73.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 420,
+      "score" : 87.5,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 0,
+      "score" : 61.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 45,
+      "score" : 77.32142857142857,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 90,
+      "score" : 91.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 150,
+      "score" : 91.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 450,
+      "score" : 93.75,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 0,
+      "score" : 65.625,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 45,
+      "score" : 80.625,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 90,
+      "score" : 95.625,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 150,
+      "score" : 95.625,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 480,
+      "score" : 100,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 45,
+      "score" : 84.0625,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 90,
+      "score" : 98.125,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 540,
+      "score" : 100,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 45,
+      "score" : 82.5,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 90,
+      "score" : 95,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 600,
+      "score" : 100,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 45,
+      "score" : 81.25,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 90,
+      "score" : 92.5,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 480
+    },
+    {
+      "asleepMinutes" : 0,
+      "score" : 0,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 0,
+      "score" : 0,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 45,
+      "score" : 0,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 90,
+      "score" : 0,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 0,
+      "deepMinutes" : 150,
+      "score" : 0,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 60,
+      "score" : 11.11111111111111,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 0,
+      "score" : 7.777777777777778,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 45,
+      "score" : 37.77777777777778,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 90,
+      "score" : 37.77777777777778,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 60,
+      "deepMinutes" : 150,
+      "score" : 37.77777777777778,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 179,
+      "score" : 33.14814814814815,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 0,
+      "score" : 23.203703703703702,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 45,
+      "score" : 53.2037037037037,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 90,
+      "score" : 53.2037037037037,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 179,
+      "deepMinutes" : 150,
+      "score" : 53.2037037037037,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 180,
+      "score" : 33.33333333333333,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 0,
+      "score" : 23.333333333333332,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 45,
+      "score" : 53.33333333333333,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 90,
+      "score" : 53.33333333333333,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 180,
+      "deepMinutes" : 150,
+      "score" : 53.33333333333333,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 300,
+      "score" : 55.55555555555556,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 0,
+      "score" : 38.88888888888889,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 45,
+      "score" : 61.388888888888886,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 90,
+      "score" : 68.88888888888889,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 300,
+      "deepMinutes" : 150,
+      "score" : 68.88888888888889,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 420,
+      "score" : 77.77777777777779,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 0,
+      "score" : 54.44444444444444,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 45,
+      "score" : 70.51587301587301,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 90,
+      "score" : 84.44444444444444,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 420,
+      "deepMinutes" : 150,
+      "score" : 84.44444444444444,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 450,
+      "score" : 83.33333333333334,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 0,
+      "score" : 58.333333333333336,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 45,
+      "score" : 73.33333333333334,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 90,
+      "score" : 88.33333333333334,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 450,
+      "deepMinutes" : 150,
+      "score" : 88.33333333333334,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 480,
+      "score" : 88.88888888888889,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 0,
+      "score" : 62.22222222222222,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 45,
+      "score" : 76.28472222222223,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 90,
+      "score" : 90.34722222222223,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 480,
+      "deepMinutes" : 150,
+      "score" : 92.22222222222223,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 540,
+      "score" : 100,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 45,
+      "score" : 82.5,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 90,
+      "score" : 95,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 540,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 600,
+      "score" : 100,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 0,
+      "score" : 70,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 45,
+      "score" : 81.25,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 90,
+      "score" : 92.5,
+      "targetMinutes" : 540
+    },
+    {
+      "asleepMinutes" : 600,
+      "deepMinutes" : 150,
+      "score" : 100,
+      "targetMinutes" : 540
+    }
+  ]
+}

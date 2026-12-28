@@ -1,0 +1,21 @@
+{
+  "expected" : {
+    "missing" : [
+      "hrv",
+      "restingHeartRate",
+      "sleep"
+    ],
+    "outcome" : "needsCheckIn"
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
+
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20"
+    }
+  },
+  "name" : "no-data"
+}
