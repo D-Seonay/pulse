@@ -30,7 +30,8 @@ struct AppRootView: View {
             .environment(\.pulseTheme, model.theme)
             .environment(\.muscleMapFigure, model.muscleMapFigure)
             .task { await model.load() }
-            .onOpenURL { AppLink(url: $0).map(router.open) }
+            // A widget or control link, or a program link: the page of the site (universal link) or its button.
+            .onOpenURL { router.open($0) }
             // Anonymous usage statistics: each return to the foreground, the launch included (docs/analytics.md).
             .onChange(of: scenePhase, initial: true) { _, phase in
                 if phase == .active { model.dependencies.reportAppOpen() }
@@ -69,10 +70,10 @@ struct AppRootView: View {
         case .main:
             if let today = model.today, let train = model.train, let planning = model.planning, let stats = model.stats,
                let profile = model.profileModel, let liveSession = model.liveSession, let pastSession = model.pastSession,
-               let supplements = model.supplements, let run = model.run {
+               let supplements = model.supplements, let run = model.run, let mixed = model.mixed {
                 MainTabView(dependencies: model.dependencies, router: router, today: today, train: train, planning: planning,
-                            stats: stats, profile: profile, liveSession: liveSession, run: run, pastSession: pastSession,
-                            supplements: supplements) {
+                            stats: stats, profile: profile, liveSession: liveSession, run: run, mixed: mixed,
+                            pastSession: pastSession, supplements: supplements) {
                     await model.dataErased()
                 }
                 .id(ObjectIdentifier(today))

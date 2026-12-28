@@ -13,7 +13,7 @@ import Testing
     try context.save()
     #expect(try context.fetchCount(FetchDescriptor<StoredCachedHealthSample>()) == 1)
     #expect(try context.fetchCount(FetchDescriptor<StoredHealthQueryAnchor>()) == 1)
-    #expect(PersistenceStack.localModels.count == 9)
+    #expect(PersistenceStack.localModels.count == 10)
     #expect(PersistenceStack.syncedModels.count == 19)
     #expect(PulseSchemaV1.models.count == 17 && PulseSchemaV2.models.count == 17 && PulseSchemaV3.models.count == 18)
     #expect(PulseSchemaV4.models.count == 21 && PulseSchemaV5.models.count == 24

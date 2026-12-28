@@ -113,7 +113,8 @@ enum SessionCardState: Equatable {
         case .strength(let day):
             var state = strength(day, session: session, status: status, directory: directory)
             if case .strength(var card) = state, let block = session.block {
-                card.blockNote = BlockText.sessionNote(block, isDeload: session.isDeload)
+                // A mixed day is neither lightened nor intensified by the block: the note is the week alone.
+                card.blockNote = day.isMixed ? BlockText.weekLine(block.week) : BlockText.sessionNote(block, isDeload: session.isDeload)
                 // A deload or a block instruction is explained in « Pourquoi ? », as soon as there is a score for the day.
                 card.showsWhy = card.showsWhy || (today != nil && !WhyChanges.blockChanges(session).isEmpty)
                 state = .strength(card)

@@ -1,5 +1,6 @@
 import CheckInFeature
 import LiveSessionFeature
+import MixedSessionFeature
 import PlanningFeature
 import ProfileFeature
 import PulseDesignSystem
@@ -13,9 +14,9 @@ import SwiftUI
 import TodayFeature
 import TrainFeature
 
-/// The five tabs of the app. The live session and the run open full screen over them; a session in progress that is
-/// not on screen keeps « Reprendre la séance » in the tab bar accessory (iOS 26.1, at the top before), a run its
-/// « Reprendre » banner at the top.
+/// The five tabs of the app. The live session, the run and the mixed day open full screen over them; a session in progress
+/// that is not on screen keeps « Reprendre la séance » in the tab bar accessory (iOS 26.1, at the top before), a run and a
+/// mixed day their « Reprendre » banner at the top.
 struct MainTabView: View {
     enum Item: Hashable {
         case today
@@ -36,22 +37,27 @@ struct MainTabView: View {
     @Bindable var liveSession: LiveSessionCoordinator
     /// The run: the start, run and recap screens, the banner and the resume and forgotten-run alerts.
     @Bindable var run: RunCoordinator
+    /// The mixed day (Hyrox style): its start, running and recap screens, its banner and its interrupted-session alert.
+    @Bindable var mixed: MixedCoordinator
     /// Entering a past session, opened from the Session tab.
     @Bindable var pastSession: PastSessionCoordinator
     let supplements: SupplementsModel
     /// Called after a successful full erase from « Mes données » (or the « Données » debug screen).
     let onErased: () async -> Void
     /// True while an interrupted run is being saved or deleted: the alert does not come back meanwhile.
-    @State private var isAnsweringRecovery = false
+    @State var isAnsweringRecovery = false
+    /// The same, for an interrupted mixed day.
+    @State var isAnsweringMixedRecovery = false
     /// « Abandonner » of the « Reprendre la séance » accessory, waiting for confirmation.
     @State private var confirmsAbandon = false
     /// The rating request, made once the session screen is closed.
     @Environment(\.requestReview) private var requestReview
 
     var body: some View {
-        // The run has its full screen on a separate view: two full screens on the same view get in each other's way.
+        // The run and the mixed day have their full screen on separate views: two full screens on the same view get in each
+        // other's way.
         ZStack {
-            tabsLayer
+            mixedFlowLayer(tabsLayer)
         }
         .fullScreenCover(isPresented: $run.isPresented, onDismiss: refreshTabs) {
             RunFlowView(model: run.model())
@@ -70,6 +76,7 @@ struct MainTabView: View {
         }
         .modifier(AnalyticsScreens(analytics: dependencies.analytics.tracker, tab: router.selectedTab,
                                    isLiveSessionPresented: liveSession.isPresented, isRunPresented: run.isPresented,
+                                   isMixedPresented: mixed.isPresented,
                                    isWeekReviewPresented: router.weekReview != nil))
     }
 
@@ -77,8 +84,7 @@ struct MainTabView: View {
     private var tabsLayer: some View {
         VStack(spacing: 0) {
             if !Self.usesResumeAccessory, let session = liveSession.bannerSession, !liveSession.isPresented {
-                ResumeSessionBar(session: session, onResume: resume,
-                                 onAbandon: { Task { await liveSession.abandonFromBanner() } })
+                ResumeSessionBar(session: session, onResume: resume, onAbandon: { Task { await liveSession.abandonFromBanner() } })
                     .padding(.horizontal, PulseMetrics.spacing)
                     .padding(.bottom, 8)
             }
@@ -87,6 +93,7 @@ struct MainTabView: View {
                     .padding(.horizontal, PulseMetrics.spacing)
                     .padding(.bottom, 8)
             }
+            resumeMixedBar
             tabs
         }
         .background(PulsePalette.background)
@@ -111,6 +118,8 @@ struct MainTabView: View {
         .task(id: router.nightRequests) { await openPendingNight() }
         // The tapped Sunday reminder, or the Today entry, opens the week recap as a sheet.
         .sheet(item: $router.weekReview) { weekReviewSheet($0) }
+        // A program link opens the received program as a sheet, once nothing covers the tabs.
+        .sheet(item: shownSharedProgram) { sharedProgramSheet($0) }
         .alert(liveSession.errorMessage ?? "", isPresented: isShowingError) {
             Button(String(localized: "OK")) { liveSession.dismissError() }
         }
@@ -176,9 +185,15 @@ struct MainTabView: View {
         }
     }
 
-    /// Starts the session, or presents the one already in progress (the coordinator never starts a second session). A run in
-    /// progress prevents it: one activity at a time.
+    /// Starts the session, or presents the one already in progress (the coordinator never starts a second session). A mixed
+    /// day opens its own flow instead, which refuses a strength session or a run in progress. A run or a mixed day in progress
+    /// prevents a strength session: one activity at a time.
     private func start(_ launch: SessionLaunch) {
+        if launch.day?.mixedCircuit != nil {
+            mixed.prepare(launch)
+            return
+        }
+        guard !refusesStartDuringMixedDay() else { return }
         guard run.current == nil else {
             run.errorMessage = String(localized: "Une course est en cours.")
             return
@@ -186,11 +201,16 @@ struct MainTabView: View {
         Task { await liveSession.start(launch) }
     }
 
-    /// The « Séance du jour » control: reopens the session in progress, otherwise reloads Today and starts the session of
-    /// the day as the card shows it. With no strength session to start (rest, run, session done), Today stays displayed.
+    /// The « Séance du jour » control: reopens the session or the mixed day in progress, otherwise reloads Today and starts
+    /// the session of the day as the card shows it. With no strength session to start (rest, run, session done), Today stays
+    /// displayed.
     private func startPendingSession() async {
         guard router.pendingSessionStart else { return }
         router.pendingSessionStart = false
+        if mixed.current != nil {
+            mixed.resume()
+            return
+        }
         if liveSession.current == nil {
             // A read already in progress (cold launch, return to the foreground) makes `refresh()` come back right away: we
             // wait for it, a few seconds at most.
@@ -208,8 +228,9 @@ struct MainTabView: View {
         }
     }
 
-    /// Opens the run start screen, or the one of the run already in progress.
-    private func startRun(_ launch: RunLaunch) {
+    /// Opens the run start screen, or the one of the run already in progress. A mixed day in progress prevents it.
+    func startRun(_ launch: RunLaunch) {
+        guard !refusesStartDuringMixedDay() else { return }
         run.prepare(launch)
     }
 
@@ -262,7 +283,7 @@ struct MainTabView: View {
         }
     }
 
-    private func refreshTabs() {
+    func refreshTabs() {
         Task {
             await today.refresh()
             await train.refresh()
@@ -276,61 +297,6 @@ struct MainTabView: View {
             // A finished session changes the streak, the session count, the records and the badges of the profile.
             if profile.hasLoaded { await profile.load() }
         }
-    }
-
-    // MARK: Run
-
-    /// « Course interrompue : enregistrer 4,2 km jusqu'à 7 h 52 ? » (spec V2a §5.4).
-    private var recoveryTitle: String {
-        run.recovery.map { RunText.recoveryMessage($0, calendar: dependencies.calendar) } ?? ""
-    }
-
-    @ViewBuilder
-    private var recoveryActions: some View {
-        Button(String(localized: "Enregistrer")) { answerRecovery { await run.saveInterruptedRun() } }
-            .keyboardShortcut(.defaultAction)
-        Button(String(localized: "Supprimer"), role: .destructive) { answerRecovery { await run.discardInterruptedRun() } }
-    }
-
-    private func answerRecovery(_ action: @escaping @MainActor () async -> Void) {
-        isAnsweringRecovery = true
-        Task {
-            await action()
-            isAnsweringRecovery = false
-        }
-    }
-
-    /// « Course toujours en cours ? Pulse peut la terminer à 7 h 52, ton dernier déplacement. »
-    private var forgottenTitle: String {
-        run.forgottenEnd.map { RunText.forgottenMessage($0, calendar: dependencies.calendar) } ?? ""
-    }
-
-    @ViewBuilder
-    private var forgottenActions: some View {
-        if let end = run.forgottenEnd {
-            let time = RunText.clock(end, calendar: dependencies.calendar)
-            Button(String(localized: "Terminer à \(time)")) { Task { await run.finishAtForgottenEnd() } }
-                .keyboardShortcut(.defaultAction)
-            Button(String(localized: "Continuer"), role: .cancel) { run.dismissForgotten() }
-        }
-    }
-
-    // The resume alert waits for the coordinator's answer, and the forgotten one resolves in its button (« Terminer » reads
-    // the proposed time after the dismissal): a dismissal without a button changes nothing. A failed save shows its error
-    // first, then the resume alert comes back.
-    private var isShowingRecovery: Binding<Bool> {
-        Binding(get: { run.recovery != nil && !run.isPresented && !isAnsweringRecovery && run.errorMessage == nil },
-                set: { _ in })
-    }
-
-    private var isShowingForgotten: Binding<Bool> {
-        Binding(get: { run.forgottenEnd != nil }, set: { _ in })
-    }
-
-    /// The run error shows on the run screen when it is open, on the tabs otherwise.
-    private func isShowingRunError(presented: Bool) -> Binding<Bool> {
-        Binding(get: { run.errorMessage != nil && run.isPresented == presented },
-                set: { if !$0 { run.errorMessage = nil } })
     }
 
     private var isShowingNotice: Binding<Bool> {

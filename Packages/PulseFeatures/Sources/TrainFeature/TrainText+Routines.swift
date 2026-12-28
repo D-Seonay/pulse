@@ -14,7 +14,7 @@ extension TrainText {
         if routine.day.kind == .run {
             parts.append(runSummary(routine.day))
         } else {
-            parts.append(exercises(routine.exerciseCount))
+            parts.append(routine.day.isMixed ? steps(routine.exerciseCount) : exercises(routine.exerciseCount))
             parts.append(String(localized: "~ \(routine.estimatedMinutes) min", bundle: .module))
         }
         parts.append(days(of: routine))
@@ -27,7 +27,7 @@ extension TrainText {
         if routine.day.kind == .run {
             parts.append(runSummarySpoken(routine.day))
         } else {
-            parts.append(exercises(routine.exerciseCount))
+            parts.append(routine.day.isMixed ? steps(routine.exerciseCount) : exercises(routine.exerciseCount))
             parts.append(approximateMinutes(routine.estimatedMinutes))
         }
         parts.append(days(of: routine))
@@ -97,6 +97,16 @@ extension TrainText {
         [exercises(exerciseCount), approximateMinutes(estimatedMinutes)].joined(separator: ", ")
     }
 
+    /// « 16 étapes · ~ 80 min »: a mixed day in the routine editor.
+    static func mixedEditorSummary(stepCount: Int, estimatedMinutes: Int) -> String {
+        [steps(stepCount), String(localized: "~ \(estimatedMinutes) min", bundle: .module)].joined(separator: " · ")
+    }
+
+    /// « 16 étapes, environ 1 heure 20 minutes ».
+    static func mixedEditorSummarySpoken(stepCount: Int, estimatedMinutes: Int) -> String {
+        [steps(stepCount), approximateMinutes(estimatedMinutes)].joined(separator: ", ")
+    }
+
     /// « 4 routines · 3 séances par semaine »: a program's summary.
     static func programSummary(routineCount: Int, sessionsPerWeek: Int) -> String {
         [routines(routineCount), String(localized: "\(sessions(sessionsPerWeek)) par semaine", bundle: .module)]
@@ -113,26 +123,38 @@ extension TrainText {
 
     /// « 3 × 8–12 · RPE 8 · repos 2 min »; « Par série · 4–12 · … » with a range per set; « 30–60 s » for a held exercise.
     static func routineExerciseSummary(_ exercise: RoutineExercise, tracksDuration: Bool) -> String {
-        let range = tracksDuration ? SetDurationText.range(min: exercise.repsMin, max: exercise.repsMax)
-            : "\(exercise.repsMin)\u{2013}\(exercise.repsMax)"
-        let volume = exercise.setTargets == nil
-            ? String(localized: "\(exercise.sets) × \(range)", bundle: .module)
-            : String(localized: "Par série · \(range)", bundle: .module)
+        let volume = routineExerciseVolume(exercise, tracksDuration: tracksDuration)
         let rpe = PulseFormat.decimal(exercise.targetRPE, maxFractionDigits: 1)
         let rest = PulseFormat.restDuration(seconds: exercise.restSeconds)
         return String(localized: "\(volume) · RPE \(rpe) · repos \(rest)", bundle: .module)
     }
 
+    /// « 3 × 8–12 »: the sets and the range of an exercise, without its effort nor its rest; « Par série · 4–12 » with a range
+    /// per set; « 3 × 30–60 s » for a held exercise.
+    static func routineExerciseVolume(_ exercise: RoutineExercise, tracksDuration: Bool) -> String {
+        let range = tracksDuration ? SetDurationText.range(min: exercise.repsMin, max: exercise.repsMax)
+            : "\(exercise.repsMin)\u{2013}\(exercise.repsMax)"
+        return exercise.setTargets == nil
+            ? String(localized: "\(exercise.sets) × \(range)", bundle: .module)
+            : String(localized: "Par série · \(range)", bundle: .module)
+    }
+
     /// « 3 séries de 8 à 12 répétitions, RPE 8, repos 2 minutes »; « par série, de 4 à 12 répétitions, … » with a range per
     /// set; « 3 séries de 30 à 60 secondes, … » for a held exercise.
     static func routineExerciseSpoken(_ exercise: RoutineExercise, tracksDuration: Bool) -> String {
-        let range = spokenRange(min: exercise.repsMin, max: exercise.repsMax, tracksDuration: tracksDuration)
-        let volume = exercise.setTargets == nil
-            ? String(localized: "\(sets(exercise.sets)) de \(range)", bundle: .module)
-            : String(localized: "par série, de \(range)", bundle: .module)
+        let volume = routineExerciseVolumeSpoken(exercise, tracksDuration: tracksDuration)
         let rpe = String(localized: "RPE \(PulseFormat.decimal(exercise.targetRPE, maxFractionDigits: 1))", bundle: .module)
         let rest = String(localized: "repos \(PulseSpoken.duration(seconds: exercise.restSeconds))", bundle: .module)
         return [volume, rpe, rest].joined(separator: ", ")
+    }
+
+    /// « 3 séries de 8 à 12 répétitions »: `routineExerciseVolume` in words; « par série, de 4 à 12 répétitions » with a range
+    /// per set.
+    static func routineExerciseVolumeSpoken(_ exercise: RoutineExercise, tracksDuration: Bool) -> String {
+        let range = spokenRange(min: exercise.repsMin, max: exercise.repsMax, tracksDuration: tracksDuration)
+        return exercise.setTargets == nil
+            ? String(localized: "\(sets(exercise.sets)) de \(range)", bundle: .module)
+            : String(localized: "par série, de \(range)", bundle: .module)
     }
 
     /// The header of a collapsed exercise: « Développé couché, 3 séries de 8 à 12 répétitions, RPE 8, repos 2 minutes »,

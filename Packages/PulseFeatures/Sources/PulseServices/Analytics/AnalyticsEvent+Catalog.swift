@@ -20,6 +20,7 @@ public extension AnalyticsEvent {
     static let profileScreen = screen("/profile", title: "Profile")
     static let settingsScreen = screen("/profile/settings", title: "Settings")
     static let runScreen = screen("/run", title: "Run")
+    static let mixedScreen = screen("/mixed", title: "Mixed day")
     static let weekReviewScreen = screen("/week-review", title: "Week review")
 
     /// "/profile/settings/notifications".
@@ -126,7 +127,47 @@ public extension AnalyticsEvent {
         AnalyticsEvent(name: "activity-logged", data: ["type": .string(type.rawValue)])
     }
 
+    /// A mixed day (Hyrox style) starts; `steps` is the bucket of steps over every round.
+    static func mixedSessionStarted(steps: Int) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-started", data: ["steps": .string(AnalyticsBucket.sets(steps))])
+    }
+
+    /// How a saved mixed day ended: every step done, or stopped (« Arrêter » or an interrupted session) with the steps done.
+    enum MixedSessionResult: String, Sendable {
+        case completed
+        case stopped
+    }
+
+    /// A mixed day is saved; `steps` is the bucket of steps done.
+    static func mixedSessionFinished(_ result: MixedSessionResult, steps: Int) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-finished",
+                       data: ["result": .string(result.rawValue), "steps": .string(AnalyticsBucket.sets(steps))])
+    }
+
     static func hevyImportCompleted(sessions: Int) -> AnalyticsEvent {
         AnalyticsEvent(name: "hevy-import-completed", data: ["sessions": .string(AnalyticsBucket.sessions(sessions))])
+    }
+
+    // MARK: Shared programs
+
+    /// « Partager le programme » was tapped. Nothing of the program is sent: no name, no count.
+    static let programShared = AnalyticsEvent(name: "program-shared")
+
+    /// What the app made of the link of a shared program: read, incomplete or damaged ("invalid"), or written by a later
+    /// version of Pulse.
+    enum ProgramLinkResult: String, Sendable {
+        case ok
+        case invalid
+        case newer
+    }
+
+    /// The app read the link of a shared program. The link itself is never sent.
+    static func programLinkOpened(_ result: ProgramLinkResult) -> AnalyticsEvent {
+        AnalyticsEvent(name: "program-link-opened", data: ["result": .string(result.rawValue)])
+    }
+
+    /// A program received by link was saved; `activated`: as the active program.
+    static func programImported(activated: Bool) -> AnalyticsEvent {
+        AnalyticsEvent(name: "program-imported", data: ["activated": .bool(activated)])
     }
 }

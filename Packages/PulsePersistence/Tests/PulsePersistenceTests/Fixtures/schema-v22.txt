@@ -114,6 +114,9 @@ StoredJournalEntry.id: UUID
 StoredJournalEntry.note: Optional<String>
 StoredJournalEntry.tags: Optional<Data>
 StoredJournalEntry.updatedAt: Date
+StoredMixedDraft.id: UUID [options: unique]
+StoredMixedDraft.payload: Data
+StoredMixedDraft.updatedAt: Date
 StoredPainEpisode.area: String
 StoredPainEpisode.createdAt: Date
 StoredPainEpisode.deletedAt: Optional<Date>
@@ -214,6 +217,7 @@ StoredRoutineDay.deletedAt: Optional<Date>
 StoredRoutineDay.exercises -> StoredRoutineExercise [to-many, cascade, inverse: day]
 StoredRoutineDay.id: UUID
 StoredRoutineDay.kind: String
+StoredRoutineDay.mixedCircuit: Optional<Data>
 StoredRoutineDay.name: String
 StoredRoutineDay.order: Int
 StoredRoutineDay.program -> StoredProgram [to-one, nullify, inverse: days]
@@ -330,7 +334,6 @@ StoredUserExercise.region: String
 StoredUserExercise.secondaryMuscles: Optional<Data>
 StoredUserExercise.tracksDuration: Bool
 StoredUserExercise.updatedAt: Date
-StoredWorkoutSession.activityType: Optional<String>
 StoredWorkoutSession.appliedAdjustments: Optional<Data>
 StoredWorkoutSession.averageHeartRate: Optional<Double>
 StoredWorkoutSession.createdAt: Date

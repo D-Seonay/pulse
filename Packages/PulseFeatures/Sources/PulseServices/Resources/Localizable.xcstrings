@@ -241,6 +241,22 @@
         }
       }
     },
+    "%@ mètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ meters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mètres"
+          }
+        }
+      }
+    },
     "%@ mile" : {
       "localizations" : {
         "en" : {
@@ -1613,6 +1629,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 dose"
+          }
+        }
+      }
+    },
+    "1 kilomètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 kilometer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 kilomètre"
           }
         }
       }
@@ -3157,6 +3189,22 @@
         }
       }
     },
+    "Programme reçu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received program"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programme reçu"
+          }
+        }
+      }
+    },
     "Pulse estime ton 1RM avec la formule de Brzycki et garde la meilleure série de chaque séance. Ton meilleur 1RM estimé des 3 derniers mois : %@ le %@. Les %lld séances suivantes, sur %@, n'ont pas fait mieux (au mieux %@)." : {
       "localizations" : {
         "en" : {
@@ -3397,6 +3445,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sortie facile : 36 h après les jambes"
+          }
+        }
+      }
+    },
+    "Séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance"
           }
         }
       }

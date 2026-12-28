@@ -29,8 +29,13 @@ public final class ProgramEditorModel {
     public private(set) var errorMessage: String?
     /// The anti-interference rules that the profile has turned off (spec M6 §9).
     public private(set) var disabledRules: [AntiInterferenceRule] = []
+    /// The link that shares the active program, or why it cannot be shared (design of 2026-12-26, §6); `nil` without an
+    /// active program. It follows the program: it is made again after each read and each change.
+    public private(set) var shareLink: Result<URL, ProgramShareIssue>?
 
     @ObservationIgnored private let environment: TrainEnvironment
+    /// The user's exercises at the last read, archived ones included: the link describes those the program uses.
+    @ObservationIgnored private var userExercises: [UserExercise] = []
 
     public init(environment: TrainEnvironment) {
         self.environment = environment
@@ -251,12 +256,14 @@ public final class ProgramEditorModel {
         let activeID = profile?.activeProgramID
         disabledRules = profile?.antiInterferenceRulesDisabled ?? []
         let all = try await environment.programs.programs(includeArchived: false)
+        userExercises = try await environment.userExercises.all(includeArchived: true)
         if let activeID {
             program = try await environment.programs.program(id: activeID)
         } else {
             program = nil
         }
         otherPrograms = all.filter { $0.id != activeID }
+        refreshShareLink()
     }
 
     /// Applies `change` to the active program and saves it. The state changes before the write, so that two close
@@ -265,11 +272,33 @@ public final class ProgramEditorModel {
         guard let current = program else { throw ProgramEditorError.noProgram }
         let updated = change(current, environment.now())
         program = updated
+        refreshShareLink()
         do {
             try await environment.programs.save(updated)
         } catch {
-            if program == updated { program = current }
+            if program == updated {
+                program = current
+                refreshShareLink()
+            }
             throw error
+        }
+    }
+}
+
+// The link of the active program.
+extension ProgramEditorModel {
+    /// « Partager le programme » was tapped: counted, with nothing of the program.
+    public func shareTapped() {
+        environment.analytics.track(.programShared)
+    }
+
+    /// The page of the site in the language of the app, with the program after `#`.
+    private func refreshShareLink() {
+        shareLink = program.map { program in
+            ProgramLinkWriter.address(of: program, userExercises: userExercises, french: PulseLocale.isFrench()).flatMap { address in
+                // An address is base64url text after a fixed start: it always makes a URL.
+                URL(string: address).map(Result.success) ?? .failure(.tooLarge)
+            }
         }
     }
 }

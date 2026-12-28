@@ -13,7 +13,8 @@ public enum RoutineEditorError: Error, Equatable, Sendable {
 
 /// The editor of a strength routine (spec M4 §11.2). Changes are made on a draft: nothing is saved
 /// before `save()`, which refuses while an exercise is out of bounds. The increment, however, is a setting of the exercise: it is
-/// written right away in `ExerciseSettings`.
+/// written right away in `ExerciseSettings`. A mixed day can only be renamed: its steps are shown read-only (`mixedSteps`)
+/// and saving keeps its circuit and its fallback stations as stored.
 @MainActor
 @Observable
 public final class RoutineEditorModel {
@@ -86,6 +87,8 @@ public final class RoutineEditorModel {
 
     /// The problems of each exercise that has some, by position in the routine.
     public var issues: [Int: [RoutineIssue]] {
+        // The fallback stations of a mixed day are not edited here.
+        guard !day.isMixed else { return [:] }
         var result: [Int: [RoutineIssue]] = [:]
         for (index, exercise) in day.exercises.enumerated() {
             let found = RoutineRules.issues(in: exercise, tracksDuration: tracksDuration(exercise.exercise))
@@ -94,9 +97,9 @@ public final class RoutineEditorModel {
         return result
     }
 
-    /// True if the draft differs from what is saved.
+    /// True if the draft differs from what is saved; for a mixed day, only its name counts.
     public var hasChanges: Bool {
-        day != saved
+        day.isMixed ? day.name != saved.name : day != saved
     }
 
     public var canSave: Bool {
@@ -202,8 +205,9 @@ public final class RoutineEditorModel {
         let name = trimmedName
         guard issues.isEmpty, !name.isEmpty else { throw RoutineEditorError.invalid }
         guard let program = try await environment.programs.program(id: programID),
-              program.days.contains(where: { $0.id == day.id }) else { throw RoutineEditorError.missing }
-        var draft = day
+              let stored = program.days.first(where: { $0.id == day.id }) else { throw RoutineEditorError.missing }
+        // A mixed day is only renamed: its circuit and its fallback stations stay as stored.
+        var draft = stored.isMixed ? stored : day
         draft.name = name
         let updated = ProgramEditor.replaceDay(draft, in: program, now: environment.now())
         try await environment.programs.save(updated)

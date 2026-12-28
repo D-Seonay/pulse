@@ -274,4 +274,23 @@ struct SessionCardStateTests {
         let session = TodaySession(plannedDay: .noProgram, recovery: recovery(50))
         #expect(SessionCardState.make(session: session, score: .scored(recovery(50)), directory: directory) == .noProgram)
     }
+
+    @Test func aMixedDayCardNeverClaimsABlockAdjustment() throws {
+        var mixed = RoutineDay(order: 0, name: "Hyrox mixte", kind: .strength,
+                               exercises: [RoutineExercise(order: 0, exercise: .content(id: "bench-press-barbell"), sets: 4, repsMin: 8,
+                                                           repsMax: 12, targetRPE: 8, restSeconds: 90)])
+        mixed.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                                             MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        let block = TrainingBlock(weeks: 6, startDayKey: "2026-11-02")
+        let scored = recovery(80)
+        // Week 5 intensifies, week 6 is the planned deload; the day is neither raised nor lightened.
+        for date in ["2026-12-02T10:00", "2026-12-09T10:00"] {
+            let today = try #require(BlockSchedule.today(block: block, profile: nil, now: TodayClock.date(date),
+                                                         calendar: TodayClock.calendar))
+            let session = TodaySession(plannedDay: .strength(mixed), recovery: scored, deload: true, block: today)
+            let card = try #require(strength(SessionCardState.make(session: session, score: .scored(scored), directory: directory)))
+            #expect(card.blockNote == BlockText.weekLine(today.week), "\(date)")
+            #expect(!card.showsWhy)
+        }
+    }
 }

@@ -75,10 +75,18 @@ private struct Row: Equatable {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     let hyrox = try #require(lib.programTemplate(id: "hyrox"))
     #expect(hyrox.recommendedFor == TemplateRecommendation(focus: .endurance, daysPerWeek: [5]) && hyrox.sessionsPerWeek == 5)
-    #expect(hyrox.suggestedWeek == ["functional-strength", "easy-run", "stations", nil, "intervals", "long-run", nil])
+    #expect(hyrox.suggestedWeek == ["functional-strength", "easy-run", "stations", nil, "course-stations", "long-run", nil])
     #expect(hyrox.days.filter { $0.kind == .run }.map { $0.run } == [
-        RunTarget(type: .easy, targetMinutes: 40), RunTarget(type: .intervals, targetMinutes: 35), RunTarget(type: .long, targetMinutes: 60)
+        RunTarget(type: .easy, targetMinutes: 40), RunTarget(type: .long, targetMinutes: 60)
     ])
+    #expect(hyrox.days.map(\.id) == ["functional-strength", "easy-run", "stations", "long-run", "course-stations", "simulation"])
+    let mixed = hyrox.days.filter { $0.mixedCircuit != nil }
+    #expect(mixed.map(\.id) == ["course-stations", "simulation"])
+    #expect(mixed.map { $0.mixedCircuit?.steps.count } == [8, 16])
+    #expect(mixed.allSatisfy { $0.kind == .strength && $0.exercises.isEmpty && $0.run == nil && $0.mixedCircuit?.rounds == 1 })
+    #expect(mixed.map { $0.name.fr } == ["Course + stations", "Simulation Hyrox"])
+    #expect(mixed.map { $0.name.en } == ["Run + stations", "Hyrox simulation"])
+    #expect(mixed.allSatisfy { $0.mixedCircuit?.steps.allSatisfy { $0.loadKg == nil } == true })
     let rows: [Row] = [
         Row("functional-strength", "back-squat-barbell", 4, 5, 8, 8, 180),
         Row("functional-strength", "romanian-deadlift-barbell", 3, 6, 10, 8, 120),
@@ -95,6 +103,31 @@ private struct Row: Equatable {
         day.exercises.map { Row(day.id, $0.exercise, $0.sets, $0.repsMin, $0.repsMax, $0.targetRPE, $0.restSeconds, $0.supersetGroup) }
     }
     #expect(flat == rows)
+}
+
+@Test func hyroxSimulationFollowsTheRaceOrder() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let day = try #require(lib.programTemplate(id: "hyrox")?.days.first { $0.id == "simulation" })
+    let circuit = try #require(day.mixedCircuit)
+    #expect(circuit.steps.filter(\.isRun).allSatisfy { $0.target == .meters(1000) })
+    #expect(circuit.steps.enumerated().allSatisfy { $0.element.isRun == $0.offset.isMultiple(of: 2) })
+    let stations = circuit.steps.filter { !$0.isRun }
+    #expect(stations.map(\.exerciseID) == ["ski-erg", "sled-push", "sled-pull", "burpee-broad-jump", "rowing-machine",
+                                           "farmers-carry", "walking-lunge-dumbbell", "wall-ball"])
+    #expect(stations.map(\.target) == [.meters(1000), .meters(50), .meters(50), .meters(80), .meters(1000),
+                                       .meters(200), .meters(100), .reps(100)])
+    #expect(circuit.runMeters == 8000)
+}
+
+@Test func hyroxRunPlusStationsIsAShortCircuit() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let day = try #require(lib.programTemplate(id: "hyrox")?.days.first { $0.id == "course-stations" })
+    let circuit = try #require(day.mixedCircuit)
+    #expect(circuit.steps.map(\.exerciseID) == ["running", "ski-erg", "running", "sled-push", "running", "rowing-machine",
+                                                "running", "wall-ball"])
+    #expect(circuit.steps.map(\.target) == [.meters(1000), .meters(1000), .meters(1000), .meters(50), .meters(1000),
+                                            .meters(1000), .meters(1000), .reps(100)])
+    #expect(circuit.runMeters == 4000)
 }
 
 @Test func coreHoldsLastRealisticSeconds() throws {

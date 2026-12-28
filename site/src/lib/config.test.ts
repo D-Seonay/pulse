@@ -5,6 +5,7 @@ import {
   analyticsEnabled,
   APP_STORE_CAMPAIGN_URLS,
   APP_STORE_URLS,
+  appStoreCampaignUrl,
   assertPublishable,
   PRIVACY_PATH,
   PRIVACY_URL,
@@ -56,6 +57,14 @@ describe("App Store addresses", () => {
     expect(APP_STORE_CAMPAIGN_URLS.fr).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=site&mt=8`);
     expect(APP_STORE_CAMPAIGN_URLS.en).toBe(`${APP_STORE_URLS.en}?pt=129703446&ct=site&mt=8`);
   });
+  it("counts the visits that come from a shared program in a campaign of their own", () => {
+    expect(appStoreCampaignUrl("fr", "shared-program")).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=shared-program&mt=8`);
+    expect(appStoreCampaignUrl("en", "shared-program")).toBe(`${APP_STORE_URLS.en}?pt=129703446&ct=shared-program&mt=8`);
+  });
+  it("keeps the site campaign for every other badge", () => {
+    expect(appStoreCampaignUrl("fr")).toBe(APP_STORE_CAMPAIGN_URLS.fr);
+    expect(appStoreCampaignUrl("en", "site")).toBe(APP_STORE_CAMPAIGN_URLS.en);
+  });
   it("names no country in the English addresses: Apple opens the visitor's store (#193)", () => {
     for (const url of [APP_STORE_URLS.en, APP_STORE_CAMPAIGN_URLS.en]) {
       expect(url).not.toMatch(/apps\.apple\.com\/[a-z]{2}\//);
@@ -89,13 +98,20 @@ describe("assertPublishable", () => {
 });
 
 describe("umamiScriptAttributes", () => {
-  it("counts the site's own host only and turns on page speed and error reports", () => {
+  it("counts the site's own host only, leaves the fragment out, and turns on page speed and error reports", () => {
     expect(umamiScriptAttributes("https://pulserecovery.app")).toEqual({
       "data-website-id": UMAMI_WEBSITE_ID,
       "data-domains": "pulserecovery.app",
+      "data-exclude-hash": "true",
       "data-performance": "true",
       "data-errors": "true",
     });
+  });
+
+  it("can load without error reports, and still leaves the fragment out", () => {
+    const attributes = umamiScriptAttributes("https://pulserecovery.app", { errorReports: false });
+    expect(attributes).not.toHaveProperty("data-errors");
+    expect(attributes).toMatchObject({ "data-exclude-hash": "true", "data-performance": "true" });
   });
 });
 

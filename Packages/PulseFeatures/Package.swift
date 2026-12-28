@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "PulseServices", targets: ["PulseServices"]),
         .library(name: "CheckInFeature", targets: ["CheckInFeature"]),
         .library(name: "LiveSessionFeature", targets: ["LiveSessionFeature"]),
+        .library(name: "MixedSessionFeature", targets: ["MixedSessionFeature"]),
         .library(name: "NightFeature", targets: ["NightFeature"]),
         .library(name: "OnboardingFeature", targets: ["OnboardingFeature"]),
         .library(name: "PhotosFeature", targets: ["PhotosFeature"]),
@@ -53,6 +54,12 @@ let package = Package(
             name: "LiveSessionFeature",
             dependencies: ["PulseServices", "TrainFeature", "SupplementsFeature", "PhotosFeature", domain, recoveryEngine, content,
                            designSystem],
+            resources: [.process("Resources")],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .target(
+            name: "MixedSessionFeature",
+            dependencies: ["PulseServices", designSystem, domain, content],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -127,7 +134,7 @@ let package = Package(
         // Code shared by several test targets; outside the products, the app cannot link it.
         .target(
             name: "PulseTestSupport",
-            dependencies: [domain],
+            dependencies: [domain, "PulseServices"],
             path: "Tests/PulseTestSupport",
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -146,6 +153,11 @@ let package = Package(
             name: "LiveSessionFeatureTests",
             dependencies: [localeTesting, "PulseTestSupport", "LiveSessionFeature", "TrainFeature", "PhotosFeature", "PulseServices",
                            designSystem, domain, recoveryEngine, content],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "MixedSessionFeatureTests",
+            dependencies: [localeTesting, "PulseTestSupport", "MixedSessionFeature", "PulseServices", designSystem, domain, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

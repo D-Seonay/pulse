@@ -44,6 +44,7 @@ is filed under the last screen viewed.
 | `/profile/settings` | Settings appears. |
 | `/profile/settings/<page>` | A Settings page appears: `profile`, `health`, `adaptation`, `session`, `equipment`, `run`, `sleep`, `notifications`, `display`, `about`. |
 | `/run` | The run screen is presented. |
+| `/mixed` | The mixed day screen (Hyrox: runs and stations on one stopwatch) is presented: start, running or recap. |
 | `/week-review` | The weekly review sheet opens. |
 | `/onboarding/<step>` | An onboarding step is shown: `welcome`, `health`, `profile`, `goals`, `constraints`, `program`, `calibration`. |
 
@@ -67,7 +68,12 @@ is filed under the last screen viewed.
 | `run-started` | `type` (`easy`, `intervals`, `long`, `free`) | A run starts. |
 | `run-completed` | — | A run is saved (finished or saved after an interruption). |
 | `activity-logged` | `type` (`pilates`, `golf`, `swimming`… or `other`; never the name typed for "Other activity") | An activity is logged by hand from the Train tab. |
+| `mixed-session-started` | `steps` (`0`, `1-9`, `10-19`, `20-29`, `30+`) | A mixed day (Hyrox: runs and stations on one stopwatch) starts. |
+| `mixed-session-finished` | `result` (`completed` when every step was done, `stopped` otherwise), `steps` done (`0`, `1-9`, `10-19`, `20-29`, `30+`) | A mixed day is saved, at its last step, with « Arrêter » or after an interruption. Nothing is sent when it is discarded. |
 | `hevy-import-completed` | `sessions` (`0`, `1`, `2-9`, `10-49`, `50+`) | A Hevy import ends. |
+| `program-shared` | — | "Partager le programme" ("Share program") is tapped in the program editor. Nothing of the program is sent: no name, no count. |
+| `program-link-opened` | `result` (`ok`, `invalid`, `newer`) | The app reads the link of a shared program: read, incomplete or damaged, or written by a later version of Pulse. The link itself is never sent. |
+| `program-imported` | `activated` (bool) | A program received by link is saved, as the active program or not. |
 
 Pulse has no paywall, subscription or in-app purchase: there is no purchase funnel to report.
 

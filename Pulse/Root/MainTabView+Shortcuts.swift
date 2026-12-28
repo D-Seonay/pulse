@@ -26,8 +26,8 @@ extension MainTabView {
 
     /// « Lancer une course »: like the « Séance du jour » control, Today reloaded first (it computes the score of the day and
     /// its adjustments), then the Session tab reloaded, then the start screen of the adjusted run of the day, otherwise of
-    /// a free run; the run in progress if there is one. A strength session in progress prevents it, with the usual message.
-    /// A run screen already presented is not replaced.
+    /// a free run; the run in progress if there is one. A strength session or a mixed day in progress prevents it, with the
+    /// usual message. A run screen already presented is not replaced.
     func startPendingRun() async {
         guard router.pendingRunStart else { return }
         router.pendingRunStart = false
@@ -37,7 +37,7 @@ extension MainTabView {
             await waitWhile { train.isRefreshing }
         }
         guard !Task.isCancelled, !run.isPresented else { return }
-        run.prepare(train.runLaunch())
+        startRun(train.runLaunch())
     }
 
     /// Reloads Today; a read already in progress (cold launch, return to the foreground) makes `refresh()` come back

@@ -24,7 +24,7 @@ public final class StoredWorkoutSession {
     public var estimatedRPE: Double?
     public var healthKitUUID: String?
     public var exerciseNotes: Data?
-    /// The sport of an activity (`ActivityType` raw value, V22); `nil` for every other kind and for earlier sessions.
+    /// The sport of an activity (`ActivityType` raw value, V23); `nil` for every other kind and for earlier sessions.
     public var activityType: String?
     @Relationship(deleteRule: .cascade, inverse: \StoredWorkoutSet.session) public var sets: [StoredWorkoutSet]? = []
     public var createdAt: Date = Date()

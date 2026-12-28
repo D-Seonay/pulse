@@ -7,7 +7,8 @@ public enum PulseMigrationPlan: SchemaMigrationPlan {
          PulseSchemaV7.self, PulseSchemaV8.self, PulseSchemaV9.self, PulseSchemaV10.self,
          PulseSchemaV11.self, PulseSchemaV12.self, PulseSchemaV13.self, PulseSchemaV14.self,
          PulseSchemaV15.self, PulseSchemaV16.self, PulseSchemaV17.self, PulseSchemaV18.self,
-         PulseSchemaV19.self, PulseSchemaV20.self, PulseSchemaV21.self, PulseSchemaV22.self]
+         PulseSchemaV19.self, PulseSchemaV20.self, PulseSchemaV21.self, PulseSchemaV22.self,
+         PulseSchemaV23.self]
     }
     /// The current schema version: the last of `schemas`, the one the app opens and the export announces.
     public static var currentSchema: any VersionedSchema.Type {
@@ -34,6 +35,7 @@ public enum PulseMigrationPlan: SchemaMigrationPlan {
          .lightweight(fromVersion: PulseSchemaV18.self, toVersion: PulseSchemaV19.self),
          .lightweight(fromVersion: PulseSchemaV19.self, toVersion: PulseSchemaV20.self),
          .lightweight(fromVersion: PulseSchemaV20.self, toVersion: PulseSchemaV21.self),
-         .lightweight(fromVersion: PulseSchemaV21.self, toVersion: PulseSchemaV22.self)]
+         .lightweight(fromVersion: PulseSchemaV21.self, toVersion: PulseSchemaV22.self),
+         .lightweight(fromVersion: PulseSchemaV22.self, toVersion: PulseSchemaV23.self)]
     }
 }

@@ -237,12 +237,10 @@ struct OnboardingWeekPlanTests {
             model.selectedTemplateID = template.id
             await model.adoptProgram()
             let program = try await adopted(fixture)
-            let week = kinds(program).map { kind -> WeekPreviewDay.Kind in
-                switch kind {
-                case .strength: .strength
-                case .run: .run
-                case nil: .rest
-                }
+            // A mixed day (Hyrox runs and stations) counts with the runs.
+            let week = program.weekLayout.map { id -> WeekPreviewDay.Kind in
+                guard let day = id.flatMap({ id in program.days.first { $0.id == id } }) else { return .rest }
+                return day.kind == .strength && !day.isMixed ? .strength : .run
             }
             #expect(preview == week, "\(template.id)")
             try expectRules(program, model: model, days: 4, rest: rest, context: Comment(rawValue: template.id))
@@ -261,6 +259,21 @@ struct OnboardingWeekPlanTests {
         #expect(OnboardingCopy.unplacedRoutines(0) == nil)
         #expect(OnboardingCopy.unplacedRoutines(1) == "1 routine reste hors de la semaine : tu pourras la placer plus tard.")
         #expect(OnboardingCopy.unplacedRoutines(2) == "2 routines restent hors de la semaine : tu pourras les placer plus tard.")
+    }
+
+    /// The Hyrox card: its race simulation, which the template leaves off the week on purpose, is not a routine left out, and
+    /// its run and station day is not counted as strength.
+    @Test func theHyroxCardCountsItsMixedDaysApart() async throws {
+        let model = await modelAtGoals(OnboardingFixture())
+        let hyrox = try #require(ContentLibrary.bundled.programTemplates.first { $0.id == "hyrox" })
+        let plan = model.weekPlan(for: hyrox)
+        let program = model.plannedProgram(for: hyrox)
+        let placed = program.weekLayout.compactMap { id in program.days.first { $0.id == id } }
+        #expect(placed.contains { $0.isMixed })
+        #expect(program.days.contains { $0.isMixed && !placed.contains($0) })
+        #expect(plan.unplacedRoutines == 0)
+        #expect(plan.strength == placed.filter { $0.kind == .strength && !$0.isMixed }.count)
+        #expect(plan.runs == placed.filter { $0.kind == .run || $0.isMixed }.count)
     }
 
     @Test func aCustomProgramAdoptsNothingWhateverTheProposal() async throws {

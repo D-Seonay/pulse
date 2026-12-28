@@ -1,6 +1,182 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ plus lent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ slower"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ plus lent"
+          }
+        }
+      }
+    },
+    "%@ plus rapide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ faster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ plus rapide"
+          }
+        }
+      }
+    },
+    "Les étapes viennent du programme. Les charges se changent sur l'écran de démarrage de la séance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The steps come from the program. Loads are changed on the start screen of the session."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les étapes viennent du programme. Les charges se changent sur l'écran de démarrage de la séance."
+          }
+        }
+      }
+    },
+    "Même temps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Même temps"
+          }
+        }
+      }
+    },
+    "Stations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stations"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stations"
+          }
+        }
+      }
+    },
+    "Temps des étapes faites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time of completed steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps des étapes faites"
+          }
+        }
+      }
+    },
+    "Temps total" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps total"
+          }
+        }
+      }
+    },
+    "Tour %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour %lld"
+          }
+        }
+      }
+    },
+    "étape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "step"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "étape"
+          }
+        }
+      }
+    },
+    "étapes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "étapes"
+          }
+        }
+      }
+    },
+    "Étapes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes"
+          }
+        }
+      }
+    },
     "%@ sans les filtres." : {
       "localizations" : {
         "en" : {
@@ -77,12 +253,108 @@
         }
       }
     },
+    "%lld courses d'un type inconnu de cette version ne sont pas reprises. Mets Pulse à jour pour les avoir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld runs of a type this version does not know are left out. Update Pulse to get them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld courses d'un type inconnu de cette version ne sont pas reprises. Mets Pulse à jour pour les avoir."
+          }
+        }
+      }
+    },
+    "%lld exercices créés par l'expéditeur seront ajoutés à tes exercices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld exercises created by the sender will be added to your exercises."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld exercices créés par l'expéditeur seront ajoutés à tes exercices."
+          }
+        }
+      }
+    },
+    "%lld exercices inconnus de cette version ne sont pas repris. Mets Pulse à jour pour les avoir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld exercises this version does not know are left out. Update Pulse to get them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld exercices inconnus de cette version ne sont pas repris. Mets Pulse à jour pour les avoir."
+          }
+        }
+      }
+    },
     "%lld semaines d'accumulation, 1 d'intensification (RPE visé + 0,5), 1 de décharge (volume −40 %, charges −10 %). Ensuite, le bloc s'arrête : tu choisis d'en relancer un." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld accumulation weeks, 1 intensification week (target RPE + 0.5), 1 deload week (volume −40%, weights −10%). Then the block stops: you choose whether to start another."
+          }
+        }
+      }
+    },
+    "1 course d'un type inconnu de cette version n'est pas reprise. Mets Pulse à jour pour l'avoir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 run of a type this version does not know is left out. Update Pulse to get it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 course d'un type inconnu de cette version n'est pas reprise. Mets Pulse à jour pour l'avoir."
+          }
+        }
+      }
+    },
+    "1 exercice créé par l'expéditeur sera ajouté à tes exercices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 exercise created by the sender will be added to your exercises."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 exercice créé par l'expéditeur sera ajouté à tes exercices."
+          }
+        }
+      }
+    },
+    "1 exercice inconnu de cette version n'est pas repris. Mets Pulse à jour pour l'avoir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 exercise this version does not know is left out. Update Pulse to get it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 exercice inconnu de cette version n'est pas repris. Mets Pulse à jour pour l'avoir."
           }
         }
       }
@@ -109,6 +381,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Focus: %@"
+          }
+        }
+      }
+    },
+    "Ajoute une routine ou une course pour partager ce programme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a routine or a run to share this program."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une routine ou une course pour partager ce programme."
+          }
+        }
+      }
+    },
+    "Ajouter sans l'activer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add without activating"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter sans l'activer"
           }
         }
       }
@@ -159,6 +463,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Block"
+          }
+        }
+      }
+    },
+    "Ce lien a été créé avec une version plus récente de Pulse. Mets l'app à jour pour l'ouvrir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link was made with a newer version of Pulse. Update the app to open it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien a été créé avec une version plus récente de Pulse. Mets l'app à jour pour l'ouvrir."
+          }
+        }
+      }
+    },
+    "Ce lien de programme est incomplet ou abîmé. Demande à la personne de te le renvoyer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program link is incomplete or damaged. Ask the person to send it again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien de programme est incomplet ou abîmé. Demande à la personne de te le renvoyer."
+          }
+        }
+      }
+    },
+    "Ce programme est trop grand pour tenir dans un lien. Retire des routines ou des exercices pour le partager." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program is too large to fit in a link. Remove routines or exercises to share it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce programme est trop grand pour tenir dans un lien. Retire des routines ou des exercices pour le partager."
           }
         }
       }
@@ -277,6 +629,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location: %@"
+          }
+        }
+      }
+    },
+    "En faire mon programme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make it my program"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En faire mon programme"
           }
         }
       }
@@ -439,6 +807,22 @@
         }
       }
     },
+    "Le lien contient ton programme : jours, exercices, séries et repos. Toute personne qui a le lien peut le lire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link contains your program: days, exercises, sets and rest. Anyone who has the link can read it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien contient ton programme : jours, exercices, séries et repos. Toute personne qui a le lien peut le lire."
+          }
+        }
+      }
+    },
     "Les deux côtés ensemble" : {
       "localizations" : {
         "en" : {
@@ -481,6 +865,22 @@
         }
       }
     },
+    "Mon programme « %@ » sur Pulse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My program “%@” on Pulse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon programme « %@ » sur Pulse"
+          }
+        }
+      }
+    },
     "Ouvre la progression de l'exercice" : {
       "localizations" : {
         "en" : {
@@ -493,6 +893,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la progression de l'exercice"
+          }
+        }
+      }
+    },
+    "Partager le programme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share program"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager le programme"
+          }
+        }
+      }
+    },
+    "Programme ajouté. Tu le retrouves dans Séance › Mon programme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program added. You'll find it in Train › My program."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programme ajouté. Tu le retrouves dans Séance › Mon programme."
+          }
+        }
+      }
+    },
+    "Programme reçu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received program"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programme reçu"
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu ajouter ce programme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't add this program."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu ajouter ce programme."
           }
         }
       }
@@ -589,6 +1053,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Série %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Ton programme actuel reste dans tes programmes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your current program stays in your programs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme actuel reste dans tes programmes."
           }
         }
       }

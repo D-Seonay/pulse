@@ -337,13 +337,30 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV22.self), against: "schema-v22")
 }
 
-/// V22 only adds the activity type of a session, synced: an optional string, without a uniqueness constraint (CloudKit refuses
-/// them). A session from before reads back without any activity type.
-@Test func v22OnlyAddsTheActivityType() {
+/// V22 only adds the mixed circuit of the routine day, synced: optional JSON data, without a uniqueness constraint (CloudKit
+/// refuses them), and the local draft of the mixed day in progress. A day from before reads back without a circuit.
+@Test func v22OnlyAddsTheMixedCircuitAndTheDraft() {
     let v21 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV21.self)))
     let v22 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV22.self)))
     #expect(v21.subtracting(v22).isEmpty)
     let added = v22.subtracting(v21)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredMixedDraft.id", "StoredMixedDraft.payload", "StoredMixedDraft.updatedAt", "StoredRoutineDay.mixedCircuit"])
+    let circuit = added.filter { $0.hasPrefix("StoredRoutineDay.") }
+    #expect(circuit.allSatisfy { $0.contains("Optional<Data>") && !$0.contains("unique") })
+}
+
+@Test func v23SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV23.self), against: "schema-v23")
+}
+
+/// V23 only adds the activity type of a session, synced: an optional string, without a uniqueness constraint (CloudKit refuses
+/// them). A session from before reads back without any activity type.
+@Test func v23OnlyAddsTheActivityType() {
+    let v22 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV22.self)))
+    let v23 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV23.self)))
+    #expect(v22.subtracting(v23).isEmpty)
+    let added = v23.subtracting(v22)
     #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredWorkoutSession.activityType"])
     #expect(added.allSatisfy { $0.contains("Optional<String>") })
     #expect(!added.contains { $0.contains("unique") })

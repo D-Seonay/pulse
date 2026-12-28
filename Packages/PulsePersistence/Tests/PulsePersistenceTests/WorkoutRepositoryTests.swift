@@ -346,3 +346,55 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     #expect(recent[0].sets.map(\.actualReps) == [9, 7] && recent[1].sets.map(\.actualReps) == [8])
     #expect(try await repo.recentSessions(for: bench, startedBefore: .distantFuture, limit: 1).map(\.startedAt) == [later.startedAt])
 }
+
+private let wallBall = ExerciseReference.content(id: "wall-ball")
+/// A saved program whose first day is a mixed circuit, and a strength session of wall balls (`reps` each) on that day or not.
+private func mixedFixture(_ container: ModelContainer) async throws -> (program: Program, mixedDay: UUID) {
+    var program = Sample.program()
+    program.days[0].mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: "wall-ball", target: .reps(100), loadKg: 6)])
+    try await SwiftDataProgramRepository(modelContainer: container).save(program)
+    return (program, program.days[0].id)
+}
+
+private func wallBallSession(day offset: Int, reps: Int, sets: Int, routineDayID: UUID?) -> WorkoutSession {
+    var session = Sample.session(startedAt: Fixed.t0.addingTimeInterval(TimeInterval(offset) * day), sets: 0)
+    session.routineDayID = routineDayID
+    session.sets = (1...sets).map { order in
+        var set = Sample.set(order: order, exercise: wallBall)
+        set.actualReps = reps
+        return set
+    }
+    return session
+}
+
+@Test func lastSetsIgnoreMixedSessions() async throws {
+    let container = try TestContainer.make()
+    let repo = SwiftDataWorkoutRepository(modelContainer: container)
+    let mixed = try await mixedFixture(container)
+    try await repo.save(wallBallSession(day: 1, reps: 15, sets: 3, routineDayID: mixed.program.days[1].id))
+    try await repo.save(wallBallSession(day: 2, reps: 100, sets: 1, routineDayID: mixed.mixedDay))
+    #expect(try await repo.lastSets(for: wallBall).map(\.actualReps) == [15, 15, 15])
+}
+
+@Test func recentSessionsIgnoreMixedSessions() async throws {
+    let container = try TestContainer.make()
+    let repo = SwiftDataWorkoutRepository(modelContainer: container)
+    let mixed = try await mixedFixture(container)
+    let strength = wallBallSession(day: 1, reps: 15, sets: 3, routineDayID: mixed.program.days[1].id)
+    try await repo.save(strength)
+    try await repo.save(wallBallSession(day: 2, reps: 100, sets: 1, routineDayID: mixed.mixedDay))
+    // Through the protocol, as the app calls it: on the concrete type, the async default of the extension wins.
+    let recent = try await (repo as any WorkoutRepository).recentSessions(for: wallBall, startedBefore: .distantFuture, limit: 5)
+    #expect(recent.map(\.startedAt) == [strength.startedAt] && recent[0].sets.count == 3)
+}
+
+@Test func mixedSessionOfADeletedProgramStaysExcluded() async throws {
+    let container = try TestContainer.make()
+    let repo = SwiftDataWorkoutRepository(modelContainer: container)
+    let mixed = try await mixedFixture(container)
+    try await repo.save(wallBallSession(day: 2, reps: 100, sets: 1, routineDayID: mixed.mixedDay))
+    try await SwiftDataProgramRepository(modelContainer: container).delete(id: mixed.program.id)
+    #expect(try await repo.lastSets(for: wallBall).isEmpty)
+    #expect(try await (repo as any WorkoutRepository).recentSessions(for: wallBall, startedBefore: .distantFuture, limit: 5).isEmpty)
+    #expect(try await repo.mixedRoutineDayIDs() == [mixed.mixedDay])
+}

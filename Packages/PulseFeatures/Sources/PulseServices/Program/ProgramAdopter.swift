@@ -24,6 +24,7 @@ public struct ProgramAdopter: Sendable {
         var program = Program(template: template, now: now)
         program.days = program.days.map { day in
             var day = day
+            if let circuit = day.mixedCircuit { day.exercises = fallbackExercises(for: circuit) }
             var used = Set(day.exercises.compactMap(\.exercise.contentID))
             day.exercises = day.exercises.map { routineExercise in
                 guard case .content(let original) = routineExercise.exercise else { return routineExercise }
@@ -46,6 +47,26 @@ public struct ProgramAdopter: Sendable {
         guard let split else { return program }
         return RunDayPlanner.adding(runs: split.runs, upTo: split.sessions, to: program, restWeekdays: restWeekdays,
                                     directory: directory)
+    }
+
+    /// The strength list older app versions show for a mixed day (they ignore the circuit): one single-set exercise per distinct
+    /// station, in order of appearance, runs excluded. The range is a single value that passes the routine rules: 60 s for a timed
+    /// exercise, otherwise the target repetitions capped at the reps maximum (15 when the target is not in repetitions).
+    private func fallbackExercises(for circuit: MixedCircuit) -> [RoutineExercise] {
+        var seen = Set<String>()
+        let stations = circuit.steps.filter { !$0.isRun && seen.insert($0.exerciseID).inserted }
+        return stations.enumerated().map { position, step in
+            let value: Int
+            if library.exercise(id: step.exerciseID)?.tracksDuration ?? false {
+                value = 60
+            } else if case .reps(let reps) = step.target {
+                value = max(RoutineRules.reps.lowerBound, min(reps, RoutineRules.reps.upperBound))
+            } else {
+                value = 15
+            }
+            return RoutineExercise(order: position, exercise: .content(id: step.exerciseID), sets: 1, repsMin: value,
+                                   repsMax: value, targetRPE: 8, restSeconds: 60)
+        }
     }
 
     /// The exercise itself if it fits; otherwise the first acceptable replacement (its alternatives, then the active exercises

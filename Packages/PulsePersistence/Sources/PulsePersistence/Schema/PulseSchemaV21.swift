@@ -8,12 +8,14 @@ import SwiftData
 public enum PulseSchemaV21: VersionedSchema {
     public static let versionIdentifier = Schema.Version(21, 0, 0)
 
-    /// The 19 synced models, frozen in V22: `StoredWorkoutSession`, which gains the activity type in V22, by its frozen copy;
-    /// `StoredWorkoutSet`, tied to the session by its relationship, with it.
+    /// The 19 synced models, frozen in V22: `StoredRoutineDay`, which gains the mixed circuit in V22, by its frozen copy;
+    /// `StoredProgram` and `StoredRoutineExercise`, tied to the day by their relationships, with it. The session and its sets,
+    /// which change in V23, by their frozen copies in V22.
     static let syncedModels: [any PersistentModel.Type] = [
-        StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
-        PulseSchemaV21.StoredWorkoutSession.self, PulseSchemaV21.StoredWorkoutSet.self, StoredScheduledDay.self,
-        StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
+        StoredProfile.self, PulseSchemaV21.StoredProgram.self, PulseSchemaV21.StoredRoutineDay.self,
+        PulseSchemaV21.StoredRoutineExercise.self, StoredUserExercise.self,
+        PulseSchemaV22.StoredWorkoutSession.self, PulseSchemaV22.StoredWorkoutSet.self,
+        StoredScheduledDay.self, StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self, StoredPainEpisode.self
     ]
@@ -31,30 +33,18 @@ public enum PulseSchemaV21: VersionedSchema {
 }
 
 extension PulseSchemaV21 {
-    /// Frozen copy of `StoredWorkoutSession` in V21 (unchanged since V3): do not modify.
+    /// Frozen copy of `StoredProgram` in V21 (unchanged since V18): do not modify.
     @Model
-    public final class StoredWorkoutSession {
+    public final class StoredProgram {
         public var id: UUID = UUID()
-        public var startedAt: Date = Date()
-        public var endedAt: Date?
-        public var kind: String = SessionKind.strength.rawValue
-        public var source: String = SessionSource.pulse.rawValue
-        public var status: String = SessionStatus.inProgress.rawValue
-        public var programID: UUID?
-        public var routineDayID: UUID?
-        public var title: String = ""
-        public var appliedAdjustments: Data?
-        public var refusedAdjustments: Data?
-        public var overallRPE: Double?
-        public var note: String?
-        public var tonnageKg: Double = 0
-        public var durationMinutes: Double?
-        public var distanceMeters: Double?
-        public var averageHeartRate: Double?
-        public var estimatedRPE: Double?
-        public var healthKitUUID: String?
-        public var exerciseNotes: Data?
-        @Relationship(deleteRule: .cascade, inverse: \StoredWorkoutSet.session) public var sets: [StoredWorkoutSet]? = []
+        public var name: String = ""
+        public var templateID: String?
+        public var sessionsPerWeek: Int = 0
+        public var weekLayout: Data?
+        public var isArchived: Bool = false
+        @Relationship(deleteRule: .cascade, inverse: \StoredRoutineDay.program) public var days: [StoredRoutineDay]? = []
+        public var blockWeeks: Int?
+        public var blockStartDayKey: String?
         public var createdAt: Date = Date()
         public var updatedAt: Date = Date()
         public var deletedAt: Date?
@@ -62,31 +52,41 @@ extension PulseSchemaV21 {
         public init() {}
     }
 
-    /// Frozen copy of `StoredWorkoutSet` in V21 (unchanged since V20): do not modify.
+    /// Frozen copy of `StoredRoutineDay` in V21 (unchanged since V12): do not modify.
     @Model
-    public final class StoredWorkoutSet {
+    public final class StoredRoutineDay {
+        public var id: UUID = UUID()
+        public var order: Int = 0
+        public var name: String = ""
+        public var kind: String = RoutineDayKind.strength.rawValue
+        public var runType: String?
+        public var runTargetMinutes: Int?
+        public var runTargetKm: Double?
+        public var runIntervals: Data?
+        public var program: StoredProgram?
+        @Relationship(deleteRule: .cascade, inverse: \StoredRoutineExercise.day) public var exercises: [StoredRoutineExercise]? = []
+        public var createdAt: Date = Date()
+        public var updatedAt: Date = Date()
+        public var deletedAt: Date?
+
+        public init() {}
+    }
+
+    /// Frozen copy of `StoredRoutineExercise` in V21 (unchanged since V3): do not modify.
+    @Model
+    public final class StoredRoutineExercise {
         public var id: UUID = UUID()
         public var order: Int = 0
         public var contentExerciseID: String?
         public var userExerciseID: UUID?
-        public var exerciseName: String = ""
-        public var setType: String = SetType.working.rawValue
+        public var sets: Int = 3
+        public var repsMin: Int = 8
+        public var repsMax: Int = 12
+        public var targetRPE: Double = 8
+        public var restSeconds: Int = 90
         public var supersetGroup: Int?
-        public var plannedWeightKg: Double?
-        public var plannedReps: Int?
-        public var actualWeightKg: Double?
-        public var actualReps: Int?
-        public var durationSeconds: Int?
-        /// Added in V20.
-        public var distanceMeters: Double?
-        public var rpe: Double?
-        public var restSeconds: Int?
-        public var completedAt: Date?
-        public var isPersonalRecord: Bool = false
-        public var replacedContentExerciseID: String?
-        public var replacedUserExerciseID: UUID?
-        public var replacementReason: String?
-        public var session: StoredWorkoutSession?
+        public var setTargets: Data?
+        public var day: StoredRoutineDay?
         public var createdAt: Date = Date()
         public var updatedAt: Date = Date()
         public var deletedAt: Date?

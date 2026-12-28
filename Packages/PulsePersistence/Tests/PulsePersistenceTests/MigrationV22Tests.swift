@@ -4,14 +4,14 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// A V21 store with a strength session from before activities: opened as V22, the session stays and reads back without an
-/// activity type; an activity saved afterwards keeps its type.
-@Test func v21StoreOpensAsV22WithoutActivityType() async throws {
+/// A V21 store with a program from before mixed days: opened as V22, the day stays, reads back without a circuit, then keeps
+/// the circuit it is given.
+@Test func v21StoreOpensAsV22WithoutMixedCircuit() async throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
-    let sessionID = UUID()
-    let start = Date(timeIntervalSince1970: 1_798_412_400)
+    let programID = UUID()
+    let dayID = UUID()
     do {
         let configurations = [
             ModelConfiguration("synced", schema: Schema(PulseSchemaV21.syncedModels), url: directory.appending(path: "synced.store"),
@@ -21,25 +21,28 @@ import Testing
         ]
         let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV21.self), configurations: configurations)
         let context = ModelContext(container)
-        let session = PulseSchemaV21.StoredWorkoutSession()
-        session.id = sessionID
-        session.startedAt = start
-        session.endedAt = start.addingTimeInterval(3_600)
-        session.status = SessionStatus.completed.rawValue
-        session.title = "Push"
-        context.insert(session)
+        let program = PulseSchemaV21.StoredProgram()
+        program.id = programID
+        program.name = "Hybride"
+        program.weekLayout = try JSONEncoder().encode([UUID?](repeating: nil, count: 7))
+        let day = PulseSchemaV21.StoredRoutineDay()
+        day.id = dayID
+        day.name = "Jour 1"
+        day.program = program
+        context.insert(program)
+        context.insert(day)
         try context.save()
     }
 
     let container = try PersistenceStack.makeContainer(directory: directory)
-    let workouts = SwiftDataWorkoutRepository(modelContainer: container)
-    let session = try #require(try await workouts.session(id: sessionID))
-    #expect(session.kind == .strength && session.title == "Push" && session.activityType == nil)
+    let programs = SwiftDataProgramRepository(modelContainer: container)
+    var program = try #require(try await programs.program(id: programID))
+    #expect(program.name == "Hybride" && program.days.map(\.id) == [dayID])
+    #expect(program.days[0].mixedCircuit == nil)
 
-    let activity = WorkoutSession(startedAt: start.addingTimeInterval(86_400), endedAt: start.addingTimeInterval(90_000),
-                                  kind: .activity, source: .pulse, status: .completed, title: "Pilates", overallRPE: 3,
-                                  durationMinutes: 60, activityType: .pilates, createdAt: start, updatedAt: start)
-    try await workouts.save(activity)
-    let read = try #require(try await workouts.session(id: activity.id))
-    #expect(read.kind == .activity && read.activityType == .pilates && read.overallRPE == 3)
+    let circuit = MixedCircuit(rounds: 3, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1_000)),
+                                                  MixedStep(exerciseID: "burpee-broad-jump", target: .reps(20))])
+    program.days[0].mixedCircuit = circuit
+    try await programs.save(program)
+    #expect(try await programs.program(id: programID)?.days[0].mixedCircuit == circuit)
 }

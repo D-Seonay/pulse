@@ -20,9 +20,9 @@ public enum DeloadAdjuster {
                           value: volumeReduction)
     }
 
-    /// Removes 40% of the sets of a strength day; a run day stays as it is.
+    /// Removes 40% of the sets of a strength day; a run day, or a mixed day (its own stopwatch flow), stays as it is.
     public static func apply(_ day: RoutineDay) -> AdjustedSession {
-        guard day.kind == .strength else { return AdjustedSession(day: day) }
+        guard day.kind == .strength, !day.isMixed else { return AdjustedSession(day: day) }
         let reduced = VolumeReducer.reduce(day.exercises, by: volumeReduction)
         var adjusted = day
         adjusted.exercises = reduced.exercises

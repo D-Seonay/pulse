@@ -32,6 +32,9 @@ public struct TrainEnvironment: Sendable {
     /// Current pains over the year (#245): the day's session started from here drops, like Today, the exercises that work a
     /// painful area. `nil`: the day's session as planned.
     public var pains: PainService?
+    /// Anonymous usage statistics: a program shared, a program link opened, a received program saved (docs/analytics.md).
+    /// None by default (tests, previews).
+    public var analytics: any AnalyticsTracking
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, recovery: any RecoveryRepository,
                 workouts: any WorkoutRepository, userExercises: any UserExerciseRepository,
@@ -40,7 +43,7 @@ public struct TrainEnvironment: Sendable {
                 activeSession: ActiveSessionService, scheduledDays: (any ScheduledDayRepository)? = nil, calendar: Calendar,
                 now: @escaping @Sendable () -> Date, sessionPhotos: SessionPhotoService? = nil,
                 runEfforts: (any RunBestEffortStore)? = nil, onDataChanged: @escaping DataChangeHandler = {},
-                pains: PainService? = nil) {
+                pains: PainService? = nil, analytics: any AnalyticsTracking = NoAnalytics()) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -59,5 +62,6 @@ public struct TrainEnvironment: Sendable {
         self.now = now
         self.onDataChanged = onDataChanged
         self.pains = pains
+        self.analytics = analytics
     }
 }

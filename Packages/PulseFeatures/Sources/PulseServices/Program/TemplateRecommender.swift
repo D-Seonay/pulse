@@ -30,9 +30,9 @@ public enum TemplateRecommender {
 }
 
 extension ProgramTemplate {
-    /// The number of strength days in the template's suggested week.
+    /// The number of strength days in the template's suggested week. A mixed day (a run and station circuit) is not one.
     public var strengthDaysPerWeek: Int {
-        let strengthIDs = Set(days.filter { $0.kind == .strength }.map(\.id))
+        let strengthIDs = Set(days.filter { $0.kind == .strength && $0.mixedCircuit == nil }.map(\.id))
         return suggestedWeek.compactMap { $0 }.filter(strengthIDs.contains).count
     }
 
