@@ -10,19 +10,22 @@ public enum HealthWriteAccess: Sendable, Equatable {
     case unavailable
 }
 
-/// A strength workout to write to Apple Health: the session, its start, its end and its estimated energy.
+/// A workout to write to Apple Health: the session, its start, its end, its estimated energy and, for an activity, its sport.
 public struct StrengthWorkoutEntry: Sendable, Equatable {
     public var sessionID: UUID
     public var start: Date
     public var end: Date
     /// In kilocalories; `nil` without a known weight, the energy is then omitted.
     public var energyKcal: Double?
+    /// The sport of an activity, written as its Apple Health workout type; `nil`: a strength workout.
+    public var activityType: ActivityType?
 
-    public init(sessionID: UUID, start: Date, end: Date, energyKcal: Double?) {
+    public init(sessionID: UUID, start: Date, end: Date, energyKcal: Double?, activityType: ActivityType? = nil) {
         self.sessionID = sessionID
         self.start = start
         self.end = end
         self.energyKcal = energyKcal
+        self.activityType = activityType
     }
 }
 

@@ -17,6 +17,9 @@ public enum SessionAdjuster {
     }
 
     private static func adjustStrength(_ day: RoutineDay, category: RecoveryCategory) -> AdjustedSession {
+        // A mixed day runs on its own stopwatch: its `exercises` are only a fallback, so nothing is fine-tuned there. Only the
+        // red-day advice (a session replaced by mobility or rest) applies.
+        if day.isMixed, category != .overreached { return AdjustedSession(day: day) }
         switch category {
         case .optimal:
             return AdjustedSession(day: day)

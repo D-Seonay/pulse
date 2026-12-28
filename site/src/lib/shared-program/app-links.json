@@ -12,11 +12,11 @@
   },
   {
     "name": "The bundled program hyrox",
-    "fragment": "v1.hZLRaoMwFIZfpeQ6gWqrdN4Oyi4HuyxeRE1t1pi4E9NWSh-oz9EX24nRVdhgCCL8nyfn__RKKpLtrkSTjGwNlGKxN7rspNFaKCUIJRfMd6Tg5ZHZL8c7VnAoMCN0TRO6wSvaLHO6I2AariXXrBK8UnI_I1c0pdHSo_GAnrk6Sl0z5XQtWOWaYuKQimIEXwZuHMDAnH24CUNCZk4CDngSa0FY-8dZAdtzaARYVnKA3qfrJU3HOL_R0PzVOLBYnZdy6Awku5KGZMiSHnPBbU9uE_3RcS_I_sixR8kE1N5IOk7HWzQ2Vbhb0BUlNJ6HVglc39mDDzFZjYpCiqW9o4aXB6nFUOw5PB70OGiFYAUY1PDpmnYmaWL-Vz2Rv0zhOutk3Ch-ytoCDz_I4z5TtUqCKqk7ASeu7MyXgU6KhTK6dnO76WjXB0jndKDf4XFvOQyKF289mAu-ckbPuC6NqXZK-a84POS3bw",
+    "fragment": "v1.hZDRaoMwFEB_RfK6BKptpevrYOxx0MfiQ9TUZo2JuzFrpfSD9h37sd1orI4NhiDCOVzvPVdSku3-SjTZkmcDhYgORhetNFoLpQSh5IJ8T3JenJh9d7xlOYccGaEruqYbfOLNIqN7AqbmWnLNSsFLJQ8zc0lTGi-8mvTqmauT1BVTTleCla7ORw-tOEHxsffCAAbm7OFmGDIw8yHgiH9iDQhr__jXoB041AIsKzhA5-lqQdOAsxsdLn8yDiyezgvZ3wxkeyU12aJLOuSC247cRnvXch_I3uPYk2QCKl8kDdPxFYdLFe425IrXNJlDqwSu7-zRQyTLkGigeLRvVPPiKLXoD5uGJ30eB40QLAeDGd5c3cwijc7_qUfzVylcZ7UOGyVTrJ2BVopIGV25eaw0xPJgihXSPkT2Z7VpnKyd6lH00oG53HlGe_4KX58Nh5_GGQ1cnyZUO6Ww3rL_yG7f",
     "outcome": "program",
     "program": {
       "name": "Préparation Hyrox",
-      "days": 5,
+      "days": 6,
       "sessionsPerWeek": 5,
       "exercises": 13
     }

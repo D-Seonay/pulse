@@ -52,4 +52,22 @@ struct PastSessionDraftTests {
         let empty = try #require(model.pastLaunch(draft))
         #expect(empty.day == nil && empty.programID == nil && empty.title == "Séance libre")
     }
+
+    /// A mixed day is run with its stopwatch, never typed in: the form does not offer it, and its id gives an empty session.
+    @MainActor @Test func aPastSessionNeverOffersAMixedDay() async throws {
+        let fixture = TrainFixture()
+        let mixed = hyroxSimulationDay()
+        let push = RoutineDay(order: 1, name: "Push", kind: .strength, exercises: [])
+        let created = TrainClock.date(day: 1, hour: 9)
+        try await fixture.activate(Program(name: "Hyrox", sessionsPerWeek: 2,
+                                           weekLayout: [mixed.id, push.id, nil, nil, nil, nil, nil],
+                                           days: [mixed, push], createdAt: created, updatedAt: created))
+        let model = TrainModel(environment: fixture.environment)
+        await model.refresh()
+        #expect(model.pastRoutines.map(\.day.id) == [push.id])
+        let draft = PastSessionDraft(day: TrainClock.date(month: 10, day: 29, hour: 0),
+                                     startTime: TrainClock.date(day: 2, hour: 18), durationMinutes: 60, routineID: mixed.id)
+        let launch = try #require(model.pastLaunch(draft))
+        #expect(launch.day == nil)
+    }
 }

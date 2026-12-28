@@ -7230,6 +7230,38 @@
           }
         }
       }
+    },
+    "Activités" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activités"
+          }
+        }
+      }
+    },
+    "Charge, %@ : %@ en tout, dont musculation %@, course %@, vélo %@, activités %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load, %@: %@ in total, including strength %@, running %@, cycling %@, activities %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, %@ : %@ en tout, dont musculation %@, course %@, vélo %@, activités %@."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

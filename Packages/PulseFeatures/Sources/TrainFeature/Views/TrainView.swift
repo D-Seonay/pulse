@@ -19,10 +19,10 @@ enum TrainDestination: Hashable {
 
 /// The « Séance » tab: the Strength tile (« Démarrer », the only big filled button on the screen) and the Run tile (« Courir »),
 /// « Mes routines » as one card (one row per routine and its launch button, « Mon programme », « + Nouvelle »), then
-/// « Aller plus loin » as one card: the exercise library, the history, « Séance libre », « Saisir une séance passée » and
-/// the Hevy import. Starting a session hands it to the app, which opens the live screen (« Courir » likewise hands over the run
-/// to start); if a session is already in progress, the tab offers to resume it. The « Reprendre la séance » banner is the
-/// app's, above the tabs. A past session is entered alongside the one in progress.
+/// « Aller plus loin » as one card: the exercise library, the history, « Séance libre », « Saisir une séance passée »,
+/// « Noter une activité » and the Hevy import. Starting a session hands it to the app, which opens the live screen
+/// (« Courir » likewise hands over the run to start); if a session is already in progress, the tab offers to resume it. The
+/// « Reprendre la séance » banner is the app's, above the tabs. A past session is entered alongside the one in progress.
 public struct TrainView: View {
     private let model: TrainModel
     private let onOpenToday: () -> Void
@@ -35,6 +35,7 @@ public struct TrainView: View {
     @State private var creationFailed = false
     @State private var offersResume = false
     @State private var isEnteringPast = false
+    @State private var isLoggingActivity = false
     /// The past session returned by the form: it opens once the sheet is closed, so two presentations do not
     /// overlap.
     @State private var pendingPastLaunch: SessionLaunch?
@@ -66,6 +67,11 @@ public struct TrainView: View {
         .sheet(isPresented: $isEnteringPast, onDismiss: openPendingPastSession) {
             NavigationStack {
                 PastSessionForm(model: model) { pendingPastLaunch = $0 }
+            }
+        }
+        .sheet(isPresented: $isLoggingActivity) {
+            NavigationStack {
+                ActivityLogForm(model: model)
             }
         }
         .confirmationDialog(String(localized: "Une séance est déjà en cours", bundle: .module), isPresented: $offersResume,
@@ -244,6 +250,10 @@ public struct TrainView: View {
                             title: String(localized: "Saisir une séance passée", bundle: .module),
                             detail: String(localized: "Une séance faite sans Pulse, avec sa date et sa durée", bundle: .module),
                             identifier: TrainIdentifiers.pastSession) { isEnteringPast = true }
+                EntryButton(systemImage: ActivityType.pilates.systemImage,
+                            title: String(localized: "Noter une activité", bundle: .module),
+                            detail: String(localized: "Pilates, golf, natation, tennis… avec sa durée et ton effort", bundle: .module),
+                            identifier: TrainIdentifiers.activityLog) { isLoggingActivity = true }
                 if !offersHevyImportOnTop {
                     EntryRow(destination: .hevyImport, systemImage: "square.and.arrow.down",
                              title: String(localized: "Importer depuis Hevy", bundle: .module),

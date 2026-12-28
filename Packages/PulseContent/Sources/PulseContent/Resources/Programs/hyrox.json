@@ -161,18 +161,6 @@
       ]
     },
     {
-      "id": "intervals",
-      "name": {
-        "fr": "Fractionné",
-        "en": "Intervals"
-      },
-      "kind": "run",
-      "run": {
-        "type": "intervals",
-        "targetMinutes": 35
-      }
-    },
-    {
       "id": "long-run",
       "name": {
         "fr": "Sortie longue",
@@ -183,6 +171,178 @@
         "type": "long",
         "targetMinutes": 60
       }
+    },
+    {
+      "id": "course-stations",
+      "name": {
+        "fr": "Course + stations",
+        "en": "Run + stations"
+      },
+      "kind": "strength",
+      "exercises": [],
+      "mixedCircuit": {
+        "rounds": 1,
+        "steps": [
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "ski-erg",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "sled-push",
+            "target": {
+              "meters": 50
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "rowing-machine",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "wall-ball",
+            "target": {
+              "reps": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "simulation",
+      "name": {
+        "fr": "Simulation Hyrox",
+        "en": "Hyrox simulation"
+      },
+      "kind": "strength",
+      "exercises": [],
+      "mixedCircuit": {
+        "rounds": 1,
+        "steps": [
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "ski-erg",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "sled-push",
+            "target": {
+              "meters": 50
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "sled-pull",
+            "target": {
+              "meters": 50
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "burpee-broad-jump",
+            "target": {
+              "meters": 80
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "rowing-machine",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "farmers-carry",
+            "target": {
+              "meters": 200
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "walking-lunge-dumbbell",
+            "target": {
+              "meters": 100
+            }
+          },
+          {
+            "exercise": "running",
+            "target": {
+              "meters": 1000
+            }
+          },
+          {
+            "exercise": "wall-ball",
+            "target": {
+              "reps": 100
+            }
+          }
+        ]
+      }
     }
   ],
   "suggestedWeek": [
@@ -190,7 +350,7 @@
     "easy-run",
     "stations",
     null,
-    "intervals",
+    "course-stations",
     "long-run",
     null
   ]

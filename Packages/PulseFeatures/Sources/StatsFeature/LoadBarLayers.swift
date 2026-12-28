@@ -7,12 +7,14 @@ enum LoadDiscipline: CaseIterable, Hashable {
     case strength
     case run
     case ride
+    case activity
 
     var name: String {
         switch self {
         case .strength: StatsText.strengthName
         case .run: StatsText.runName
         case .ride: StatsText.rideName
+        case .activity: StatsText.activityName
         }
     }
 
@@ -21,6 +23,7 @@ enum LoadDiscipline: CaseIterable, Hashable {
         case .strength: .solid
         case .run: .dots
         case .ride: .hatch
+        case .activity: .outline
         }
     }
 }
@@ -36,11 +39,12 @@ struct LoadBarLayer: Identifiable, Equatable {
 
 /// The slicing of the Stats load bars.
 enum LoadBarLayers {
-    /// The three slices of a bar, from bottom to top: strength, run, bike. A discipline without load keeps an empty slice
+    /// The four slices of a bar, from bottom to top: strength, run, bike, activities. A discipline without load keeps an empty slice
     /// in its place: the chart mark exists, nothing is drawn.
     static func marks(of bar: LoadBar) -> [LoadBarLayer] {
         var bottom = 0.0
-        return [(LoadDiscipline.strength, bar.strength), (.run, bar.run), (.ride, bar.ride)].map { discipline, value in
+        let slices = [(LoadDiscipline.strength, bar.strength), (.run, bar.run), (.ride, bar.ride), (.activity, bar.activity)]
+        return slices.map { discipline, value in
             let top = bottom + (value.isFinite ? max(value, 0) : 0)
             defer { bottom = top }
             return LoadBarLayer(discipline: discipline, start: bottom, end: top)

@@ -13,6 +13,8 @@ public final class StoredRoutineDay {
     public var runTargetKm: Double?
     /// The guided intervals (`IntervalWorkout` as JSON); `nil` for a free run or a strength session (V12).
     public var runIntervals: Data?
+    /// The mixed circuit of a Hyrox-style day (`MixedCircuit` as JSON); `nil` for a plain strength or run day (V22).
+    public var mixedCircuit: Data?
     public var program: StoredProgram?
     @Relationship(deleteRule: .cascade, inverse: \StoredRoutineExercise.day) public var exercises: [StoredRoutineExercise]? = []
     public var createdAt: Date = Date()
@@ -33,7 +35,8 @@ public final class StoredRoutineDay {
         runType = day.runType?.rawValue
         runTargetMinutes = day.runTargetMinutes
         runTargetKm = day.runTargetKm
-        applyIntervals(day.runIntervals)
+        if let column = Self.column(runIntervals, rewrittenWith: day.runIntervals) { runIntervals = column }
+        if let column = Self.column(mixedCircuit, rewrittenWith: day.mixedCircuit) { mixedCircuit = column }
         self.updatedAt = updatedAt
         var remaining = Dictionary((exercises ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for exercise in day.exercises {
@@ -51,21 +54,21 @@ public final class StoredRoutineDay {
         }
     }
 
-    /// The intervals are rewritten only if they differ from the stored ones. An unreadable column (written by a newer version,
-    /// with a case this one does not know) is never erased: the day read back without intervals would rewrite it without, and
-    /// CloudKit would erase the intervals on all devices. Only intervals chosen here replace it.
-    private func applyIntervals(_ intervals: IntervalWorkout?) {
-        if let stored = runIntervals {
-            // swiftlint:disable:next silent_try - une colonne illisible est gardée telle quelle (documenté), déjà journalisée à la lecture
-            guard let current = try? JSONDecoder().decode(IntervalWorkout.self, from: stored) else {
-                if let intervals { runIntervals = CodableColumn.encode(intervals) }
-                return
+    /// The new content of a JSON column (intervals, circuit), or `nil` to leave it as it is: it is rewritten only if the value
+    /// differs from the stored one. An unreadable column (written by a newer version, with a case this one does not know) is
+    /// never erased: the day read back without the value would rewrite it without, and CloudKit would erase it on all devices.
+    /// Only a value chosen here replaces it.
+    private static func column<Value: Codable & Equatable>(_ stored: Data?, rewrittenWith value: Value?) -> Data?? {
+        if let stored {
+            // swiftlint:disable:next silent_try - an unreadable column is kept as is (documented), already logged when read
+            guard let current = try? JSONDecoder().decode(Value.self, from: stored) else {
+                return value.map { CodableColumn.encode($0) }
             }
-            guard current != intervals else { return }
-        } else if intervals == nil {
-            return
+            guard current != value else { return nil }
+        } else if value == nil {
+            return nil
         }
-        runIntervals = intervals.flatMap { CodableColumn.encode($0) }
+        return .some(value.flatMap { CodableColumn.encode($0) })
     }
 
     /// Soft deletion of the day and its exercises.
@@ -81,6 +84,7 @@ public final class StoredRoutineDay {
         RoutineDay(id: id, order: order, name: name, kind: .stored(kind, default: .strength),
                    runType: runType.flatMap { RunType(rawValue: $0) }, runTargetMinutes: runTargetMinutes, runTargetKm: runTargetKm,
                    runIntervals: CodableColumn.decode(IntervalWorkout?.self, from: runIntervals, default: nil),
-                   exercises: (exercises ?? []).filter { $0.deletedAt == nil }.sorted { $0.order < $1.order }.map { $0.toDomain() })
+                   exercises: (exercises ?? []).filter { $0.deletedAt == nil }.sorted { $0.order < $1.order }.map { $0.toDomain() },
+                   mixedCircuit: CodableColumn.decode(MixedCircuit?.self, from: mixedCircuit, default: nil))
     }
 }

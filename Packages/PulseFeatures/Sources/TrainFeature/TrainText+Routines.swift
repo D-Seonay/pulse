@@ -14,7 +14,7 @@ extension TrainText {
         if routine.day.kind == .run {
             parts.append(runSummary(routine.day))
         } else {
-            parts.append(exercises(routine.exerciseCount))
+            parts.append(routine.day.isMixed ? steps(routine.exerciseCount) : exercises(routine.exerciseCount))
             parts.append(String(localized: "~ \(routine.estimatedMinutes) min", bundle: .module))
         }
         parts.append(days(of: routine))
@@ -27,7 +27,7 @@ extension TrainText {
         if routine.day.kind == .run {
             parts.append(runSummarySpoken(routine.day))
         } else {
-            parts.append(exercises(routine.exerciseCount))
+            parts.append(routine.day.isMixed ? steps(routine.exerciseCount) : exercises(routine.exerciseCount))
             parts.append(approximateMinutes(routine.estimatedMinutes))
         }
         parts.append(days(of: routine))
@@ -95,6 +95,16 @@ extension TrainText {
     /// « 5 exercices, environ 55 minutes ».
     static func editorSummarySpoken(exerciseCount: Int, estimatedMinutes: Int) -> String {
         [exercises(exerciseCount), approximateMinutes(estimatedMinutes)].joined(separator: ", ")
+    }
+
+    /// « 16 étapes · ~ 80 min »: a mixed day in the routine editor.
+    static func mixedEditorSummary(stepCount: Int, estimatedMinutes: Int) -> String {
+        [steps(stepCount), String(localized: "~ \(estimatedMinutes) min", bundle: .module)].joined(separator: " · ")
+    }
+
+    /// « 16 étapes, environ 1 heure 20 minutes ».
+    static func mixedEditorSummarySpoken(stepCount: Int, estimatedMinutes: Int) -> String {
+        [steps(stepCount), approximateMinutes(estimatedMinutes)].joined(separator: ", ")
     }
 
     /// « 4 routines · 3 séances par semaine »: a program's summary.

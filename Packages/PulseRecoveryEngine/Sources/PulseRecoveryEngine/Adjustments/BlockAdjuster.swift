@@ -15,9 +15,10 @@ public enum BlockAdjuster {
                           value: intensificationRPEIncrease)
     }
 
-    /// Raises the target RPE of a strength day; a run day, or a day where no RPE can go up, stays as it is, with no adjustment.
+    /// Raises the target RPE of a strength day; a run day, a mixed day, or a day where no RPE can go up, stays as it is, with no
+    /// adjustment.
     public static func intensify(_ day: RoutineDay) -> AdjustedSession {
-        guard day.kind == .strength else { return AdjustedSession(day: day) }
+        guard day.kind == .strength, !day.isMixed else { return AdjustedSession(day: day) }
         var adjusted = day
         adjusted.exercises = day.exercises.map { exercise in
             var copy = exercise

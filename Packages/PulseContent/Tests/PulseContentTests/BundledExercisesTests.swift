@@ -40,8 +40,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
                                            .superset, .runTarget, .suggestedWeek, .sessionsPerWeek, .dayID]
     let issues = ContentValidator.issues(in: lib, ignoring: templateRules)
     #expect(issues.isEmpty, Comment(rawValue: issues.map(\.description).joined(separator: "\n")))
-    #expect(lib.exercises.count == 107)
-    #expect(lib.activeExercises.count == 107)
+    #expect(lib.exercises.count == 108)
+    #expect(lib.activeExercises.count == 108)
     for pattern in MovementPattern.allCases {
         #expect(lib.exercises.filter { $0.pattern == pattern }.count >= 4, Comment(rawValue: pattern.rawValue))
     }
@@ -83,15 +83,27 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
         == ["cable-curl", "ez-bar-preacher-curl", "hammer-curl-dumbbell"])
 }
 
-@Test func catalogHas107ValidExercises() throws {
+@Test func catalogHas108ValidExercises() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    #expect(lib.exercises.count == 107)
-    #expect(lib.contentVersion == "1.7.0")
+    #expect(lib.exercises.count == 108)
+    #expect(lib.contentVersion == "1.8.0")
     #expect(ContentValidator.issues(in: lib).isEmpty)
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)
     #expect(["plank", "side-plank", "copenhagen-plank"].allSatisfy { lib.exercise(id: $0)?.tracksDuration == true })
-    #expect(lib.exercises.filter(\.tracksDuration).count == 14)
+    #expect(lib.exercises.filter(\.tracksDuration).count == 15)
+}
+
+@Test func runningIsACardioExerciseWithoutLoad() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let running = try #require(lib.exercise(id: MixedCircuit.runExerciseID))
+    #expect(running.name == LocalizedText(fr: "Course", en: "Run"))
+    #expect(running.pattern == .cardio && running.region == .lower && running.equipment == .bodyweight)
+    #expect(running.loadKind == .bodyweight && running.tracksDuration)
+    #expect(running.alternatives == ["treadmill", "air-bike", "rowing-machine"])
+    #expect(running.cues.fr.count == 3 && running.cues.en?.count == 3)
+    #expect((2...3).contains(running.mistakes.fr.count) && (2...3).contains(running.mistakes.en?.count ?? 0))
+    #expect(running.illustration == "treadmill-run")
 }
 
 @Test func hyroxStationsReplaceOnlyByStations() throws {
@@ -174,12 +186,14 @@ private func added(_ id: String, _ pattern: MovementPattern, _ equipment: Equipm
 @Test func cardioMachinesAreTimedAndUnloaded() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     let ids = ["ski-erg", "rowing-machine", "treadmill", "stair-climber", "elliptical-trainer", "stationary-bike", "recumbent-bike",
-               "air-bike"]
+               "air-bike", MixedCircuit.runExerciseID]
     #expect(lib.exercises.filter(\.pattern.isCardio).map(\.id) == ids)
     for id in ids {
         let exercise = try #require(lib.exercise(id: id), Comment(rawValue: id))
         #expect(exercise.pattern.isCardio && exercise.tracksDuration, Comment(rawValue: id))
-        #expect(exercise.loadKind == .bodyweight && exercise.equipment == .machine, Comment(rawValue: id))
+        // Running is the one cardio exercise that needs no machine.
+        let equipment: Equipment = id == MixedCircuit.runExerciseID ? .bodyweight : .machine
+        #expect(exercise.loadKind == .bodyweight && exercise.equipment == equipment, Comment(rawValue: id))
         #expect(exercise.alternatives.allSatisfy(ids.contains), Comment(rawValue: id))
     }
     #expect(lib.exercise(id: "treadmill")?.name.fr == "Tapis de course")

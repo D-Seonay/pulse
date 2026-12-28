@@ -123,7 +123,8 @@ private struct SessionBadge: View {
     }
 }
 
-/// Mini muscle map, sets, duration, maximum RPE and three main muscles; stacked at accessibility sizes.
+/// Mini muscle map, sets, duration, maximum RPE and three main muscles; stacked at accessibility sizes. A mixed day has no
+/// muscle map: its steps, duration and run distance stand alone.
 /// VoiceOver reads a single sentence (`SessionSummary.spokenText`): the map and the visible lists are mute.
 private struct SessionOverview: View {
     let summary: SessionSummary
@@ -134,7 +135,9 @@ private struct SessionOverview: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
         layout {
-            MuscleMapView(levels: MuscleIntensity.levels(weights: summary.muscleWeights), label: musclesLabel, height: 110)
+            if summary.mixedStepCount == nil {
+                MuscleMapView(levels: MuscleIntensity.levels(weights: summary.muscleWeights), label: musclesLabel, height: 110)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text(summary.statsText)
                     .font(.subheadline.weight(.semibold).monospacedDigit())

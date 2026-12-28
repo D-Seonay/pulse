@@ -143,7 +143,7 @@ public enum TrainingShortcut {
         }
     }
 
-    /// One kind of session in a list: « 2 de musculation », « 1 course », « 2 sorties vélo ».
+    /// One kind of session in a list: « 2 de musculation », « 1 course », « 2 sorties vélo », « 1 activité ».
     private static func part(_ kind: SessionKind, count: Int) -> String {
         switch (kind, count) {
         case (.strength, _): String(localized: "\(count) de musculation", bundle: .module)
@@ -151,6 +151,8 @@ public enum TrainingShortcut {
         case (.run, _): String(localized: "\(count) courses", bundle: .module)
         case (.ride, 1): String(localized: "1 sortie vélo", bundle: .module)
         case (.ride, _): String(localized: "\(count) sorties vélo", bundle: .module)
+        case (.activity, 1): String(localized: "1 activité", bundle: .module)
+        case (.activity, _): String(localized: "\(count) activités", bundle: .module)
         }
     }
 
@@ -159,7 +161,7 @@ public enum TrainingShortcut {
         switch (kind, count) {
         case (.strength, 1): String(localized: "1 séance de musculation", bundle: .module)
         case (.strength, _): String(localized: "\(count) séances de musculation", bundle: .module)
-        case (.run, _), (.ride, _): part(kind, count: count)
+        case (.run, _), (.ride, _), (.activity, _): part(kind, count: count)
         }
     }
 

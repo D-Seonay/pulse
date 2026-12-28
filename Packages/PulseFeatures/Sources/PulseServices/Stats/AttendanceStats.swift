@@ -65,10 +65,10 @@ public struct AttendanceStats: Sendable, Equatable {
     }
     // swiftlint:enable function_parameter_count
 
-    /// A matrix cell: a session that counts for the streak, or a finished bike ride (read from Apple Health). Abandoned sessions stay
-    /// out of the matrix.
+    /// A matrix cell: a session that counts for the streak, a finished bike ride (read from Apple Health) or a logged activity.
+    /// Abandoned sessions stay out of the matrix.
     public static func showsInMatrix(_ session: WorkoutSession) -> Bool {
-        WeekStreak.counts(session) || (session.status == .completed && session.kind == .ride)
+        WeekStreak.counts(session) || (session.status == .completed && (session.kind == .ride || session.kind == .activity))
     }
 
     /// The most frequent start hour, the earliest on a tie.

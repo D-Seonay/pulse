@@ -1,4 +1,5 @@
 import Foundation
+import PulseDomain
 
 /// Every screen and event the app sends, in one place. Keep docs/analytics.md in step with this file: a name, once shipped,
 /// never changes meaning.
@@ -19,6 +20,7 @@ public extension AnalyticsEvent {
     static let profileScreen = screen("/profile", title: "Profile")
     static let settingsScreen = screen("/profile/settings", title: "Settings")
     static let runScreen = screen("/run", title: "Run")
+    static let mixedScreen = screen("/mixed", title: "Mixed day")
     static let weekReviewScreen = screen("/week-review", title: "Week review")
 
     /// "/profile/settings/notifications".
@@ -119,6 +121,28 @@ public extension AnalyticsEvent {
     }
 
     static let runCompleted = AnalyticsEvent(name: "run-completed")
+
+    /// `type`: the sport's raw value ("pilates", "golf"...), never the name typed for « Autre activité ».
+    static func activityLogged(type: ActivityType) -> AnalyticsEvent {
+        AnalyticsEvent(name: "activity-logged", data: ["type": .string(type.rawValue)])
+    }
+
+    /// A mixed day (Hyrox style) starts; `steps` is the bucket of steps over every round.
+    static func mixedSessionStarted(steps: Int) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-started", data: ["steps": .string(AnalyticsBucket.sets(steps))])
+    }
+
+    /// How a saved mixed day ended: every step done, or stopped (« Arrêter » or an interrupted session) with the steps done.
+    enum MixedSessionResult: String, Sendable {
+        case completed
+        case stopped
+    }
+
+    /// A mixed day is saved; `steps` is the bucket of steps done.
+    static func mixedSessionFinished(_ result: MixedSessionResult, steps: Int) -> AnalyticsEvent {
+        AnalyticsEvent(name: "mixed-session-finished",
+                       data: ["result": .string(result.rawValue), "steps": .string(AnalyticsBucket.sets(steps))])
+    }
 
     static func hevyImportCompleted(sessions: Int) -> AnalyticsEvent {
         AnalyticsEvent(name: "hevy-import-completed", data: ["sessions": .string(AnalyticsBucket.sessions(sessions))])

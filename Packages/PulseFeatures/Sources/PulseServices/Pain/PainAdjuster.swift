@@ -31,7 +31,7 @@ public struct PainChange: Sendable, Equatable {
 public enum PainAdjuster {
     public static func adjust(_ day: RoutineDay, activeAreas: Set<PainArea>, avoiding: Set<PainArea>, equipment: EquipmentAccess,
                               library: ContentLibrary) -> (day: RoutineDay, changes: [PainChange]) {
-        guard !activeAreas.isEmpty, day.kind == .strength else { return (day, []) }
+        guard !activeAreas.isEmpty, day.kind == .strength, !day.isMixed else { return (day, []) }
         let adopter = ProgramAdopter(library: library)
         let avoided = Array(avoiding.union(activeAreas))
         var used = Set(day.exercises.compactMap(\.exercise.contentID))

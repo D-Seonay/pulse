@@ -1,5 +1,27 @@
 // The HealthKit workout session does not exist on the Mac: this file only compiles for the iPhone, which lets the
-// package tests run on macOS (issue #217).
+// package tests run on macOS (issue #217). The recording kind below is plain HealthKit enums, so it exists on both.
+import HealthKit
+
+/// What a `HealthKitRunRecorder` records: the GPS run (outdoor) or a session timed with no GPS (indoor cross-training).
+public enum WorkoutRecordingKind: Sendable {
+    case outdoorRun
+    case indoorCrossTraining
+
+    public var activityType: HKWorkoutActivityType {
+        switch self {
+        case .outdoorRun: .running
+        case .indoorCrossTraining: .crossTraining
+        }
+    }
+
+    public var locationType: HKWorkoutSessionLocationType {
+        switch self {
+        case .outdoorRun: .outdoor
+        case .indoorCrossTraining: .indoor
+        }
+    }
+}
+
 #if os(iOS)
 import CoreLocation
 import Foundation
@@ -19,9 +41,11 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
     private var heartRates: AsyncStream<Double>.Continuation?
     /// The recovery in progress after a crash: `AppDelegate` and the recovery offer share it, for a single HealthKit call.
     private var recovery: Task<Bool, Never>?
+    private let kind: WorkoutRecordingKind
 
-    public init(store: HKHealthStore = HKHealthStore()) {
+    public init(store: HKHealthStore = HKHealthStore(), kind: WorkoutRecordingKind = .outdoorRun) {
         self.store = store
+        self.kind = kind
     }
 
     /// The types a run writes: with no answer for one of them, the request has to be made again.
@@ -54,8 +78,8 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
     public func start(sessionID: UUID, at date: Date) async throws -> AsyncStream<Double> {
         await discard()
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .running
-        configuration.locationType = .outdoor
+        configuration.activityType = kind.activityType
+        configuration.locationType = kind.locationType
         let session = try HKWorkoutSession(healthStore: store, configuration: configuration)
         let builder = session.associatedWorkoutBuilder()
         attach(session, builder: builder)
@@ -113,8 +137,8 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
     public func save(_ entry: RunWorkoutEntry) async throws -> UUID {
         if let existing = await savedWorkout(for: entry.sessionID) { return existing }
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .running
-        configuration.locationType = .outdoor
+        configuration.activityType = kind.activityType
+        configuration.locationType = kind.locationType
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
         try await builder.beginCollection(at: entry.start)
         let events = Self.pauseEvents(entry)
@@ -212,7 +236,9 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
             logger.failure("Cannot resume the run session", error)
             return false
         }
-        guard let recovered, Self.isAlive(recovered) else { return false }
+        // A session of another kind (a run while this recorder is the mixed day, or the reverse) is not ours to attach.
+        guard let recovered, Self.isAlive(recovered),
+              recovered.workoutConfiguration.activityType == kind.activityType else { return false }
         let builder = recovered.associatedWorkoutBuilder()
         attach(recovered, builder: builder)
         let isAttached = lock.withLock {

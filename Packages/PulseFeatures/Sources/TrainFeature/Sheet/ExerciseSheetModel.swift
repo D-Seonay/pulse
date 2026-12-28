@@ -79,8 +79,12 @@ public final class ExerciseSheetModel {
             let settings = try await environment.exerciseSettings.settings(for: reference)
             let records = try await environment.personalRecords.records(for: reference)
             // Only the exercise's sessions, whole (#291): the curve, the trend, the note, the last sessions and the plateau only look
-            // at them, and the detail screen no longer pulls the whole history on each opening.
+            // at them, and the detail screen no longer pulls the whole history on each opening. A mixed session (100 wall balls
+            // timed between two runs) is no history for the exercise: it is left out.
+            let days = ((try? await environment.programs.programs(includeArchived: true)) ?? []).flatMap(\.days)
+            let daysByID = Dictionary(days.map { ($0.id, $0) }) { first, _ in first }
             let sessions = try await environment.workouts.sessions(containing: [reference], from: .distantPast, to: .distantFuture)
+                .filter { !MixedSessionShape.isMixed($0, days: daysByID) }
             info = directory.info(reference)
             userExercise = userExercises.first { .user(id: $0.id) == reference }
             alternatives = (info?.content?.alternatives ?? []).compactMap { directory.info(.content(id: $0)) }.filter(\.isActive)

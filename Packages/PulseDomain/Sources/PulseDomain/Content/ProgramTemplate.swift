@@ -62,13 +62,16 @@ public struct TemplateDay: Sendable, Equatable, Codable, Identifiable {
     public var kind: RoutineDayKind
     public var exercises: [TemplateExercise]
     public var run: RunTarget?
+    public var mixedCircuit: MixedCircuit?
 
-    public init(id: String, name: LocalizedText, kind: RoutineDayKind, exercises: [TemplateExercise] = [], run: RunTarget? = nil) {
+    public init(id: String, name: LocalizedText, kind: RoutineDayKind, exercises: [TemplateExercise] = [], run: RunTarget? = nil,
+                mixedCircuit: MixedCircuit? = nil) {
         self.id = id
         self.name = name
         self.kind = kind
         self.exercises = exercises
         self.run = run
+        self.mixedCircuit = mixedCircuit
     }
 
     public init(from decoder: any Decoder) throws {
@@ -78,6 +81,7 @@ public struct TemplateDay: Sendable, Equatable, Codable, Identifiable {
         kind = try container.decode(RoutineDayKind.self, forKey: .kind)
         exercises = try container.decodeIfPresent([TemplateExercise].self, forKey: .exercises) ?? []
         run = try container.decodeIfPresent(RunTarget.self, forKey: .run)
+        mixedCircuit = try container.decodeIfPresent(MixedCircuit.self, forKey: .mixedCircuit)
     }
 }
 

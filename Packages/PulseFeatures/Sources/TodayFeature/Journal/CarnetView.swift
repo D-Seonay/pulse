@@ -98,7 +98,7 @@ struct CarnetDayRow: View {
                     line(JournalText.checkIn(checkIn), detail: nil)
                 }
                 ForEach(day.sessions) { session in
-                    Label(JournalText.session(session), systemImage: session.kind == .strength ? "dumbbell" : "figure.run")
+                    Label(JournalText.session(session), systemImage: session.kind == .strength ? "dumbbell" : session.systemImage)
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text)
                 }

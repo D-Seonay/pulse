@@ -96,6 +96,8 @@ struct AppDependencies: Sendable {
     let restSounds: any RestSoundPreferencesStore
     /// The run: its only service, its tracks, its settings and its HealthKit workout.
     let run: RunDependencies
+    /// The mixed day (Hyrox style): its only service and its HealthKit workout.
+    let mixed: MixedDependencies
     /// Session and body photos, with the lock and the authentication of body photos.
     let photos: PhotoDependencies
     /// The only path to the pains in progress during the year (#245): Today, Profile, the day's session and the live session.
@@ -296,6 +298,7 @@ struct AppDependencies: Sendable {
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
             sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
+            mixed: MixedDependencies(wiring, container: container, workouts: workouts, content: content),
             photos: photos, pains: stores.pains,
             inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
             cloudSync: wiring.cloudSync, exporter: makeExporter(wiring, stores: stores, content: content),

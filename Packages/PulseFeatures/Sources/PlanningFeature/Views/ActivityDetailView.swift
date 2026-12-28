@@ -10,6 +10,8 @@ import SwiftUI
 struct ActivityDetailView: View {
     @State private var model: ActivityDetailModel
     @State private var confirmsDiscard = false
+    @State private var confirmsDelete = false
+    @State private var deleteFailed = false
     @Environment(\.dismiss) private var dismiss
     private static let rpeValues: [Double] = stride(from: 1.0, through: 10.0, by: 0.5).map { $0 }
 
@@ -93,13 +95,25 @@ struct ActivityDetailView: View {
                             .listRowBackground(Color.clear)
                     }
                 }
+                if model.isDeletable {
+                    Section {
+                        Button(String(localized: "Supprimer l'activité", bundle: .module), role: .destructive) {
+                            confirmsDelete = true
+                        }
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier(PlanningIdentifiers.activityDelete)
+                    } footer: {
+                        if deleteFailed {
+                            Text(String(localized: "Pulse n'a pas pu supprimer cette activité.", bundle: .module))
+                                .foregroundStyle(PulsePalette.bad)
+                        }
+                    }
+                    .listRowBackground(PulsePalette.surface)
+                }
                 Section {
                     EmptyView()
                 } footer: {
-                    Text(model.session?.source == .pulse
-                        ? String(localized: "Cette course a été enregistrée avec Pulse.", bundle: .module)
-                        : String(localized: "Cet entraînement vient d'Apple Santé. Pour le supprimer, supprime-le dans l'app Santé.",
-                                 bundle: .module))
+                    Text(model.originText)
                 }
             } else if model.hasLoaded {
                 Text(String(localized: "Cet entraînement est introuvable. Il a peut-être été supprimé d'Apple Santé.", bundle: .module))
@@ -110,7 +124,7 @@ struct ActivityDetailView: View {
         }
         .scrollContentBackground(.hidden)
         .background(PulsePalette.background)
-        .navigationTitle(model.session?.title ?? String(localized: "Course", bundle: .module))
+        .navigationTitle(model.title)
         .pulseInlineTitle()
         .pulseAnnounceError(model.errorMessage)
         // The back button, and its gesture, would discard the RPE and the note without saying anything.
@@ -130,9 +144,29 @@ struct ActivityDetailView: View {
             Button(String(localized: "Abandonner", bundle: .module), role: .destructive) { dismiss() }
             Button(String(localized: "Continuer à modifier", bundle: .module), role: .cancel) {}
         }
+        .confirmationDialog(String(localized: "Supprimer cette activité ?", bundle: .module), isPresented: $confirmsDelete,
+                            titleVisibility: .visible) {
+            Button(String(localized: "Supprimer", bundle: .module), role: .destructive) { Task { await delete() } }
+            Button(String(localized: "Annuler", bundle: .module), role: .cancel) {}
+        } message: {
+            Text(String(localized: "Elle ne comptera plus dans ta charge d'entraînement.", bundle: .module))
+        }
         .task { await model.load() }
         // A sheet (share, photos) does not make the detail disappear: only going back, or a pushed screen, removes the file.
         .onDisappear { model.discardGPXFile() }
+    }
+}
+
+extension ActivityDetailView {
+    /// A failure stays on the screen, which says so; a success goes back.
+    private func delete() async {
+        do {
+            deleteFailed = false
+            try await model.delete()
+            dismiss()
+        } catch {
+            deleteFailed = true
+        }
     }
 }
 

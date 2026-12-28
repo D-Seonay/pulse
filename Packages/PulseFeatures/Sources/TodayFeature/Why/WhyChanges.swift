@@ -36,7 +36,8 @@ enum WhyChanges {
     /// deload week made normal by a recent anticipated deload, or intensification. Nothing during accumulation, which
     /// adds nothing to the usual progression.
     static func blockChanges(_ session: TodaySession) -> [Change] {
-        guard session.originalDay?.kind == .strength else { return [] }
+        // A mixed day runs on its own stopwatch: no block instruction applies to it.
+        guard session.originalDay?.kind == .strength, session.originalDay?.isMixed != true else { return [] }
         if session.isPlannedDeload, let week = session.block?.week {
             let detail = String(localized: """
                 Semaine \(week.number) / \(week.total), la dernière du bloc : la décharge était prévue, Pulse ne te la propose pas.

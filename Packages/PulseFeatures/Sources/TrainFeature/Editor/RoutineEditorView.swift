@@ -4,7 +4,8 @@ import PulseServices
 import SwiftUI
 
 /// The editor of a routine (spec M4 §11.2): its name, the estimated duration, then its exercises, reorderable, each with its
-/// settings. Changes form a draft, saved by « Enregistrer » and discarded, after confirmation, on exit.
+/// settings. Changes form a draft, saved by « Enregistrer » and discarded, after confirmation, on exit. A mixed day shows its
+/// steps read-only: only its name can be changed.
 /// To present in a navigation stack: the screen provides « Annuler » and « Enregistrer » itself and closes itself.
 public struct RoutineEditorView: View {
     @State private var model: RoutineEditorModel
@@ -112,20 +113,11 @@ public struct RoutineEditorView: View {
                     .accessibilityLabel(spokenSummary)
             }
             .listRowBackground(PulsePalette.surface)
-            Section {
-                ForEach(Array(model.day.exercises.enumerated()), id: \.element.id) { index, exercise in
-                    RoutineExerciseEditor(model: model, index: index, isExpanded: expanded == exercise.id && !isReordering) {
-                        expanded = expanded == exercise.id ? nil : exercise.id
-                    }
-                    .accessibilityAction(named: String(localized: "Monter", bundle: .module)) { move(index, by: -1) }
-                    .accessibilityAction(named: String(localized: "Descendre", bundle: .module)) { move(index, by: 1) }
-                }
-                .onMove { model.move(fromOffsets: $0, toOffset: $1) }
-                addButton
-            } header: {
-                header
+            if model.isMixed {
+                RoutineMixedStepsSection(model: model)
+            } else {
+                exercisesSection
             }
-            .listRowBackground(PulsePalette.surface)
             if let message = errorMessage ?? model.errorMessage {
                 Section {
                     Text(message)
@@ -137,6 +129,24 @@ public struct RoutineEditorView: View {
         }
         .scrollContentBackground(.hidden)
         .reordering(isReordering)
+    }
+
+    /// The exercises, reorderable, each with its settings; not shown for a mixed day, whose steps are read-only.
+    private var exercisesSection: some View {
+        Section {
+            ForEach(Array(model.day.exercises.enumerated()), id: \.element.id) { index, exercise in
+                RoutineExerciseEditor(model: model, index: index, isExpanded: expanded == exercise.id && !isReordering) {
+                    expanded = expanded == exercise.id ? nil : exercise.id
+                }
+                .accessibilityAction(named: String(localized: "Monter", bundle: .module)) { move(index, by: -1) }
+                .accessibilityAction(named: String(localized: "Descendre", bundle: .module)) { move(index, by: 1) }
+            }
+            .onMove { model.move(fromOffsets: $0, toOffset: $1) }
+            addButton
+        } header: {
+            header
+        }
+        .listRowBackground(PulsePalette.surface)
     }
 
     private var header: some View {
@@ -164,14 +174,17 @@ public struct RoutineEditorView: View {
         .accessibilityIdentifier(TrainIdentifiers.routineAddExercises)
     }
 
-    /// « 5 exercices · ~ 55 min ».
+    /// « 5 exercices · ~ 55 min »; « 16 étapes · ~ 80 min » for a mixed day.
     private var summary: String {
-        TrainText.editorSummary(exerciseCount: model.day.exercises.count, estimatedMinutes: model.estimatedMinutes)
+        model.isMixed ? TrainText.mixedEditorSummary(stepCount: model.mixedSteps.count, estimatedMinutes: model.estimatedMinutes)
+            : TrainText.editorSummary(exerciseCount: model.day.exercises.count, estimatedMinutes: model.estimatedMinutes)
     }
 
-    /// « 5 exercices, environ 55 minutes ».
+    /// « 5 exercices, environ 55 minutes »; « 16 étapes, environ 1 heure 20 minutes » for a mixed day.
     private var spokenSummary: String {
-        TrainText.editorSummarySpoken(exerciseCount: model.day.exercises.count, estimatedMinutes: model.estimatedMinutes)
+        model.isMixed
+            ? TrainText.mixedEditorSummarySpoken(stepCount: model.mixedSteps.count, estimatedMinutes: model.estimatedMinutes)
+            : TrainText.editorSummarySpoken(exerciseCount: model.day.exercises.count, estimatedMinutes: model.estimatedMinutes)
     }
 
     // MARK: - Actions

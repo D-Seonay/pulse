@@ -31,4 +31,11 @@ struct DeloadAdjusterTests {
         let run = RoutineDay(order: 0, name: "Endurance", kind: .run, runType: .easy, runTargetMinutes: 45)
         #expect(DeloadAdjuster.apply(run) == AdjustedSession(day: run))
     }
+
+    @Test func leavesAMixedDayUntouched() {
+        var mixed = day(sets: [4, 4, 3])
+        mixed.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                              MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        #expect(DeloadAdjuster.apply(mixed) == AdjustedSession(day: mixed))
+    }
 }

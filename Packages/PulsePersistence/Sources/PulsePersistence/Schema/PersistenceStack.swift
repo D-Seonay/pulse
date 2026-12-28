@@ -25,7 +25,7 @@ public enum PersistenceStack {
     public static var localModels: [any PersistentModel.Type] {
         [StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
          StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
-         StoredRunDraft.self, StoredRunHealthSummary.self, StoredRunDraftChunk.self]
+         StoredRunDraft.self, StoredRunHealthSummary.self, StoredRunDraftChunk.self, StoredMixedDraft.self]
     }
 
     public static func makeContainer(mode: StoreMode) throws -> ModelContainer {
@@ -72,7 +72,7 @@ public enum PersistenceStack {
     /// run again at the next launch. The same holds while a background repair has not run yet.
     private static func makeContainer(configurations: [ModelConfiguration],
                                       repair: DayKeyRepairTiming = .beforeReturning) throws -> ModelContainer {
-        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV21.self), migrationPlan: PulseMigrationPlan.self,
+        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV23.self), migrationPlan: PulseMigrationPlan.self,
                                            configurations: configurations)
         switch repair {
         case .beforeReturning:

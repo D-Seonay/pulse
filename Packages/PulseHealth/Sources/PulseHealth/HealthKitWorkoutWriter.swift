@@ -2,8 +2,8 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// Real writing of sessions to Apple Health (spec M4 §19.5): a `traditionalStrengthTraining` workout with its
-/// estimated energy, and erasing everything Pulse wrote there (spec M2 §7.2). Supplement intakes are in the
+/// Real writing of sessions to Apple Health (spec M4 §19.5): a `traditionalStrengthTraining` workout, or the type of a logged
+/// activity, with its estimated energy, and erasing everything Pulse wrote there (spec M2 §7.2). Supplement intakes are in the
 /// `+Supplements` extension (spec M5 §6). `HKHealthStore` is thread-safe, hence `@unchecked Sendable`.
 public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, @unchecked Sendable {
     let store: HKHealthStore
@@ -47,7 +47,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
     public func save(_ entry: StrengthWorkoutEntry) async throws -> UUID {
         if let existing = await savedWorkout(for: entry.sessionID) { return existing }
         let configuration = HKWorkoutConfiguration()
-        configuration.activityType = .traditionalStrengthTraining
+        configuration.activityType = entry.activityType.map(HealthKitActivityType.workoutType(of:)) ?? .traditionalStrengthTraining
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
         try await builder.beginCollection(at: entry.start)
         if let kcal = entry.energyKcal, kcal > 0 {

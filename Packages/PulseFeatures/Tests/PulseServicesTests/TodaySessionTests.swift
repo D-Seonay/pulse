@@ -5,6 +5,7 @@ import PulseServices
 import Testing
 
 struct TodaySessionTests {
+    private typealias Fix = LiveFixtures
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-02T07:30")
 
@@ -93,5 +94,18 @@ struct TodaySessionTests {
 
     @Test func noProgramHasNoTitle() {
         #expect(TodaySession(plannedDay: .noProgram, recovery: nil).title == nil)
+    }
+
+    @Test func aMixedDayIsNotLightenedByADeloadNorByFatigue() throws {
+        var mixed = Fix.day([Fix.exercise(Fix.bench, order: 0, sets: 4), Fix.exercise(Fix.pecDeck, order: 1, sets: 3)], name: "Hyrox mixte")
+        mixed.mixedCircuit = MixedCircuit(rounds: 1, steps: [MixedStep(exerciseID: MixedCircuit.runExerciseID, target: .meters(1000)),
+                                              MixedStep(exerciseID: "sled-push", target: .meters(50))])
+        let session = TodaySession(plannedDay: .strength(mixed), recovery: recovery(50, .moderateFatigue), deload: true)
+        #expect(session.status == .planned)
+        #expect(session.activeDay == session.originalDay && session.activeDay == mixed)
+        #expect(!session.isLightened && !session.isDeload)
+        #expect(session.title == "Hyrox mixte")
+        let red = TodaySession(plannedDay: .strength(mixed), recovery: recovery(30, .overreached), deload: true)
+        #expect(red.adjusted?.adjustments.map(\.kind) == [.replaceWithMobility] && red.title == "Hyrox mixte")
     }
 }
