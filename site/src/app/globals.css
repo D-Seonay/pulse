@@ -1176,26 +1176,25 @@ html {
     0 0 0 4px var(--color-ink);
 }
 
+/*
+ * The strike is a background on the inline title, not one bar over the whole
+ * box: each wrapped line gets its own line through its letters. With the
+ * default slice, the fragments share one background laid end to end, so the
+ * draw-in runs along the first line, then the next.
+ */
 .privacy-strike {
-  position: relative;
-  display: inline-block;
-}
-
-.privacy-strike::after {
-  content: "";
-  position: absolute;
-  left: -2%;
-  right: -2%;
-  top: 54%;
-  height: 0.09em;
-  border-radius: 1em;
-  background: var(--color-signal);
-  transform-origin: left center;
+  --strike-thickness: 0.09em;
+  background-image: linear-gradient(var(--color-signal), var(--color-signal));
+  background-repeat: no-repeat;
+  background-position: 0 56%;
+  background-size: 100% var(--strike-thickness);
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .privacy-strike::after {
+    .privacy-strike {
       animation: strike-draw linear both;
       animation-timeline: view();
       animation-range: entry 30% entry 90%;
@@ -1205,10 +1204,10 @@ html {
 
 @keyframes strike-draw {
   from {
-    transform: scaleX(0);
+    background-size: 0% var(--strike-thickness);
   }
   to {
-    transform: scaleX(1);
+    background-size: 100% var(--strike-thickness);
   }
 }
 
