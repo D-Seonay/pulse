@@ -12,7 +12,8 @@ export type GuideKey =
   | "progressiveOverload"
   | "recoveryTime"
   | "restBetweenSets"
-  | "recoveryScore";
+  | "recoveryScore"
+  | "whoopAlternative";
 
 /** A source cited at the end of a guide: the study or text, and a link that opens anywhere (PubMed, official site). */
 export type GuideSource = { label: string; url: string };

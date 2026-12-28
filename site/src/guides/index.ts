@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { alternativeWhoop } from "./alternative-whoop";
 import { courbatures } from "./courbatures-entrainement";
 import { hrvEn } from "./en/apple-watch-hrv";
 import { recoveryTimeEn } from "./en/muscle-recovery-time";
@@ -9,6 +10,7 @@ import { restDaysEn } from "./en/rest-days-between-workouts";
 import { restingHeartRateEn } from "./en/resting-heart-rate-recovery";
 import { setsPerMuscleEn } from "./en/sets-per-muscle-per-week";
 import { sleepEn } from "./en/sleep-and-muscle-growth";
+import { whoopAlternativeEn } from "./en/whoop-alternative";
 import { sorenessEn } from "./en/working-out-while-sore";
 import { fcRepos } from "./frequence-cardiaque-au-repos";
 import { joursDeRepos } from "./jours-de-repos-musculation";
@@ -30,6 +32,7 @@ export type { Guide, GuideKey } from "./types";
 export const GUIDES_BY_LOCALE: Record<Locale, readonly Guide[]> = {
   fr: [
     scoreRecuperation,
+    alternativeWhoop,
     sommeil,
     vfc,
     fcRepos,
@@ -42,6 +45,7 @@ export const GUIDES_BY_LOCALE: Record<Locale, readonly Guide[]> = {
   ],
   en: [
     recoveryScoreEn,
+    whoopAlternativeEn,
     sleepEn,
     hrvEn,
     restingHeartRateEn,
