@@ -7,6 +7,7 @@ import PulseDomain
 /// action of a reminder recorded an intake. A link to Today closes the screen pushed there; the « Séance du jour »
 /// control also asks to start the session of the day. Siri shortcuts also ask for the « Pourquoi » screen of the score
 /// and the start of the day's run; a tapped bedtime reminder asks for the Night screen, the Sunday one the week recap.
+/// A program link asks for the sheet of the received program.
 @MainActor
 @Observable
 final class AppRouter {
@@ -39,6 +40,22 @@ final class AppRouter {
     /// True when « Vérifier l'accès » in the Today check-in asks for the Apple Health diagnostics, presented as a sheet.
     /// Closing the sheet sets it back to false.
     var showsHealthDiagnostics = false
+    /// The program received by link, to present as a sheet over the tabs once nothing covers them
+    /// (`presentableSharedProgram`). Unlike the pending requests, it outlives `dropPendingRequests`. It lives in memory
+    /// only; closing the sheet sets it back to `nil`.
+    var sharedProgram: SharedProgramRequest?
+
+    /// A link received by the app. A program link (the page of the site, in French or in English, or its « J'ai déjà
+    /// Pulse » button on the scheme of the app) asks for the sheet of the received program and leaves the tab where it
+    /// is: each one is a new request, which replaces the one before. Anything else is read as a link of the app (widgets,
+    /// controls), and an address that is neither changes nothing.
+    func open(_ url: URL) {
+        if let fragment = SharedProgramAddress.fragment(of: url) {
+            sharedProgram = SharedProgramRequest(fragment: fragment)
+        } else if let link = AppLink(url: url) {
+            open(link)
+        }
+    }
 
     func open(_ link: AppLink) {
         switch link {
@@ -75,12 +92,20 @@ final class AppRouter {
     }
 
     /// Forgets the pending requests: after onboarding, a request made during it does not launch anything minutes later.
+    /// The received program stays: a newcomer who tapped a link during onboarding gets its sheet when onboarding ends.
     func dropPendingRequests() {
         pendingSessionStart = false
         pendingWhy = false
         pendingNight = false
         pendingRunStart = false
         weekReview = nil
+    }
+
+    /// The received program to present now: none while `isCovered` (a live session, a run or a past-session entry is on
+    /// screen: a link never interrupts a workout), and none while the week recap is up. The request itself stays, and
+    /// shows once the screen is free.
+    func presentableSharedProgram(isCovered: Bool) -> SharedProgramRequest? {
+        isCovered || weekReview != nil ? nil : sharedProgram
     }
 
     /// An intake was just recorded outside the screen: the supplement views reload.
@@ -101,4 +126,11 @@ final class AppRouter {
 struct WeekReviewRequest: Identifiable, Equatable {
     let id = UUID()
     let weekStart: Date?
+}
+
+/// A program received by link: what follows `#` in its address (`v1.<data>`; empty when the address has none), which
+/// the sheet reads. Each link received is a new request: the same link opened again shows a fresh sheet.
+struct SharedProgramRequest: Identifiable, Equatable {
+    let id = UUID()
+    let fragment: String
 }

@@ -74,7 +74,10 @@ export default function LegalNotice() {
               The Privacy and Support pages are served by GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr St, San
               Francisco, CA 94107, United States).
             </p>
-            <p>The Pulse app has no server: it does not depend on any host to work.</p>
+            <p>
+              The Pulse app works without a server: it does not depend on any host. Its anonymous usage statistics reach
+              the audience measurement server the publisher runs himself, in France.
+            </p>
           </Rubrique>
 
           <Rubrique id="intellectual-property" number={3} title="Intellectual property">
@@ -113,7 +116,8 @@ export default function LegalNotice() {
             <AnalyticsOptOut locale="en" />
             <p>
               Like any host, Vercel may keep technical connection logs, which the server needs to work. What the app does
-              with health data is described in the <ExternalLink href={PRIVACY_URL_EN}>Pulse privacy policy</ExternalLink>
+              with health data, and its anonymous usage statistics, are described in the{" "}
+              <ExternalLink href={PRIVACY_URL_EN}>Pulse privacy policy</ExternalLink>
               .
             </p>
           </Rubrique>

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "exercise-names": "node scripts/exercise-names.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

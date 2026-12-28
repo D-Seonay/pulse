@@ -1,3 +1,4 @@
+import Foundation
 @testable import Pulse
 import PulseDomain
 import Testing
@@ -117,5 +118,96 @@ import UserNotifications
     @Test func morningNotificationStaysSilentWhileTheAppIsOpen() {
         #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.morningScoreIdentifier).isEmpty)
         #expect(NotificationRouter.presentationOptions(forIdentifier: "other") == [.banner, .sound])
+    }
+
+    // MARK: Program link
+
+    /// A program link asks for the sheet of the received program with what follows `#`, and leaves the tab where it is:
+    /// the page of the site in French, the English one, and the « J'ai déjà Pulse » button on the scheme of the app.
+    @Test(arguments: [
+        "https://pulserecovery.app/p#v1.abc",
+        "https://pulserecovery.app/en/p#v1.abc",
+        "fr.seonay.pulse://program#v1.abc"
+    ])
+    func programLinkAsksForTheReceivedProgram(address: String) throws {
+        let router = AppRouter()
+        router.selectedTab = .stats
+        let url = try #require(URL(string: address))
+        router.open(url)
+        #expect(router.sharedProgram?.fragment == "v1.abc")
+        #expect(router.selectedTab == .stats)
+    }
+
+    /// Each link is a new request: the sheet of the first one gives way to the second.
+    @Test func aSecondProgramLinkReplacesTheFirst() throws {
+        let router = AppRouter()
+        let firstLink = try #require(URL(string: "https://pulserecovery.app/p#v1.first"))
+        let secondLink = try #require(URL(string: "https://pulserecovery.app/p#v1.second"))
+        router.open(firstLink)
+        let first = try #require(router.sharedProgram)
+        router.open(secondLink)
+        let second = try #require(router.sharedProgram)
+        #expect(second.fragment == "v1.second")
+        #expect(second.id != first.id)
+    }
+
+    /// A newcomer who taps the link during onboarding gets the sheet when onboarding ends: the request outlives the
+    /// others, the week recap among them.
+    @Test func theReceivedProgramSurvivesTheDropOfPendingRequests() throws {
+        let router = AppRouter()
+        let url = try #require(URL(string: "https://pulserecovery.app/p#v1.abc"))
+        router.open(url)
+        router.open(.weekReview)
+        let request = try #require(router.sharedProgram)
+        router.dropPendingRequests()
+        #expect(router.weekReview == nil)
+        #expect(router.sharedProgram == request)
+    }
+
+    /// The address of the page without a program still opens the sheet, which says that the link is incomplete.
+    @Test func programAddressWithoutFragmentAsksForAnEmptyRequest() throws {
+        let router = AppRouter()
+        let url = try #require(URL(string: "https://pulserecovery.app/p"))
+        router.open(url)
+        #expect(router.sharedProgram?.fragment == "")
+    }
+
+    /// A link never interrupts a workout: the request waits while a session, a run or a past-session entry covers the
+    /// tabs, and while the week recap is up. It is still there afterwards.
+    @Test func theReceivedProgramWaitsBehindWhatCoversTheTabs() throws {
+        let router = AppRouter()
+        let url = try #require(URL(string: "https://pulserecovery.app/p#v1.abc"))
+        router.open(url)
+        let request = try #require(router.sharedProgram)
+        #expect(router.presentableSharedProgram(isCovered: true) == nil)
+        #expect(router.presentableSharedProgram(isCovered: false) == request)
+        router.open(.weekReview)
+        #expect(router.presentableSharedProgram(isCovered: false) == nil)
+        router.weekReview = nil
+        #expect(router.presentableSharedProgram(isCovered: false) == request)
+    }
+
+    /// Without a link, there is nothing to present.
+    @Test func nothingToPresentWithoutAProgramLink() {
+        #expect(AppRouter().presentableSharedProgram(isCovered: false) == nil)
+    }
+
+    /// The links of the widgets and controls keep working through the same entry.
+    @Test func widgetLinkStillOpensItsTab() throws {
+        let router = AppRouter()
+        let url = try #require(URL(string: "fr.seonay.pulse://planning"))
+        router.open(url)
+        #expect(router.selectedTab == .planning)
+        #expect(router.sharedProgram == nil)
+    }
+
+    /// Another page of the site, opened in the app by mistake, changes nothing.
+    @Test func anotherPageOfTheSiteDoesNothing() throws {
+        let router = AppRouter()
+        router.selectedTab = .stats
+        let url = try #require(URL(string: "https://pulserecovery.app/guides"))
+        router.open(url)
+        #expect(router.selectedTab == .stats)
+        #expect(router.sharedProgram == nil)
     }
 }

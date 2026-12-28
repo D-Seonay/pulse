@@ -31,15 +31,29 @@ const mono = JetBrains_Mono({
  * The document shared by both languages: `<html lang>`, the fonts, the style sheet and the audience measurement.
  * Each language has its own root layout (`app/(fr)/layout.tsx`, `app/(en)/layout.tsx`), the only way to serve a
  * correct `lang` attribute in each page's HTML; the 404 page uses it too (`app/global-not-found.tsx`).
+ * `errorReports={false}` loads the audience script without its error reports: the pages of a shared program
+ * (`app/(fr-share)`, `app/(en-share)`) read a program from the address, and an error message could quote it.
  */
-export function SiteDocument({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+export function SiteDocument({
+  locale,
+  errorReports = true,
+  children,
+}: {
+  locale: Locale;
+  errorReports?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <html lang={locale} className={`${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         <ScrollDepth />
         {analyticsEnabled(process.env) && (
-          <Script src={UMAMI_SCRIPT_URL} {...umamiScriptAttributes(SITE_URL)} strategy="afterInteractive" />
+          <Script
+            src={UMAMI_SCRIPT_URL}
+            {...umamiScriptAttributes(SITE_URL, { errorReports })}
+            strategy="afterInteractive"
+          />
         )}
       </body>
     </html>

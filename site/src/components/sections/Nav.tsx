@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { AppStoreBadge } from "@/components/AppStoreBadge";
+import type { AppStoreCampaign } from "@/lib/config";
 import { HOME_PATH, type Locale } from "@/lib/i18n";
 import { COPY, linkHref } from "./copy";
 
@@ -22,11 +23,20 @@ export function Nav({
   anchorBase = "",
   locale = "fr",
   otherLanguageHref,
+  campaign,
+  onSkip,
 }: {
   anchorBase?: string;
   locale?: Locale;
   /** The page in the other language, when it exists (a guide and its translation); the other home page otherwise. */
   otherLanguageHref?: string;
+  /** The App Store campaign of the page's badges, when the page has its own (a shared program). */
+  campaign?: AppStoreCampaign;
+  /**
+   * Takes over the skip link, on a page whose address must keep its fragment (a shared program): the handler cancels
+   * the jump to `#contenu`, which would replace the fragment, and moves the focus to the content itself.
+   */
+  onSkip?: React.MouseEventHandler<HTMLAnchorElement>;
 } = {}) {
   const copy = COPY[locale].nav;
   const other = COPY[locale].otherLanguage;
@@ -77,6 +87,7 @@ export function Nav({
     >
       <a
         href="#contenu"
+        onClick={onSkip}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-paper"
       >
         {copy.skip}
@@ -125,7 +136,13 @@ export function Nav({
         </ul>
 
         <div className="hidden md:block">
-          <AppStoreBadge locale={locale} height={40} captionClassName="max-xl:sr-only" placement="nav" />
+          <AppStoreBadge
+            locale={locale}
+            height={40}
+            captionClassName="max-xl:sr-only"
+            placement="nav"
+            campaign={campaign}
+          />
         </div>
 
         <button
@@ -180,7 +197,7 @@ export function Nav({
           </li>
         </ul>
         <div className="mt-6">
-          <AppStoreBadge locale={locale} height={48} placement="menu" />
+          <AppStoreBadge locale={locale} height={48} placement="menu" campaign={campaign} />
         </div>
       </div>
     </header>

@@ -67,6 +67,9 @@ is filed under the last screen viewed.
 | `run-started` | `type` (`easy`, `intervals`, `long`, `free`) | A run starts. |
 | `run-completed` | — | A run is saved (finished or saved after an interruption). |
 | `hevy-import-completed` | `sessions` (`0`, `1`, `2-9`, `10-49`, `50+`) | A Hevy import ends. |
+| `program-shared` | — | "Partager le programme" ("Share program") is tapped in the program editor. Nothing of the program is sent: no name, no count. |
+| `program-link-opened` | `result` (`ok`, `invalid`, `newer`) | The app reads the link of a shared program: read, incomplete or damaged, or written by a later version of Pulse. The link itself is never sent. |
+| `program-imported` | `activated` (bool) | A program received by link is saved, as the active program or not. |
 
 Pulse has no paywall, subscription or in-app purchase: there is no purchase funnel to report.
 

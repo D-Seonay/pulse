@@ -125,7 +125,7 @@ describe("numbers, categories and the sample session in English", () => {
     expect(english.map((figure) => figure.value)).toEqual(NUMBERS.map((figure) => figure.value));
     expect(english.map((figure) => figure.label)).toEqual([
       "ads",
-      "Pulse servers",
+      "servers for your health data",
       "nights for your baseline",
       "measurements read every morning",
       "exercises in the library",

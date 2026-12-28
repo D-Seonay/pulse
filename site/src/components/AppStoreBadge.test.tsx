@@ -34,6 +34,16 @@ describe("AppStoreBadge", () => {
     expect(screen.queryByRole("link", { name: "Télécharger Pulse dans l'App Store" })).not.toBeInTheDocument();
   });
 
+  it("counts a badge of a shared program page in the campaign of shared programs", () => {
+    render(<AppStoreBadge live placement="shared-program" campaign="shared-program" />);
+    const link = screen.getByRole("link", { name: "Télécharger Pulse dans l'App Store" });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?pt=129703446&ct=shared-program&mt=8",
+    );
+    expect(link).toHaveAttribute("data-umami-event-placement", "shared-program");
+  });
+
   it("keeps the French artwork on the French page", () => {
     const { container } = render(<AppStoreBadge live placement="hero" />);
     expect(container.querySelector("img")).toHaveAttribute("src", "/badges/app-store-fr.svg");

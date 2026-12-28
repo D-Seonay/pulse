@@ -28,3 +28,9 @@ export const LEGAL_LANGUAGES: Record<Locale | "x-default", string> = {
   en: LEGAL_PATH.en,
   "x-default": LEGAL_PATH.fr,
 };
+
+/**
+ * The page of a program shared by link, in each language: the program itself follows `#` in the address. These two
+ * addresses also open the app, once it is installed (app/.well-known/apple-app-site-association/route.ts).
+ */
+export const SHARED_PROGRAM_PATH: Record<Locale, string> = { fr: "/p", en: "/en/p" };

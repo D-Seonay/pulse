@@ -30,7 +30,8 @@ struct AppRootView: View {
             .environment(\.pulseTheme, model.theme)
             .environment(\.muscleMapFigure, model.muscleMapFigure)
             .task { await model.load() }
-            .onOpenURL { AppLink(url: $0).map(router.open) }
+            // A widget or control link, or a program link: the page of the site (universal link) or its button.
+            .onOpenURL { router.open($0) }
             // Anonymous usage statistics: each return to the foreground, the launch included (docs/analytics.md).
             .onChange(of: scenePhase, initial: true) { _, phase in
                 if phase == .active { model.dependencies.reportAppOpen() }

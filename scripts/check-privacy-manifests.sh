@@ -2,7 +2,9 @@
 # Checks what the build declares to Apple before an upload (issues #212 and #213):
 # - both privacy manifests declare, for UserDefaults, CA92.1 (the app's preferences) and 1C8F.1 (the preferences of the
 #   app group, which the app and the widget extension share: theme and weight unit);
-# - the app's entitlements carry aps-environment, without which CloudKit's silent notifications do not arrive.
+# - the app's entitlements carry aps-environment, without which CloudKit's silent notifications do not arrive;
+# - they claim the site's domain (applinks:pulserecovery.app), without which the link of a shared program opens the
+#   site instead of the app.
 # Usage: scripts/check-privacy-manifests.sh, from the repository root. Exits 1 as soon as a gap is found, each with its
 # message.
 
@@ -51,5 +53,14 @@ development | production) ;;
 	status=1
 	;;
 esac
+
+# The other half is on the site, which names the app at /.well-known/apple-app-site-association
+# (site/src/app/.well-known/apple-app-site-association/route.ts).
+domains=$("$buddy" -c "Print :com.apple.developer.associated-domains" "$entitlements" 2>/dev/null \
+	| sed -e '1d' -e '$d' -e 's/^[[:space:]]*//')
+if ! printf '%s\n' "$domains" | grep -qx "applinks:pulserecovery.app"; then
+	echo "error: $entitlements does not claim applinks:pulserecovery.app (a program link would open the site, not the app)." >&2
+	status=1
+fi
 
 exit $status
