@@ -171,7 +171,7 @@ describe("Footer", () => {
     expect(MEDICAL_DISCLAIMER).toBe(
       "Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical.",
     );
-    expect(footer).toHaveTextContent("© 2026 Pulse par Seonay Studio");
+    expect(footer).toHaveTextContent("© 2026 Pulse Recovery par Seonay Studio");
   });
 
   it("is in English on the English page, with the English pages and the way back to French", () => {
@@ -184,7 +184,7 @@ describe("Footer", () => {
     expect(footer).toHaveTextContent(
       "Pulse is not a medical device. The score and adjustments are training guidance, not medical advice.",
     );
-    expect(footer).toHaveTextContent("© 2026 Pulse by Seonay Studio");
+    expect(footer).toHaveTextContent("© 2026 Pulse Recovery by Seonay Studio");
     expect(footer.querySelector('a[href*="github.io"]')).toBeNull();
   });
 

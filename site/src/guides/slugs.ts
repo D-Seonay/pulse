@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 export const GUIDE_SLUGS: Record<Locale, readonly string[]> = {
   fr: [
     "score-de-recuperation",
+    "alternative-whoop",
     "sommeil-et-musculation",
     "vfc-variabilite-cardiaque",
     "frequence-cardiaque-au-repos",
@@ -19,6 +20,7 @@ export const GUIDE_SLUGS: Record<Locale, readonly string[]> = {
   ],
   en: [
     "recovery-score-apple-watch",
+    "whoop-alternative",
     "sleep-and-muscle-growth",
     "apple-watch-hrv",
     "resting-heart-rate-recovery",

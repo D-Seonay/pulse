@@ -55,24 +55,35 @@ const FEATURE_LIST_EN = [
  */
 export const PAGE_META: Record<
   Locale,
-  { appName: string; alternateNames: string[]; title: string; description: string; features: string[] }
+  { appName: string; title: string; description: string; features: string[] }
 > = {
   fr: {
     appName: APP_NAME,
-    alternateNames: [APP_NAME, "Pulse Récupération"],
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     features: FEATURE_LIST,
   },
   en: {
     appName: "Pulse - Recovery & Gym Log",
-    alternateNames: ["Pulse - Recovery & Gym Log", "Pulse - Recovery & Strength", "Pulse Recovery"],
     title: "Pulse: recovery score and strength training on iPhone",
     description:
       "Free iPhone app: a recovery score every morning (sleep, HRV, resting heart rate), strength workouts adjusted to it and GPS runs. No subscription.",
     features: FEATURE_LIST_EN,
   },
 };
+
+/**
+ * The other names of the site. Both versions describe one site (one `@id`), so they give the same list: « Pulse
+ * Recovery » first, the name of the domain and the one people type into a search engine, then the App Store names of
+ * the app in each language. « Pulse » alone is too common a word for a search engine to tie it to this site.
+ */
+export const SITE_ALTERNATE_NAMES = [
+  "Pulse Recovery",
+  APP_NAME,
+  "Pulse Récupération",
+  "Pulse - Recovery & Gym Log",
+  "Pulse - Recovery & Strength",
+];
 
 /** The app's languages since 1.0.6. */
 const APP_LANGUAGES: Locale[] = ["fr", "en"];
@@ -97,7 +108,7 @@ export function homeJsonLd(siteUrl: string, locale: Locale = "fr"): object {
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
         name: "Pulse",
-        alternateName: meta.alternateNames,
+        alternateName: SITE_ALTERNATE_NAMES,
         inLanguage: APP_LANGUAGES,
         publisher: { "@id": publisher["@id"] },
       },
