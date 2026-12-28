@@ -1,0 +1,200 @@
+{
+  "cases" : [
+    {
+      "name" : "four-nights",
+      "valuesMs" : [
+        50,
+        52,
+        48,
+        51
+      ]
+    },
+    {
+      "name" : "five-identical",
+      "result" : {
+        "center" : 3.912023005428146,
+        "nights" : 5,
+        "spread" : 0.05,
+        "typicalMs" : 49.99999999999999,
+        "zScores" : [
+          {
+            "valueMs" : 30,
+            "zScore" : -10.21651247531981
+          },
+          {
+            "valueMs" : 50,
+            "zScore" : 0
+          },
+          {
+            "valueMs" : 80,
+            "zScore" : 9.400072584914705
+          }
+        ]
+      },
+      "valuesMs" : [
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "name" : "odd-count",
+      "result" : {
+        "center" : 4.007333185232471,
+        "nights" : 7,
+        "spread" : 0.24767438592160934,
+        "typicalMs" : 55.000000000000014,
+        "zScores" : [
+          {
+            "valueMs" : 30,
+            "zScore" : -2.447309201211311
+          },
+          {
+            "valueMs" : 50,
+            "zScore" : -0.38482049506117094
+          },
+          {
+            "valueMs" : 80,
+            "zScore" : 1.5128469908067244
+          }
+        ]
+      },
+      "valuesMs" : [
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70
+      ]
+    },
+    {
+      "name" : "even-count",
+      "result" : {
+        "center" : 3.9596780953303083,
+        "nights" : 6,
+        "spread" : 0.2132587203085051,
+        "typicalMs" : 52.44044240850757,
+        "zScores" : [
+          {
+            "valueMs" : 30,
+            "zScore" : -2.618794264826505
+          },
+          {
+            "valueMs" : 50,
+            "zScore" : -0.22346138921411235
+          },
+          {
+            "valueMs" : 80,
+            "zScore" : 1.9804514381995424
+          }
+        ]
+      },
+      "valuesMs" : [
+        40,
+        45,
+        50,
+        55,
+        60,
+        65
+      ]
+    },
+    {
+      "name" : "outlier",
+      "result" : {
+        "center" : 3.921924319076236,
+        "nights" : 6,
+        "spread" : 0.05,
+        "typicalMs" : 50.49752469181038,
+        "zScores" : [
+          {
+            "valueMs" : 30,
+            "zScore" : -10.414538748281608
+          },
+          {
+            "valueMs" : 50,
+            "zScore" : -0.19802627296179764
+          },
+          {
+            "valueMs" : 80,
+            "zScore" : 9.202046311952907
+          }
+        ]
+      },
+      "valuesMs" : [
+        50,
+        51,
+        49,
+        50,
+        52,
+        120
+      ]
+    },
+    {
+      "name" : "invalid-values-filtered",
+      "result" : {
+        "center" : 3.912023005428146,
+        "nights" : 5,
+        "spread" : 0.05,
+        "typicalMs" : 49.99999999999999,
+        "zScores" : [
+          {
+            "valueMs" : 30,
+            "zScore" : -10.21651247531981
+          },
+          {
+            "valueMs" : 50,
+            "zScore" : 0
+          },
+          {
+            "valueMs" : 80,
+            "zScore" : 9.400072584914705
+          }
+        ]
+      },
+      "valuesMs" : [
+        0,
+        -5,
+        301,
+        50,
+        51,
+        49,
+        50,
+        52
+      ]
+    },
+    {
+      "name" : "boundary-300",
+      "result" : {
+        "center" : 5.634789603169249,
+        "nights" : 5,
+        "spread" : 0.05391866924773814,
+        "typicalMs" : 279.9999999999999,
+        "zScores" : [
+          {
+            "valueMs" : 30,
+            "zScore" : -41.425210463642735
+          },
+          {
+            "valueMs" : 50,
+            "zScore" : -31.95120765732497
+          },
+          {
+            "valueMs" : 80,
+            "zScore" : -23.2343080045122
+          }
+        ]
+      },
+      "valuesMs" : [
+        300,
+        290,
+        280,
+        270,
+        260
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "expected" : {
+    "calibration" : "ready",
+    "category" : "normal",
+    "factors" : [
+      {
+        "baselineValue" : 51,
+        "factor" : "hrv",
+        "score" : 83.32254597862634,
+        "todayValue" : 50,
+        "weight" : 0.5
+      },
+      {
+        "baselineValue" : 49.375,
+        "factor" : "restingHeartRate",
+        "score" : 94.6875,
+        "todayValue" : 50,
+        "weight" : 0.25
+      },
+      {
+        "factor" : "sleep",
+        "score" : 79.8125,
+        "todayValue" : 450,
+        "weight" : 0.25
+      }
+    ],
+    "insight" : {
+      "hrvBaselineNights" : 15,
+      "hrvSetAsideNights" : 0,
+      "sleepDebtMinutes" : 274
+    },
+    "missing" : [
+
+    ],
+    "outcome" : "measured",
+    "score" : 85
+  },
+  "input" : {
+    "day" : "2026-11-20",
+    "history" : [
+      {
+        "day" : "2026-11-06",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-07",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-08",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-09",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-10",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-11",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-12",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-13",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-14",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-15",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-16",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-17",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-18",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 49,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-19",
+        "restingHeartRate" : 50,
+        "sdnnMs" : 51,
+        "sleep" : {
+          "asleepMinutes" : 450,
+          "deepMinutes" : 90
+        }
+      },
+      {
+        "day" : "2026-11-19",
+        "restingHeartRate" : 45,
+        "sdnnMs" : 70,
+        "sleep" : {
+          "asleepMinutes" : 300,
+          "deepMinutes" : 40
+        }
+      }
+    ],
+    "sleepGoalMinutes" : 480,
+    "today" : {
+      "day" : "2026-11-20",
+      "restingHeartRate" : 50,
+      "sdnnMs" : 50,
+      "sleep" : {
+        "asleepMinutes" : 450,
+        "deepMinutes" : 90
+      }
+    }
+  },
+  "name" : "duplicate-night"
+}

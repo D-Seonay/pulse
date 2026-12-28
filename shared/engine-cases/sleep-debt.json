@@ -1,0 +1,218 @@
+{
+  "minutes" : [
+    {
+      "goalMinutes" : 480,
+      "minutes" : 0,
+      "name" : "empty",
+      "nights" : [
+
+      ],
+      "score" : 100
+    },
+    {
+      "goalMinutes" : 480,
+      "minutes" : 60,
+      "name" : "one-hour-short-last-night",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 420
+        }
+      ],
+      "score" : 87.5
+    },
+    {
+      "goalMinutes" : 480,
+      "minutes" : 120,
+      "name" : "thirty-short-every-night",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 1,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 2,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 3,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 4,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 5,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 6,
+          "asleepMinutes" : 450
+        }
+      ],
+      "score" : 75
+    },
+    {
+      "goalMinutes" : 480,
+      "minutes" : 21,
+      "name" : "surplus-repays-half",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 540
+        },
+        {
+          "age" : 1,
+          "asleepMinutes" : 420
+        }
+      ],
+      "score" : 95.625
+    },
+    {
+      "goalMinutes" : 480,
+      "minutes" : 51,
+      "name" : "incomplete-night-ignored",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 120
+        },
+        {
+          "age" : 1,
+          "asleepMinutes" : 420
+        }
+      ],
+      "score" : 89.375
+    },
+    {
+      "goalMinutes" : 480,
+      "minutes" : 0,
+      "name" : "outside-window-ignored",
+      "nights" : [
+        {
+          "age" : -1,
+          "asleepMinutes" : 300
+        },
+        {
+          "age" : 7,
+          "asleepMinutes" : 300
+        },
+        {
+          "age" : 0,
+          "asleepMinutes" : 480
+        }
+      ],
+      "score" : 100
+    },
+    {
+      "goalMinutes" : 480,
+      "minutes" : 31,
+      "name" : "rounds-half-up",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 449
+        },
+        {
+          "age" : 0,
+          "asleepMinutes" : 481
+        }
+      ],
+      "score" : 93.54166666666667
+    },
+    {
+      "goalMinutes" : 420,
+      "minutes" : 0,
+      "name" : "goal-420",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 1,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 2,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 3,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 4,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 5,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 6,
+          "asleepMinutes" : 450
+        }
+      ],
+      "score" : 100
+    },
+    {
+      "goalMinutes" : 540,
+      "minutes" : 360,
+      "name" : "goal-540",
+      "nights" : [
+        {
+          "age" : 0,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 1,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 2,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 3,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 4,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 5,
+          "asleepMinutes" : 450
+        },
+        {
+          "age" : 6,
+          "asleepMinutes" : 450
+        }
+      ],
+      "score" : 33.333333333333336
+    }
+  ],
+  "sleepFactor" : [
+    {
+      "debtScore" : 100,
+      "factor" : 100,
+      "lastNightScore" : 100
+    },
+    {
+      "debtScore" : 50,
+      "factor" : 71,
+      "lastNightScore" : 80
+    },
+    {
+      "debtScore" : 100,
+      "factor" : 30,
+      "lastNightScore" : 0
+    }
+  ]
+}
