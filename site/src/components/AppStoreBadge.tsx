@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { COPY } from "@/components/sections/copy";
-import { APP_STORE_CAMPAIGN_URLS, APP_STORE_LIVE } from "@/lib/config";
+import { APP_STORE_LIVE, appStoreCampaignUrl, type AppStoreCampaign } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -23,7 +23,9 @@ export type AppStoreBadgeProps = {
   /** Extra classes for the "coming soon" caption, e.g. to hide it visually in a tight nav. */
   captionClassName?: string;
   /** Where the badge sits, sent with the Umami click event to compare placements. */
-  placement: "hero" | "nav" | "menu" | "cta" | "guide";
+  placement: "hero" | "nav" | "menu" | "cta" | "guide" | "shared-program";
+  /** The App Store Connect campaign the download is counted in: « site » unless the page has its own. */
+  campaign?: AppStoreCampaign;
 };
 
 /**
@@ -38,6 +40,7 @@ export function AppStoreBadge({
   className,
   captionClassName,
   placement,
+  campaign = "site",
 }: AppStoreBadgeProps) {
   const badge = BADGES[locale];
   const copy = COPY[locale].badge;
@@ -59,7 +62,7 @@ export function AppStoreBadge({
   if (live) {
     return (
       <a
-        href={APP_STORE_CAMPAIGN_URLS[locale]}
+        href={appStoreCampaignUrl(locale, campaign)}
         aria-label={copy.label}
         data-umami-event="app-store"
         data-umami-event-placement={placement}
