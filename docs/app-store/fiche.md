@@ -585,3 +585,16 @@ Note du 22 décembre 2026, à reprendre avec la première version qui embarque l
   5. Attention : ce déploiement est définitif. Un type ou un champ déployé en production ne peut plus être supprimé ; une prochaine version du schéma (le fractionné, #94) ne pourra qu'en ajouter. Refaire les étapes 1 à 4 après chaque changement de schéma.
 - [ ] Un build TestFlight récent est sélectionné pour la soumission, puis soumission à la revue.
 - [ ] Si la revue rejette l'app faute de données de santé de test : plan B, un mode démo (hors périmètre de M8).
+
+## 7. Next submission: sharing a program by link
+
+Note of 27 December 2026, for the first version that shares a program by link (issue #368, design in `docs/superpowers/specs/2026-12-26-program-share-link-design.md`).
+
+- **Before submitting**: the site must already serve the two pages (`/p`, `/en/p`) and the associated domain file. `curl -sI https://pulserecovery.app/.well-known/apple-app-site-association` answers 200 with `content-type: application/json` and no `location`, and `https://app-site-association.cdn-apple.com/a/v1/pulserecovery.app` (Apple's cache, which an iPhone reads when the app is installed or updated) returns the same file. Without it a shared link opens the page of the site instead of the app; the « J'ai déjà Pulse » button of that page still opens the app.
+- **What's New, proposal**: « Partage de programme : envoie ton programme par un lien. La personne le voit sur une page, l'ouvre dans Pulse et l'ajoute en un geste. Dans Séance, Mon programme. » / "Program sharing: send your program as a link. The other person sees it on a page, opens it in Pulse and adds it in one tap. In Train, My program."
+- **Review notes** (§4), one paragraph to add: "PROGRAM SHARING: Train tab, My program, Share program creates a link that holds the program itself, after the # of the address (days, exercises, sets and rest). Nothing is uploaded: a browser never sends that part of an address to a server. Opening such a link in Pulse shows the program and offers to add it."
+- **What does not change**:
+  - App Privacy (§1): the same two data types. A shared program is not sent to Pulse nor stored by Pulse: it is the link. The three usage events of the feature (`program-shared`, `program-link-opened`, `program-imported`, `docs/analytics.md`) carry no name, no count and nothing from the program: they are Product Interaction, already declared.
+  - No new iOS permission, no new type read from Apple Health, encryption still exempt (§3).
+  - Associated Domains (`applinks:pulserecovery.app`) is a capability of the app identifier, not a permission: nothing to answer in App Store Connect. If the archive fails on signing, turn it on for the identifier in the developer account.
+  - The privacy policy (`docs/confidentialite/`, French and English) already has its section on shared links, published with the two pages of the site (pull request #376).

@@ -68,7 +68,10 @@ jobs:
                 site=true ;;
             esac
             # The app: everything else, except the site, the documentation, the images, the mockups and the licence.
+            # Two files of the site are also read by the package tests: the links both readers must read alike, and
+            # the links written by the app.
             case "$file" in
+              site/src/lib/shared-program/fixtures.json | site/src/lib/shared-program/app-links.json) app=true ;;
               site/* | docs/* | assets/* | design/* | *.md | LICENSE) ;;
               *) app=true ;;
             esac

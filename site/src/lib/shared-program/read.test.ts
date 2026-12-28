@@ -7,15 +7,15 @@ import { appLinkFor, readShareLink } from "./read";
 import {
   EXAMPLE_FRAGMENT,
   EXAMPLE_PAYLOAD,
+  type Facts,
+  factsOf,
   fragmentFor,
   fragmentForBytes,
   payloadOf,
   programOfJsonBytes,
   storedFragmentFor,
 } from "./testing";
-import { sessionsPerWeek } from "./text";
 
-type Facts = { name: string; days: number; sessionsPerWeek: number; exercises: number };
 type Fixture = { name: string; fragment: string; outcome: string; program?: Facts };
 
 const FIXTURES: Fixture[] = fixtures;
@@ -38,15 +38,6 @@ const fixtureNamed = (words: string) => {
   if (found.length !== 1) throw new Error(`${found.length} fixtures are named « ${words} ».`);
   return found[0];
 };
-
-function factsOf(program: SharedProgram): Facts {
-  return {
-    name: program.name,
-    days: program.days.length,
-    sessionsPerWeek: sessionsPerWeek(program),
-    exercises: program.days.reduce((sum, day) => sum + (day.kind === "strength" ? day.exercises.length : 0), 0),
-  };
-}
 
 const encoded = (text: string) => new TextEncoder().encode(text);
 

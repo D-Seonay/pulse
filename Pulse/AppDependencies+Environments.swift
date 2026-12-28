@@ -66,7 +66,7 @@ extension AppDependencies {
                          exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
                          importer: hevyImporter, library: content, activeSession: liveSession, scheduledDays: scheduledDays,
                          calendar: calendar, now: now, sessionPhotos: photos.sessions, runEfforts: run.bestEfforts,
-                         onDataChanged: onDataChanged, pains: pains)
+                         onDataChanged: onDataChanged, pains: pains, analytics: analytics.tracker)
     }
 
     func planningEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> PlanningEnvironment {

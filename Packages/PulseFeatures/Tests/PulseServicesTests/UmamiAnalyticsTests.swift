@@ -236,7 +236,8 @@ struct AnalyticsBucketTests {
             .onboardingStep("health"), .onboardingCompleted(customProgram: false, morningNotification: true), .onboardingRestored,
             .healthPermission(.requested, source: .onboarding), .notificationPermission(granted: false), .recoveryScoreViewed,
             .checkInCompleted, .workoutStarted(past: false, fromProgram: true), .workoutCompleted(past: true, exercises: 1, sets: 1),
-            .workoutAbandoned(past: false), .runStarted(type: "easy"), .runCompleted, .hevyImportCompleted(sessions: 3)
+            .workoutAbandoned(past: false), .runStarted(type: "easy"), .runCompleted, .hevyImportCompleted(sessions: 3),
+            .programShared, .programLinkOpened(.ok), .programImported(activated: true)
         ]
         for name in events.compactMap(\.name) {
             #expect(name.range(of: "^[a-z]+(-[a-z]+)*$", options: .regularExpression) != nil, "\(name)")
