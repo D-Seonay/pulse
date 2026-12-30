@@ -85,17 +85,20 @@ struct LiveExerciseDetails: View {
 
     /// The « Super set A1 » badge, filled, then « avec Flexion des poignets »: the group is visible at a glance. At
     /// accessibility sizes, the neighbors go below the badge.
+    ///
+    /// The badge is a plain `HStack`, not a `Label`: in a list row, the list's label style gave the icon a column of its own
+    /// and left the title no width: the capsule grew into a tall pill that held only the link icon.
     private func supersetBadge(_ superset: SupersetPlace, accent: Color) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return layout {
-            Label {
-                Text(LiveExerciseCard.supersetText(label: superset.label))
-            } icon: {
+            HStack(spacing: 4) {
                 Image(systemName: "link")
+                Text(LiveExerciseCard.supersetText(label: superset.label))
             }
             .font(.caption.weight(.bold))
+            .lineLimit(1)
             .foregroundStyle(Color(PulsePalette.accent(for: theme).accentInk))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
