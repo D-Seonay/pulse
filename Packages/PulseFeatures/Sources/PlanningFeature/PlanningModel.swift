@@ -151,13 +151,26 @@ public final class PlanningModel {
         environment.text(of: day.date) { $0.day() }
     }
 
-    /// The planned session, otherwise the session done, otherwise « Repos ».
+    /// The planned session, otherwise the session done, otherwise « Repos ». A day validated by another routine's session
+    /// (Push done on the Pull day) is named after the session done.
     public func title(of day: PlanningDay) -> String {
-        if let routine = day.routine { return routine.name }
+        if let routine = day.routine {
+            if day.state == .done, let session = sessionDone(insteadOf: routine, on: day) { return session.title }
+            return routine.name
+        }
         if let session = day.sessions.first { return session.title }
         return day.state == .mandatoryRest
             ? String(localized: "Repos obligatoire", bundle: .module)
             : String(localized: "Repos", bundle: .module)
+    }
+
+    /// The strength session that validated a strength day in place of its routine; `nil` when a session of that routine, or
+    /// one under its name, was done. Any strength session validates a strength day (spec M6 §4): only the name changes.
+    private func sessionDone(insteadOf routine: RoutineDay, on day: PlanningDay) -> WorkoutSession? {
+        guard routine.kind == .strength else { return nil }
+        let strength = day.sessions.filter { $0.kind == .strength }
+        guard !strength.contains(where: { $0.routineDayID == routine.id || $0.title == routine.name }) else { return nil }
+        return strength.first { !$0.title.isEmpty }
     }
 
     /// « Validée · 11 240 kg », « Manquée », « Sortie facile · 45 min », « Déplacée de mardi », « Legs déplacée à samedi »,

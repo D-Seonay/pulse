@@ -232,6 +232,41 @@ struct PlanningModelTests {
         #expect(model.days[2].routine?.name == "Legs")
     }
 
+    /// Push done on the Pull day validates the day, but the row and the day card name the session done, not the plan.
+    @Test func aDayDoneWithAnotherSessionShowsTheSessionDone() async throws {
+        let fixture = PlanningFixture()
+        try await fixture.activate()
+        let start = PlanningClock.date(day: 17, hour: 18)
+        try await fixture.workouts.save(WorkoutSession(
+            startedAt: start, endedAt: start.addingTimeInterval(2_700), kind: .strength, source: .pulse, status: .completed,
+            programID: fixture.program.id, routineDayID: PlanningFixture.push.id, title: "Push", tonnageKg: 3_484,
+            durationMinutes: 45, createdAt: start, updatedAt: start))
+        let model = PlanningModel(environment: fixture.environment)
+        await model.load()
+
+        #expect(model.days[1].state == .done && model.days[1].routine?.name == "Pull")
+        #expect(model.title(of: model.days[1]) == "Push")
+        #expect(model.title(of: model.days[0]) == "Push", "A missed day keeps its planned session")
+        #expect(model.title(of: model.days[3]) == "Endurance")
+    }
+
+    /// The session of the planned routine, or one recorded without a routine under the same name, keeps the routine's name.
+    @Test func aDayDoneWithItsOwnSessionKeepsItsName() async throws {
+        let fixture = PlanningFixture()
+        try await fixture.activate()
+        let start = PlanningClock.date(day: 17, hour: 18)
+        try await fixture.workouts.save(WorkoutSession(
+            startedAt: start, endedAt: start.addingTimeInterval(2_700), kind: .strength, source: .pulse, status: .completed,
+            programID: fixture.program.id, routineDayID: PlanningFixture.pull.id, title: "Pull (modifiée)", tonnageKg: 3_484,
+            durationMinutes: 45, createdAt: start, updatedAt: start))
+        try await fixture.log(day: 21, hour: 9, kind: .run, meters: 8_200, source: .appleHealth)
+        let model = PlanningModel(environment: fixture.environment)
+        await model.load()
+
+        #expect(model.title(of: model.days[1]) == "Pull")
+        #expect(model.title(of: model.days[5]) == "Course", "A run on a day without session keeps its own title")
+    }
+
     @Test func aRunDoneOnALegsDayAsksForSpacing() async throws {
         let fixture = PlanningFixture()
         try await fixture.activate()
