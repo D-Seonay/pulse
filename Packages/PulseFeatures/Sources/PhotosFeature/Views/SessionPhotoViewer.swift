@@ -47,6 +47,8 @@ struct SessionPhotoViewer: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .automatic))
+        // The white dots disappear on the light background around a portrait photo: they get their dark capsule.
+        .indexViewStyle(.page(backgroundDisplayMode: .always))
         #else
         if let photo = model.photos.first(where: { $0.id == currentID }) { page(photo) }
         #endif

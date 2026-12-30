@@ -55,6 +55,7 @@ struct BodyPhotoViewer: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: pages.count > 1 ? .automatic : .never))
+        .indexViewStyle(.page(backgroundDisplayMode: .always))
         #else
         if let current { page(current) }
         #endif

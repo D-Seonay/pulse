@@ -227,6 +227,7 @@ struct MixedIslandTrailing: View {
 
     var body: some View {
         MixedClockBlock(state: state, font: PulseFont.value(.title))
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .sessionActivityDark()
     }
 }
@@ -263,6 +264,8 @@ struct MixedCompactTime: View {
         }
         .foregroundStyle(RunActivityStyle.accent)
         .multilineTextAlignment(.trailing)
+        // A system timer does not shrink: past `large` it was cut to « 1:… » next to the island.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .frame(maxWidth: 52, alignment: .trailing)
         .sessionActivityDark()
     }

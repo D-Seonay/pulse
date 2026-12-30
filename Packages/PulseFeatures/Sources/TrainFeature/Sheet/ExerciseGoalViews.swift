@@ -17,12 +17,16 @@ struct LongTermGoalCard: View {
                         .foregroundStyle(PulsePalette.text)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    Button(model.longTermGoal == nil ? String(localized: "Fixer", bundle: .module)
-                                                     : String(localized: "Modifier", bundle: .module)) { isEditing = true }
-                        .frame(minHeight: PulseMetrics.minTapTarget)
-                        .accessibilityLabel(model.longTermGoal == nil
-                                            ? String(localized: "Fixer un objectif à long terme", bundle: .module)
-                                            : String(localized: "Modifier l'objectif à long terme", bundle: .module))
+                    Button { isEditing = true } label: {
+                        Text(model.longTermGoal == nil ? String(localized: "Fixer", bundle: .module)
+                                                       : String(localized: "Modifier", bundle: .module))
+                            // Inside the label: a frame around the button does not take taps.
+                            .frame(minHeight: PulseMetrics.minTapTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(model.longTermGoal == nil
+                                        ? String(localized: "Fixer un objectif à long terme", bundle: .module)
+                                        : String(localized: "Modifier l'objectif à long terme", bundle: .module))
                 }
                 if let goal = model.goalText {
                     goalLine(goal)

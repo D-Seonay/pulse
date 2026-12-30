@@ -232,7 +232,7 @@ struct NotificationSettingsSection: View {
                            isOn: model.notificationBinding(profile.morningScoreNotification) { $0.morningScoreNotification = $1 })
             if profile.morningScoreNotification {
                 Picker(selection: deadline) {
-                    ForEach(Self.deadlines, id: \.self) { Text(PulseFormat.duration(minutes: $0)).tag($0) }
+                    ForEach(Self.deadlines, id: \.self) { Text(SleepPlan.clockText(minutes: $0)).tag($0) }
                 } label: {
                     Text(String(localized: "Heure plafond", bundle: .module))
                         .foregroundStyle(PulsePalette.text)

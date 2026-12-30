@@ -79,48 +79,81 @@ private struct SetRow: View {
     let marker: String
     @ScaledMetric(relativeTo: .footnote) private var markerWidth: CGFloat = 22
 
+    /// One line when it fits; otherwise the badge and the goal go under the set, which a long goal, the RPE and the trophy
+    /// cut off at larger text sizes.
     var body: some View {
-        HStack(spacing: 10) {
-            Text(marker)
-                .font(.footnote.weight(.semibold).monospacedDigit())
-                .foregroundStyle(PulsePalette.text2)
-                .frame(width: markerWidth, alignment: .leading)
-            Text(set.text)
-                .font(.body.weight(.semibold).monospacedDigit())
-                .foregroundStyle(set.type == .warmup ? PulsePalette.text2 : PulsePalette.text)
-            if let label = typeLabel {
-                Badge(text: label, color: PulsePalette.text2)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                markerText
+                setText
+                details
+                Spacer(minLength: 0)
+                trailing
             }
-            switch set.goal {
-            case .reached:
-                Image(systemName: "checkmark")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(PulsePalette.ok)
-                    .accessibilityHidden(true)
-            case .missed(let target, _):
-                Text(String(localized: "· obj. \(target)", bundle: .module))
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(PulsePalette.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            case nil:
-                EmptyView()
-            }
-            Spacer(minLength: 0)
-            if let rpe = set.rpe {
-                Text(String(localized: "RPE \(PulseFormat.decimal(rpe, maxFractionDigits: 1))", bundle: .module))
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-            }
-            if set.isRecord {
-                Image(systemName: "trophy.fill")
-                    .foregroundStyle(PulsePalette.gold)
-                    .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                markerText
+                VStack(alignment: .leading, spacing: 2) {
+                    setText
+                    HStack(spacing: 10) { details }
+                }
+                Spacer(minLength: 0)
+                trailing
             }
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
+    }
+
+    private var markerText: some View {
+        Text(marker)
+            .font(.footnote.weight(.semibold).monospacedDigit())
+            .foregroundStyle(PulsePalette.text2)
+            .frame(width: markerWidth, alignment: .leading)
+    }
+
+    private var setText: some View {
+        Text(set.text)
+            .font(.body.weight(.semibold).monospacedDigit())
+            .foregroundStyle(set.type == .warmup ? PulsePalette.text2 : PulsePalette.text)
+    }
+
+    /// The type badge and the goal reached or missed.
+    @ViewBuilder
+    private var details: some View {
+        if let label = typeLabel {
+            Badge(text: label, color: PulsePalette.text2)
+        }
+        switch set.goal {
+        case .reached:
+            Image(systemName: "checkmark")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(PulsePalette.ok)
+                .accessibilityHidden(true)
+        case .missed(let target, _):
+            Text(String(localized: "· obj. \(target)", bundle: .module))
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(PulsePalette.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        case nil:
+            EmptyView()
+        }
+    }
+
+    /// The RPE and the record trophy, at the end of the row.
+    @ViewBuilder
+    private var trailing: some View {
+        if let rpe = set.rpe {
+            Text(String(localized: "RPE \(PulseFormat.decimal(rpe, maxFractionDigits: 1))", bundle: .module))
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
+        }
+        if set.isRecord {
+            Image(systemName: "trophy.fill")
+                .foregroundStyle(PulsePalette.gold)
+                .accessibilityHidden(true)
+        }
     }
 
     /// « Série 2, 80 kilos, 5 répétitions… »; a warm-up already says « échauffement ».

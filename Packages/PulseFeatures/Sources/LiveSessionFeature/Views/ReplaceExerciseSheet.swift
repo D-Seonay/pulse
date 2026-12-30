@@ -105,6 +105,9 @@ struct ReplaceExerciseSheet: View {
 
     private func loadOptions() async {
         guard let reason else { return }
+        // The alternatives of the previous reason go away under the spinner: a tap on one of them would replace the
+        // exercise with an alternative chosen for another reason.
+        options = []
         isLoading = true
         options = await model.replacementOptions(for: exercise.id, reason: reason)
         isLoading = false

@@ -56,10 +56,26 @@ private struct ReadingView: View {
     private static let tickInterval: Duration = .milliseconds(220)
 
     var body: some View {
-        let items = ReadingChecklist.items
         let target = ReadingChecklist.doneCount(progress: min(max(progress, 0), 1))
-        VStack(alignment: .leading, spacing: PulseSpacing.xl) {
-            Spacer()
+        // Centered when it fits; scrolling otherwise (a small iPhone at accessibility sizes), where the title used to slide
+        // over the step bar and the last lines fell off the screen.
+        ViewThatFits(in: .vertical) {
+            content(spaced: true)
+            ScrollView { content(spaced: false) }
+                .scrollBounceBehavior(.basedOnSize)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(String(localized: "Lecture de tes nuits…", bundle: .module)))
+        .accessibilityValue(Text(progress.formatted(.percent.precision(.fractionLength(0)))))
+        .sensoryFeedback(.impact(weight: .light), trigger: shownDone)
+        .task(id: target) { await catchUp(to: target) }
+    }
+
+    /// The title and the checklist; `spaced` centers them with spacers, left out in the scroll view.
+    private func content(spaced: Bool) -> some View {
+        let items = ReadingChecklist.items
+        return VStack(alignment: .leading, spacing: PulseSpacing.xl) {
+            if spaced { Spacer() }
             OnboardingTitle(
                 title: String(localized: "Lecture de tes nuits…", bundle: .module),
                 subtitle: String(localized: "Pulse calcule ta récupération de ce matin.", bundle: .module))
@@ -70,16 +86,13 @@ private struct ReadingView: View {
                         .pulseEntrance(order: index + 1)
                 }
             }
-            Spacer()
-            Spacer()
+            if spaced {
+                Spacer()
+                Spacer()
+            }
         }
         .padding(PulseMetrics.spacing)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(String(localized: "Lecture de tes nuits…", bundle: .module)))
-        .accessibilityValue(Text(progress.formatted(.percent.precision(.fractionLength(0)))))
-        .sensoryFeedback(.impact(weight: .light), trigger: shownDone)
-        .task(id: target) { await catchUp(to: target) }
     }
 
     private func state(of index: Int) -> ReadingChecklistRow.State {

@@ -2196,9 +2196,21 @@
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En calibration : %lld nuit(s) sur 14"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En calibration : %lld nuit sur 14"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En calibration : %lld nuits sur 14"
+                }
+              }
+            }
           }
         }
       }

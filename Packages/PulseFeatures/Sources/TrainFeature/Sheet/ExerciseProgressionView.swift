@@ -174,6 +174,8 @@ private struct Indicator: View {
                 Text(value)
                     .font(PulseFont.value(.title2))
                     .foregroundStyle(PulsePalette.text)
+                    // Shrinks rather than wraps: « 12 répétitions » went on two lines next to a one-line « 1RM estimé ».
+                    .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let detail {
                     Text(detail)

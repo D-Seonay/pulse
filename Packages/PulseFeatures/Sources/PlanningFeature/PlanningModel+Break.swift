@@ -91,7 +91,7 @@ extension PlanningModel {
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer ta pause.", bundle: .module)
         }
-        await load()
+        await reloadKeepingActionError()
     }
 
     /// Ends the current break today, then reads the week again: today's session comes back.
@@ -104,6 +104,6 @@ extension PlanningModel {
             errorMessage = String(localized: "Pulse n'a pas pu arrêter ta pause.", bundle: .module)
         }
         breakDraft = nil
-        await load()
+        await reloadKeepingActionError()
     }
 }

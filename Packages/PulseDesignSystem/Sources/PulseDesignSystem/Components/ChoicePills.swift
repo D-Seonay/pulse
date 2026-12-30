@@ -226,7 +226,8 @@ private struct PillIdentifierModifier: ViewModifier {
     }
 }
 
-/// Automatic line wrapping of the pills (`.chips.wrap`).
+/// Automatic line wrapping of the pills (`.chips.wrap`). A pill wider than the line (a long label at accessibility sizes) gets
+/// the line's width, so its text wraps instead of running off the screen.
 struct PillFlowLayout: Layout {
     var spacing: CGFloat = PulseSpacing.sm
 
@@ -237,7 +238,7 @@ struct PillFlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let frames = arrange(width: bounds.width, subviews: subviews).frames
         for (subview, frame) in zip(subviews, frames) {
-            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: .unspecified)
+            subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
         }
     }
 
@@ -247,7 +248,8 @@ struct PillFlowLayout: Layout {
         var rowHeight: CGFloat = 0
         var usedWidth: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let ideal = subview.sizeThatFits(.unspecified)
+            let size = ideal.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
             if origin.x > 0, origin.x + size.width > width {
                 origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
                 rowHeight = 0

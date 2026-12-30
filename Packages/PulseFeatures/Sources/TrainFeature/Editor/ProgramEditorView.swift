@@ -32,9 +32,10 @@ public struct ProgramEditorView: View {
                 }
                 .listRowBackground(PulsePalette.surface)
             }
+            // Before the first read, nothing: the empty state then the program sliding in made the screen jump.
             if let program = model.program {
                 activeProgram(program)
-            } else {
+            } else if model.hasLoaded {
                 Section {
                     Text(String(localized: "Aucun programme actif. Adopte un modèle ou crée un programme vide.", bundle: .module))
                         .font(.subheadline)
@@ -42,8 +43,10 @@ public struct ProgramEditorView: View {
                 }
                 .listRowBackground(PulsePalette.surface)
             }
-            otherPrograms
-            templates
+            if model.hasLoaded {
+                otherPrograms
+                templates
+            }
         }
         .scrollContentBackground(.hidden)
         .background(PulsePalette.background)

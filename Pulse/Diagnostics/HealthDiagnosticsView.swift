@@ -78,7 +78,9 @@ struct HealthDiagnosticsView: View {
             ForEach(model.nights.suffix(14).reversed(), id: \.day) { night in
                 HStack {
                     Text(night.day, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                        .frame(width: 96, alignment: .leading)
+                        // At least the width of the column, never less than the date: at large sizes « lun. 28 d… » was cut.
+                        .frame(minWidth: 96, alignment: .leading)
+                        .layoutPriority(1)
                     Text(Self.text(night.sdnnMs, unit: "ms"))
                     Spacer()
                     Text(Self.text(night.restingHeartRate, unit: "bpm"))

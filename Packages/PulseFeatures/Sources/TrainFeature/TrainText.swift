@@ -152,9 +152,17 @@ enum TrainText {
 
     // MARK: - Library
 
+    /// « Barre » → « barre », « Barre EZ » → « barre EZ »: an equipment name in the middle of a line. Only the first letter goes
+    /// to lowercase, and not at all when the name starts with an acronym (« EZ bar »): lowercasing it all gave « barre ez ».
+    static func equipmentInLine(_ name: String) -> String {
+        guard let first = name.first else { return name }
+        if let second = name.dropFirst().first, second.isUppercase { return name }
+        return first.lowercased() + String(name.dropFirst())
+    }
+
     /// « Pectoraux · barre · 1RM 65 kg »: the group, the equipment in lowercase and the best 1RM if there is one.
     static func exerciseRowSubtitle(group: String, equipment: String, oneRepMax: Double?) -> String {
-        var parts = [group, equipment.lowercased()]
+        var parts = [group, equipmentInLine(equipment)]
         if let oneRepMax {
             parts.append(String(localized: "1RM \(PulseUnits.current.weight(oneRepMax, maxFractionDigits: 1))", bundle: .module))
         }
@@ -163,7 +171,7 @@ enum TrainText {
 
     /// « Pectoraux, barre, maximum estimé 65 kilos »: the same line spoken in words.
     static func exerciseRowSubtitleSpoken(group: String, equipment: String, oneRepMax: Double?) -> String {
-        var parts = [group, equipment.lowercased()]
+        var parts = [group, equipmentInLine(equipment)]
         if let oneRepMax {
             parts.append(String(localized: "maximum estimé \(PulseSpoken.kilos((oneRepMax * 10).rounded() / 10))", bundle: .module))
         }

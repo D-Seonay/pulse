@@ -86,6 +86,7 @@ struct SupplementIntakesSection: View {
     let history: SupplementHistory?
     let unit: DoseUnit
     let calendar: Calendar
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let intakes = Array((history?.intakes ?? []).prefix(Self.shownIntakes))
@@ -111,19 +112,35 @@ struct SupplementIntakesSection: View {
         }
     }
 
+    /// The day, the time and the dose on one line; at accessibility sizes the day goes above, so it is not squeezed letter by letter.
     private func row(_ intake: SupplementIntake) -> some View {
-        HStack(spacing: 10) {
-            Text(SupplementsModel.intakeDayText(intake.takenAt, calendar: calendar))
-                .font(.subheadline)
-                .foregroundStyle(PulsePalette.text)
-            Spacer(minLength: 8)
-            Text(SupplementsModel.time(of: intake.takenAt, calendar: calendar))
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(PulsePalette.text2)
-            Text(SupplementText.dose(intake.dose, unit: unit))
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(PulsePalette.text)
-                .frame(minWidth: 64, alignment: .trailing)
+        let day = Text(SupplementsModel.intakeDayText(intake.takenAt, calendar: calendar))
+            .font(.subheadline)
+            .foregroundStyle(PulsePalette.text)
+        let time = Text(SupplementsModel.time(of: intake.takenAt, calendar: calendar))
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(PulsePalette.text2)
+        let dose = Text(SupplementText.dose(intake.dose, unit: unit))
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .foregroundStyle(PulsePalette.text)
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    day
+                    HStack(spacing: 10) {
+                        time
+                        Spacer(minLength: 8)
+                        dose
+                    }
+                }
+            } else {
+                HStack(spacing: 10) {
+                    day
+                    Spacer(minLength: 8)
+                    time
+                    dose.frame(minWidth: 64, alignment: .trailing)
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SupplementsModel.intakeSpoken(intake, unit: unit, calendar: calendar))

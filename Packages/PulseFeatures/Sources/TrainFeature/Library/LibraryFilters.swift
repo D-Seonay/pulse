@@ -75,18 +75,22 @@ struct LibraryFilterBar: View {
                         .padding(.horizontal, PulseSpacing.md)
                         .frame(minHeight: 36)
                         .background(PulsePalette.surface2, in: Capsule())
-                        .contentShape(Capsule())
+                        // The 44 pt target sits inside the label: space added outside a plain button does not take taps.
+                        .frame(minHeight: PulseMetrics.minTapTarget)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .frame(minHeight: PulseMetrics.minTapTarget)
                     .accessibilityLabel(String(localized: "Retirer le filtre \(criterion.label)", bundle: .module))
                 }
-                Button(String(localized: "Tout effacer", bundle: .module)) { model.clearFilters() }
-                    .buttonStyle(.plain)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PulsePalette.text2)
-                    .frame(minHeight: PulseMetrics.minTapTarget)
-                    .padding(.horizontal, PulseSpacing.xs)
+                Button { model.clearFilters() } label: {
+                    Text(String(localized: "Tout effacer", bundle: .module))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(PulsePalette.text2)
+                        .padding(.horizontal, PulseSpacing.xs)
+                        .frame(minHeight: PulseMetrics.minTapTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, PulseMetrics.spacing)
         }

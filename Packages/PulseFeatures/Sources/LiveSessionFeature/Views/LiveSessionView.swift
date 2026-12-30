@@ -170,7 +170,11 @@ public struct LiveSessionView: View {
     private var bottomPanel: some View {
         VStack(spacing: 0) {
             if let rest = model.session.rest {
+                // Under the keypad or the pills, the banner keeps its one-row layout: stacked at accessibility sizes, it
+                // left no room for the set being entered.
+                let isEntering = rpeTarget != nil || model.focus != nil
                 RestBanner(model: model, rest: rest)
+                    .dynamicTypeSize(...(isEntering ? DynamicTypeSize.xxxLarge : DynamicTypeSize.accessibility5))
                     .pulseTransition(.move(edge: .bottom).combined(with: .opacity))
             }
             // The keypad and the pills stay usable: their text stops at `accessibility1`.

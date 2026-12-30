@@ -115,9 +115,9 @@ private struct StatsDotBars: View {
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 10) {
                 ForEach(items) { item in
                     GridRow {
+                        // A long routine name wraps on two lines instead of taking the whole width from the bars.
                         name(item)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
                         bar(item, largest: largest)
                         count(item)
                             .gridColumnAlignment(.trailing)
@@ -138,7 +138,7 @@ private struct StatsDotBars: View {
 
     private func bar(_ item: StatsBarItem, largest: Int) -> some View {
         DotBar(fraction: Double(item.count) / Double(largest))
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 64, maxWidth: .infinity)
     }
 
     private func count(_ item: StatsBarItem) -> some View {

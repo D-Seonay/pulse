@@ -70,7 +70,7 @@ struct MixedRunningView: View {
                 .padding(PulseMetrics.spacing)
             }
         }
-        .mixedActionBar { MixedRunningControls(model: model) }
+        .mixedActionBar(opaque: true) { MixedRunningControls(model: model) }
     }
 }
 

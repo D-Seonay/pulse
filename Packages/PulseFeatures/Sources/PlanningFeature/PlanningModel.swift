@@ -49,6 +49,14 @@ public final class PlanningModel {
         hasLoaded = true
     }
 
+    /// Reads the week again after an action. A successful read clears `errorMessage`, so the message of an action that
+    /// failed is set back after it: otherwise it would flash and disappear, as if the action had worked.
+    func reloadKeepingActionError() async {
+        let actionError = errorMessage
+        await load()
+        if let actionError { errorMessage = actionError }
+    }
+
     public var days: [PlanningDay] { overview?.days ?? [] }
 
     public var today: PlanningDay? { days.first(where: \.isToday) }
@@ -70,7 +78,7 @@ public final class PlanningModel {
             errorMessage = String(localized: "Pulse n'a pas pu déplacer cette séance.", bundle: .module)
         }
         moving = nil
-        await load()
+        await reloadKeepingActionError()
     }
 
     /// True for an upcoming day that an anti-interference rule changed: « Garder le jour prévu » gives it back to the template week.
@@ -86,7 +94,7 @@ public final class PlanningModel {
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu garder le jour prévu.", bundle: .module)
         }
-        await load()
+        await reloadKeepingActionError()
     }
 
     /// The reminder of the « même jour » rule (spec M6 §9), if it is not disabled; `nil` otherwise.
@@ -104,7 +112,7 @@ public final class PlanningModel {
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu rétablir la semaine.", bundle: .module)
         }
-        await load()
+        await reloadKeepingActionError()
     }
 
     /// The screen a day opens: the strength session done, otherwise the run or the ride; `nil` without a session done.
