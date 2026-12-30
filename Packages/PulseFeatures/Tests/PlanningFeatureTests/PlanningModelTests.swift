@@ -219,6 +219,19 @@ struct PlanningModelTests {
         #expect(!model.canKeepPlanned(model.days[3]) && model.errorMessage == nil)
     }
 
+    /// An action that fails keeps its message: the read that follows it succeeds and must not clear it.
+    @Test func aFailedActionKeepsItsMessageAfterTheReload() async throws {
+        let fixture = PlanningFixture()
+        try await fixture.activate()
+        let model = PlanningModel(environment: fixture.environment)
+        await model.load()
+
+        // No rule moved Legs: the service refuses to « garder le jour prévu ».
+        await model.keepPlanned(model.days[2])
+        #expect(model.errorMessage == "Pulse n'a pas pu garder le jour prévu.")
+        #expect(model.days[2].routine?.name == "Legs")
+    }
+
     @Test func aRunDoneOnALegsDayAsksForSpacing() async throws {
         let fixture = PlanningFixture()
         try await fixture.activate()

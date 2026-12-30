@@ -22,7 +22,7 @@ extension PlanningModel {
             errorMessage = String(localized: "Pulse n'a pas pu rattraper cette séance.", bundle: .module)
         }
         catchingUp = nil
-        await load()
+        await reloadKeepingActionError()
     }
 
     /// « Samedi · Repos (conseillé) », « Jeudi · remplace Endurance ».

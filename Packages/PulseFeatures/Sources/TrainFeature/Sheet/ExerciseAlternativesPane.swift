@@ -67,7 +67,7 @@ struct AlternativesPane: View {
     }
 
     private func subtitle(_ alternative: ExerciseInfo) -> String {
-        "\(alternative.pattern.localizedName) · \(alternative.equipment.localizedName.lowercased())"
+        "\(alternative.pattern.localizedName) · \(TrainText.equipmentInLine(alternative.equipment.localizedName))"
     }
 
     private func spoken(_ alternative: ExerciseInfo) -> String {

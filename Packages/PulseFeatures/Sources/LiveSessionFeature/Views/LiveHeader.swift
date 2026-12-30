@@ -7,8 +7,8 @@ import SwiftUI
 /// The session header (spec M4 §14.2): the chevron that minimizes the screen (live session only), the title, « Terminer »,
 /// the « Abandonner » menu, then the elapsed time, the tonnage and the working sets done out of planned. A past session
 /// (§19.4) shows its date, its entered duration, and « Annuler la saisie » in place of « Abandonner ». With `photos`, the
-/// camera button comes before the menu. The confirmations are the caller's. At accessibility sizes, the buttons go below
-/// the title and the stats in a column.
+/// camera button comes before the menu. The confirmations are the caller's. From xxLarge the buttons go below the title (they
+/// grow with the text and left it a few letters), and at accessibility sizes the stats go in a column.
 struct LiveHeader: View {
     let session: LiveSession
     let onFinish: () -> Void
@@ -23,7 +23,7 @@ struct LiveHeader: View {
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
-        let titleRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xs))
+        let titleRow = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xs))
             : AnyLayout(HStackLayout(spacing: PulseSpacing.sm))
         let statsRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout())
         VStack(spacing: PulseSpacing.xs) {
@@ -169,6 +169,8 @@ struct LiveHeader: View {
             }
             .font(PulseFont.value(.title2))
             .foregroundStyle(PulsePalette.text)
+            // One line in a row of three: without a line limit « 12 450 kg » wraps before it shrinks.
+            .lineLimit(isLarge ? nil : 1)
             .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)

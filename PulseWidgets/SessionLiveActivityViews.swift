@@ -368,6 +368,7 @@ struct SessionCompactTime: View {
             .font(.caption.weight(.bold))
             .foregroundStyle(SessionActivityStyle.accent)
             .multilineTextAlignment(.trailing)
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .frame(maxWidth: 52, alignment: .trailing)
             .sessionActivityDark()
     }

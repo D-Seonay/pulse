@@ -240,6 +240,7 @@ struct RunIslandTrailing: View {
 
     var body: some View {
         RunClockBlock(state: state, font: PulseFont.value(.title))
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .sessionActivityDark()
     }
 }
@@ -275,6 +276,8 @@ struct RunCompactTime: View {
         }
         .foregroundStyle(RunActivityStyle.accent)
         .multilineTextAlignment(.trailing)
+        // A system timer does not shrink: past `large` it was cut to « 1:… » next to the island.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .frame(maxWidth: 52, alignment: .trailing)
         .sessionActivityDark()
     }

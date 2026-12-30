@@ -234,7 +234,7 @@ extension TrainText {
 
     /// « Squat, Squat, barre »: an exercise alternative, without « · ».
     static func alternativeSpoken(name: String, pattern: String, equipment: String) -> String {
-        String(localized: "\(name), \(pattern), \(equipment.lowercased())", bundle: .module)
+        String(localized: "\(name), \(pattern), \(equipmentInLine(equipment))", bundle: .module)
     }
 
     // MARK: - Internal

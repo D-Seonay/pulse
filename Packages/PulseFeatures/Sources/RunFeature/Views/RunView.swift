@@ -81,7 +81,7 @@ struct RunView: View {
             }
             .padding(PulseMetrics.spacing)
         }
-        .runActionBar { buttons(snapshot) }
+        .runActionBar(opaque: true) { buttons(snapshot) }
     }
 
     // MARK: Header

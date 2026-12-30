@@ -7,17 +7,29 @@ import SwiftUI
 struct MixedStartView: View {
     let model: MixedModel
     let title: String
+    /// The row whose load cell opened the keypad: the list brings it above the keypad, which hides the lower stations.
+    @State private var editedRowID: String?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: PulseSpacing.lg) {
-                header
-                ForEach(model.startRounds) { round in
-                    MixedStartRoundCard(model: model, round: round, showsRound: model.circuit.rounds > 1)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: PulseSpacing.lg) {
+                    header
+                    ForEach(model.startRounds) { round in
+                        MixedStartRoundCard(model: model, round: round, showsRound: model.circuit.rounds > 1) { row in
+                            editedRowID = row
+                        }
+                    }
+                    MixedErrorLine(message: model.errorMessage)
                 }
-                MixedErrorLine(message: model.errorMessage)
+                .padding(PulseMetrics.spacing)
             }
-            .padding(PulseMetrics.spacing)
+            .onChange(of: editedRowID) { _, row in
+                if let row { proxy.scrollTo(row, anchor: .center) }
+            }
+        }
+        .onChange(of: model.editedStepIndex) { _, index in
+            if index == nil { editedRowID = nil }
         }
         .navigationTitle(String(localized: "Séance Hyrox", bundle: .module))
         .pulseInlineTitle()
@@ -77,6 +89,7 @@ private struct MixedStartRoundCard: View {
     let model: MixedModel
     let round: MixedModel.StartRound
     let showsRound: Bool
+    let onEditLoad: (String) -> Void
 
     var body: some View {
         ObsidianCard {
@@ -87,7 +100,8 @@ private struct MixedStartRoundCard: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 ForEach(round.rows) { row in
-                    MixedStartRowView(model: model, row: row)
+                    MixedStartRowView(model: model, row: row, onEditLoad: onEditLoad)
+                        .id(row.id)
                 }
             }
         }
@@ -97,6 +111,7 @@ private struct MixedStartRoundCard: View {
 private struct MixedStartRowView: View {
     let model: MixedModel
     let row: MixedModel.StartRow
+    let onEditLoad: (String) -> Void
 
     var body: some View {
         HStack(spacing: PulseSpacing.md) {
@@ -121,6 +136,7 @@ private struct MixedStartRowView: View {
         let isEdited = model.editedStepIndex == row.position.index
         return Button {
             model.editLoad(forStepAt: row.position.index)
+            onEditLoad(row.id)
         } label: {
             Text(load)
                 .font(PulseFont.value(.body, weight: .semibold).monospacedDigit())

@@ -202,16 +202,36 @@ public struct StatsScreen: View {
     }
 }
 
-/// The segment of the six views: it scrolls horizontally when it does not fit (iPhone mini, enlarged text).
+/// The segment of the six views. It scrolls horizontally: in French the six titles do not fit on an iPhone, even at the
+/// default text size. While views remain to the right, the trailing edge fades so the cut is visible, and the selected view
+/// scrolls into sight.
 private struct StatsViewSegment: View {
     let model: StatsModel
+    @State private var hasMoreTrailing = false
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                ForEach(StatsView.allCases) { view in
-                    button(view)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    ForEach(StatsView.allCases) { view in
+                        button(view).id(view)
+                    }
                 }
+            }
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.x + geometry.containerSize.width < geometry.contentSize.width - 1
+            } action: { _, more in
+                hasMoreTrailing = more
+            }
+            .mask {
+                HStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, hasMoreTrailing ? .clear : .black], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 32)
+                }
+            }
+            .onChange(of: model.view) { _, view in
+                withAnimation(.snappy) { proxy.scrollTo(view, anchor: .center) }
             }
         }
         .overlay(alignment: .bottom) {

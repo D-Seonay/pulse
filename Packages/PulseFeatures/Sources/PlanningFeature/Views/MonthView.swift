@@ -276,7 +276,7 @@ struct StreakCard: View {
         } else if week.isPaused {
             // A week of a training break: neither a success nor a miss.
             Image(systemName: "pause.circle")
-                .font(.system(size: 20))
+                .font(.system(size: markSize))
                 .foregroundStyle(PulsePalette.opalMuted)
         } else {
             Circle().strokeBorder(PulsePalette.opalMuted, lineWidth: 1.5).frame(width: markSize, height: markSize)

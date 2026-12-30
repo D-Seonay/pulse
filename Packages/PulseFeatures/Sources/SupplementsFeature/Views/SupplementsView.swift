@@ -236,7 +236,7 @@ public struct SupplementsView: View {
         Text(title)
             .font(.subheadline)
             .foregroundStyle(PulsePalette.text)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            // No line limit: a long name typed by the user wraps and the row grows, it is not cut with « … ».
             .fixedSize(horizontal: false, vertical: true)
     }
 

@@ -27,6 +27,8 @@ public final class ProgramEditorModel {
     public private(set) var otherPrograms: [Program] = []
     public let templates: [ProgramTemplate]
     public private(set) var errorMessage: String?
+    /// True after the first read, successful or not: before it, the screen does not say « Aucun programme actif ».
+    public private(set) var hasLoaded = false
     /// The anti-interference rules that the profile has turned off (spec M6 §9).
     public private(set) var disabledRules: [AntiInterferenceRule] = []
     /// The link that shares the active program, or why it cannot be shared (design of 2026-12-26, §6); `nil` without an
@@ -50,6 +52,7 @@ public final class ProgramEditorModel {
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu lire tes programmes.", bundle: .module)
         }
+        hasLoaded = true
     }
 
     // MARK: - Active program

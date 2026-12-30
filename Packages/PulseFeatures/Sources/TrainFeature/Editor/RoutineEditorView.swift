@@ -155,13 +155,14 @@ public struct RoutineEditorView: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if model.day.exercises.count > 1 {
-                Button(isReordering ? String(localized: "OK", bundle: .module) : String(localized: "Réordonner", bundle: .module)) {
-                    isReordering.toggle()
+                Button { isReordering.toggle() } label: {
+                    Text(isReordering ? String(localized: "OK", bundle: .module) : String(localized: "Réordonner", bundle: .module))
+                        .frame(minHeight: PulseMetrics.minTapTarget)
+                        .contentShape(Rectangle())
                 }
                 .textCase(nil)
                 .accessibilityLabel(isReordering ? String(localized: "Terminer le réordonnancement", bundle: .module)
                                         : String(localized: "Réordonner les exercices", bundle: .module))
-                .frame(minHeight: 44)
             }
         }
     }

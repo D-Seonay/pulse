@@ -212,6 +212,9 @@ import Testing
         #expect(TrainText.exerciseRowSubtitleSpoken(group: "Pectoraux", equipment: "Barre", oneRepMax: 65)
             == "Pectoraux, barre, maximum estimé 65 kilos")
         #expect(TrainText.exerciseRowSubtitleSpoken(group: "Dos", equipment: "Poulie", oneRepMax: nil) == "Dos, poulie")
+        // Only the first letter goes to lowercase, and an acronym keeps its capitals.
+        #expect(TrainText.exerciseRowSubtitle(group: "Biceps", equipment: "Barre EZ", oneRepMax: nil) == "Biceps · barre EZ")
+        #expect(TrainText.equipmentInLine("EZ bar") == "EZ bar" && TrainText.equipmentInLine("Élastique") == "élastique")
         #expect(TrainText.addSelectionTitle(count: 0) == "Ajouter" && TrainText.addSelectionTitle(count: 3) == "Ajouter (3)")
         #expect(TrainText.addSelectionSpoken(count: 0) == "Ajouter")
         #expect(TrainText.addSelectionSpoken(count: 1) == "Ajouter 1 exercice")

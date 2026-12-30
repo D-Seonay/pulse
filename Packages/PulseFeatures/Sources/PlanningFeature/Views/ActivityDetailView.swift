@@ -115,7 +115,7 @@ struct ActivityDetailView: View {
                 } footer: {
                     Text(model.originText)
                 }
-            } else if model.hasLoaded {
+            } else if model.hasLoaded, model.errorMessage == nil {
                 Text(String(localized: "Cet entraînement est introuvable. Il a peut-être été supprimé d'Apple Santé.", bundle: .module))
                     .font(.subheadline)
                     .foregroundStyle(PulsePalette.text2)

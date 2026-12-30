@@ -13,6 +13,7 @@ public struct SupplementDetailView: View {
     @State private var archiving: Supplement?
     @State private var takes = 0
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(model: SupplementsModel, supplementID: UUID) {
         self.model = model
@@ -119,9 +120,13 @@ public struct SupplementDetailView: View {
             .joined(separator: ", ")
     }
 
-    /// « Aujourd'hui », today's state, and « Pris » or « Annuler la prise » when the supplement is due.
+    /// « Aujourd'hui », today's state, and « Pris » or « Annuler la prise » when the supplement is due. At accessibility sizes,
+    /// the button goes under the state, like the « Prochaine prise » row: side by side, both were squeezed mid-word.
     private func todayRow(_ item: SupplementDueItem?) -> some View {
-        HStack(spacing: 12) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Aujourd'hui", bundle: .module))
                     .pulseEyebrow(PulsePalette.text2)

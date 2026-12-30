@@ -114,9 +114,10 @@ private struct VO2MaxCurve: View {
         }
         .chartYScale(domain: low...high)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .month)) { _ in
+            // Automatic dates: on the first day of each month only, measures within one month showed no date at all.
+            AxisMarks(values: .automatic(desiredCount: 3)) { _ in
                 AxisGridLine().foregroundStyle(PulsePalette.line)
-                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(PulsePalette.text2)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(PulsePalette.text2)
             }
         }
         .chartYAxis {

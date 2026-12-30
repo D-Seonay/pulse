@@ -82,7 +82,12 @@ struct StatsTileGrid: View {
         }
     }
 
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 1 : columns }
+    // Above the default text size, a row of three goes to two: its titles wrap freely there and a single word wider than a
+    // third of the row (« RÉGULARITÉ ») broke in the middle.
+    private var columnCount: Int {
+        if dynamicTypeSize.isAccessibilitySize { return 1 }
+        return columns > 2 && dynamicTypeSize > .large ? 2 : columns
+    }
 
     private var rows: [[StatsTileContent]] {
         stride(from: 0, to: tiles.count, by: columnCount).map { Array(tiles[$0..<min($0 + columnCount, tiles.count)]) }
