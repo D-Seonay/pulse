@@ -29,6 +29,8 @@ local_table() {
 	ls "$schema_dir" | sed -n 's|^PulseSchemaV\([0-9][0-9]*\)\.swift$|schema \1|p'
 	for fixture in "$fixture_dir"/schema-v*.txt; do
 		[ -f "$fixture" ] || continue
+		# Only `schema-v<n>.txt`: `schema-v22-activities.txt` is the other V22, which no build of the plan writes.
+		case "$(basename "$fixture")" in schema-v*[!0-9]*.txt) continue ;; esac
 		printf 'fixture %s %s\n' "$(basename "$fixture" | sed 's/[^0-9]//g')" "$(git hash-object "$fixture")"
 	done
 }

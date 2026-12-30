@@ -39,6 +39,7 @@ public enum PersistenceStack {
             return try makeContainer(directory: try storeDirectory(), repair: .background)
         case .cloud:
             let directory = try storeDirectory()
+            OtherV22Repair.migrateIfNeeded(in: directory)
             return try makeContainer(configurations: [
                 ModelConfiguration("synced", schema: Schema(syncedModels), url: directory.appending(path: "synced.store"),
                                    cloudKitDatabase: .private(cloudContainerIdentifier)),
@@ -59,7 +60,8 @@ public enum PersistenceStack {
 
     /// Stores `synced.store` and `local.store` in `directory`, without CloudKit, migrated to the latest version.
     public static func makeContainer(directory: URL, repair: DayKeyRepairTiming = .beforeReturning) throws -> ModelContainer {
-        try makeContainer(configurations: [
+        OtherV22Repair.migrateIfNeeded(in: directory)
+        return try makeContainer(configurations: [
             ModelConfiguration("synced", schema: Schema(syncedModels), url: directory.appending(path: "synced.store"),
                                cloudKitDatabase: .none),
             ModelConfiguration("local", schema: Schema(localModels), url: directory.appending(path: "local.store"),
