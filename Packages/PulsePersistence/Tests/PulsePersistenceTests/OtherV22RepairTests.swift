@@ -20,8 +20,10 @@ import Testing
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
     let synced = directory.appending(path: "synced.store")
-    let sessionID = UUID()
     let start = Date(timeIntervalSince1970: 1_798_412_400)
+    let activity = WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(3_600), kind: .activity, source: .pulse,
+                                  status: .completed, title: "Pilates", overallRPE: 3, durationMinutes: 60,
+                                  activityType: .pilates, createdAt: start, updatedAt: start)
     do {
         let configurations = [
             ModelConfiguration("synced", schema: Schema(PulseSchemaV22Activities.syncedModels), url: synced, cloudKitDatabase: .none),
@@ -31,22 +33,14 @@ import Testing
         let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV22Activities.self),
                                            configurations: configurations)
         let context = ModelContext(container)
-        let session = StoredWorkoutSession()
-        session.id = sessionID
-        session.startedAt = start
-        session.endedAt = start.addingTimeInterval(3_600)
-        session.kind = SessionKind.activity.rawValue
-        session.status = SessionStatus.completed.rawValue
-        session.title = "Pilates"
-        session.activityType = ActivityType.pilates.rawValue
-        context.insert(session)
+        context.insert(StoredWorkoutSession(activity))
         context.insert(PulseSchemaV21.StoredRoutineDay())
         try context.save()
     }
     #expect(StoreVersionProbe.hasUnknownVersion(storeAt: synced))
 
     let container = try PersistenceStack.makeContainer(directory: directory)
-    let session = try #require(try await SwiftDataWorkoutRepository(modelContainer: container).session(id: sessionID))
+    let session = try #require(try await SwiftDataWorkoutRepository(modelContainer: container).session(id: activity.id))
     #expect(session.kind == .activity && session.activityType == .pilates && session.title == "Pilates")
     #expect(!StoreVersionProbe.hasUnknownVersion(storeAt: synced))
 }
