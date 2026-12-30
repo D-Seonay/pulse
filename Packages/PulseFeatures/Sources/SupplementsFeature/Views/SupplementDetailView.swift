@@ -4,13 +4,15 @@ import PulseServices
 import SwiftUI
 
 /// A supplement's detail screen, pushed from the Supplements screen: its dose and today's state with « Pris », how it is
-/// taken, its stock, its 30-day regularity day by day, its latest intakes and its advice. « Modifier » opens the form;
-/// archived (from here or from the form), it leaves the list and the detail screen closes.
+/// taken, its stock, its 30-day regularity day by day, its latest intakes and its advice. « Prise passée » notes a forgotten
+/// day of the last 30, and a long press on an intake deletes it. « Modifier » opens the form; archived (from here or from the
+/// form), it leaves the list and the detail screen closes.
 public struct SupplementDetailView: View {
     private let model: SupplementsModel
     private let supplementID: UUID
     @State private var history: SupplementHistory?
     @State private var archiving: Supplement?
+    @State private var isNotingPastIntake = false
     @State private var takes = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -26,6 +28,12 @@ public struct SupplementDetailView: View {
         let supplement = model.supplement(id: supplementID)
         ScrollView {
             VStack(spacing: PulseMetrics.spacing) {
+                if let message = model.errorMessage {
+                    Text(message)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.bad)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if let supplement {
                     content(supplement)
                 }
@@ -47,13 +55,21 @@ public struct SupplementDetailView: View {
         .supplementArchiveConfirmation($archiving) { target in
             Task { await model.archive(target) }
         }
+        .sheet(isPresented: $isNotingPastIntake) {
+            if let supplement {
+                NavigationStack {
+                    SupplementPastIntakeSheet(model: model, supplement: supplement, history: history)
+                }
+            }
+        }
         // Archived or gone (another window, iCloud): nothing left to show.
         .onChange(of: supplement == nil) { _, isGone in
             if isGone && model.hasLoaded { dismiss() }
         }
         // An intake, an uncheck or an edit changes the overview: the history follows. A read replaced by a more recent one
-        // (« Pris » then « Annuler la prise ») is canceled: arriving late, it does not overwrite the new one (#291).
-        .task(id: model.overview) {
+        // (« Pris » then « Annuler la prise ») is canceled: arriving late, it does not overwrite the new one (#291). An intake
+        // noted afterwards or deleted may leave the overview as it was: `intakeEdits` reads the history again.
+        .task(id: HistoryTrigger(overview: model.overview, intakeEdits: model.intakeEdits)) {
             let fresh = await model.history(for: supplementID)
             guard !Task.isCancelled, let fresh else { return }
             history = fresh
@@ -70,7 +86,9 @@ public struct SupplementDetailView: View {
         intakeSection(supplement, item: item)
         if supplement.stockDoses != nil { SupplementStockSection(supplement: supplement) }
         SupplementRegularitySection(regularity: model.overview.regularity[supplement.id], history: history)
-        SupplementIntakesSection(history: history, unit: supplement.unit, calendar: calendar)
+        SupplementIntakesSection(history: history, unit: supplement.unit, calendar: calendar,
+                                 onAdd: { isNotingPastIntake = true },
+                                 onDelete: { intake in Task { await model.deleteIntake(intake) } })
         Button(String(localized: "Archiver", bundle: .module), role: .destructive) { archiving = supplement }
             .buttonStyle(SecondaryButtonStyle())
             .accessibilityIdentifier(SupplementsIdentifiers.detailArchive)
@@ -228,4 +246,10 @@ public struct SupplementDetailView: View {
             .foregroundStyle(PulsePalette.text)
             .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+/// What reads the detail screen's history again: a new overview, or an intake noted afterwards or deleted.
+private struct HistoryTrigger: Equatable {
+    let overview: SupplementOverview
+    let intakeEdits: Int
 }

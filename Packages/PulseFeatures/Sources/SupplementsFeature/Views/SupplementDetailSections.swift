@@ -78,20 +78,30 @@ struct SupplementRegularitySection: View {
     }
 }
 
-/// « Dernières prises » de la fiche : the seven most recent of the last 30 days (the regularity strip shows the rest), jour,
-/// heure et dose.
+/// « Dernières prises » of the detail screen: the seven most recent of the last 30 days (the regularity strip shows the rest),
+/// day, time and dose. « Prise passée » notes a forgotten day; a long press on a row (or the VoiceOver action) deletes it.
 struct SupplementIntakesSection: View {
     static let shownIntakes = 7
     /// `nil` until the history is read.
     let history: SupplementHistory?
     let unit: DoseUnit
     let calendar: Calendar
+    let onAdd: () -> Void
+    let onDelete: (SupplementIntake) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let intakes = Array((history?.intakes ?? []).prefix(Self.shownIntakes))
         VStack(spacing: 8) {
-            PulseSectionHeader(String(localized: "Dernières prises", bundle: .module))
+            PulseSectionHeader(String(localized: "Dernières prises", bundle: .module)) {
+                Button(action: onAdd) {
+                    Label(String(localized: "Prise passée", bundle: .module), systemImage: "plus")
+                }
+                .buttonStyle(PillButtonStyle())
+                .disabled(history == nil)
+                .accessibilityLabel(String(localized: "Noter une prise passée", bundle: .module))
+                .accessibilityIdentifier(SupplementsIdentifiers.detailPastIntake)
+            }
             ObsidianCard {
                 VStack(spacing: 10) {
                     if history == nil {
@@ -144,6 +154,13 @@ struct SupplementIntakesSection: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SupplementsModel.intakeSpoken(intake, unit: unit, calendar: calendar))
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button(String(localized: "Supprimer la prise", bundle: .module), systemImage: "trash", role: .destructive) {
+                onDelete(intake)
+            }
+        }
+        .accessibilityAction(named: Text(String(localized: "Supprimer la prise", bundle: .module))) { onDelete(intake) }
     }
 }
 

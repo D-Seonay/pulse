@@ -145,6 +145,38 @@
         }
       }
     },
+    "%@, une dose retirée du stock. Jusqu'à 30 jours en arrière." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, one dose taken from your stock. Up to 30 days back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, une dose retirée du stock. Jusqu'à 30 jours en arrière."
+          }
+        }
+      }
+    },
+    "%@. Jusqu'à 30 jours en arrière." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Up to 30 days back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Jusqu'à 30 jours en arrière."
+          }
+        }
+      }
+    },
     "%lld" : {
       "localizations" : {
         "en" : {
@@ -649,6 +681,22 @@
         }
       }
     },
+    "Ce jour-là a déjà une prise, ou cette heure n'est pas encore passée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That day already has an intake, or that time hasn't come yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce jour-là a déjà une prise, ou cette heure n'est pas encore passée."
+          }
+        }
+      }
+    },
     "Chaque prise sera écrite dans Apple Santé." : {
       "localizations" : {
         "en" : {
@@ -921,6 +969,22 @@
         }
       }
     },
+    "Déjà prise ce jour-là, à %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already taken that day, at %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà prise ce jour-là, à %@."
+          }
+        }
+      }
+    },
     "Désactivé" : {
       "localizations" : {
         "en" : {
@@ -1145,6 +1209,22 @@
         }
       }
     },
+    "Jour et heure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day and time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour et heure"
+          }
+        }
+      }
+    },
     "Jours" : {
       "localizations" : {
         "en" : {
@@ -1317,6 +1397,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom"
+          }
+        }
+      }
+    },
+    "Noter une prise passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a past intake"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noter une prise passée"
           }
         }
       }
@@ -1561,6 +1657,54 @@
         }
       }
     },
+    "Prise du %@ notée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intake for %@ logged"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise du %@ notée"
+          }
+        }
+      }
+    },
+    "Prise passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past intake"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise passée"
+          }
+        }
+      }
+    },
+    "Prise supprimée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intake deleted"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise supprimée"
+          }
+        }
+      }
+    },
     "Prochaine prise" : {
       "localizations" : {
         "en" : {
@@ -1765,6 +1909,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu lire tes compléments."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu supprimer cette prise." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't delete this intake."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu supprimer cette prise."
           }
         }
       }
@@ -1989,6 +2149,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivre mes nuits"
+          }
+        }
+      }
+    },
+    "Supprimer la prise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete intake"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la prise"
           }
         }
       }

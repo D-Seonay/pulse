@@ -7,11 +7,33 @@ extension SupplementService {
     func recordIntake(supplementID: UUID, day: Date?, weightKg: Double?) async throws -> Bool {
         let now = now()
         let dayStart = calendar.startOfDay(for: day ?? now)
-        guard var supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
+        guard let supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
               let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return false }
         let existing = try await supplements.intakes(from: dayStart, to: dayEnd)
         guard !existing.contains(where: { $0.supplementID == supplementID }) else { return false }
         let takenAt = now >= dayStart && now < dayEnd ? now : min(now, dayEnd.addingTimeInterval(-60))
+        return try await save(intakeOf: supplement, takenAt: takenAt, weightKg: weightKg, now: now)
+    }
+
+    /// An intake noted afterwards at `takenAt`, within the 30 days of the detail screen and never in the future.
+    func recordPastIntake(supplementID: UUID, at takenAt: Date, weightKg: Double?) async throws -> Bool {
+        let now = now()
+        let dayStart = calendar.startOfDay(for: takenAt)
+        guard takenAt <= now,
+              let oldest = calendar.date(byAdding: .day, value: 1 - SupplementRegularity.windowDays,
+                                         to: calendar.startOfDay(for: now)),
+              dayStart >= oldest,
+              let supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
+              let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return false }
+        let existing = try await supplements.intakes(from: dayStart, to: dayEnd)
+        guard !existing.contains(where: { $0.supplementID == supplementID }) else { return false }
+        return try await save(intakeOf: supplement, takenAt: takenAt, weightKg: weightKg, now: now)
+    }
+
+    /// Saves the intake, removes a dose from the stock and writes it to Apple Health.
+    private func save(intakeOf supplement: Supplement, takenAt: Date, weightKg: Double?, now: Date) async throws -> Bool {
+        var supplement = supplement
+        let supplementID = supplement.id
         // The dose of the day of the intake: a weight that changes later does not rewrite the history.
         let dose = supplement.dose(weightKg: weightKg)
         let intake = SupplementIntake(supplementID: supplementID, takenAt: takenAt, dose: dose, createdAt: now, updatedAt: now)
@@ -34,6 +56,23 @@ extension SupplementService {
         guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart),
               let intake = try await supplements.intakes(from: dayStart, to: dayEnd)
                 .filter({ $0.supplementID == supplementID }).max(by: { $0.takenAt < $1.takenAt }) else { return false }
+        try await remove(intake, now: now)
+        return true
+    }
+
+    /// Removes one intake of the last 30 days (with a margin of a day for a clock moved back); false if it is not there.
+    func removeIntake(id: UUID) async throws -> Bool {
+        let now = now()
+        guard let start = calendar.date(byAdding: .day, value: -SupplementRegularity.windowDays, to: calendar.startOfDay(for: now)),
+              let intake = try await supplements.intakes(from: start, to: now.addingTimeInterval(86_400))
+                .first(where: { $0.id == id }) else { return false }
+        try await remove(intake, now: now)
+        return true
+    }
+
+    /// Deletes the intake, gives the stock back what it had removed and deletes its Apple Health sample.
+    private func remove(_ intake: SupplementIntake, now: Date) async throws {
+        let supplementID = intake.supplementID
         try await supplements.delete(intakeID: intake.id)
         if var supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
            let stock = supplement.stockDoses {
@@ -53,7 +92,6 @@ extension SupplementService {
                 logger.failure("Supplement intake not removed from Apple Health", error)
             }
         }
-        return true
     }
 
     // MARK: - Apple Health

@@ -16,6 +16,9 @@ public enum SupplementsIdentifiers {
     public static let detailEdit = "supplements.detail.edit"
     public static let detailTake = "supplements.detail.take"
     public static let detailArchive = "supplements.detail.archive"
+    public static let detailPastIntake = "supplements.detail.pastIntake"
+    public static let pastIntakeDate = "supplements.pastIntake.date"
+    public static let pastIntakeSave = "supplements.pastIntake.save"
 
     /// A supplement's checkmark, by its name.
     public static func check(_ name: String) -> String {
