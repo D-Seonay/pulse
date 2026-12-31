@@ -115,7 +115,7 @@ extension SupplementsModel {
     }
 
     /// The format of a day in the app's language, in the time zone and calendar of `calendar`.
-    private static func dayStyle(_ style: Date.FormatStyle, calendar: Calendar) -> Date.FormatStyle {
+    static func dayStyle(_ style: Date.FormatStyle, calendar: Calendar) -> Date.FormatStyle {
         var style = style.locale(PulseLocale.current)
         style.calendar = calendar
         style.timeZone = calendar.timeZone

@@ -197,6 +197,24 @@ public final class SupplementService: Sendable {
         if removed { await rescheduleReminders() }
     }
 
+    /// Notes afterwards an intake taken at `takenAt`, from the detail screen: a forgotten day of the last 30. The intake keeps that
+    /// time, removes a dose from the stock and goes to Apple Health at that time. False if the supplement was already taken that
+    /// day or no longer exists, or if `takenAt` is in the future or before the 30 days of the detail screen.
+    @discardableResult
+    public func take(supplementID: UUID, at takenAt: Date) async throws -> Bool {
+        let weight = await currentWeightKg()
+        let taken = try await queue.run { try await self.recordPastIntake(supplementID: supplementID, at: takenAt, weightKg: weight) }
+        if taken { await rescheduleReminders(weightKg: weight) }
+        return taken
+    }
+
+    /// Deletes one intake of the last 30 days, from « Dernières prises »: like unchecking, its Apple Health sample goes and the
+    /// stock gets back what it had removed. Does nothing if the intake no longer exists.
+    public func deleteIntake(id: UUID) async throws {
+        let removed = try await queue.run { try await self.removeIntake(id: id) }
+        if removed { await rescheduleReminders() }
+    }
+
     // MARK: - Reminders
 
     /// Recomputes all reminders for the next 14 days. A read that fails leaves the reminders in place.

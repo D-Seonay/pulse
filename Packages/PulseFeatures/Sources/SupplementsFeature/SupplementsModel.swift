@@ -24,6 +24,11 @@ public final class SupplementsModel {
     public private(set) var weighInError: String?
     /// True after the first read: before that, the Today tab card shows no empty state.
     public private(set) var hasLoaded = false
+    /// The error of the « Prise passée » sheet (a refused intake), shown in the sheet.
+    public internal(set) var pastIntakeError: String?
+    /// Goes up at each intake noted afterwards or deleted from the detail screen: its history is read again, even when
+    /// today's overview stays the same (a day that was not due).
+    public internal(set) var intakeEdits = 0
     public var editor: Editor?
 
     @ObservationIgnored let environment: SupplementsEnvironment
@@ -251,7 +256,7 @@ public final class SupplementsModel {
     }
 
     /// Shows the error and announces it, every time: the same error twice in a row is spoken twice.
-    private func fail(_ message: String, announces: Bool = true) {
+    func fail(_ message: String, announces: Bool = true) {
         errorMessage = message
         if announces { announce(message, true) }
     }
